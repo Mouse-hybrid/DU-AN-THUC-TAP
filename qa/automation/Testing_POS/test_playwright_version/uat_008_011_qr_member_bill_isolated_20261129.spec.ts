@@ -1,4 +1,4 @@
-import { test, expect, type Page, type BrowserContext, type Locator } from '@playwright/test';
+import { test, expect, type Page, type BrowserContext, type Locator, type Request, type Response } from '@playwright/test';
 import { randomInt, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,6 +16,9 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
   const expected = process.env.POS_EXPECTED_COMMIT;
   const phoneMode = process.env.UAT_QR_MODE === 'PHONE';
   const resumeFromPhone = process.env.UAT_RESUME_FROM === '009';
+  const resumeFromMember = process.env.UAT_RESUME_FROM === '010';
+  const successResult = resumeFromMember ? 'PASSED_AUTOMATED_CHECKS_WITH_PRIOR_008_009' :
+    phoneMode ? 'PASSED_ASSISTED_AND_AUTOMATED_CHECKS' : 'PASSED_AUTOMATED_CHECKS_PHYSICAL_SCAN_PENDING';
   const run = `UAT_008_011_${new Date().toISOString().replace(/\D/g, '')}`;
   const dir = join(process.cwd(), 'evidence', 'UAT_UI'); mkdirSync(dir, { recursive: true });
   const tokens: Record<string, string> = {};
@@ -229,24 +232,77 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
   }
   async function clickItem(p: Page, button: Locator, orderId: string, itemId: string, action: string) {
     const path = `/api/v1/orders/${orderId}/items/${itemId}/${action}`;
-    const [response] = await Promise.all([
-      p.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === path), button.click(),
-    ]);
-    expect(response.status(), action + ' UI response').toBe(200);
+    stage('UI_ITEM_' + action.toUpperCase().replaceAll('-', '_'));
+    await p.bringToFront();
+    // Actionability/load time must not consume the HTTP response budget.
+    await button.click({ trial: true, timeout: 30_000 });
+    const started = performance.now();
+    const probe: any = { action, order_id: orderId, item_id: itemId,
+      response_budget_ms: 30_000, requests: [], outcome: 'RUNNING' };
+    (report.action_probes ||= []).push(probe);
+    const records = new Map<Request, any>(); let firstKey: string | undefined;
+    const matches = (r: Request) => r.method() === 'POST' && new URL(r.url()).pathname === path;
+    const onRequest = (r: Request) => {
+      if (!matches(r)) return;
+      const key = r.headers()['idempotency-key'];
+      const row: any = { started_ms: Math.round(performance.now() - started),
+        retry_same_key: records.size ? Boolean(firstKey && key === firstKey) : null };
+      firstKey ||= key; records.set(r, row); probe.requests.push(row);
+    };
+    const onResponse = (r: Response) => {
+      const row = records.get(r.request());
+      if (row) { row.http = r.status(); row.response_ms = Math.round(performance.now() - started); }
+    };
+    const onFailed = (r: Request) => {
+      const row = records.get(r);
+      if (row) { row.failure = safe(r.failure()?.errorText || 'requestfailed'); row.failed_ms = Math.round(performance.now() - started); }
+    };
+    const onFinished = (r: Request) => { const row = records.get(r); if (row) row.finished_ms = Math.round(performance.now() - started); };
+    p.on('request', onRequest); p.on('response', onResponse);
+    p.on('requestfailed', onFailed); p.on('requestfinished', onFinished);
+    try {
+      // FE allows two 12-second attempts with the same key. This observer covers that contract.
+      const [response] = await Promise.all([
+        p.waitForResponse(r => matches(r.request()), { timeout: 30_000 }), button.click(),
+      ]);
+      expect(response.status(), action + ' UI response').toBe(200);
+      probe.outcome = 'HTTP_200';
+    } catch (error) {
+      probe.outcome = 'FAILED'; probe.error = safe(error);
+      throw new Error(action + ': ' + safe(error));
+    } finally {
+      probe.elapsed_ms = Math.round(performance.now() - started);
+      p.off('request', onRequest); p.off('response', onResponse);
+      p.off('requestfailed', onFailed); p.off('requestfinished', onFinished);
+    }
   }
   try {
     stage('PIN_BUILD_AND_FIXTURES'); expect(pin, 'Set S2_STAGING_PIN privately').toBeTruthy(); expect(expected).toMatch(/^[a-f0-9]{40}$/);
-    if (resumeFromPhone) {
-      expect(phoneMode, 'Resume 009 requires PHONE mode').toBe(true);
-      const evidencePath = process.env.UAT_PRIOR_EVIDENCE || join(dir, 'UAT_008_011_20261129044151145.json');
+    if (resumeFromPhone || resumeFromMember) {
+      if (resumeFromPhone) expect(phoneMode, 'Resume 009 requires PHONE mode').toBe(true);
+      const priorRun = resumeFromMember ? 'UAT_008_011_20261129050057384' : 'UAT_008_011_20261129044151145';
+      const evidencePath = process.env.UAT_PRIOR_EVIDENCE || join(dir, priorRun + '.json');
       const prior = JSON.parse(readFileSync(evidencePath, 'utf8'));
-      expect(prior.run_id).toBe('UAT_008_011_20261129044151145');
-      expect(prior.case_results?.['UAT-POS-008']).toBe('PASSED_AUTOMATED_CHECKS');
+      expect(prior.run_id).toBe(priorRun);
+      if (resumeFromMember) {
+        expect(prior.case_results?.['UAT-POS-009']).toBe('PASSED_ASSISTED_CHECKS');
+        expect(prior.physical_scan_confirmed).toBe(true);
+        expect(prior.prior_evidence?.run_id).toBe('UAT_008_011_20261129044151145');
+        expect(prior.prior_evidence?.build).toBe(expected);
+        report.case_results['UAT-POS-009'] = 'PASSED_PRIOR_ASSISTED_EVIDENCE_NOT_RERUN';
+        report.prior_physical_scan_confirmed = true;
+        report.physical_scan_scope = 'Prior run only; current QR item is API fixture setup for UAT-010/011';
+      } else expect(prior.case_results?.['UAT-POS-008']).toBe('PASSED_AUTOMATED_CHECKS');
       expect(prior.build_before).toBe(expected); expect(prior.build_after).toBe(expected);
       expect(prior.build_stable && prior.cleanup_pass).toBe(true);
       report.prior_evidence = { run_id: prior.run_id, build: prior.build_after, reused_case: 'UAT-POS-008' };
       report.case_results['UAT-POS-008'] = 'PASSED_PRIOR_EVIDENCE_NOT_RERUN';
       report.scope = 'Resume UAT-009..011 with same-build prior UAT-008 evidence; fresh API-owned transferred/merged session and QR; phone submission, UI member/bill and Cashier reconciliation; owned cleanup';
+      if (resumeFromMember) {
+        report.prior_evidence.reused_cases = ['UAT-POS-008','UAT-POS-009'];
+        report.scope = 'Resume UAT-010/011 with prior same-build UAT-008/009 evidence; fresh API-owned POS/QR fixture, UI QR-item service/member/request-bill and Cashier bill; owned cleanup';
+        report.qr_input_mode = 'API_FIXTURE_FOR_010_NO_PHYSICAL_RETEST';
+      }
     }
     const before = await version(); report.build_before = before.commit;
     expect(before.environment).toBe('staging'); expect(before.commit).toBe(expected);
@@ -290,14 +346,16 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
     await expect(waiter).toHaveURL(new RegExp(`/tables/${target.id}$`));
     let currentQr: any, customer: Page | undefined;
     const qrDialog = waiter.getByRole('dialog', { name: `M\u00e3 QR g\u1ecdi m\u00f3n \u00b7 B\u00e0n ${target.code}`, exact: true });
-    if (resumeFromPhone) {
-      stage('SETUP_NEW_QR_FOR_009');
+    if (resumeFromPhone || resumeFromMember) {
+      stage(resumeFromMember ? 'SETUP_QR_FOR_010' : 'SETUP_NEW_QR_FOR_009');
       currentQr = await api('POST', `/api/v1/tables/${target.id}/qr-session`, 201);
       privateQr.push(currentQr); report.qr_B_expires_at = currentQr.expires_at;
       expect(currentQr.table_session_id).toBe(main.session_id);
-      await waiter.getByRole('button', { name: `M\u00e3 QR g\u1ecdi m\u00f3n b\u00e0n ${target.code}`, exact: true }).click();
-      await expect(qrDialog.getByTestId('qr-box')).toBeVisible();
-      await shot(waiter, '04_resume_009_new_QR_masked', qrDialog);
+      if (!resumeFromMember) {
+        await waiter.getByRole('button', { name: `M\u00e3 QR g\u1ecdi m\u00f3n b\u00e0n ${target.code}`, exact: true }).click();
+        await expect(qrDialog.getByTestId('qr-box')).toBeVisible();
+        await shot(waiter, '04_resume_009_new_QR_masked', qrDialog);
+      }
     } else await guarded('UAT-POS-008', async () => {
       stage('UI_ISSUE_COPY_QR_A');
       const beforeOrder = await order(main.order_id), beforeQueue = await queue();
@@ -348,8 +406,22 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
     });
     let qrItem: any; const qrMenuItem = plain[2];
     // Session/order IDs already isolate this run. Keep the human-entered note short; still require an exact match.
-    main.phone_note = 'QA TEST';
-    await guarded('UAT-POS-009', async () => {
+    main.phone_note = resumeFromMember ? `QA UAT ${run}` : 'QA TEST';
+    if (resumeFromMember) {
+      stage('SETUP_QR_ITEM_FOR_010');
+      await api('POST', `/api/v1/public/qr/${currentQr.token}/orders`, 201, '', {
+        items: [{ menu_item_id: qrMenuItem.id, quantity: 1, note: main.phone_note }],
+      });
+      const current = await order(main.order_id);
+      const rows = current.items.filter((i: any) => i.source === 'QR');
+      for (const row of rows) if (!main.item_ids.includes(row.id)) main.item_ids.push(row.id);
+      expect(rows).toHaveLength(1); qrItem = rows[0];
+      expect(qrItem.status).toBe('SENT'); expect(qrItem.note).toBe(main.phone_note);
+      expect(qrItem.menu_item_id).toBe(qrMenuItem.id); expect(qrItem.quantity).toBe(1);
+      customer = await anonymous('customer', base + currentQr.path);
+      await expect(customer.getByTestId('qr-placed')).toContainText(main.phone_note);
+      report.qr_item_id = qrItem.id;
+    } else await guarded('UAT-POS-009', async () => {
       if (phoneMode) {
         // Observer pages are not the phone. Close them during the human handoff to avoid accidental bill/reissue clicks.
         for (const name of ['customer_A', 'customer']) {
@@ -439,10 +511,18 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
       await clickItem(kitchen, ticket.getByRole('button', { name: `M\u00f3n xong ${qrMenuItem.name} b\u00e0n ${target.code}`, exact: true }), main.order_id, qrItem.id, 'mark-ready');
       await waiter.goto(base + `/tables/${target.id}`, { waitUntil: 'domcontentloaded' });
       const line = waiter.locator('.nova-order-line').filter({ hasText: main.phone_note });
+      await expect(line.locator('.nova-status-badge')).toHaveText('S\u1eb5n s\u00e0ng', { timeout: 30_000 });
       await clickItem(waiter, line.getByRole('button', { name: `L\u1ea5y m\u00f3n ${qrMenuItem.name}`, exact: true }), main.order_id, qrItem.id, 'pickup');
+      await expect(line.locator('.nova-status-badge')).toHaveText('\u0110\u00e3 l\u1ea5y m\u00f3n', { timeout: 30_000 });
       await clickItem(waiter, line.getByRole('button', { name: `\u0110\u00e3 mang ra ${qrMenuItem.name}`, exact: true }), main.order_id, qrItem.id, 'served');
       await expect(line.locator('.nova-status-badge')).toHaveText('\u0110\u00e3 ph\u1ee5c v\u1ee5');
       expect((await order(main.order_id)).items.every((i: any) => i.status === 'SERVED')).toBe(true);
+      const itemAudit = await api('GET', `/api/v1/audit-logs?entity_id=${qrItem.id}&entity_type=order_item&limit=100`, 200, 'admin');
+      report.qr_service_audit_counts = {};
+      for (const action of ['ORDER_ITEM_START_COOKING','ORDER_ITEM_MARKED_READY','ORDER_ITEM_PICKED_UP','ORDER_ITEM_SERVED']) {
+        const count = itemAudit.filter((a: any) => a.action === action).length;
+        expect(count, action + ' once for the QR item').toBe(1); report.qr_service_audit_counts[action] = count;
+      }
       await shot(waiter, '07_QR_item_served_on_shared_bill');
       stage('OWNED_CUSTOMER_POINTS_BASELINE');
       customerPhone = `09${String(randomInt(0,100_000_000)).padStart(8,'0')}`;
@@ -526,9 +606,19 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
       report.checks.one_bill_POS_QR_after_transfer_merge_UI = true;
       report.case_results['UAT-POS-011'] = 'PASSED_AUTOMATED_CHECKS';
     });
-  } catch (error) { failure = error; report.error = safe(error); }
+  } catch (error) { failure = error; report.error = safe(error); report.failed_stage = report.current_stage; }
   finally {
     testInfo.setTimeout(testInfo.timeout + 120_000);
+    // Read-only diagnostics before cleanup changes statuses or creates cleanup payments.
+    if (failure && own[0]?.order_id) {
+      try {
+        const current = await order(own[0].order_id);
+        report.before_cleanup = { order_id: current.id, order_status: current.status, items: current.items.map((i: any) =>
+          ({ id: i.id, status: i.status, source: i.source, quantity: i.quantity })) };
+        report.before_cleanup_audit = (await api('GET', `/api/v1/audit-logs?order_id=${current.id}&limit=100`, 200, 'admin'))
+          .map((a: any) => ({ action: a.action, entity_id: a.entity_id, staff_role: a.staff_role, created_at: a.created_at }));
+      } catch (error) { report.diagnostic_error = safe(error); }
+    }
     // Capture a masked UI failure before cleanup, without bearer URLs or phone input values.
     if (failure) for (const [name,p] of Object.entries(pages))
       if (!new URL(p.url()).pathname.includes('/login')) await shot(p, 'failure_' + name).catch(() => {});
@@ -559,7 +649,7 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
     report.cleanup_pass = report.cleanup_pass && !cleanupError;
     report.build_stable = report.build_before === expected && report.build_after === expected;
     report.result = !failure && !cleanupError && report.cleanup_pass && report.build_stable ?
-      (phoneMode ? 'PASSED_ASSISTED_AND_AUTOMATED_CHECKS' : 'PASSED_AUTOMATED_CHECKS_PHYSICAL_SCAN_PENDING') :
+      successResult :
       cleanupError || !report.build_stable || report.failure_category === 'ASSISTED_SEQUENCE' ? 'INCONCLUSIVE' : 'FAILED_AUTOMATED_CHECKS';
     const evidence = JSON.stringify(report, null, 2); writeFileSync(join(dir, run + '.json'), evidence);
     await testInfo.attach('UAT_008_011_evidence', { body: evidence, contentType: 'application/json' });
@@ -568,5 +658,5 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
   }
   if (cleanupError) throw new Error(safe(cleanupError));
   if (failure) throw new Error(safe(failure));
-  expect(report.result).toBe(phoneMode ? 'PASSED_ASSISTED_AND_AUTOMATED_CHECKS' : 'PASSED_AUTOMATED_CHECKS_PHYSICAL_SCAN_PENDING');
+  expect(report.result).toBe(successResult);
 });
