@@ -347,7 +347,8 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
       report.case_results['UAT-POS-008'] = 'PASSED_AUTOMATED_CHECKS';
     });
     let qrItem: any; const qrMenuItem = plain[2];
-    main.phone_note = `UAT-QR-${randomUUID().slice(0,6)}`;
+    // Session/order IDs already isolate this run. Keep the human-entered note short; still require an exact match.
+    main.phone_note = 'QA TEST';
     await guarded('UAT-POS-009', async () => {
       if (phoneMode) {
         // Observer pages are not the phone. Close them during the human handoff to avoid accidental bill/reissue clicks.
