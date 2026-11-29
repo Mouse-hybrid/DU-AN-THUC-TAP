@@ -504,13 +504,19 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
       stage('QR_ITEM_KITCHEN_AND_WAITER_UI');
       const kitchen = await login('kitchen', 'qa3_kitchen');
       await kitchen.getByLabel('Tr\u1ea1m b\u1ebfp', { exact: true }).selectOption(qrMenuItem.station_id);
-      const ticket = kitchen.locator('.nova-kds-ticket').filter({ hasText: main.phone_note });
+      const ticket = kitchen.locator('.nova-kds-ticket').filter({
+        has: kitchen.locator(`a[href="/kitchen/orders/${main.order_id}/items/${qrItem.id}"]`),
+      });
       await expect(ticket).toHaveCount(1); await shot(kitchen, '06_QR_ticket_in_kitchen');
       await clickItem(kitchen, ticket.getByRole('button', { name: `B\u1eaft \u0111\u1ea7u n\u1ea5u ${qrMenuItem.name} b\u00e0n ${target.code}`, exact: true }), main.order_id, qrItem.id, 'start-cooking');
       await kitchen.getByRole('tab', { name: '\u0110ang ch\u1ebf bi\u1ebfn', exact: true }).click();
       await clickItem(kitchen, ticket.getByRole('button', { name: `M\u00f3n xong ${qrMenuItem.name} b\u00e0n ${target.code}`, exact: true }), main.order_id, qrItem.id, 'mark-ready');
       await waiter.goto(base + `/tables/${target.id}`, { waitUntil: 'domcontentloaded' });
-      const line = waiter.locator('.nova-order-line').filter({ hasText: main.phone_note });
+      // POS notes share the run prefix. Select the QR source and the complete read-only note, not a substring.
+      const line = waiter.locator('.nova-order-line')
+        .filter({ has: waiter.getByTestId('qr-badge') })
+        .filter({ has: waiter.getByText(`Ghi ch\u00fa: ${main.phone_note}`, { exact: true }) });
+      await expect(line, 'Exactly one owned QR line must match').toHaveCount(1);
       await expect(line.locator('.nova-status-badge')).toHaveText('S\u1eb5n s\u00e0ng', { timeout: 30_000 });
       await clickItem(waiter, line.getByRole('button', { name: `L\u1ea5y m\u00f3n ${qrMenuItem.name}`, exact: true }), main.order_id, qrItem.id, 'pickup');
       await expect(line.locator('.nova-status-badge')).toHaveText('\u0110\u00e3 l\u1ea5y m\u00f3n', { timeout: 30_000 });
@@ -590,12 +596,18 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
       await expect(cashier.getByRole('heading', { name: `B\u00e0n ${target.code}`, exact: true })).toBeVisible();
       const lines = cashier.locator('.nova-order-line'); await expect(lines).toHaveCount(3);
       for (const item of current.items) {
-        const line = lines.filter({ hasText: item.note }); await expect(line).toHaveCount(1);
+        const line = lines
+          .filter({ has: cashier.getByRole('heading', { name: item.menu_item_name, exact: true }) })
+          .filter({ has: cashier.getByText(`Ghi ch\u00fa: ${item.note}`, { exact: true }) });
+        await expect(line).toHaveCount(1);
         await expect(line).toContainText(item.menu_item_name); await expect(line).toContainText('S\u1ed1 l\u01b0\u1ee3ng: 1');
         await expect(line.locator('.nova-order-line-total')).toHaveText(formatted(item.line_total));
         for (const option of item.modifiers || []) await expect(line.getByTestId('line-modifiers')).toContainText(option.option_name);
       }
-      await expect(lines.filter({ hasText: main.phone_note }).getByTestId('qr-badge')).toBeVisible();
+      const qrBillLine = lines.filter({ has: cashier.getByTestId('qr-badge') })
+        .filter({ has: cashier.getByText(`Ghi ch\u00fa: ${main.phone_note}`, { exact: true }) });
+      await expect(qrBillLine).toHaveCount(1);
+      await expect(qrBillLine.getByTestId('qr-badge')).toBeVisible();
       await expect(cashier.getByRole('region', { name: 'T\u00f3m t\u1eaft \u0111\u01a1n', exact: true }).locator('.nova-order-total > strong').first()).toHaveText(formatted(current.subtotal));
       await expect(cashier.getByTestId('pay-total')).toHaveText(formatted(current.total));
       await expect(cashier.getByTestId('pay-remaining')).toHaveText(formatted(current.amount_due));
