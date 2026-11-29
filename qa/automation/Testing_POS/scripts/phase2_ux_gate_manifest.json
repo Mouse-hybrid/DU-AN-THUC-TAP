@@ -370,7 +370,7 @@
       "suite": "ux_ui",
       "source_filename": "POS_QAQC_UX_UI_Testcases(4).xlsx",
       "source_sha256": "8e1626d14f71616d6148e16a1beb423ee208d38e54185c0736ca6fd64344a300",
-      "source_adjustment": "2026-11-27: S4-UX-009 UI retest Passed, RUN-20261127100906511-S4TRANSFERUI on 65e5088. Baseline workbook fingerprint retained, supplemental JSON fingerprint recorded.",
+      "source_adjustment": "2026-11-27: S4-UX-009 UI retest Passed, RUN-20261127100906511-S4TRANSFERUI on 65e5088. Baseline workbook fingerprint retained, supplemental JSON fingerprint recorded. 2026-11-29: S4-UX-034 Pending -> Passed mapped from UAT-POS-014 in the QAQC-supplied continuous full UAT run (QA source 2744852f2a78050057b6193629cfb08da01addb4). Both supplemental runs retain original application SHAs; source workbook fingerprint remains the historical baseline, not a fingerprint of the user-edited workbook. Video visual review and business sign-off are separate.",
       "cases": [
         {
           "id": "S4-UX-001",
@@ -544,8 +544,14 @@
         },
         {
           "id": "S4-UX-034",
-          "status": "Pending",
-          "evidence": "evidence\\S4_UX_034_RUN-20261124105830374-S4UX034.json"
+          "status": "Passed",
+          "evidence": "evidence\\S4_UX_034_RUN-20261124105830374-S4UX034.json; UAT-POS-014 full UI retry: UAT_FULL_VIDEO_20261129115318466; SHA 18105a871ee5ce7ec03741621a4cc6c53d13938b; original JSON and fingerprint attached.",
+          "evidence_file": "evidence/qa27/UAT_FULL_VIDEO_20261129115318466.json",
+          "evidence_sha256": "9281c23bf284480a7e2139bf2c1f1f1d6c989eb4e712d1d8b2efec7329e40b58",
+          "evidence_format": "uat-full-video-v1",
+          "evidence_test_ref": "UAT-POS-014",
+          "evidence_run_id": "UAT_FULL_VIDEO_20261129115318466",
+          "evidence_build": "18105a871ee5ce7ec03741621a4cc6c53d13938b"
         },
         {
           "id": "S4-UX-035",

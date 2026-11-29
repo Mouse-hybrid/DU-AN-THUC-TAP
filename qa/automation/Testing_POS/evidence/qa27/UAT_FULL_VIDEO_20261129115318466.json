@@ -1,0 +1,1265 @@
+{
+  "run_id": "UAT_FULL_VIDEO_20261129115318466",
+  "test_refs": [
+    "UAT-POS-001",
+    "UAT-POS-002",
+    "UAT-POS-003",
+    "UAT-POS-004",
+    "UAT-POS-005",
+    "UAT-POS-006",
+    "UAT-POS-007",
+    "UAT-POS-008",
+    "UAT-POS-009",
+    "UAT-POS-010",
+    "UAT-POS-011",
+    "UAT-POS-012",
+    "UAT-POS-013",
+    "UAT-POS-014",
+    "UAT-POS-015",
+    "UAT-POS-016"
+  ],
+  "checked_at": "2026-11-29T11:53:18.466Z",
+  "result": "PASSED_AUTOMATED_AND_ASSISTED_CHECKS",
+  "checks": {
+    "table_filters_counters": true,
+    "warning_back_open5_cleanup_main3": true,
+    "pos_modifier_note_price_once": true,
+    "kds_routing_modifier_note": true,
+    "ready_notification_and_UI_service": true,
+    "transfer_cancel_escape_identity_money": true,
+    "merge_cancel_escape_bill_guests_tickets": true,
+    "qr_lifecycle_copied_scoped_no_order_write": true,
+    "anonymous_QR_submit_same_bill": true,
+    "qr_member_roles_bill_lock_without_payment": true,
+    "one_session_shared_bill_exact_total": true,
+    "reward_apply_remove_reapply_without_reload": true,
+    "partial_cash_and_one_pending_vnpay_UI": true,
+    "failed_return_keeps_cash_and_bill_unpaid": true,
+    "retry_UI_new_id_signed_return_settles_once": true,
+    "one_earn_correct_delta_rule_and_no_replay_duplicate": true,
+    "tables_cleaned_via_UI": true,
+    "audit_actor_time_entities_CSV_and_cleanup": true
+  },
+  "screenshots": [
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_001_table_filters_counters.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_002_warning_back.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_WARN_capacity_warning.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_WARN_session_open.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_002_warning_fixture_cleaned.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_MAIN_session_open.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_MAIN_modifier_selection.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_MAIN_note_quantity_price.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_MAIN_sent_once.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_kds_bb982001_queued.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_kds_bb982001_preparing.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_005_live_ready_notice.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_pickup_bb982001.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_served_bb982001.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_transfer_cancel.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_transfer_escape.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_transfer_confirm.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_006_transferred_same_bill.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_SIDE_session_open.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_SIDE_note_quantity_price.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_F_SIDE_sent_once.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_merge_cancel.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_merge_escape.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_merge_confirm.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_kds_a23db385_queued.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_kds_a23db385_preparing.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_pickup_a23db385.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_served_a23db385.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_008_QR_A_copied.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_008_revoked_denied.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_008_QR_B_copied.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_009_customer_receipt.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_kds_642a2232_queued.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_kds_642a2232_preparing.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_pickup_642a2232.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_served_642a2232.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_010_member_confirmed.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_010_requested_bill_locked.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_011_one_shared_bill.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_011_member_points_baseline.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_01_bill_before_reward.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_02_reward_applied_live_totals.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_03_reward_removed_live_totals.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_04_reward_reapplied_live_totals.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_05_partial_cash_remaining.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_06_vnpay_pending_masked_link.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_return_cancel.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_07_cancelled_vnpay_bill_unpaid.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_08_retry_pending_new_link_masked.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_return_success.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_09_paid_cash_plus_vnpay_bill.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_10_supervisor_member_points_after_full_payment.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_10b_member_points_after_return_replay.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_Q3-2_before_clean.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_Q3-3_before_clean.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_all_tables_clean_UI.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_11_supervisor_order_audit.png",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_12_final_cleanup_three_tables_available.png"
+  ],
+  "csv_files": [
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_audit_order_UI.csv",
+    "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_audit_fixture_API.csv"
+  ],
+  "case_results": {
+    "UAT-POS-001": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-002": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-003": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-004": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-005": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-006": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-007": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-008": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-009": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-010": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-011": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-012": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-013": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-014": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-015": "PASSED_AUTOMATED_CHECKS",
+    "UAT-POS-016": "PASSED_AUTOMATED_CHECKS"
+  },
+  "secrets_recorded": false,
+  "token_recorded": false,
+  "phone_recorded": false,
+  "card_recorded": false,
+  "signed_url_recorded": false,
+  "cleanup_pass": true,
+  "fixture_setup_is_uat_execution": false,
+  "scope": "One continuous main UI session/order through UAT-001..016; UI open/menu/KDS/transfer/merge/QR/billing/reward/payment/close/clean, API-owned customer/reward, assisted VNPay, masked continuous video",
+  "acceptance": "QAQC functional/assisted evidence; no business sign-off",
+  "cleanup_scope": "Only owned sessions/orders/links/customer/reward. Cleanup CASH, if needed after a failure, does not count as UAT payment or points evidence.",
+  "current_stage": "SUPERVISOR_AUDIT_AND_CSV",
+  "build_before": "18105a871ee5ce7ec03741621a4cc6c53d13938b",
+  "server_started_at": "2026-11-29T11:53:18.000Z",
+  "price_snapshot": {
+    "coffee_unit": 25000,
+    "coffee_qty": 2,
+    "side_unit": "40000.00",
+    "side_qty": 1,
+    "qr_unit": "55000.00",
+    "qr_qty": 2,
+    "expected_subtotal": 200000
+  },
+  "rule_snapshot": {
+    "version": 1,
+    "earn_amount_per_point": "10000.00"
+  },
+  "physical_scan_scope": "This video replays browser ordering; physical camera/phone acceptance is supplied by same-build prior assisted evidence, not re-executed.",
+  "video_method": "Continuous masked live UI stream, target 4 source frames/sec, no audio; gateway forms excluded",
+  "current_case": "UAT-POS-016",
+  "timeline": [
+    {
+      "id": "UAT-POS-001",
+      "started_at": "2026-11-29T11:53:25.215Z",
+      "finished_at": "2026-11-29T11:53:26.237Z"
+    },
+    {
+      "id": "UAT-POS-002",
+      "started_at": "2026-11-29T11:53:26.596Z",
+      "finished_at": "2026-11-29T11:53:36.164Z"
+    },
+    {
+      "id": "UAT-POS-003",
+      "started_at": "2026-11-29T11:53:36.581Z",
+      "finished_at": "2026-11-29T11:53:43.058Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0"
+      ]
+    },
+    {
+      "id": "UAT-POS-004",
+      "started_at": "2026-11-29T11:53:43.489Z",
+      "finished_at": "2026-11-29T11:53:48.722Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0"
+      ]
+    },
+    {
+      "id": "UAT-POS-005",
+      "started_at": "2026-11-29T11:53:49.155Z",
+      "finished_at": "2026-11-29T11:53:56.373Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0"
+      ]
+    },
+    {
+      "id": "UAT-POS-006",
+      "started_at": "2026-11-29T11:53:56.882Z",
+      "finished_at": "2026-11-29T11:54:04.617Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0"
+      ]
+    },
+    {
+      "id": "UAT-POS-007",
+      "started_at": "2026-11-29T11:54:05.109Z",
+      "finished_at": "2026-11-29T11:54:29.093Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a"
+      ]
+    },
+    {
+      "id": "UAT-POS-008",
+      "started_at": "2026-11-29T11:54:29.578Z",
+      "finished_at": "2026-11-29T11:54:38.548Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a"
+      ]
+    },
+    {
+      "id": "UAT-POS-009",
+      "started_at": "2026-11-29T11:54:39.004Z",
+      "finished_at": "2026-11-29T11:54:42.005Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ]
+    },
+    {
+      "id": "UAT-POS-010",
+      "started_at": "2026-11-29T11:54:42.508Z",
+      "finished_at": "2026-11-29T11:54:56.882Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ]
+    },
+    {
+      "id": "UAT-POS-011",
+      "started_at": "2026-11-29T11:54:58.976Z",
+      "finished_at": "2026-11-29T11:55:00.989Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ]
+    },
+    {
+      "id": "UAT-POS-012",
+      "started_at": "2026-11-29T11:55:05.119Z",
+      "finished_at": "2026-11-29T11:55:15.081Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ]
+    },
+    {
+      "id": "UAT-POS-013",
+      "started_at": "2026-11-29T11:55:15.573Z",
+      "finished_at": "2026-11-29T11:55:20.986Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ]
+    },
+    {
+      "id": "UAT-POS-014",
+      "started_at": "2026-11-29T11:55:21.439Z",
+      "finished_at": "2026-11-29T11:56:11.379Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ]
+    },
+    {
+      "id": "UAT-POS-015",
+      "started_at": "2026-11-29T11:56:11.525Z",
+      "finished_at": "2026-11-29T11:56:14.330Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ]
+    },
+    {
+      "id": "UAT-POS-016",
+      "started_at": "2026-11-29T11:56:14.501Z",
+      "finished_at": "2026-11-29T11:56:19.359Z",
+      "main_session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "main_order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "a23db385-29c3-48e7-a68c-ae2859e4027a",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ]
+    }
+  ],
+  "cleanup_tables": [
+    {
+      "code": "Q3-1",
+      "status": "AVAILABLE",
+      "current_session_id": null,
+      "merged_into_table_id": null
+    },
+    {
+      "code": "Q3-2",
+      "status": "AVAILABLE",
+      "current_session_id": null,
+      "merged_into_table_id": null
+    },
+    {
+      "code": "Q3-3",
+      "status": "AVAILABLE",
+      "current_session_id": null,
+      "merged_into_table_id": null
+    }
+  ],
+  "auxiliary_warning_fixture": {
+    "name": "F_WARN",
+    "original_table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "original_table_code": "Q3-1",
+    "current_code": "Q3-1",
+    "session_id": "697d1bd8-f78f-456e-a94e-0d43d947ae6c",
+    "guest_count": 5,
+    "item_ids": [
+      "b57d963a-2f05-4eb8-8323-6b35536bbb48"
+    ],
+    "cleaned": true,
+    "note": "QA UAT_FULL_VIDEO_20261129115318466 F_WARN",
+    "order_id": "ff297885-479a-4800-b678-9c2e5a0ad250",
+    "cleanup_method": "API-owned fixture cleanup, excluded from main payment/points evidence"
+  },
+  "audio_observation": {
+    "starts": 2,
+    "events": 2,
+    "physical_audibility_verified": false,
+    "video_has_audio": false
+  },
+  "physical_scan_evidence": {
+    "run_id": "UAT_008_011_20261129050057384",
+    "build": "18105a871ee5ce7ec03741621a4cc6c53d13938b",
+    "physical_scan_confirmed": true,
+    "rerun": false
+  },
+  "customer_id": "44d8774b-39f6-4b3a-9ce5-c2a5094bb01f",
+  "points_before_payment": {
+    "balance": 0,
+    "entries": 0
+  },
+  "no_early_points": [
+    {
+      "stage": "BEFORE_PAYMENT",
+      "balance": 0,
+      "entries": 0
+    },
+    {
+      "stage": "REWARD_APPLIED",
+      "balance": 0,
+      "entries": 0
+    },
+    {
+      "stage": "PARTIAL_CASH",
+      "balance": 0,
+      "entries": 0
+    },
+    {
+      "stage": "FIRST_VNPAY_PENDING",
+      "balance": 0,
+      "entries": 0
+    },
+    {
+      "stage": "SIGNED_FAILED_RETURN",
+      "balance": 0,
+      "entries": 0
+    },
+    {
+      "stage": "RETRY_PENDING",
+      "balance": 0,
+      "entries": 0
+    }
+  ],
+  "reward_id": "4745fef6-5b2d-4f16-b002-6b39ee220646",
+  "expected_money": {
+    "before": 200000,
+    "discounted": 180000,
+    "cash": 90000,
+    "vnpay": 90000
+  },
+  "cash_payment_id": "320d58c1-793b-4817-91c2-0e5888eb4ee9",
+  "first_vnpay_payment_id": "80a30273-dede-4bdf-967f-d35371586748",
+  "gateway_returns": [
+    {
+      "expected_branch": "CANCEL",
+      "observed": "UNPAID",
+      "outcome": "MATCH",
+      "provider_code": "24",
+      "transaction_status": "02",
+      "payment_id": "80a30273-dede-4bdf-967f-d35371586748",
+      "ledger_status": "FAILED",
+      "confirmations": [
+        {
+          "source": "return_signed",
+          "status": "FAILED"
+        }
+      ]
+    },
+    {
+      "expected_branch": "SUCCESS",
+      "observed": "SUCCESS",
+      "outcome": "MATCH",
+      "provider_code": "00",
+      "transaction_status": "00",
+      "payment_id": "177e4f85-b6da-49cc-a1b1-24f45e216cce",
+      "ledger_status": "SUCCEEDED",
+      "confirmations": [
+        {
+          "source": "return_signed",
+          "status": "SUCCEEDED"
+        }
+      ]
+    }
+  ],
+  "signed_return_cancel": true,
+  "retry_payment_id": "177e4f85-b6da-49cc-a1b1-24f45e216cce",
+  "retry_control": "Tạo link VNPay after failed link ended",
+  "signed_return_success": true,
+  "vnpay_confirmation_source": "return_signed",
+  "points_UI_role": "SUPERVISOR",
+  "expected_earned_points": 18,
+  "earned_entry_id": "c850eeb1-6128-4325-b37b-c655a957b319",
+  "audit_export": {
+    "UI_rows": 31,
+    "API_rows": 47,
+    "utf8_bom": true,
+    "fixture_only": true,
+    "limit": 10000
+  },
+  "reward_inactive": true,
+  "customer_inactive": true,
+  "cleanup_points_unchanged": true,
+  "build_after": "18105a871ee5ce7ec03741621a4cc6c53d13938b",
+  "build_stable": true,
+  "fixtures": [
+    {
+      "name": "F_MAIN",
+      "original_table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+      "original_table_code": "Q3-1",
+      "current_code": "Q3-2",
+      "session_id": "cc0cb143-e870-44e4-b91a-cd1a38f6bc50",
+      "guest_count": 3,
+      "item_ids": [
+        "bb982001-0bba-419e-97a8-f7b6f0705aa0",
+        "642a2232-9ca3-4c7b-bd39-df0f1b564690"
+      ],
+      "cleaned": true,
+      "note": "QA UAT_FULL_VIDEO_20261129115318466 F_MAIN",
+      "order_id": "30646e72-5103-4b22-82e1-864522d9fd41",
+      "menu_name": "Cà phê sữa đá",
+      "menu_id": "6d02c4e9-602b-4a7c-91e5-04e84bdc98e6",
+      "ticket_id": "ed0160e7-af17-4950-beed-ce4c079eeab1",
+      "release_table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+      "phone_note": "QA QR UAT_FULL_VIDEO_20261129115318466"
+    },
+    {
+      "name": "F_SIDE",
+      "original_table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "original_table_code": "Q3-3",
+      "current_code": "Q3-3",
+      "session_id": "31f1191a-8dd5-43e4-946a-e1029e525b78",
+      "guest_count": 1,
+      "item_ids": [
+        "a23db385-29c3-48e7-a68c-ae2859e4027a"
+      ],
+      "cleaned": true,
+      "note": "QA UAT_FULL_VIDEO_20261129115318466 F_SIDE",
+      "order_id": "0c8577eb-2ec9-4807-bcd7-c9bae357f84c",
+      "menu_name": "Chả giò",
+      "menu_id": "a608e93a-ebed-43b4-96b9-e6305bbb4696",
+      "ticket_id": "b81159fd-e251-4f90-b185-e5607ade31bd",
+      "release_table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1"
+    }
+  ],
+  "ui_writes": [
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/57badca1-710d-4fd0-9abe-8dfe8a8e490b/open-session"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/57badca1-710d-4fd0-9abe-8dfe8a8e490b/open-session"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items"
+    },
+    {
+      "role": "waiter",
+      "operation": "PATCH /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/bb982001-0bba-419e-97a8-f7b6f0705aa0"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/send-to-kitchen"
+    },
+    {
+      "role": "kitchen",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/bb982001-0bba-419e-97a8-f7b6f0705aa0/start-cooking"
+    },
+    {
+      "role": "kitchen",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/bb982001-0bba-419e-97a8-f7b6f0705aa0/mark-ready"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/bb982001-0bba-419e-97a8-f7b6f0705aa0/pickup"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/bb982001-0bba-419e-97a8-f7b6f0705aa0/served"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/57badca1-710d-4fd0-9abe-8dfe8a8e490b/transfer"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/119754b9-eaeb-4407-a578-081fd1c50ff1/open-session"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/0c8577eb-2ec9-4807-bcd7-c9bae357f84c/items"
+    },
+    {
+      "role": "waiter",
+      "operation": "PATCH /api/v1/orders/0c8577eb-2ec9-4807-bcd7-c9bae357f84c/items/a23db385-29c3-48e7-a68c-ae2859e4027a"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/0c8577eb-2ec9-4807-bcd7-c9bae357f84c/send-to-kitchen"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/024f8dbd-b714-426d-bc65-f3794d744584/merge"
+    },
+    {
+      "role": "kitchen",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/a23db385-29c3-48e7-a68c-ae2859e4027a/start-cooking"
+    },
+    {
+      "role": "kitchen",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/a23db385-29c3-48e7-a68c-ae2859e4027a/mark-ready"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/a23db385-29c3-48e7-a68c-ae2859e4027a/pickup"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/a23db385-29c3-48e7-a68c-ae2859e4027a/served"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/024f8dbd-b714-426d-bc65-f3794d744584/qr-session"
+    },
+    {
+      "role": "waiter",
+      "operation": "DELETE /api/v1/tables/024f8dbd-b714-426d-bc65-f3794d744584/qr-session"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/024f8dbd-b714-426d-bc65-f3794d744584/qr-session"
+    },
+    {
+      "role": "customer",
+      "operation": "POST /api/v1/public/qr/<TOKEN>/orders"
+    },
+    {
+      "role": "kitchen",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/642a2232-9ca3-4c7b-bd39-df0f1b564690/start-cooking"
+    },
+    {
+      "role": "kitchen",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/642a2232-9ca3-4c7b-bd39-df0f1b564690/mark-ready"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/642a2232-9ca3-4c7b-bd39-df0f1b564690/pickup"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/items/642a2232-9ca3-4c7b-bd39-df0f1b564690/served"
+    },
+    {
+      "role": "customer",
+      "operation": "POST /api/v1/public/qr/<TOKEN>/member"
+    },
+    {
+      "role": "customer",
+      "operation": "POST /api/v1/public/qr/<TOKEN>/request-bill"
+    },
+    {
+      "role": "cashier",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/rewards"
+    },
+    {
+      "role": "cashier",
+      "operation": "DELETE /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/rewards/64e15ee5-75ef-4d13-a9d6-6b179387a3b0"
+    },
+    {
+      "role": "cashier",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/rewards"
+    },
+    {
+      "role": "cashier",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/payments"
+    },
+    {
+      "role": "cashier",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/payments"
+    },
+    {
+      "role": "cashier",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/payments"
+    },
+    {
+      "role": "cashier",
+      "operation": "POST /api/v1/orders/30646e72-5103-4b22-82e1-864522d9fd41/close"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/024f8dbd-b714-426d-bc65-f3794d744584/mark-clean"
+    },
+    {
+      "role": "waiter",
+      "operation": "POST /api/v1/tables/119754b9-eaeb-4407-a578-081fd1c50ff1/mark-clean"
+    }
+  ],
+  "video": {
+    "file": "evidence\\UAT_UI\\UAT_FULL_VIDEO_20261129115318466_FULL_UI.webm",
+    "source_fps_target": 4,
+    "frames": 521,
+    "dropped_frames": 20,
+    "gateway_recorded": false,
+    "audio_recorded": false,
+    "chapters": [
+      {
+        "elapsed_ms": 344,
+        "label": "PREP | waiter | PIN_BUILD_AND_FIXTURES"
+      },
+      {
+        "elapsed_ms": 1727,
+        "label": "UAT-POS-001 | waiter | PIN_BUILD_AND_FIXTURES"
+      },
+      {
+        "elapsed_ms": 2356,
+        "label": "UAT-POS-001 | waiter | TABLE_MAP_FILTERS_AND_COUNTERS"
+      },
+      {
+        "elapsed_ms": 3155,
+        "label": "UAT-POS-002 | waiter | TABLE_MAP_FILTERS_AND_COUNTERS"
+      },
+      {
+        "elapsed_ms": 3725,
+        "label": "UAT-POS-002 | waiter | CAPACITY_WARNING_BACK_AND_OWNED_MAIN_OPEN"
+      },
+      {
+        "elapsed_ms": 4532,
+        "label": "UAT-POS-002 | waiter | CAPACITY_WARNING_BACK_AND_OWNED_MAIN_OPEN"
+      },
+      {
+        "elapsed_ms": 5295,
+        "label": "UAT-POS-002 | waiter | CAPACITY_WARNING_BACK_AND_OWNED_MAIN_OPEN"
+      },
+      {
+        "elapsed_ms": 6142,
+        "label": "UAT-POS-002 | waiter | CAPACITY_WARNING_BACK_AND_OWNED_MAIN_OPEN"
+      },
+      {
+        "elapsed_ms": 6844,
+        "label": "UAT-POS-002 | waiter | CAPACITY_WARNING_BACK_AND_OWNED_MAIN_OPEN"
+      },
+      {
+        "elapsed_ms": 9664,
+        "label": "UAT-POS-002 | waiter | CLEANUP_OWNED_SESSIONS"
+      },
+      {
+        "elapsed_ms": 10542,
+        "label": "UAT-POS-002 | waiter | CLEANUP_OWNED_SESSIONS"
+      },
+      {
+        "elapsed_ms": 11188,
+        "label": "UAT-POS-002 | waiter | CLEANUP_OWNED_SESSIONS"
+      },
+      {
+        "elapsed_ms": 11860,
+        "label": "UAT-POS-002 | waiter | CLEANUP_OWNED_SESSIONS"
+      },
+      {
+        "elapsed_ms": 13082,
+        "label": "UAT-POS-003 | waiter | CLEANUP_OWNED_SESSIONS"
+      },
+      {
+        "elapsed_ms": 13500,
+        "label": "UAT-POS-003 | waiter | POS_MODIFIER_NOTE_QUANTITY_AND_SEND"
+      },
+      {
+        "elapsed_ms": 14289,
+        "label": "UAT-POS-003 | waiter | POS_MODIFIER_NOTE_QUANTITY_AND_SEND"
+      },
+      {
+        "elapsed_ms": 15594,
+        "label": "UAT-POS-003 | waiter | POS_MODIFIER_NOTE_QUANTITY_AND_SEND"
+      },
+      {
+        "elapsed_ms": 16400,
+        "label": "UAT-POS-003 | waiter | POS_MODIFIER_NOTE_QUANTITY_AND_SEND"
+      },
+      {
+        "elapsed_ms": 17650,
+        "label": "UAT-POS-003 | waiter | POS_MODIFIER_NOTE_QUANTITY_AND_SEND"
+      },
+      {
+        "elapsed_ms": 18516,
+        "label": "UAT-POS-003 | waiter | POS_MODIFIER_NOTE_QUANTITY_AND_SEND"
+      },
+      {
+        "elapsed_ms": 20037,
+        "label": "UAT-POS-004 | waiter | POS_MODIFIER_NOTE_QUANTITY_AND_SEND"
+      },
+      {
+        "elapsed_ms": 20842,
+        "label": "UAT-POS-004 | kitchen | KDS_OWNED_TICKET_AND_START"
+      },
+      {
+        "elapsed_ms": 22366,
+        "label": "UAT-POS-004 | kitchen | KDS_OWNED_TICKET_AND_START"
+      },
+      {
+        "elapsed_ms": 23223,
+        "label": "UAT-POS-004 | kitchen | KDS_OWNED_TICKET_AND_START"
+      },
+      {
+        "elapsed_ms": 24053,
+        "label": "UAT-POS-004 | kitchen | KDS_OWNED_TICKET_AND_START"
+      },
+      {
+        "elapsed_ms": 25699,
+        "label": "UAT-POS-005 | kitchen | KDS_OWNED_TICKET_AND_START"
+      },
+      {
+        "elapsed_ms": 26074,
+        "label": "UAT-POS-005 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 26372,
+        "label": "UAT-POS-005 | kitchen | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 27111,
+        "label": "UAT-POS-005 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 27443,
+        "label": "UAT-POS-005 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 28596,
+        "label": "UAT-POS-005 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 29030,
+        "label": "UAT-POS-005 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 29872,
+        "label": "UAT-POS-005 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 31233,
+        "label": "UAT-POS-005 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 31943,
+        "label": "UAT-POS-005 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 33356,
+        "label": "UAT-POS-006 | waiter | READY_NOTICE_PICKUP_SERVED"
+      },
+      {
+        "elapsed_ms": 33867,
+        "label": "UAT-POS-006 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 34853,
+        "label": "UAT-POS-006 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 35797,
+        "label": "UAT-POS-006 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 36442,
+        "label": "UAT-POS-006 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 37433,
+        "label": "UAT-POS-006 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 38298,
+        "label": "UAT-POS-006 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 39068,
+        "label": "UAT-POS-006 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 40247,
+        "label": "UAT-POS-006 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 41602,
+        "label": "UAT-POS-007 | waiter | UI_TRANSFER_CANCEL_ESCAPE_AND_CONFIRM"
+      },
+      {
+        "elapsed_ms": 42028,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 42926,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 43787,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 44679,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 45979,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 46926,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 48267,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 49272,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 50729,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 51619,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 52772,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 53524,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 54672,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 55335,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 56330,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 57527,
+        "label": "UAT-POS-007 | kitchen | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 58163,
+        "label": "UAT-POS-007 | kitchen | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 59228,
+        "label": "UAT-POS-007 | kitchen | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 59892,
+        "label": "UAT-POS-007 | kitchen | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 60809,
+        "label": "UAT-POS-007 | kitchen | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 61653,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 62297,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 62939,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 64102,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 64734,
+        "label": "UAT-POS-007 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 66079,
+        "label": "UAT-POS-008 | waiter | UI_SIDE_ORDER_AND_MERGE"
+      },
+      {
+        "elapsed_ms": 66498,
+        "label": "UAT-POS-008 | waiter | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 67093,
+        "label": "UAT-POS-008 | waiter | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 68463,
+        "label": "UAT-POS-008 | waiter | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 69594,
+        "label": "UAT-POS-008 | customer_A | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 70037,
+        "label": "UAT-POS-008 | waiter | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 70953,
+        "label": "UAT-POS-008 | customer_A | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 71308,
+        "label": "UAT-POS-008 | customer_A | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 72156,
+        "label": "UAT-POS-008 | waiter | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 73237,
+        "label": "UAT-POS-008 | waiter | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 74437,
+        "label": "UAT-POS-008 | customer | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 75528,
+        "label": "UAT-POS-009 | customer | UI_QR_ISSUE_COPY_REVOKE_REISSUE"
+      },
+      {
+        "elapsed_ms": 75923,
+        "label": "UAT-POS-009 | customer | ANONYMOUS_CUSTOMER_UI_SUBMIT"
+      },
+      {
+        "elapsed_ms": 76470,
+        "label": "UAT-POS-009 | customer | ANONYMOUS_CUSTOMER_UI_SUBMIT"
+      },
+      {
+        "elapsed_ms": 77280,
+        "label": "UAT-POS-009 | customer | ANONYMOUS_CUSTOMER_UI_SUBMIT"
+      },
+      {
+        "elapsed_ms": 78997,
+        "label": "UAT-POS-010 | customer | ANONYMOUS_CUSTOMER_UI_SUBMIT"
+      },
+      {
+        "elapsed_ms": 79428,
+        "label": "UAT-POS-010 | kitchen | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 80030,
+        "label": "UAT-POS-010 | kitchen | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 81134,
+        "label": "UAT-POS-010 | kitchen | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 81822,
+        "label": "UAT-POS-010 | kitchen | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 82916,
+        "label": "UAT-POS-010 | kitchen | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 83473,
+        "label": "UAT-POS-010 | waiter | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 84103,
+        "label": "UAT-POS-010 | waiter | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 84927,
+        "label": "UAT-POS-010 | waiter | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 86130,
+        "label": "UAT-POS-010 | waiter | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 86689,
+        "label": "UAT-POS-010 | waiter | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 87972,
+        "label": "UAT-POS-010 | customer | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 88616,
+        "label": "UAT-POS-010 | customer | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 89585,
+        "label": "UAT-POS-010 | customer | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 90887,
+        "label": "UAT-POS-010 | customer | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 91770,
+        "label": "UAT-POS-010 | customer | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 94195,
+        "label": "UAT-POS-010 | cashier | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 95476,
+        "label": "UAT-POS-011 | cashier | QR_SERVICE_MEMBER_AND_BILL_REQUEST"
+      },
+      {
+        "elapsed_ms": 96285,
+        "label": "UAT-POS-011 | cashier | CASHIER_SHARED_POS_QR_BILL"
+      },
+      {
+        "elapsed_ms": 98322,
+        "label": "UAT-POS-011 | admin | CASHIER_SHARED_POS_QR_BILL"
+      },
+      {
+        "elapsed_ms": 99590,
+        "label": "UAT-POS-011 | admin | CASHIER_SHARED_POS_QR_BILL"
+      },
+      {
+        "elapsed_ms": 100182,
+        "label": "UAT-POS-011 | admin | CASHIER_SHARED_POS_QR_BILL"
+      },
+      {
+        "elapsed_ms": 101263,
+        "label": "UAT-POS-011 | cashier | CASHIER_SHARED_POS_QR_BILL"
+      },
+      {
+        "elapsed_ms": 101680,
+        "label": "UAT-POS-012 | cashier | CASHIER_SHARED_POS_QR_BILL"
+      },
+      {
+        "elapsed_ms": 102125,
+        "label": "UAT-POS-012 | cashier | UI_REWARD_APPLY_REMOVE_REAPPLY"
+      },
+      {
+        "elapsed_ms": 103678,
+        "label": "UAT-POS-012 | cashier | UI_REWARD_APPLY_REMOVE_REAPPLY"
+      },
+      {
+        "elapsed_ms": 105142,
+        "label": "UAT-POS-012 | cashier | UI_REWARD_APPLY_REMOVE_REAPPLY"
+      },
+      {
+        "elapsed_ms": 106468,
+        "label": "UAT-POS-012 | cashier | UI_REWARD_APPLY_REMOVE_REAPPLY"
+      },
+      {
+        "elapsed_ms": 107649,
+        "label": "UAT-POS-012 | cashier | UI_REWARD_APPLY_REMOVE_REAPPLY"
+      },
+      {
+        "elapsed_ms": 109083,
+        "label": "UAT-POS-012 | cashier | UI_REWARD_APPLY_REMOVE_REAPPLY"
+      },
+      {
+        "elapsed_ms": 110431,
+        "label": "UAT-POS-012 | cashier | UI_REWARD_APPLY_REMOVE_REAPPLY"
+      },
+      {
+        "elapsed_ms": 112061,
+        "label": "UAT-POS-013 | cashier | UI_REWARD_APPLY_REMOVE_REAPPLY"
+      },
+      {
+        "elapsed_ms": 112619,
+        "label": "UAT-POS-013 | cashier | UI_PARTIAL_CASH"
+      },
+      {
+        "elapsed_ms": 113572,
+        "label": "UAT-POS-013 | cashier | UI_PARTIAL_CASH"
+      },
+      {
+        "elapsed_ms": 115167,
+        "label": "UAT-POS-013 | cashier | UI_FIRST_VNPAY_LINK"
+      },
+      {
+        "elapsed_ms": 116055,
+        "label": "UAT-POS-013 | cashier | UI_FIRST_VNPAY_LINK"
+      },
+      {
+        "elapsed_ms": 117964,
+        "label": "UAT-POS-014 | cashier | UI_FIRST_VNPAY_LINK"
+      },
+      {
+        "elapsed_ms": 134086,
+        "label": "UAT-POS-014 | cashier | UI_VNPAY_RETRY"
+      },
+      {
+        "elapsed_ms": 135599,
+        "label": "UAT-POS-014 | cashier | UI_VNPAY_RETRY"
+      },
+      {
+        "elapsed_ms": 136103,
+        "label": "UAT-POS-014 | cashier | UI_VNPAY_RETRY"
+      },
+      {
+        "elapsed_ms": 136751,
+        "label": "UAT-POS-014 | cashier | UI_VNPAY_RETRY"
+      },
+      {
+        "elapsed_ms": 166610,
+        "label": "UAT-POS-014 | cashier | VNPAY_SUCCESS_MANUAL"
+      },
+      {
+        "elapsed_ms": 167834,
+        "label": "UAT-POS-014 | cashier | VNPAY_SUCCESS_MANUAL"
+      },
+      {
+        "elapsed_ms": 168358,
+        "label": "UAT-POS-015 | cashier | VNPAY_SUCCESS_MANUAL"
+      },
+      {
+        "elapsed_ms": 168529,
+        "label": "UAT-POS-015 | admin | UI_AND_LEDGER_POINTS_ONCE"
+      },
+      {
+        "elapsed_ms": 168953,
+        "label": "UAT-POS-015 | admin | UI_AND_LEDGER_POINTS_ONCE"
+      },
+      {
+        "elapsed_ms": 169845,
+        "label": "UAT-POS-015 | cashier | UI_AND_LEDGER_POINTS_ONCE"
+      },
+      {
+        "elapsed_ms": 170213,
+        "label": "UAT-POS-015 | admin | UI_AND_LEDGER_POINTS_ONCE"
+      },
+      {
+        "elapsed_ms": 170635,
+        "label": "UAT-POS-015 | admin | UI_AND_LEDGER_POINTS_ONCE"
+      },
+      {
+        "elapsed_ms": 171306,
+        "label": "UAT-POS-016 | admin | UI_AND_LEDGER_POINTS_ONCE"
+      },
+      {
+        "elapsed_ms": 171421,
+        "label": "UAT-POS-016 | cashier | CLOSE_AND_CLEANUP_OWNED_FIXTURE"
+      },
+      {
+        "elapsed_ms": 171621,
+        "label": "UAT-POS-016 | cashier | CLOSE_AND_CLEANUP_OWNED_FIXTURE"
+      },
+      {
+        "elapsed_ms": 172040,
+        "label": "UAT-POS-016 | waiter | CLOSE_AND_CLEANUP_OWNED_FIXTURE"
+      },
+      {
+        "elapsed_ms": 172276,
+        "label": "UAT-POS-016 | waiter | CLOSE_AND_CLEANUP_OWNED_FIXTURE"
+      },
+      {
+        "elapsed_ms": 172754,
+        "label": "UAT-POS-016 | waiter | CLOSE_AND_CLEANUP_OWNED_FIXTURE"
+      },
+      {
+        "elapsed_ms": 173232,
+        "label": "UAT-POS-016 | waiter | CLOSE_AND_CLEANUP_OWNED_FIXTURE"
+      },
+      {
+        "elapsed_ms": 173594,
+        "label": "UAT-POS-016 | waiter | CLOSE_AND_CLEANUP_OWNED_FIXTURE"
+      },
+      {
+        "elapsed_ms": 173969,
+        "label": "UAT-POS-016 | waiter | CLOSE_AND_CLEANUP_OWNED_FIXTURE"
+      },
+      {
+        "elapsed_ms": 175119,
+        "label": "UAT-POS-016 | admin | SUPERVISOR_AUDIT_AND_CSV"
+      },
+      {
+        "elapsed_ms": 176843,
+        "label": "UAT-POS-016 | cashier | SUPERVISOR_AUDIT_AND_CSV"
+      }
+    ],
+    "privacy_mask_count": 14,
+    "duration_ms": 177562,
+    "source_fps_actual": 2.93
+  },
+  "one_continuous_main_session": true
+}
