@@ -1,7 +1,12 @@
 import { test, expect, type Page, type BrowserContext, type Locator } from '@playwright/test';
 import { randomInt, randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+const { inspectPhoneOrder } = require('../scripts/lib/uat_phone_progress.cjs') as {
+  inspectPhoneOrder: (order: any, expected: { menuId: string; note: string }) => {
+    state: 'WAITING' | 'READY' | 'OUT_OF_ORDER' | 'WRONG_ITEM'; order_status: string; qr_line_count: number;
+  };
+};
 
 test.use({ video: 'off', trace: 'off', screenshot: 'off' });
 test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', async ({ browser, request }, testInfo) => {
@@ -10,6 +15,7 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
   const pin = process.env.S2_STAGING_PIN;
   const expected = process.env.POS_EXPECTED_COMMIT;
   const phoneMode = process.env.UAT_QR_MODE === 'PHONE';
+  const resumeFromPhone = process.env.UAT_RESUME_FROM === '009';
   const run = `UAT_008_011_${new Date().toISOString().replace(/\D/g, '')}`;
   const dir = join(process.cwd(), 'evidence', 'UAT_UI'); mkdirSync(dir, { recursive: true });
   const tokens: Record<string, string> = {};
@@ -190,7 +196,12 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
   async function guarded(id: string, action: () => Promise<void>) {
     await test.step(id, async () => {
       try { await action(); }
-      catch (error) { report.case_results[id] = 'FAILED_AUTOMATED_CHECKS'; throw new Error(safe(error)); }
+      catch (error) {
+        const message = safe(error);
+        report.case_results[id] = message.includes('ASSISTED_SEQUENCE:') ? 'INCONCLUSIVE_ASSISTED_SEQUENCE' : 'FAILED_AUTOMATED_CHECKS';
+        if (message.includes('ASSISTED_SEQUENCE:')) report.failure_category = 'ASSISTED_SEQUENCE';
+        throw new Error(message);
+      }
     });
   }
   async function anonymous(name: string, url: string) {
@@ -225,6 +236,18 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
   }
   try {
     stage('PIN_BUILD_AND_FIXTURES'); expect(pin, 'Set S2_STAGING_PIN privately').toBeTruthy(); expect(expected).toMatch(/^[a-f0-9]{40}$/);
+    if (resumeFromPhone) {
+      expect(phoneMode, 'Resume 009 requires PHONE mode').toBe(true);
+      const evidencePath = process.env.UAT_PRIOR_EVIDENCE || join(dir, 'UAT_008_011_20261129044151145.json');
+      const prior = JSON.parse(readFileSync(evidencePath, 'utf8'));
+      expect(prior.run_id).toBe('UAT_008_011_20261129044151145');
+      expect(prior.case_results?.['UAT-POS-008']).toBe('PASSED_AUTOMATED_CHECKS');
+      expect(prior.build_before).toBe(expected); expect(prior.build_after).toBe(expected);
+      expect(prior.build_stable && prior.cleanup_pass).toBe(true);
+      report.prior_evidence = { run_id: prior.run_id, build: prior.build_after, reused_case: 'UAT-POS-008' };
+      report.case_results['UAT-POS-008'] = 'PASSED_PRIOR_EVIDENCE_NOT_RERUN';
+      report.scope = 'Resume UAT-009..011 with same-build prior UAT-008 evidence; fresh API-owned transferred/merged session and QR; phone submission, UI member/bill and Cashier reconciliation; owned cleanup';
+    }
     const before = await version(); report.build_before = before.commit;
     expect(before.environment).toBe('staging'); expect(before.commit).toBe(expected);
     for (const [role, username, expectedRole] of [ ['waiter','qa3_waiter','WAITER'], ['cashier','qa3_cashier','CASHIER'],
@@ -267,7 +290,15 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
     await expect(waiter).toHaveURL(new RegExp(`/tables/${target.id}$`));
     let currentQr: any, customer: Page | undefined;
     const qrDialog = waiter.getByRole('dialog', { name: `M\u00e3 QR g\u1ecdi m\u00f3n \u00b7 B\u00e0n ${target.code}`, exact: true });
-    await guarded('UAT-POS-008', async () => {
+    if (resumeFromPhone) {
+      stage('SETUP_NEW_QR_FOR_009');
+      currentQr = await api('POST', `/api/v1/tables/${target.id}/qr-session`, 201);
+      privateQr.push(currentQr); report.qr_B_expires_at = currentQr.expires_at;
+      expect(currentQr.table_session_id).toBe(main.session_id);
+      await waiter.getByRole('button', { name: `M\u00e3 QR g\u1ecdi m\u00f3n b\u00e0n ${target.code}`, exact: true }).click();
+      await expect(qrDialog.getByTestId('qr-box')).toBeVisible();
+      await shot(waiter, '04_resume_009_new_QR_masked', qrDialog);
+    } else await guarded('UAT-POS-008', async () => {
       stage('UI_ISSUE_COPY_QR_A');
       const beforeOrder = await order(main.order_id), beforeQueue = await queue();
       await waiter.getByRole('button', { name: `M\u00e3 QR g\u1ecdi m\u00f3n b\u00e0n ${target.code}`, exact: true }).click();
@@ -319,18 +350,45 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
     main.phone_note = `UAT-QR-${randomUUID().slice(0,6)}`;
     await guarded('UAT-POS-009', async () => {
       if (phoneMode) {
+        // Observer pages are not the phone. Close them during the human handoff to avoid accidental bill/reissue clicks.
+        for (const name of ['customer_A', 'customer']) {
+          if (pages[name]) { await pages[name].close(); delete pages[name]; }
+        }
+        customer = undefined;
         stage('PHONE_SCAN_AND_SEND_ONE_ITEM'); await waiter.bringToFront();
+        await waiter.evaluate(({ menuName, note, tableCode }) => {
+          const guide = document.createElement('aside'); guide.id = 'uat-phone-guide';
+          guide.textContent = `QA - B\u01af\u1edaC 009: D\u00f9ng \u0110I\u1ec6N THO\u1ea0I qu\u00e9t QR b\u00ean c\u1ea1nh. Ch\u1ecdn 1 ${menuName}, s\u1ed1 l\u01b0\u1ee3ng 1, ghi ch\u00fa ${note}. G\u1eedi m\u00f3n v\u00e0 x\u00e1c nh\u1eadn ${tableCode}. Gi\u1eef receipt tr\u00ean \u0111i\u1ec7n tho\u1ea1i. \u0110\u1ec3 nguy\u00ean QR tr\u00ean PC; script s\u1ebd y\u00eau c\u1ea7u h\u00f3a \u0111\u01a1n \u1edf b\u01b0\u1edbc 010.`;
+          Object.assign(guide.style, { position: 'fixed', right: '12px', top: '12px', width: '280px',
+            padding: '14px', background: '#fff8d6', color: '#152b36', border: '2px solid #b27100',
+            borderRadius: '8px', font: '16px/1.5 sans-serif', zIndex: '10000', pointerEvents: 'none' });
+          document.body.appendChild(guide);
+        }, { menuName: qrMenuItem.name, note: main.phone_note, tableCode: target.code });
         console.log(`[UAT-008-011] PHONE: scan the visible QR with camera, open customer page without staff login, add exactly ONE ${qrMenuItem.name}, quantity 1, note ${main.phone_note}, send and confirm table ${target.code}.`);
         console.log('[UAT-008-011] After submission, keep the phone receipt open. Playwright Inspector will ask you to click Resume after reviewing it.');
-        await expect.poll(async () => {
+        console.log('[UAT-008-011] PHONE ONLY: leave the PC QR unchanged; request bill is a later automated step.');
+        const writesBeforePhone = uiWrites.length, deadline = Date.now() + 180_000;
+        let phoneReady = false;
+        // Condition polling, with terminal state checks on each read; do not wait out an impossible BILLING state.
+        while (Date.now() < deadline) {
           const current = await order(main.order_id);
           // Register all new QR IDs in this owned session before checking phone input, so failed input can still be cleaned.
           const rows = current.items.filter((i: any) => i.source === 'QR');
           for (const i of rows) if (!main.item_ids.includes(i.id)) main.item_ids.push(i.id);
-          return rows.filter((i: any) => i.menu_item_id === qrMenuItem.id && i.note === main.phone_note).length;
-        }, { timeout: 180_000, intervals: [1000], message: 'Waiting up to 3 minutes for the QA phone item with the printed note' }).toBe(1);
+          const progress = inspectPhoneOrder(current, { menuId: qrMenuItem.id, note: main.phone_note });
+          report.phone_diagnostics = progress;
+          if (progress.state === 'OUT_OF_ORDER') throw new Error('ASSISTED_SEQUENCE: table entered BILLING/PAID/CLOSED before the phone receipt check; request-bill belongs to step 010.');
+          if (progress.state === 'WRONG_ITEM') throw new Error('ASSISTED_SEQUENCE: phone item/menu/note/quantity differs from the printed instruction; see phone_diagnostics.');
+          if (uiWrites.length !== writesBeforePhone) throw new Error('ASSISTED_SEQUENCE: a PC window sent a business request during phone handoff; leave the staff QR unchanged.');
+          const liveQr = await api('GET', `/api/v1/tables/${target.id}/qr-session`, 200);
+          if (liveQr.token !== currentQr.token) throw new Error('ASSISTED_SEQUENCE: the displayed QR was changed while waiting; use the single QR issued for this run.');
+          if (progress.state === 'READY') { phoneReady = true; break; }
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+        if (!phoneReady) throw new Error('ASSISTED_SEQUENCE: no matching phone item within 3 minutes; see phone_diagnostics.');
         console.log('[UAT-008-011] PHONE RECEIPT CHECK: verify camera scan, correct table/item/price/note and no staff login on phone. Click Resume in Playwright Inspector only after these checks.');
         await waiter.pause();
+        await waiter.locator('#uat-phone-guide').evaluate(el => el.remove()).catch(() => {});
         report.physical_scan_confirmed = true;
         report.physical_scan_confirmation_source = 'QAQC instructed camera/receipt review, then manual Playwright Inspector Resume; server QR item reconciled';
       } else {
@@ -361,7 +419,8 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
         expect(count, action + ' QR once').toBe(1); report.qr_audit_counts[action] = count;
       }
       report.qr_item_id = qrItem.id; report.qr_ticket_id = queued[0].id;
-      await customer!.reload({ waitUntil: 'domcontentloaded' });
+      if (!customer) customer = await anonymous('customer', base + currentQr.path);
+      else await customer.reload({ waitUntil: 'domcontentloaded' });
       const receipt = customer!.getByTestId('qr-placed'); await expect(receipt).toContainText(qrMenuItem.name); await expect(receipt).toContainText(main.phone_note);
       await shot(customer!, '05_customer_receipt_QR_item');
       await waiter.bringToFront(); await qrDialog.getByRole('button', { name: '\u0110\u00f3ng m\u00e3 QR', exact: true }).click();
@@ -500,7 +559,7 @@ test('UAT-POS-008..011 | QR lifecycle, customer order, member and shared bill', 
     report.build_stable = report.build_before === expected && report.build_after === expected;
     report.result = !failure && !cleanupError && report.cleanup_pass && report.build_stable ?
       (phoneMode ? 'PASSED_ASSISTED_AND_AUTOMATED_CHECKS' : 'PASSED_AUTOMATED_CHECKS_PHYSICAL_SCAN_PENDING') :
-      cleanupError || !report.build_stable ? 'INCONCLUSIVE' : 'FAILED_AUTOMATED_CHECKS';
+      cleanupError || !report.build_stable || report.failure_category === 'ASSISTED_SEQUENCE' ? 'INCONCLUSIVE' : 'FAILED_AUTOMATED_CHECKS';
     const evidence = JSON.stringify(report, null, 2); writeFileSync(join(dir, run + '.json'), evidence);
     await testInfo.attach('UAT_008_011_evidence', { body: evidence, contentType: 'application/json' });
     console.log('[UAT-008-011] ' + evidence.replace(/\n\s*/g, ''));
