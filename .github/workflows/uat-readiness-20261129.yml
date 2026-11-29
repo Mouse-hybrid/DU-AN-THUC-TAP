@@ -1,0 +1,46 @@
+name: UAT readiness 29 Nov
+on:
+  push:
+    branches: [qa/uat-readiness-20261129]
+    paths:
+      - '.github/workflows/uat-readiness-20261129.yml'
+      - 'qa/automation/Testing_POS/scripts/uat_readiness_20261129.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 8
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      POS_EXPECTED_COMMIT: 18105a871ee5ce7ec03741621a4cc6c53d13938b
+      QA_CHECKOUT: qa-uat-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          persist-credentials: false
+      - name: Check readiness using the private QA PIN
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN" || { echo 'QA PIN missing; no login attempted' >&2; exit 1; }
+          timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env POS_EXPECTED_COMMIT --env GITHUB_RUN_ID --env GITHUB_SHA \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" \
+            --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble \
+            node scripts/uat_readiness_20261129.mjs evidence/uat-readiness/PF_UAT_READINESS.json
+      - name: Upload sanitized readiness evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uat-readiness-${{ github.run_id }}
+          path: ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/uat-readiness/PF_UAT_READINESS.json
+          if-no-files-found: error
+          retention-days: 14
