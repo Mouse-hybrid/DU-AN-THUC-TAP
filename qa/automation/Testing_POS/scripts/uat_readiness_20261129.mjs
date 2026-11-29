@@ -69,11 +69,11 @@ try {
       return { code, id: t?.id, seats: Number(t?.seats), status: t?.status };
     });
     must(report.tables.every(t => t.id && t.status === 'AVAILABLE'), 'All three owned QA3 tables must be AVAILABLE; no cleanup/mutation attempted');
-    const [source, secondary, target] = report.tables;
+    const [source, target, secondary] = report.tables;
     report.main_flow_example = { source: source.code, target: target.code,
-      secondary: secondary.code, main_guests: 1, secondary_guests: 1,
+      secondary: secondary.code, main_guests: 3, secondary_guests: 1,
       capacity_warning_guests: source.seats + 1 };
-    must(source.seats >= 1 && secondary.seats >= 1 && target.seats >= 2, 'No valid transfer/merge capacity for one + one guests');
+    must(source.seats >= 3 && secondary.seats >= 1 && target.seats >= 4, 'No valid transfer/merge capacity for three + one guests');
   });
   await record('menu_modifiers_stations', async () => {
     const menu = await call('GET', '/api/v1/menu?available_only=true', 'cashier');
@@ -98,9 +98,12 @@ try {
     report.loyalty_rule_route = loyalty?.[0] || null;
     must(loyalty, 'Loyalty rule GET route missing');
     const rules = await call('GET', loyalty[0], 'admin');
-    report.loyalty_rules = Object.fromEntries(Object.entries(rules).filter(([key, value]) =>
-      !/secret|token|password|phone/i.test(key) && (typeof value === 'number' || typeof value === 'boolean' ||
-      (typeof value === 'string' && /^\d+(\.\d+)?$/.test(value)))));
+    must(Array.isArray(rules) && rules.length, 'No loyalty rule available for points reconciliation');
+    const current = [...rules].sort((a, b) => Number(b.version) - Number(a.version))[0];
+    must(Number(current.version) > 0 && Number(current.earn_amount_per_point) > 0 &&
+      Number(current.redeem_value_per_point) > 0, 'Invalid active loyalty conversion rule');
+    report.loyalty_rules = Object.fromEntries(['id', 'version', 'earn_amount_per_point',
+      'redeem_value_per_point', 'max_redeem_percent', 'points_expire_days'].map(key => [key, current[key]]));
     report.required_routes = Object.fromEntries([
       '/api/v1/customers', '/api/v1/rewards', '/api/v1/audit-logs', '/api/v1/audit-logs/export',
       '/api/v1/orders/{order_id}/payments', '/api/v1/payments/vnpay/return',
