@@ -3,6 +3,8 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const { parseCsv } = require('../scripts/lib/uat_csv.cjs') as { parseCsv: (text: string) => string[][] };
+const { classifyVnpayReturn } = require('../scripts/lib/uat_vnpay_return.cjs') as {
+  classifyVnpayReturn: (expected: 'CANCEL' | 'SUCCESS', text: string) => { observed: string; outcome: string } };
 
 test.use({ video: 'off', trace: 'off', screenshot: 'off' });
 test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export', async ({ browser, request }, testInfo) => {
@@ -10,6 +12,7 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
   const base = 'http://160.191.47.17';
   const pin = process.env.S2_STAGING_PIN;
   const expected = process.env.POS_EXPECTED_COMMIT;
+  const resumeFrom = process.env.UAT_RESUME_FROM;
   const run = `UAT_012_016_${new Date().toISOString().replace(/\D/g, '')}`;
   const dir = join(process.cwd(), 'evidence', 'UAT_UI'); mkdirSync(dir, { recursive: true });
   const tokens: Record<string, string> = {};
@@ -204,7 +207,8 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
       try { await action(); report.case_results[id] = 'PASSED_AUTOMATED_CHECKS'; }
       catch (error) {
         const message = safe(error);
-        report.case_results[id] = message.includes('BLOCKED_SANDBOX:') ? 'BLOCKED_SANDBOX' : 'FAILED_AUTOMATED_CHECKS';
+        report.case_results[id] = message.includes('ASSISTED_SEQUENCE:') ? 'INCONCLUSIVE_ASSISTED_SEQUENCE'
+          : message.includes('BLOCKED_SANDBOX:') ? 'BLOCKED_SANDBOX' : 'FAILED_AUTOMATED_CHECKS';
         throw new Error(message);
       }
     });
@@ -254,8 +258,8 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
     const wait = kind === 'CANCEL' ? 180_000 : 300_000;
     stage('VNPAY_' + kind + '_MANUAL');
     console.log(kind === 'CANCEL'
-      ? '[UAT-012-016] VNPAY CANCEL: in the sandbox window cancel the payment and confirm; wait until it returns to POS. No card/OTP is needed for cancellation.'
-      : '[UAT-012-016] VNPAY SUCCESS: complete the official NCB SANDBOX test-card/OTP flow. Use https://sandbox.vnpayment.vn/apis/vnpay-demo/ for test data. Do not use a real card.');
+      ? '[UAT-012-016] VNPAY LAN 1 - CHI HUY THANH TOAN. KHONG NHAP THE, KHONG NHAP OTP. Bam Huy thanh toan, xac nhan huy, cho quay ve POS.'
+      : '[UAT-012-016] VNPAY LAN 2 - THANH TOAN THANH CONG. Bay gio moi nhap the/OTP NCB SANDBOX. Test data: https://sandbox.vnpayment.vn/apis/vnpay-demo/ . Khong dung the that.');
     // No screenshots, trace, video, field values or full URLs are collected on the gateway.
     p.on('dialog', async dialog => {
       if (dialog.type() === 'confirm' && /h\u1ee7y|hu\u1ef7|cancel/i.test(dialog.message())) await dialog.accept();
@@ -270,9 +274,19 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
     const url = new URL(p.url()); privateReturns.push(url.toString());
     expect(url.searchParams.has('vnp_SecureHash'), 'Provider Return must carry a signature').toBe(true);
     const text = await p.locator('body').innerText();
-    expect(text, 'Signed Return result ' + kind).toMatch(kind === 'SUCCESS' ? /Thanh to\u00e1n th\u00e0nh c\u00f4ng/i : /Thanh to\u00e1n ch\u01b0a ho\u00e0n t\u1ea5t/i);
-    report['signed_return_' + kind.toLowerCase()] = true;
+    const result = classifyVnpayReturn(kind, text);
+    const code = (name: string) => { const value = url.searchParams.get(name); return value && /^[a-z0-9]{1,4}$/i.test(value) ? value : null; };
+    const paymentId = kind === 'CANCEL' ? failedId : successId;
+    const payment = (await ledger()).payments.find((p: any) => p.id === paymentId);
+    const confirmations = (await orderAudit()).filter((a: any) => a.action === 'PAYMENT_CONFIRMED' && a.payload?.payment_id === paymentId);
+    (report.gateway_returns ||= []).push({ expected_branch: kind, ...result,
+      provider_code: code('vnp_ResponseCode'), transaction_status: code('vnp_TransactionStatus'),
+      payment_id: paymentId, ledger_status: payment?.status,
+      confirmations: confirmations.map((a: any) => ({ source: a.payload.source, status: a.payload.status })) });
     await shot(p, 'return_' + kind.toLowerCase(), p.locator('body'));
+    if (result.outcome === 'ASSISTED_SEQUENCE') throw new Error('ASSISTED_SEQUENCE: expected ' + kind + ' but provider returned ' + result.observed + '. The required branch was not exercised; review gateway_returns and the operator action before attributing a product defect.');
+    expect(result.outcome, 'Signed Return result ' + kind).toBe('MATCH');
+    report['signed_return_' + kind.toLowerCase()] = true;
   }
   async function openSandbox(cashier: Page, context: BrowserContext) {
     const link = cashier.getByRole('link', { name: 'M\u1edf trang thanh to\u00e1n VNPay', exact: true });
@@ -293,6 +307,21 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
   }
   try {
     stage('PIN_BUILD_AND_FIXTURES'); expect(pin, 'Set S2_STAGING_PIN privately').toBeTruthy(); expect(expected).toMatch(/^[a-f0-9]{40}$/);
+    expect(resumeFrom === undefined || resumeFrom === '014', 'Only UAT_RESUME_FROM=014 is supported').toBe(true);
+    if (resumeFrom) {
+      const path = process.env.UAT_PRIOR_EVIDENCE; expect(path, 'Set UAT_PRIOR_EVIDENCE to the prior JSON report').toBeTruthy();
+      const prior = JSON.parse(readFileSync(path!, 'utf8').replace(/^\uFEFF/, ''));
+      expect(prior.build_before).toBe(expected); expect(prior.build_after).toBe(expected);
+      expect(prior.build_stable).toBe(true); expect(prior.cleanup_pass).toBe(true);
+      for (const id of ['UAT-POS-012','UAT-POS-013']) {
+        expect(prior.case_results?.[id], id + ' requires prior automated evidence').toBe('PASSED_AUTOMATED_CHECKS');
+        report.case_results[id] = 'PASSED_PRIOR_EVIDENCE_NOT_RERUN';
+      }
+      expect(prior.checks?.reward_apply_remove_reapply_without_reload).toBe(true);
+      expect(prior.checks?.partial_cash_and_one_pending_vnpay_UI).toBe(true);
+      report.prior_evidence = { run_id: prior.run_id, build: expected, reused_cases: ['UAT-POS-012','UAT-POS-013'] };
+      report.scope = 'Resume UAT-014..016; prior same-build 012/013 not rerun. Fresh API-owned discounted/partial-CASH/VNPay fixture, UI cancel/retry and signed Return, points, audit CSV and owned cleanup.';
+    }
     const v = await request.get(base + '/version', { timeout: 15_000 }); expect(v.status()).toBe(200);
     const ver = await v.json(); report.build_before = ver.commit;
     expect(ver.environment).toBe('staging'); expect(ver.commit).toBe(expected);
@@ -359,7 +388,7 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
     const discounted = subtotal * 0.9, cashAmount = Math.floor(discounted / 2), remainder = discounted - cashAmount;
     expect(Number.isInteger(discounted) && cashAmount > 0 && Number.isInteger(remainder)).toBe(true);
     report.expected_money = { before: subtotal, discounted, cash: cashAmount, vnpay: remainder };
-    await step('012', async () => {
+    if (!resumeFrom) await step('012', async () => {
       stage('UI_REWARD_APPLY_REMOVE_REAPPLY');
       await assertUiMoney(cashier, subtotal, subtotal, 0); await shot(cashier, '01_bill_before_reward');
       const apply = async () => {
@@ -378,7 +407,7 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
       expect((await ledger()).payments).toHaveLength(0); await noEarn('REWARD_APPLIED');
       report.checks.reward_apply_remove_reapply_without_reload = true;
     });
-    await step('013', async () => {
+    if (!resumeFrom) await step('013', async () => {
       stage('UI_PARTIAL_CASH');
       const panel = cashier.getByRole('region', { name: 'Thanh to\u00e1n', exact: true });
       await expect(panel.getByRole('radio', { name: 'Ti\u1ec1n m\u1eb7t', exact: true })).toBeChecked();
@@ -405,6 +434,24 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
       await expect(cashier.getByTestId('vnpay-waiting')).toBeVisible(); await shot(cashier, '06_vnpay_pending_masked_link');
       await noEarn('FIRST_VNPAY_PENDING'); report.checks.partial_cash_and_one_pending_vnpay_UI = true;
     });
+    if (resumeFrom) {
+      stage('SETUP_API_DISCOUNT_PARTIAL_CASH_AND_PENDING_FOR_014');
+      await api('POST', `/api/v1/orders/${main.order_id}/rewards`, 201, 'cashier', { reward_id: rewardId });
+      const cash = await api('POST', `/api/v1/orders/${main.order_id}/payments`, 201, 'cashier',
+        { method: 'CASH', amount: String(cashAmount), cash_received: String(cashAmount) });
+      cashId = cash.payment.id; report.cash_payment_id = cashId;
+      expect(cash.payment.status).toBe('SUCCEEDED'); expect(Number(cash.payment.amount)).toBe(cashAmount);
+      const link = await api('POST', `/api/v1/orders/${main.order_id}/payments`, 201, 'cashier', { method: 'VNPAY', amount: String(remainder) });
+      failedId = link.payment.id; report.first_vnpay_payment_id = failedId; privatePaymentUrls.push(link.payment.payment_url);
+      expect(link.payment.status).toBe('PENDING'); expect(Number(link.payment.amount)).toBe(remainder);
+      expect((await ledger()).payments).toHaveLength(2); expect((await order(main.order_id)).status).toBe('BILLING');
+      await noEarn('API_RESUME_FIXTURE_PENDING');
+      await cashier.reload({ waitUntil: 'domcontentloaded' });
+      await assertUiMoney(cashier, discounted, remainder, cashAmount);
+      await expect(cashier.getByTestId('vnpay-waiting')).toBeVisible();
+      await shot(cashier, '06_resume_014_API_fixture_pending_masked');
+      report.resume_fixture = 'API setup only; no new UAT-012/013 result';
+    }
     let successfulReturn: Page;
     await step('014', async () => {
       const cancelled = await openSandbox(cashier, cashier.context());
@@ -562,8 +609,9 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
     try { report.build_after = (await version()).commit; } catch { report.build_after = null; }
     report.build_stable = report.build_before === expected && report.build_after === expected;
     report.cleanup_pass = report.cleanup_pass && !cleanupError; report.fixtures = own; report.ui_writes = uiWrites;
-    report.result = !failure && !cleanupError && report.cleanup_pass && report.build_stable ? 'PASSED_AUTOMATED_AND_ASSISTED_CHECKS' :
-      cleanupError || !report.build_stable || report.error?.includes('BLOCKED_SANDBOX:') ? 'INCONCLUSIVE' : 'FAILED_AUTOMATED_CHECKS';
+    report.result = !failure && !cleanupError && report.cleanup_pass && report.build_stable
+      ? resumeFrom ? 'PASSED_AUTOMATED_AND_ASSISTED_CHECKS_WITH_PRIOR_012_013' : 'PASSED_AUTOMATED_AND_ASSISTED_CHECKS'
+      : cleanupError || !report.build_stable || report.error?.includes('BLOCKED_SANDBOX:') || report.error?.includes('ASSISTED_SEQUENCE:') ? 'INCONCLUSIVE' : 'FAILED_AUTOMATED_CHECKS';
     const evidence = JSON.stringify(report, null, 2); writeFileSync(join(dir, run + '.json'), evidence);
     await testInfo.attach('UAT_012_016_evidence', { body: evidence, contentType: 'application/json' });
     console.log('[UAT-012-016] ' + evidence.replace(/\n\s*/g, ''));
@@ -571,5 +619,5 @@ test('UAT-POS-012..016 | live reward totals, CASH/VNPay, points and audit export
   }
   if (cleanupError) throw new Error(safe(cleanupError));
   if (failure) throw new Error(safe(failure));
-  expect(report.result).toBe('PASSED_AUTOMATED_AND_ASSISTED_CHECKS');
+  expect(report.result).toBe(resumeFrom ? 'PASSED_AUTOMATED_AND_ASSISTED_CHECKS_WITH_PRIOR_012_013' : 'PASSED_AUTOMATED_AND_ASSISTED_CHECKS');
 });
