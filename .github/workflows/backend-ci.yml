@@ -57,6 +57,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
+      - name: Kiem tra cau hinh nginx staging (chi HTTP, va HTTPS voi chung chi tu ky)
+        # Deploy tao lai container nginx; cau hinh sai thi staging mat ca HTTP. Kiem truoc o day.
+        run: |
+          d=staging.example.test
+          mkdir -p "/tmp/le/live/$d" /tmp/le-empty /tmp/acme
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj "/CN=$d" \
+            -keyout "/tmp/le/live/$d/privkey.pem" -out "/tmp/le/live/$d/fullchain.pem"
+          common="--add-host api:127.0.0.1 \
+            -v $PWD/infra/nginx/staging.conf:/etc/nginx/conf.d/default.conf:ro \
+            -v $PWD/infra/nginx/snippets:/etc/nginx/snippets:ro \
+            -v $PWD/infra/nginx/https:/etc/nginx/pos-https:ro \
+            -v $PWD/infra/nginx/40-pos-https.sh:/docker-entrypoint.d/40-pos-https.sh:ro \
+            -v /tmp/acme:/var/www/acme:ro"
+          # shellcheck disable=SC2086
+          docker run --rm $common -e TLS_DOMAIN=$d -v /tmp/le-empty:/etc/letsencrypt:ro \
+            nginx:1.27-alpine nginx -T > /tmp/http-only.txt
+          if grep -q "listen 443" /tmp/http-only.txt; then
+            echo "Chua co chung chi ma nginx van bat HTTPS" >&2
+            exit 1
+          fi
+          # shellcheck disable=SC2086
+          docker run --rm $common -e TLS_DOMAIN=$d -v /tmp/le:/etc/letsencrypt:ro \
+            nginx:1.27-alpine nginx -T > /tmp/https.txt
+          grep -q "listen 443 ssl" /tmp/https.txt
+          grep -q "server_name $d" /tmp/https.txt
+          echo "nginx OK: chi HTTP khi chua co chung chi, bat HTTPS khi co"
       - name: Build image (chi build de xac nhan Dockerfile hop le, khong push)
         uses: docker/build-push-action@v6
         with:

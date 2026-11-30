@@ -74,6 +74,10 @@ else
   echo "No frontend/package.json yet — skipping frontend build."
 fi
 
+# Thư mục chứng chỉ HTTPS và kiểm quyền tên miền (tls-staging.yml): tạo trước bằng user của
+# runner, để Docker không tự tạo bằng root khi mount.
+mkdir -p "${HOME}/pos-letsencrypt" "${HOME}/pos-acme"
+
 "${COMPOSE[@]}" up -d
 
 # infra/nginx/staging.conf được bind-mount 1 file: git checkout ghi file mới
