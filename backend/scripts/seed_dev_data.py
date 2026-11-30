@@ -144,6 +144,9 @@ SEED_STAFF: dict[str, tuple[str, str]] = {
 # Chi nhánh thứ 2 chỉ để QA kiểm cách ly dữ liệu giữa chi nhánh; cố ý không có menu.
 QA_OUTLET_NAME = "Chi nhánh QA 2 (không menu)"
 QA_OUTLET_TABLES = (("Q2-1", 4),)
+# Một trạm bếp, KHÔNG có món: P2-QR-008 (issue #118) tự tạo món tạm gắn trạm này rồi ẩn đi sau
+# khi chạy, vì chưa có API tạo trạm bếp (backlog R10). GET /menu của QA 2 vẫn rỗng.
+QA_OUTLET_STATION = "Bếp QA 2"
 QA_OUTLET_STAFF: dict[str, tuple[str, str]] = {
     "qa2_admin": ("SUPERVISOR", "Supervisor QA chi nhánh 2"),
     "qa2_cashier": ("CASHIER", "Cashier QA chi nhánh 2"),
@@ -216,9 +219,9 @@ def _ensure_staff(session, outlet, username, role, full_name, password, explicit
 
 
 def _ensure_qa_second_outlet(session, password, explicit) -> None:
-    """Chi nhánh thứ 2 cho QA: KHÔNG có menu/trạm bếp (TC_API_03_004: GET /menu rỗng)
-    và có tài khoản + bàn riêng để thử truy cập chéo chi nhánh (TC_EXT_019). Order
-    mẫu trên bàn Q2-1 do reset_staging_data.py --with-fixtures tạo."""
+    """Chi nhánh thứ 2 cho QA: KHÔNG có món (TC_API_03_004: GET /menu rỗng), có 1 trạm bếp
+    rỗng (P2-QR-008), tài khoản + bàn riêng để thử truy cập chéo chi nhánh (TC_EXT_019).
+    Order mẫu trên bàn Q2-1 do reset_staging_data.py --with-fixtures tạo."""
     outlet = session.execute(
         select(Outlet).where(Outlet.name == QA_OUTLET_NAME)
     ).scalar_one_or_none()
@@ -239,6 +242,15 @@ def _ensure_qa_second_outlet(session, password, explicit) -> None:
             session.add(RestaurantTable(outlet_id=outlet.id, code=code, seats=seats))
             session.flush()
             print(f"+ restaurant_table {code} (outlet QA 2)")
+    station = session.execute(
+        select(KitchenStation).where(
+            KitchenStation.outlet_id == outlet.id, KitchenStation.name == QA_OUTLET_STATION
+        )
+    ).scalar_one_or_none()
+    if station is None:
+        session.add(KitchenStation(outlet_id=outlet.id, name=QA_OUTLET_STATION))
+        session.flush()
+        print(f"+ kitchen_station {QA_OUTLET_STATION} (outlet QA 2, không có món)")
 
 
 def _ensure_menu_and_tables(session, outlet, tables, label: str = "") -> None:

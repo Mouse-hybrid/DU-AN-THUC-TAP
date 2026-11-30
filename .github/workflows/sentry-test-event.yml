@@ -1,0 +1,31 @@
+name: Sentry test event
+# Gui mot su kien thu len Sentry tu container api dang chay tren staging (P2-MON-001/002,
+# issue #118). Su kien co so dien thoai va ma QR GIA de kiem phan che du lieu. Chi bam tay.
+# Chua co SENTRY_DSN trong .env.staging thi workflow bao loi va dung.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Khoi phuc .env.staging (khong nam trong git, luu ben ngoai checkout)
+        run: cp ~/secrets/pos-staging/.env.staging .env.staging
+      - name: Gui su kien thu
+        run: |
+          set -euo pipefail
+          docker compose --env-file .env.staging -f infra/compose/compose.staging.yml \
+            exec -T api python scripts/sentry_test_event.py | tee sentry-test.txt
+          {
+            echo '### Sentry test event'
+            echo
+            echo '```'
+            cat sentry-test.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

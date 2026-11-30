@@ -26,6 +26,10 @@ Bốn phần, đều đã có trong code từ 09/11. Phần cần người làm 
 - Gửi kèm `environment` (staging) và `release` (commit đang chạy) để biết lỗi thuộc bản nào. Lấy mẫu 10% request để đo độ trễ (`SENTRY_TRACES_SAMPLE_RATE`).
 - Không gửi: body, cookie, query string, header `Authorization`, `Idempotency-Key`, mã QR trong URL, số điện thoại trong thông báo lỗi.
 - **[tay]** Trong Sentry, bật *Alerts → Issue alert* "khi có lỗi mới" và "khi một lỗi xảy ra hơn 10 lần trong 1 giờ", gửi email cho nhóm BE.
+- **Gửi sự kiện thử** (evidence P2-MON-001/002, issue #118): Actions → **Sentry test event** → Run workflow. Script `scripts/sentry_test_event.py` chạy trong container `api` đang chạy, gửi một lỗi cố ý có số điện thoại và mã QR **giả**. Summary của run in `event_id` và `marker`. Trên Sentry, tìm tag `test_marker=<marker>` rồi kiểm:
+  - `environment` = `staging`, `release` = SHA đang chạy (`GET /version`), có tag `request_id`;
+  - nội dung lỗi có `[phone]` và `/public/qr/[token]`, không còn `0900000000` hay `FAKE-QR-TOKEN…`.
+  - Chưa đặt `SENTRY_DSN` thì workflow dừng với mã 2 và câu báo, không gửi gì.
 
 ## 3. Báo cáo GET /api/v1/ops/metrics (Supervisor)
 
