@@ -65,8 +65,20 @@ services:
     logging: *default-logging
     ports:
       - "80:80"
+      # HTTPS cho tên miền (TLS_DOMAIN). Chưa có chứng chỉ thì nginx không nghe cổng 443.
+      - "443:443"
+    environment:
+      # Vd staging.novapos.io.vn. Để trống = chỉ HTTP như trước (40-pos-https.sh).
+      TLS_DOMAIN: ${TLS_DOMAIN:-}
     volumes:
       - ../nginx/staging.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../nginx/snippets:/etc/nginx/snippets:ro
+      - ../nginx/https:/etc/nginx/pos-https:ro
+      - ../nginx/40-pos-https.sh:/docker-entrypoint.d/40-pos-https.sh:ro
+      # Chứng chỉ Let's Encrypt và thư mục kiểm quyền tên miền, do
+      # .github/workflows/tls-staging.yml (certbot) ghi; nằm ngoài checkout để giữ qua deploy.
+      - ${HOME}/pos-letsencrypt:/etc/letsencrypt:ro
+      - ${HOME}/pos-acme:/var/www/acme:ro
       # Bản build FE do scripts/deploy-staging.sh chép vào (rỗng = chưa có FE).
       - ${HOME}/pos-staging-frontend:/usr/share/nginx/html:ro
     depends_on:

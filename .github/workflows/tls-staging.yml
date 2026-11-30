@@ -1,0 +1,97 @@
+name: TLS staging
+# HTTPS cho ten mien staging (docs/runbooks/https-domain.md): xin hoac gia han chung chi Let's
+# Encrypt bang certbot (webroot qua nginx dang chay), roi khoi dong lai nginx de bat HTTPS.
+# Bam Run workflow lan dau = dong y Let's Encrypt Subscriber Agreement
+# (https://letsencrypt.org/repository/). Chay lai hang tuan: certbot chi gia han khi chung chi
+# con duoi 30 ngay. TLS_DOMAIN de trong trong .env.staging thi bo qua.
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_cert:
+        description: "Dung CA thu nghiem cua Let's Encrypt (chung chi khong duoc trinh duyet tin, de thu ma khong ton han muc)"
+        type: boolean
+        default: false
+      email:
+        description: "Email nhan thong bao tai khoan cua Let's Encrypt (bo trong cung duoc)"
+        type: string
+        default: ""
+  schedule:
+    - cron: "30 20 * * 0" # 03:30 thu Hai gio Viet Nam
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+env:
+  CERTBOT_IMAGE: certbot/certbot:v2.11.0
+
+jobs:
+  certificate:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Khoi phuc .env.staging (khong nam trong git, luu ben ngoai checkout)
+        run: cp ~/secrets/pos-staging/.env.staging .env.staging
+      - name: Doc ten mien
+        id: domain
+        run: |
+          domain=$(grep -E '^TLS_DOMAIN=' .env.staging | tail -1 | cut -d= -f2- | tr -d '"[:space:]')
+          if [ -z "$domain" ]; then
+            echo "TLS_DOMAIN trong .env.staging dang trong, bo qua."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! printf '%s' "$domain" | grep -Eq '^[A-Za-z0-9.-]+$'; then
+            echo "TLS_DOMAIN khong hop le: $domain" >&2
+            exit 1
+          fi
+          echo "domain=$domain" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Xin hoac gia han chung chi
+        if: steps.domain.outputs.skip != 'true'
+        env:
+          DOMAIN: ${{ steps.domain.outputs.domain }}
+          TEST_CERT: ${{ inputs.test_cert }}
+          LE_EMAIL: ${{ inputs.email }}
+        run: |
+          mkdir -p "$HOME/pos-letsencrypt" "$HOME/pos-acme"
+          args="certonly --webroot -w /var/www/acme -d $DOMAIN --non-interactive --agree-tos --keep-until-expiring"
+          if [ -n "$LE_EMAIL" ]; then
+            args="$args --email $LE_EMAIL"
+          else
+            args="$args --register-unsafely-without-email"
+          fi
+          if [ "$TEST_CERT" = "true" ]; then
+            args="$args --test-cert --break-my-certs"
+          fi
+          # shellcheck disable=SC2086
+          docker run --rm \
+            -v "$HOME/pos-letsencrypt:/etc/letsencrypt" \
+            -v "$HOME/pos-acme:/var/www/acme" \
+            "$CERTBOT_IMAGE" $args
+      - name: Bat HTTPS tren nginx
+        if: steps.domain.outputs.skip != 'true'
+        run: |
+          compose="docker compose --env-file .env.staging -f infra/compose/compose.staging.yml"
+          $compose run --rm --no-deps -T nginx nginx -t
+          $compose restart nginx
+      - name: Kiem tra HTTPS
+        if: steps.domain.outputs.skip != 'true' && inputs.test_cert != true
+        env:
+          DOMAIN: ${{ steps.domain.outputs.domain }}
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl --fail --silent --show-error --max-time 10 "https://$DOMAIN/ready"; then
+              echo
+              echo "HTTPS dang chay: https://$DOMAIN/"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Khong goi duoc https://$DOMAIN/ready" >&2
+          exit 1
