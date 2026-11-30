@@ -48,6 +48,7 @@ from app.core.deps import (
     require_idempotency_key,
     require_permission,
 )
+from app.core.einvoice import queue_on_paid
 from app.core.loyalty import (
     REASONS,
     OrderPricing,
@@ -75,6 +76,7 @@ from app.db.base import get_session
 from app.db.models import (
     ORDER_STATUS,
     Customer,
+    EInvoice,
     IdempotencyKey,
     KitchenQueue,
     LoyaltyRule,
@@ -1239,6 +1241,16 @@ def finalize_paid_order(
         current.outlet_id,
         current.id,
         pricing.base if LOYALTY_EARN_ON_PRE_TAX else pricing.total,
+    )
+    # Khách đã yêu cầu hóa đơn VAT: chỉ xếp phiếu vào hàng chờ, không gọi nhà cung cấp ở đây
+    # (specs/003-vat-hoa-don research R-5). scripts/send_einvoices.py gửi sau.
+    queue_on_paid(
+        session,
+        order,
+        current.id,
+        session.scalar(
+            select(EInvoice).where(EInvoice.order_id == order.id).with_for_update()
+        ),
     )
 
     session.flush()

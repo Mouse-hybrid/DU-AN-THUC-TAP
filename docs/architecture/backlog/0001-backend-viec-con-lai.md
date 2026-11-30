@@ -177,6 +177,7 @@ Mọi API mới tuân theo các quy ước đã dùng:
   - phí phục vụ tính theo %.
 - **Đơn hàng:** trả thêm `tax_total`, `service_charge`, `total`; tính lại cho từng hóa đơn tách (BR-SB-004, BR-SB-005).
 - **In hóa đơn:** `GET /orders/{id}/invoice` trả dữ liệu cho màn 24. Hóa đơn điện tử thật nằm ở R12, dạng stub.
+- **Trạng thái (30/11):** làm theo `specs/003-vat-hoa-don/`. Tính VAT, phí phục vụ, tách bill đã merge 27/11 (#116, mặc định tắt). Hóa đơn, yêu cầu VAT, hóa đơn điện tử stub có hàng chờ gửi lại: PR thứ hai. Còn chờ PO chốt thuế suất, phí phục vụ, giá đã gồm VAT chưa, nhà cung cấp hóa đơn điện tử thật.
 
 ### R7. KDS theo BRD
 

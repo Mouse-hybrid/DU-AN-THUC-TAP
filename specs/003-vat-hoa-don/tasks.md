@@ -3,7 +3,7 @@
 - **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/vat-hoa-don.md](contracts/vat-hoa-don.md)
 - **Ký hiệu**: `[P]` = làm song song được; `[US1]`… = thuộc user story nào.
 - **Ước lượng**: khoảng 4 ngày làm (US1+US2 ~1,5 ngày, US3 ~0,5, US4 ~1,5, polish ~0,5). US5 ngoài ước lượng.
-- **Tiến độ (27/11)**: PR 1 (Phase 1–3) đã code xong, trừ T003 (chạy migration trên Postgres: CI chạy `alembic upgrade head` trên Postgres; bản sao dữ liệu staging làm trước khi merge). Migration tách đôi: `0016_vat_service_charge` (PR 1), bảng `e_invoice` sang `0017` ở PR 2. Biến `EINVOICE_*` cũng để PR 2.
+- **Tiến độ (30/11)**: PR 1 (Phase 1–3) đã merge 27/11 (#116). PR 2 (Phase 4–5, migration `0017_e_invoice`) đã code xong. T003 và T023 chỉ chạy được trên Postgres của CI. Còn T024 (QR, P3) và T029 (báo FE, QA sau khi merge).
 
 ## Phase 1: Foundational
 
@@ -53,8 +53,8 @@
 
 ## Phase 4: User Story 3 — Hóa đơn (P2)
 
-- [ ] T015 [US3] `build_invoice(session, order)` và `GET /orders/{id}/invoice` (`backend/app/api/v1/orders.py` hoặc `backend/app/core/invoice.py`; schema `InvoiceOut` trong `backend/app/schemas/einvoice.py`).
-- [ ] T016 [P] [US3] `backend/tests/test_invoice.py`:
+- [x] T015 [US3] `build_invoice(session, order)` và `GET /orders/{id}/invoice` (`backend/app/api/v1/orders.py` hoặc `backend/app/core/invoice.py`; schema `InvoiceOut` trong `backend/app/schemas/einvoice.py`).
+- [x] T016 [P] [US3] `backend/tests/test_invoice.py`:
   - đơn PAID tiền mặt + VNPay: đủ hai lần thanh toán, mã giao dịch, tổng khớp;
   - đơn chưa PAID: `is_preview: true`;
   - món đã hủy, lần thanh toán đã hủy không hiện;
@@ -63,12 +63,12 @@
 
 ## Phase 5: User Story 4 — Hóa đơn điện tử (P2)
 
-- [ ] T017 [US4] `backend/app/core/einvoice.py`: `EInvoiceRequest`, `EInvoiceResult`, `EInvoiceProvider`, `StubProvider`, `get_provider()`, `issue_einvoice(session, e_invoice)` (gọi nhà cung cấp, cập nhật trạng thái, lịch gửi lại, audit), `queue_on_paid(session, order)`.
-- [ ] T018 [US4] `PUT /orders/{id}/vat-request`, `GET /orders/{id}/e-invoice`, `POST /orders/{id}/e-invoice/retry` (`backend/app/api/v1/orders.py`, `backend/app/schemas/einvoice.py`). Kiểm mã số thuế và email theo research R-7.
-- [ ] T019 [US4] Gọi `queue_on_paid` trong `finalize_paid_order` (T007). Đơn `total = 0` giữ `REQUESTED`.
-- [ ] T020 [US4] `backend/scripts/send_einvoices.py`: lấy phiếu đến hạn bằng `FOR UPDATE SKIP LOCKED`, gửi từng phiếu, commit từng phiếu, có `--dry-run`, `EINVOICE_PROVIDER=none` thì thoát.
-- [ ] T021 [P] [US4] `.github/workflows/send-einvoices.yml`: cron `*/5 * * * *`, runner `[self-hosted, staging]`, concurrency `staging`, có `workflow_dispatch`.
-- [ ] T022 [P] [US4] `backend/tests/test_einvoice.py`:
+- [x] T017 [US4] `backend/app/core/einvoice.py`: `EInvoiceRequest`, `EInvoiceResult`, `EInvoiceProvider`, `StubProvider`, `get_provider()`, `issue_einvoice(session, e_invoice)` (gọi nhà cung cấp, cập nhật trạng thái, lịch gửi lại, audit), `queue_on_paid(session, order)`.
+- [x] T018 [US4] `PUT /orders/{id}/vat-request`, `GET /orders/{id}/e-invoice`, `POST /orders/{id}/e-invoice/retry` (`backend/app/api/v1/orders.py`, `backend/app/schemas/einvoice.py`). Kiểm mã số thuế và email theo research R-7.
+- [x] T019 [US4] Gọi `queue_on_paid` trong `finalize_paid_order` (T007). Đơn `total = 0` giữ `REQUESTED`.
+- [x] T020 [US4] `backend/scripts/send_einvoices.py`: lấy phiếu đến hạn bằng `FOR UPDATE SKIP LOCKED`, gửi từng phiếu, commit từng phiếu, có `--dry-run`, `EINVOICE_PROVIDER=none` thì thoát.
+- [x] T021 [P] [US4] `.github/workflows/send-einvoices.yml`: cron `*/5 * * * *`, runner `[self-hosted, staging]`, concurrency **`staging-einvoice`** (không dùng chung `staging`: GitHub chỉ giữ 1 job chờ mỗi nhóm, cron 5 phút sẽ đẩy mất lần deploy đang chờ), có `workflow_dispatch`.
+- [x] T022 [P] [US4] `backend/tests/test_einvoice.py`:
   - đơn PAID + yêu cầu VAT → `PENDING`, 200;
   - đơn chưa PAID → `REQUESTED`, chuyển `PENDING` khi PAID;
   - stub thành công → `ISSUED`, có số hóa đơn;
@@ -77,7 +77,7 @@
   - gửi lại tay: quyền `PAYMENT_REFUND`, bắt buộc lý do, 409 khi phiếu `ISSUED`;
   - mã số thuế sai 422; sửa sau `ISSUED` 409; gửi lại cùng Idempotency-Key;
   - đơn 0đ không tạo phiếu gửi; outlet khác 404.
-- [ ] T023 [US4] Test Postgres trong `backend/tests/test_concurrency_postgres.py`: hai lần chạy script cùng lúc, mỗi phiếu chỉ gửi một lần.
+- [x] T023 [US4] Test Postgres trong `backend/tests/test_concurrency_postgres.py`: hai lần chạy script cùng lúc, mỗi phiếu chỉ gửi một lần.
 
 ## Phase 6: User Story 5 — VAT trên QR (P3, làm nếu còn thời gian)
 
@@ -85,10 +85,10 @@
 
 ## Phase 7: Polish
 
-- [ ] T025 Thêm `EINVOICE_FAILED`, `EINVOICE_RETRY_MANUAL` vào `EXCEPTION_ACTIONS` (`backend/app/api/v1/audit.py`).
-- [ ] T026 Sinh lại `docs/api/openapi.json`, `frontend/src/api/schema.d.ts`, `docs/erd.md`; cập nhật `docs/api/api-catalog.md`.
-- [ ] T027 Cập nhật R6 trong `docs/architecture/backlog/0001-backend-viec-con-lai.md`.
-- [ ] T028 Viết `quickstart.md` để QA thử trên staging (bật cấu hình, chạy job, bật `EINVOICE_STUB_FAIL`).
+- [x] T025 Thêm `EINVOICE_FAILED`, `EINVOICE_RETRY_MANUAL` vào `EXCEPTION_ACTIONS` (`backend/app/api/v1/audit.py`).
+- [x] T026 Sinh lại `docs/api/openapi.json`, `frontend/src/api/schema.d.ts`, `docs/erd.md`; cập nhật `docs/api/api-catalog.md`.
+- [x] T027 Cập nhật R6 trong `docs/architecture/backlog/0001-backend-viec-con-lai.md`.
+- [x] T028 Viết `quickstart.md` để QA thử trên staging (bật cấu hình, chạy job, bật `EINVOICE_STUB_FAIL`).
 - [ ] T029 Báo FE (thay đổi response, 3 ô cấu hình, 2 màn mới) và QA (mặc định tắt, P2-PAY-008 chạy được) sau khi merge.
 
 ## Thứ tự và phụ thuộc

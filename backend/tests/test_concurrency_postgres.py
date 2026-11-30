@@ -532,3 +532,75 @@ def test_vnpay_return_and_check_together_close_order_once(
         )
         session.close()
         assert paid == 1, f"vòng {round_no}: {paid} lần chốt đơn"
+
+
+def test_two_einvoice_jobs_send_each_invoice_once(client, seed, db_session_factory):
+    """specs/003 T023: hai lần chạy scripts/send_einvoices.py chồng nhau, nhờ SKIP LOCKED mỗi
+    phiếu chỉ được gửi tới nhà cung cấp một lần."""
+    import importlib.util
+    import sys
+    import time
+    import uuid
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    from app.core.einvoice import StubProvider
+    from app.db.models import EInvoice
+
+    script = Path(__file__).resolve().parent.parent / "scripts" / "send_einvoices.py"
+    spec = importlib.util.spec_from_file_location("send_einvoices_pg", script)
+    job = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = job
+    spec.loader.exec_module(job)
+
+    order_ids = [
+        _order_with_item_on_new_table(client, seed, db_session_factory, f"EI{i}")[0]
+        for i in range(4)
+    ]
+    session = db_session_factory()
+    for order_id in order_ids:
+        session.add(
+            EInvoice(
+                order_id=uuid.UUID(order_id),
+                outlet_id=seed["outlet_id"],
+                status="PENDING",
+                buyer_tax_code="0123456789",
+                buyer_name="Cong ty ABC",
+                buyer_address="1 Le Loi",
+                buyer_email="ketoan@abc.vn",
+            )
+        )
+    session.commit()
+    session.close()
+
+    sent: list[str] = []
+    lock = threading.Lock()
+
+    class SlowStub(StubProvider):
+        def issue(self, request, *, timeout):
+            time.sleep(0.2)  # giữ khóa phiếu đủ lâu để job kia chạy song song
+            with lock:
+                sent.append(request.reference)
+            return super().issue(request, timeout=timeout)
+
+    barrier = threading.Barrier(2)
+
+    def worker():
+        local = db_session_factory()
+        barrier.wait()
+        try:
+            job.run(local, datetime.now(timezone.utc), SlowStub())
+        finally:
+            local.close()
+
+    threads = [threading.Thread(target=worker) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len(sent) == len(set(sent)) == len(order_ids)
+    session = db_session_factory()
+    statuses = session.scalars(select(EInvoice.status)).all()
+    session.close()
+    assert statuses == ["ISSUED"] * len(order_ids)

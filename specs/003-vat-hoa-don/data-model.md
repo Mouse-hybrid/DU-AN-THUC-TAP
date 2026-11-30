@@ -1,6 +1,6 @@
 # Data Model: VAT, phí phục vụ, hóa đơn điện tử
 
-Migration `0016_vat_einvoice.py`. Mọi cột mới trên bảng đã có đều cho phép null hoặc có mặc định, chạy được trên dữ liệu staging (nguyên tắc VI).
+Migration `0016_vat_service_charge.py` (outlet, order) và `0017_e_invoice.py` (bảng `e_invoice`). Mọi cột mới trên bảng đã có đều cho phép null hoặc có mặc định, chạy được trên dữ liệu staging (nguyên tắc VI).
 
 ## outlet (đã có) — thêm 3 cột
 
@@ -75,6 +75,7 @@ REQUESTED ──(đơn PAID)──▶ PENDING ──(gửi được)──▶ IS
 | `OUTLET_SETTINGS_UPDATED` | không (đã có) | Payload thêm `vat_rate`, `prices_include_vat`, `service_charge_rate` before/after |
 | `VAT_REQUEST_SAVED` | không | Lưu hoặc sửa thông tin người mua. Payload chỉ ghi mã số thuế, không ghi email |
 | `EINVOICE_QUEUED` | không | Đơn PAID, phiếu sang `PENDING` |
+| `EINVOICE_SKIPPED_ZERO_TOTAL` | không | Đơn PAID có `total = 0`, phiếu giữ `REQUESTED` |
 | `EINVOICE_ISSUED` | không | Nhà cung cấp trả số hóa đơn |
 | `EINVOICE_ATTEMPT_FAILED` | không | Một lần gửi lỗi |
 | `EINVOICE_FAILED` | **có** | Hết số lần thử |
