@@ -187,3 +187,29 @@ def test_seed_assigns_areas_without_overwriting_layout(client, seed, db_session_
     tables = {t["code"]: t for t in client.get("/api/v1/tables", headers=admin).json()}
     assert tables["Q3-1"]["area_name"] == "Sân vườn"
     assert len(client.get("/api/v1/areas", headers=admin).json()) == 2
+
+
+def test_seed_qa2_has_empty_station_but_no_menu(db_session_factory):
+    """P2-QR-008 cần QA 2 có trạm bếp; TC_API_03_004 cần QA 2 không có món. Chạy hai lần
+    không tạo trùng."""
+    from sqlalchemy import func, select
+
+    from app.db.models import KitchenStation, MenuItem, Outlet
+
+    session = db_session_factory()
+    seed_script._ensure_qa_second_outlet(session, SEED_PASSWORD, True)
+    seed_script._ensure_qa_second_outlet(session, SEED_PASSWORD, True)
+    session.commit()
+    outlet = session.scalar(select(Outlet).where(Outlet.name == seed_script.QA_OUTLET_NAME))
+    stations = session.scalars(
+        select(KitchenStation).where(KitchenStation.outlet_id == outlet.id)
+    ).all()
+    assert [s.name for s in stations] == [seed_script.QA_OUTLET_STATION]
+    assert (
+        session.scalar(
+            select(func.count()).select_from(MenuItem).where(MenuItem.outlet_id == outlet.id)
+        )
+        == 0
+    )
+    session.close()
+
