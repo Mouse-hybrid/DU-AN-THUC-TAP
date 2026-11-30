@@ -34,10 +34,16 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.approval import (
+    Approval,
+    approval_gate,
+    check_approval,
+    consume_approval,
+)
 from app.core.audit import write_audit_log
 from app.core.config import LOYALTY_EARN_ON_PRE_TAX
 from app.core.deps import (
@@ -70,7 +76,6 @@ from app.core.payments import (
 from app.core.permissions import Permission
 from app.core.pii import can_see_full_phone, mask_phone
 from app.core.pricing import lock_pricing_rates, rates_audit_payload
-from app.core.rbac import role_has
 from app.core.realtime import manager
 from app.db.base import get_session
 from app.db.models import (
@@ -1013,6 +1018,7 @@ def apply_reward(
     idempotency_key: str = Depends(require_idempotency_key),
     current: CurrentStaff = Depends(require_permission(Permission.REWARD_APPLY)),
     session: Session = Depends(get_session),
+    x_approval_token: str | None = Header(default=None, alias="X-Approval-Token"),
 ) -> OrderDetailOut:
     """Mỗi đơn chỉ 1 ưu đãi (RW-007). Điểm chỉ bị trừ khi thanh toán, nên gỡ ưu đãi không phải
     hoàn gì; số dư được kiểm tra lại lúc đó."""
@@ -1027,12 +1033,15 @@ def apply_reward(
         return OrderDetailOut.model_validate_json(existing.response_body)
 
     is_override = payload.override_reason is not None
-    if is_override and not role_has(
-        session, current.outlet_id, current.role, Permission.OVERRIDE
-    ):
-        raise HTTPException(
-            status.HTTP_403_FORBIDDEN, detail="Vai trò này không được bỏ qua điều kiện ưu đãi"
+    # Bỏ qua điều kiện ưu đãi: cần quyền OVERRIDE, hoặc mã duyệt PIN của Supervisor
+    # (specs/004-duyet-pin, REWARD_OVERRIDE gắn với order_id).
+    approval = (
+        check_approval(
+            session, current, x_approval_token, action="REWARD_OVERRIDE", entity_id=order_id
         )
+        if is_override
+        else Approval(current)
+    )
 
     order = _load_order_or_404(session, order_id, current.outlet_id)
     if order.status in ("PAID", "CLOSED"):
@@ -1103,6 +1112,7 @@ def apply_reward(
             "discount": evaluation.discount,
             "points": evaluation.points,
             "override_reason": payload.override_reason,
+            **consume_approval(session, approval),
         },
     )
     result = build_order_detail(session, order)
@@ -1594,11 +1604,14 @@ def void_order_item(
     item_id: uuid.UUID,
     payload: VoidItemRequest,
     idempotency_key: str = Depends(require_idempotency_key),
-    current: CurrentStaff = Depends(require_permission(Permission.OVERRIDE)),
+    approval: Approval = Depends(approval_gate("ORDER_ITEM_VOID", "item_id")),
     session: Session = Depends(get_session),
 ) -> OrderOut:
     """Hủy 1 món CHƯA phục vụ xong (CREATED/SENT/ACCEPTED/PREPARING). Món đã
-    SERVED/PICKED_UP thì không void được nữa — dùng `refire` nếu cần làm lại."""
+    SERVED/PICKED_UP thì không void được nữa — dùng `refire` nếu cần làm lại.
+    Người không có quyền OVERRIDE làm được khi có mã duyệt PIN (header `X-Approval-Token`,
+    specs/004-duyet-pin)."""
+    current = approval.current
     endpoint = f"POST /api/v1/orders/{order_id}/items/{item_id}/void"
     request_hash = hash_request_body(payload.model_dump(mode="json"))
 
@@ -1651,7 +1664,11 @@ def void_order_item(
         action="ORDER_ITEM_VOIDED",
         entity_type="order_item",
         entity_id=item.id,
-        payload={"reason": payload.reason, "kitchen_tickets_cancelled": cancelled_tickets},
+        payload={
+            "reason": payload.reason,
+            "kitchen_tickets_cancelled": cancelled_tickets,
+            **consume_approval(session, approval),
+        },
     )
 
     result = OrderOut.model_validate(order)
@@ -1680,12 +1697,14 @@ def refire_order_item(
     order_id: uuid.UUID,
     item_id: uuid.UUID,
     idempotency_key: str = Depends(require_idempotency_key),
-    current: CurrentStaff = Depends(require_permission(Permission.OVERRIDE)),
+    approval: Approval = Depends(approval_gate("ORDER_ITEM_REFIRE", "item_id")),
     session: Session = Depends(get_session),
 ) -> OrderOut:
     """Làm lại 1 món đã SERVED/PICKED_UP nhưng có vấn đề (nấu sai, khách phàn
     nàn...) — chuyển status sang REFIRED và tạo lại 1 kitchen_queue entry mới
-    để bếp làm lại, KHÔNG tạo order_item mới (giữ nguyên lịch sử món gốc)."""
+    để bếp làm lại, KHÔNG tạo order_item mới (giữ nguyên lịch sử món gốc).
+    Người không có quyền OVERRIDE làm được khi có mã duyệt PIN."""
+    current = approval.current
     endpoint = f"POST /api/v1/orders/{order_id}/items/{item_id}/refire"
     request_hash = hash_request_body({"item_id": str(item_id)})
 
@@ -1742,6 +1761,7 @@ def refire_order_item(
         action="ORDER_ITEM_REFIRED",
         entity_type="order_item",
         entity_id=item.id,
+        payload=consume_approval(session, approval) or None,
     )
 
     result = OrderOut.model_validate(order)

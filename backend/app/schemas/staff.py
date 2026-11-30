@@ -20,6 +20,10 @@ class StaffDetailOut(BaseModel):
     full_name: str
     role: StaffRole
     is_active: bool
+    # Duyệt bằng PIN và khóa tạm sau nhiều lần sai (specs/004-duyet-pin).
+    has_pin: bool = False
+    login_locked_until: datetime | None = None
+    pin_locked_until: datetime | None = None
     created_at: datetime
     updated_at: datetime
 

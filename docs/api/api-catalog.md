@@ -92,8 +92,8 @@ Từ 09/11 mọi response có header `X-Request-ID` (FE gửi kèm header này t
 | 29 | POST | `/api/v1/orders/{id}/request-billing` (order + bàn → BILLING) | S C W | **không có trong 15 màn** — xem mục B. Từ 27/11 chốt thuế suất và phí phục vụ lên đơn | ✅ 🧪 |
 | 30 | POST | `/api/v1/orders/{id}/pay` (từ 09/11: lối tắt trả nốt bằng tiền mặt, xem A17) | S C | **không có trong 15 màn** — xem mục B | ✅ 🧪 |
 | 31 | POST | `/api/v1/orders/{id}/close` | S C | **không có trong 15 màn** — xem mục B | ✅ 🧪 |
-| 32 | POST | `/api/v1/orders/{id}/items/{item_id}/void` | S | **không có trong 15 màn** — xem mục B | ✅ 🧪 |
-| 33 | POST | `/api/v1/orders/{id}/items/{item_id}/refire` | S | **không có trong 15 màn** — xem mục B | ✅ 🧪 |
+| 32 | POST | `/api/v1/orders/{id}/items/{item_id}/void` | S, hoặc người có mã duyệt PIN (`X-Approval-Token`, A20) | **không có trong 15 màn** — xem mục B | ✅ 🧪 |
+| 33 | POST | `/api/v1/orders/{id}/items/{item_id}/refire` | S, hoặc người có mã duyệt PIN (A20) | **không có trong 15 màn** — xem mục B | ✅ 🧪 |
 | 34 | ~~GET~~ | ~~`/api/v1/mock/summary` (+ trang `/pos`, `/kitchen`, `/customer`, `/admin`)~~ | — | trang mock cũ | **Đã gỡ 28/10** |
 
 ### A7. Tra cứu nhật ký (chỉ Supervisor)
@@ -347,7 +347,7 @@ Chưa có: bỏ gộp giữa chừng (tách bàn ra lại).
 | 83 | POST | `/api/v1/orders/{id}/payments` (cần `Idempotency-Key`) | S C | 20, 21 Thanh toán: body `{"method": "CASH" \| "CARD", "amount"?, "cash_received"?, "provider_ref"?, "note"?}`; trả `payment`, `order_status`, `summary` | ✅ |
 | 84 | GET | `/api/v1/orders/{id}/payments` | S C | Danh sách lần thanh toán, kèm `summary` (`total`, `paid`, `refunded`, `remaining`) | ✅ |
 | 85 | POST | `/api/v1/payments/{id}/cancel` (cần `Idempotency-Key`) | S | Hủy lần ghi nhầm khi đơn chưa trả xong: body `{"reason"}` | ✅ |
-| 86 | POST | `/api/v1/payments/{id}/refunds` (cần `Idempotency-Key`) | S | 100 Hoàn tiền: body `{"amount"?, "reason"}`, sau khi đơn đã PAID | ✅ |
+| 86 | POST | `/api/v1/payments/{id}/refunds` (cần `Idempotency-Key`) | S, hoặc người có mã duyệt PIN (A20) | 100 Hoàn tiền: body `{"amount"?, "reason"}`, sau khi đơn đã PAID | ✅ |
 | 92 | POST | `/api/v1/payments/{id}/check` (cần `Idempotency-Key`) | S C | VNPay: nút "Kiểm tra lại" — hỏi VNPay, ghi kết quả; VNPay không trả lời thì 502 | ✅ từ 12/11 |
 | 93 | GET | `/api/v1/payments/vnpay/return` | công khai | Trình duyệt khách quay về sau trang VNPay; trả trang HTML | ✅ từ 12/11 |
 | 94 | GET | `/api/v1/payments/vnpay/ipn` | công khai | VNPay báo kết quả; tắt trên staging (cần HTTPS) | ✅ từ 12/11 |
@@ -403,6 +403,20 @@ lại `GET /tables/{id}`; `reason = ITEM_READY` thì nhắc phục vụ ra lấy
 - Thanh toán **không** gọi nhà cung cấp. Script `scripts/send_einvoices.py` chạy 5 phút một lần (workflow `send-einvoices.yml`) gửi các phiếu đến hạn. Lỗi thì `RETRYING`, thử lại sau 5, 10, 20, 40 phút; hết 5 lần thì `FAILED` (audit ngoại lệ).
 - Pha 3 dùng nhà cung cấp **stub**, không gọi ra ngoài, số hóa đơn dạng `STUB-XXXXXXXX`. `EINVOICE_STUB_FAIL=true` để thử đường lỗi; `EINVOICE_PROVIDER=none` thì không gửi gì.
 - Đơn 0đ không xuất hóa đơn, phiếu giữ `REQUESTED`.
+
+### A20. Duyệt bằng PIN, khóa sau nhiều lần sai (từ 30/11, spec `specs/004-duyet-pin/`)
+
+| # | Method | Endpoint | Quyền | Dùng cho | Trạng thái |
+|---|---|---|---|---|---|
+| 102 | PUT | `/api/v1/auth/pin` | đã đăng nhập | Tự đặt PIN 6 số, body `{"current_password", "pin"}`; PIN số lặp hoặc dãy liên tiếp thì 422 | ✅ |
+| 103 | POST | `/api/v1/auth/approve` | đã đăng nhập | 27 Manager Override: body `{"action", "entity_id", "approver_username", "pin"}`; trả `approval_token` (một lần, 60 giây). Sai 401, người duyệt không đủ quyền 403, chưa có PIN 409, PIN bị khóa 423 | ✅ |
+| 104 | POST | `/api/v1/staff/{id}/reset-pin` | S (`STAFF_MANAGE`) | Xóa PIN của người khác để họ đặt lại; không tự làm cho mình | ✅ |
+
+**Quy tắc:**
+- `action` ↔ API dùng mã: `ORDER_ITEM_VOID` (void, `entity_id` = món), `ORDER_ITEM_REFIRE` (refire, món), `PAYMENT_REFUND` (refunds, lần thanh toán), `REWARD_OVERRIDE` (`POST /orders/{id}/rewards` có `override_reason`, đơn). Gửi mã trong header `X-Approval-Token`.
+- Cờ `APPROVAL_PIN_REQUIRED` đang **tắt**: người có quyền làm như cũ; mã là đường thêm cho người không có quyền. Bật thì cả Supervisor cũng phải có mã (403 `"Cần quản lý duyệt bằng PIN"`).
+- Đăng nhập sai 5 lần liên tiếp: khóa 15 phút, trả **423** kể cả khi nhập đúng. PIN sai 5 lần: khóa PIN 15 phút, đăng nhập vẫn được. `POST /staff/{id}/unlock` xóa cả hai khóa.
+- `GET /auth/me`, `/staff`: thêm `has_pin`; `/staff` thêm `login_locked_until`, `pin_locked_until`.
 
 ## B. API đã có nhưng FE Pha 1 chưa dùng
 

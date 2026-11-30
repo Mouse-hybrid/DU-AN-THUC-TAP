@@ -604,3 +604,73 @@ def test_two_einvoice_jobs_send_each_invoice_once(client, seed, db_session_facto
     statuses = session.scalars(select(EInvoice.status)).all()
     session.close()
     assert statuses == ["ISSUED"] * len(order_ids)
+
+
+def test_same_approval_token_used_once(client, seed, db_session_factory):
+    """specs/004 SC-002: hai request hoàn tiền một phần trên cùng lần thanh toán, cùng một mã
+    duyệt, chạy song song: chỉ một request tiêu được mã."""
+    import uuid as _uuid
+
+    from app.core.security import hash_password
+    from app.db.models import ApprovalGrant, Staff
+
+    session = db_session_factory()
+    sup = session.get(Staff, seed["staff_ids"]["SUPERVISOR"])
+    sup.pin_hash = hash_password("481926")
+    session.commit()
+    session.close()
+
+    order_id, waiter = _order_with_item_on_new_table(client, seed, db_session_factory, "AP1")
+    client.post(
+        f"/api/v1/orders/{order_id}/send-to-kitchen",
+        headers={**waiter, "Idempotency-Key": "AP1-send"},
+    )
+    client.post(
+        f"/api/v1/orders/{order_id}/request-billing",
+        headers={**waiter, "Idempotency-Key": "AP1-bill"},
+    )
+    cashier = login(client, "cashier_test")
+    paid = client.post(
+        f"/api/v1/orders/{order_id}/payments",
+        json={"method": "CASH"},
+        headers={**cashier, "Idempotency-Key": "AP1-pay"},
+    ).json()
+    payment_id = paid["payment"]["id"]
+    token = client.post(
+        "/api/v1/auth/approve",
+        json={
+            "action": "PAYMENT_REFUND",
+            "entity_id": payment_id,
+            "approver_username": "supervisor_test",
+            "pin": "481926",
+        },
+        headers=cashier,
+    ).json()["approval_token"]
+
+    barrier = threading.Barrier(2)
+    codes: list[int] = [0, 0]
+
+    def worker(index):
+        local_client = TestClient(app)
+        barrier.wait()
+        resp = local_client.post(
+            f"/api/v1/payments/{payment_id}/refunds",
+            json={"amount": "1000", "reason": "Mon loi"},
+            headers={
+                **cashier,
+                "Idempotency-Key": str(_uuid.uuid4()),
+                "X-Approval-Token": token,
+            },
+        )
+        codes[index] = resp.status_code
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert sorted(codes) == [201, 403]
+    session = db_session_factory()
+    assert session.scalar(select(func.count()).select_from(ApprovalGrant)) == 1
+    session.close()

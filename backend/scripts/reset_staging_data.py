@@ -60,6 +60,7 @@ from app.core.config import APP_ENV  # noqa: E402
 from app.db.models import (  # noqa: E402
     AuditLog,
     Customer,
+    EInvoice,
     IdempotencyKey,
     KitchenQueue,
     MenuCategory,
@@ -83,6 +84,7 @@ ALLOWED_ENVS = ("development", "staging", "test")
 
 # Xóa con trước cha để không vướng khóa ngoại.
 _WIPE_ORDER = (
+    ("e_invoice", EInvoice),  # trỏ tới order (specs/003)
     ("payment_refund", PaymentRefund),
     ("payment", Payment),
     ("points_ledger", PointsLedger),
