@@ -233,6 +233,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tables/{table_id}/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Table Session
+         * @description Sửa số khách của phiên đang mở (thêm hoặc bớt người). Số khách dùng khi chia đều tiền.
+         */
+        patch: operations["update_table_session_api_v1_tables__table_id__session_patch"];
+        trace?: never;
+    };
+    "/api/v1/tables/{table_id}/session/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Table Session
+         * @description Hủy phiên khi khách về trước khi gọi món: chỉ khi chưa có món nào còn hiệu lực và chưa thu
+         *     tiền. Phiên đóng (mã QR của phiên hết hiệu lực), đơn rỗng đóng, bàn và các bàn phụ đã gộp về
+         *     AVAILABLE. Đã có món thì dùng hủy món hoặc thanh toán.
+         */
+        post: operations["cancel_table_session_api_v1_tables__table_id__session_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/areas": {
         parameters: {
             query?: never;
@@ -1987,6 +2029,14 @@ export interface components {
         };
         /** CancelPaymentRequest */
         CancelPaymentRequest: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * CancelSessionRequest
+         * @description Hủy phiên khi khách về trước khi gọi món (specs/005-ban-va-don US3).
+         */
+        CancelSessionRequest: {
             /** Reason */
             reason: string;
         };
@@ -3837,6 +3887,14 @@ export interface components {
             /** Roles */
             roles: ("CASHIER" | "WAITER" | "KITCHEN" | "SUPERVISOR")[];
         };
+        /**
+         * UpdateSessionRequest
+         * @description Sửa số khách của phiên đang mở (specs/005-ban-va-don US2).
+         */
+        UpdateSessionRequest: {
+            /** Guest Count */
+            guest_count: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -4244,6 +4302,80 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_table_session_api_v1_tables__table_id__session_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                table_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_table_session_api_v1_tables__table_id__session_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                table_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelSessionRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -4861,7 +4993,10 @@ export interface operations {
     };
     add_order_items_api_v1_orders__order_id__items_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version */
+                expected_version?: number | null;
+            };
             header?: {
                 "Idempotency-Key"?: string | null;
             };
@@ -4898,7 +5033,10 @@ export interface operations {
     };
     remove_order_item_api_v1_orders__order_id__items__item_id__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version */
+                expected_version?: number | null;
+            };
             header?: {
                 "Idempotency-Key"?: string | null;
             };
@@ -4932,7 +5070,10 @@ export interface operations {
     };
     update_order_item_api_v1_orders__order_id__items__item_id__patch: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version */
+                expected_version?: number | null;
+            };
             header?: {
                 "Idempotency-Key"?: string | null;
             };
@@ -4970,7 +5111,10 @@ export interface operations {
     };
     send_order_to_kitchen_api_v1_orders__order_id__send_to_kitchen_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version */
+                expected_version?: number | null;
+            };
             header?: {
                 "Idempotency-Key"?: string | null;
             };
@@ -5240,7 +5384,10 @@ export interface operations {
     };
     split_order_api_v1_orders__order_id__split_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version */
+                expected_version?: number | null;
+            };
             header?: {
                 "Idempotency-Key"?: string | null;
             };
@@ -5310,7 +5457,10 @@ export interface operations {
     };
     void_order_item_api_v1_orders__order_id__items__item_id__void_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version */
+                expected_version?: number | null;
+            };
             header?: {
                 "Idempotency-Key"?: string | null;
                 "X-Approval-Token"?: string | null;
@@ -5349,7 +5499,10 @@ export interface operations {
     };
     refire_order_item_api_v1_orders__order_id__items__item_id__refire_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version */
+                expected_version?: number | null;
+            };
             header?: {
                 "Idempotency-Key"?: string | null;
                 "X-Approval-Token"?: string | null;

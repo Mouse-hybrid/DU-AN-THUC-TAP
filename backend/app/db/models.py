@@ -47,6 +47,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.request_context import current_device_id
 from app.db.audit_guard import install_on_create as install_audit_guard
 from app.db.base import GUID, Base, new_uuid
 
@@ -514,6 +515,10 @@ class OrderVersion(Base):
     )  # JSON serialize toàn bộ order+items tại thời điểm này
     created_by_staff_id: Mapped[uuid.UUID | None] = mapped_column(
         GUID, ForeignKey("staff.id"), nullable=True
+    )
+    # Máy tạo phiên bản (header X-Device-Id), specs/005-ban-va-don FR-003.
+    device_id: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, default=current_device_id
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
