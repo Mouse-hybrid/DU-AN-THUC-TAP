@@ -124,11 +124,20 @@ def qr_evidence(session) -> dict:
     }
 
 
+def _is_bcrypt(column):
+    return column.like("$2a$%") | column.like("$2b$%") | column.like("$2y$%")
+
+
+def _count(session, *conditions) -> int:
+    return session.scalar(select(func.count()).select_from(Staff).where(*conditions)) or 0
+
+
 def password_evidence(session) -> dict:
-    hashes = list(session.scalars(select(Staff.password_hash)))
-    not_bcrypt = sum(1 for value in hashes if not value.startswith(("$2a$", "$2b$", "$2y$")))
-    pin_hashes = list(session.scalars(select(Staff.pin_hash).where(Staff.pin_hash.is_not(None))))
-    pin_not_bcrypt = sum(1 for value in pin_hashes if not value.startswith(("$2a$", "$2b$")))
+    # Đếm hoàn toàn trong SQL: giá trị hash không bao giờ được đọc vào Python hay in ra.
+    staff_total = _count(session)
+    not_bcrypt = _count(session, ~_is_bcrypt(Staff.password_hash))
+    pin_set = _count(session, Staff.pin_hash.is_not(None))
+    pin_not_bcrypt = _count(session, Staff.pin_hash.is_not(None), ~_is_bcrypt(Staff.pin_hash))
     leaky_audit = session.scalar(
         select(func.count())
         .select_from(AuditLog)
@@ -146,9 +155,9 @@ def password_evidence(session) -> dict:
         )
     )
     return {
-        "staff_total": len(hashes),
+        "staff_total": staff_total,
         "password_not_bcrypt": not_bcrypt,
-        "pin_set": len(pin_hashes),
+        "pin_set": pin_set,
         "pin_not_bcrypt": pin_not_bcrypt,
         "audit_rows_with_secret_fields": leaky_audit,
         "forced_change_after_reset": "chưa có (chờ PO chốt chính sách)",
