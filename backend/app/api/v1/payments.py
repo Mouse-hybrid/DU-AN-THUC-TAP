@@ -28,6 +28,7 @@ from app.api.v1.orders import (
     publish_order_paid,
 )
 from app.core import vnpay
+from app.core.approval import Approval, approval_gate, consume_approval
 from app.core.audit import write_audit_log
 from app.core.deps import (
     CurrentStaff,
@@ -433,13 +434,14 @@ def refund_payment(
     payment_id: uuid.UUID,
     payload: RefundPaymentRequest,
     idempotency_key: str = Depends(require_idempotency_key),
-    current: CurrentStaff = Depends(require_permission(Permission.PAYMENT_REFUND)),
+    approval: Approval = Depends(approval_gate("PAYMENT_REFUND", "payment_id")),
     session: Session = Depends(get_session),
 ) -> OrderPaymentsOut:
     """Hoàn tiền sau khi đơn đã PAID/CLOSED, tối đa phần chưa hoàn của lần thanh toán đó. Đơn
     giữ nguyên trạng thái. Lần hoàn làm đơn được hoàn HẾT thì đảo điểm của khách (trả điểm đã
     đổi, thu điểm đã tích) và trả lại lượt dùng ưu đãi; hoàn một phần không đổi điểm
     (specs/002-rewards-dot-3, FR-001..004)."""
+    current = approval.current
     endpoint = f"POST /api/v1/payments/{payment_id}/refunds"
     request_hash = hash_request_body(payload.model_dump(mode="json"))
     replay = _replay(
@@ -493,6 +495,7 @@ def refund_payment(
             "amount": amount,
             "refunded_total": payment.refunded_amount,
             "reason": payload.reason,
+            **consume_approval(session, approval),
         },
     )
     totals = payment_totals(order_payments(session, order.id))

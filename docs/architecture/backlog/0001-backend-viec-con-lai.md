@@ -64,7 +64,7 @@ Liệt kê phần BRD mà backend chưa làm, thiết kế cho từng phần, v�
 | R6 | Thuế VAT, phí phục vụ, dữ liệu in hóa đơn | 3 | P0 | 1,5 ngày | Chờ PO chốt thuế suất |
 | R7 | KDS theo BRD: nhận món, ưu tiên, thu hồi, Expeditor, trạng thái trạm | 3 | P1 | 3 ngày | Chưa làm |
 | R8 | Bàn và đơn: sửa số khách, hủy phiên, bỏ gộp, `expected_version` | 3 | P1 | 1,5 ngày | Chưa làm |
-| R9 | Supervisor duyệt bằng PIN, khóa sau N lần đăng nhập sai | 3 | P1 | 1,5 ngày | Chờ chốt số PIN, số lần |
+| R9 | Supervisor duyệt bằng PIN, khóa sau N lần đăng nhập sai | 3 | P1 | 1,5 ngày | Đang làm (spec 004), số đã chốt ở ADR 0004 |
 | R10 | Menu: API trạm bếp, ảnh và mô tả món | 3 | P1 | 1 ngày | Chưa làm |
 | R11 | Realtime nhiều tiến trình (Redis), ngắt WebSocket khi khóa tài khoản | 3 | P1 | 1 ngày | Chưa làm |
 | R12 | Stub tích hợp: đồng bộ offline, ERP, hóa đơn điện tử | 3 | P1 | 1,5 ngày | Chưa làm |
@@ -213,6 +213,7 @@ Mọi API mới tuân theo các quy ước đã dùng:
   - `POST /auth/approve` trả token duyệt, có hạn 60 giây, dùng cho một thao tác. Ví dụ: hủy món, giảm số lượng sau khi gửi bếp (BR-OM-MOD-003).
   - Audit ghi cả người làm và người duyệt.
 - **Khóa đăng nhập:** khóa 15 phút sau 5 lần sai (SEC-02). Các con số này chờ chốt.
+- **Trạng thái (30/11):** làm theo `specs/004-duyet-pin/` với số đã chốt ở ADR 0004 (PIN 6 số, sai 5 lần khóa 15 phút, mã duyệt một lần 60 giây). Cờ `APPROVAL_PIN_REQUIRED` tắt tới khi FE có hộp duyệt.
 
 ### R10. Menu còn thiếu
 

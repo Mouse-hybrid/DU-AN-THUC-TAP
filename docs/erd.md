@@ -51,6 +51,9 @@ erDiagram
     "staff" ||--o{ "role_permission_override" : "updated_by_staff_id"
     "order" ||--o{ "e_invoice" : "order_id"
     "outlet" ||--o{ "e_invoice" : "outlet_id"
+    "outlet" ||--o{ "approval_grant" : "outlet_id"
+    "staff" ||--o{ "approval_grant" : "requested_by"
+    "staff" ||--o{ "approval_grant" : "approved_by"
     "outlet" {
         uuid id PK
         str name
@@ -299,6 +302,11 @@ erDiagram
         str full_name
         str role
         bool is_active
+        str pin_hash
+        int failed_login_count
+        datetime login_locked_until
+        int failed_pin_count
+        datetime pin_locked_until
         int token_version
         datetime created_at
         datetime updated_at
@@ -349,5 +357,17 @@ erDiagram
         datetime issued_at
         datetime created_at
         datetime updated_at
+    }
+    "approval_grant" {
+        uuid id PK
+        uuid outlet_id FK
+        str token_hash
+        str action
+        uuid entity_id
+        uuid requested_by FK
+        uuid approved_by FK
+        datetime expires_at
+        datetime used_at
+        datetime created_at
     }
 ```
