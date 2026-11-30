@@ -390,6 +390,20 @@ lại `GET /tables/{id}`; `reason = ITEM_READY` thì nhắc phục vụ ra lấy
 
 ---
 
+### A19. Hóa đơn và hóa đơn điện tử (từ 30/11, spec `specs/003-vat-hoa-don/`)
+
+| # | Method | Endpoint | Quyền | Dùng cho | Trạng thái |
+|---|---|---|---|---|---|
+| 98 | GET | `/api/v1/orders/{id}/invoice` | S C (`PROCESS_PAYMENT`) | 24 Xem hóa đơn: món, các dòng tiền (gồm phí phục vụ, VAT), các lần đã thu, yêu cầu VAT. Đơn chưa PAID có `is_preview: true`. Số điện thoại đã che, không có email người mua | ✅ |
+| 99 | PUT | `/api/v1/orders/{id}/vat-request` (cần `Idempotency-Key`) | S C (`PROCESS_PAYMENT`) | 23 Hóa đơn VAT: `buyer_tax_code` (10 số hoặc `0123456789-001`), `buyer_name`, `buyer_address`, `buyer_email`; sai 422; phiếu đã phát hành 409. Đơn đã PAID thì phiếu vào hàng chờ ngay | ✅ |
+| 100 | GET | `/api/v1/orders/{id}/e-invoice` | S C (`PROCESS_PAYMENT`) | Trạng thái phiếu: `REQUESTED`, `PENDING`, `RETRYING`, `ISSUED`, `FAILED`; số lần thử, lỗi cuối, số hóa đơn, mã tra cứu. Không có yêu cầu thì 404 | ✅ |
+| 101 | POST | `/api/v1/orders/{id}/e-invoice/retry` (cần `Idempotency-Key`) | S (`PAYMENT_REFUND`) | Gửi lại ngay phiếu `FAILED`/`RETRYING`, bắt buộc `reason`; trạng thái khác 409 | ✅ |
+
+**Quy tắc:**
+- Thanh toán **không** gọi nhà cung cấp. Script `scripts/send_einvoices.py` chạy 5 phút một lần (workflow `send-einvoices.yml`) gửi các phiếu đến hạn. Lỗi thì `RETRYING`, thử lại sau 5, 10, 20, 40 phút; hết 5 lần thì `FAILED` (audit ngoại lệ).
+- Pha 3 dùng nhà cung cấp **stub**, không gọi ra ngoài, số hóa đơn dạng `STUB-XXXXXXXX`. `EINVOICE_STUB_FAIL=true` để thử đường lỗi; `EINVOICE_PROVIDER=none` thì không gửi gì.
+- Đơn 0đ không xuất hóa đơn, phiếu giữ `REQUESTED`.
+
 ## B. API đã có nhưng FE Pha 1 chưa dùng
 
 | API | Vì sao chưa dùng | Sẽ dùng ở đâu / pha nào |

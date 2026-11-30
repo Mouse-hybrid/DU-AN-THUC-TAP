@@ -49,6 +49,8 @@ erDiagram
     "outlet" ||--o{ "staff" : "outlet_id"
     "outlet" ||--o{ "role_permission_override" : "outlet_id"
     "staff" ||--o{ "role_permission_override" : "updated_by_staff_id"
+    "order" ||--o{ "e_invoice" : "order_id"
+    "outlet" ||--o{ "e_invoice" : "outlet_id"
     "outlet" {
         uuid id PK
         str name
@@ -328,5 +330,24 @@ erDiagram
         int response_status
         str response_body
         datetime created_at
+    }
+    "e_invoice" {
+        uuid id PK
+        uuid order_id FK
+        uuid outlet_id FK
+        str status
+        str buyer_tax_code
+        str buyer_name
+        str buyer_address
+        str buyer_email
+        int attempts
+        datetime next_attempt_at
+        str last_error
+        str provider
+        str provider_invoice_no
+        str provider_lookup_code
+        datetime issued_at
+        datetime created_at
+        datetime updated_at
     }
 ```

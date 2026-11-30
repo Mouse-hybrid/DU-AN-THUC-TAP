@@ -1,0 +1,31 @@
+name: Send e-invoices
+# Gui hoa don dien tu (specs/003-vat-hoa-don US4): 5 phut mot lan gui cac phieu PENDING/RETRYING
+# da den han. Thanh toan khong goi nha cung cap, nen nha cung cap loi khong chan ban hang.
+# Pha 3 dung ban stub (khong goi ra ngoai). Bam tay: Actions -> Send e-invoices -> Run workflow.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nhom rieng, KHONG dung chung "staging": moi nhom GitHub chi giu 1 job cho, cron 5 phut dung
+# chung nhom se day mat lan deploy dang cho. Chay trung luc deploy thi exec loi, lan sau gui lai.
+concurrency:
+  group: staging-einvoice
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Khoi phuc .env.staging (khong nam trong git, luu ben ngoai checkout)
+        run: cp ~/secrets/pos-staging/.env.staging .env.staging
+      - name: Gui hoa don dien tu
+        run: |
+          docker compose --env-file .env.staging -f infra/compose/compose.staging.yml \
+            exec -T api python scripts/send_einvoices.py

@@ -128,3 +128,10 @@ if APP_ENV != "development" and JWT_SECRET_KEY == "dev-only-insecure-secret-chan
 # specs/003-vat-hoa-don research R-4: tích điểm theo số trước VAT và phí phục vụ (chờ PO chốt).
 # Mặc định false = tích theo số khách thực trả, như trước khi có VAT.
 LOYALTY_EARN_ON_PRE_TAX = os.getenv("LOYALTY_EARN_ON_PRE_TAX", "false").lower() == "true"
+
+# Hóa đơn điện tử (specs/003-vat-hoa-don research R-5, R-6). Pha 3 chỉ có bản stub, không gọi ra
+# ngoài. `none` = không gửi gì, phiếu nằm PENDING. EINVOICE_STUB_FAIL=true để QA thử đường lỗi.
+EINVOICE_PROVIDER = os.getenv("EINVOICE_PROVIDER", "stub").strip().lower()
+EINVOICE_STUB_FAIL = os.getenv("EINVOICE_STUB_FAIL", "false").lower() == "true"
+EINVOICE_MAX_ATTEMPTS = int(os.getenv("EINVOICE_MAX_ATTEMPTS", "5"))
+EINVOICE_TIMEOUT_SECONDS = float(os.getenv("EINVOICE_TIMEOUT_SECONDS", "10"))

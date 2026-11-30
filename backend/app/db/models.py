@@ -107,6 +107,11 @@ PAYMENT_STATUS = (
 
 KITCHEN_QUEUE_STATUS = ("QUEUED", "IN_PROGRESS", "DONE", "CANCELLED")
 
+# Hóa đơn điện tử (specs/003-vat-hoa-don data-model): REQUESTED = có thông tin người mua, đơn chưa
+# PAID; PENDING = chờ job gửi; RETRYING = gửi lỗi, chờ lần sau; ISSUED = đã phát hành;
+# FAILED = hết số lần thử, chờ Supervisor gửi lại tay.
+EINVOICE_STATUS = ("REQUESTED", "PENDING", "RETRYING", "ISSUED", "FAILED")
+
 # Đúng theo bảng Role trong BRD (mục "Role || Description || Key
 # Responsibilities || System Access || Restrictions") — CHỈ có 4 role nội bộ
 # này, không có ADMIN/MANAGER/HOST. "Customer" trong BRD là người dùng QR bên
@@ -842,3 +847,39 @@ class IdempotencyKey(Base):
     response_status: Mapped[int | None] = mapped_column(Integer, nullable=True)
     response_body: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# ---------------------------------------------------------------------------
+# EInvoice — phiếu hóa đơn điện tử, một phiếu cho một đơn (specs/003-vat-hoa-don US4). Thanh
+# toán không gọi nhà cung cấp: scripts/send_einvoices.py gửi phiếu đến hạn, lỗi thì thử lại.
+# ---------------------------------------------------------------------------
+
+
+class EInvoice(Base):
+    __tablename__ = "e_invoice"
+    __table_args__ = (
+        UniqueConstraint("order_id", name="uq_e_invoice_order"),
+        _check(EINVOICE_STATUS, "status", "ck_e_invoice_status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(GUID, primary_key=True, default=new_uuid)
+    order_id: Mapped[uuid.UUID] = mapped_column(GUID, ForeignKey("order.id"), nullable=False)
+    outlet_id: Mapped[uuid.UUID] = mapped_column(GUID, ForeignKey("outlet.id"), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="REQUESTED")
+    buyer_tax_code: Mapped[str] = mapped_column(String(14), nullable=False)
+    buyer_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    buyer_address: Mapped[str] = mapped_column(Text, nullable=False)
+    buyer_email: Mapped[str] = mapped_column(String(255), nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    next_attempt_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
+    last_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    provider: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    provider_invoice_no: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    provider_lookup_code: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    issued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

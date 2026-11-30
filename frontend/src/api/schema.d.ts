@@ -873,6 +873,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{order_id}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Invoice
+         * @description Hóa đơn của đơn: món, các dòng tiền, các lần đã thu, yêu cầu VAT (không có email).
+         *     Đơn chưa PAID trả `is_preview: true`.
+         */
+        get: operations["get_invoice_api_v1_orders__order_id__invoice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/vat-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Vat Request
+         * @description Lưu thông tin xuất hóa đơn VAT, trước hoặc sau khi thanh toán. Đơn đã PAID thì phiếu vào
+         *     hàng chờ gửi ngay; chưa PAID thì chờ tới lúc chốt đơn. Phiếu đã phát hành thì 409.
+         */
+        put: operations["save_vat_request_api_v1_orders__order_id__vat_request_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/e-invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get E Invoice */
+        get: operations["get_e_invoice_api_v1_orders__order_id__e_invoice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/e-invoice/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry E Invoice
+         * @description Gửi lại ngay (chờ tối đa EINVOICE_TIMEOUT_SECONDS), đặt lại số lần thử. Chỉ cho phiếu
+         *     FAILED hoặc RETRYING.
+         */
+        post: operations["retry_e_invoice_api_v1_orders__order_id__e_invoice_retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payments/{payment_id}/check": {
         parameters: {
             query?: never;
@@ -1897,6 +1977,36 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** EInvoiceOut */
+        EInvoiceOut: {
+            /** Status */
+            status: string;
+            /** Attempts */
+            attempts: number;
+            /** Next Attempt At */
+            next_attempt_at?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /** Provider Invoice No */
+            provider_invoice_no?: string | null;
+            /** Provider Lookup Code */
+            provider_lookup_code?: string | null;
+            /** Issued At */
+            issued_at?: string | null;
+            /** Buyer Tax Code */
+            buyer_tax_code: string;
+            /** Buyer Name */
+            buyer_name: string;
+            /** Buyer Address */
+            buyer_address: string;
+            /** Buyer Email */
+            buyer_email: string;
+        };
+        /** EInvoiceRetryIn */
+        EInvoiceRetryIn: {
+            /** Reason */
+            reason: string;
+        };
         /** EligibleRewardOut */
         EligibleRewardOut: {
             /**
@@ -1934,6 +2044,109 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** InvoiceItemOut */
+        InvoiceItemOut: {
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit Price */
+            unit_price: string;
+            /**
+             * Modifiers
+             * @default []
+             */
+            modifiers: string[];
+            /** Line Total */
+            line_total: string;
+        };
+        /**
+         * InvoiceOut
+         * @description `is_preview` = đơn chưa PAID, FE in chữ "Tạm tính". Không có email người mua.
+         */
+        InvoiceOut: {
+            /** Is Preview */
+            is_preview: boolean;
+            outlet: components["schemas"]["InvoiceOutletOut"];
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Table Code */
+            table_code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Paid At */
+            paid_at?: string | null;
+            /** Items */
+            items: components["schemas"]["InvoiceItemOut"][];
+            /** Subtotal */
+            subtotal: string;
+            /**
+             * Discount Total
+             * @default 0
+             */
+            discount_total: string;
+            /** Discount Label */
+            discount_label?: string | null;
+            /**
+             * Service Charge
+             * @default 0
+             */
+            service_charge: string;
+            /**
+             * Tax Total
+             * @default 0
+             */
+            tax_total: string;
+            /** Total */
+            total: string;
+            pricing_rates: components["schemas"]["PricingRatesOut"];
+            /**
+             * Payments
+             * @default []
+             */
+            payments: components["schemas"]["InvoicePaymentOut"][];
+            /** Customer Phone Masked */
+            customer_phone_masked?: string | null;
+            vat_request?: components["schemas"]["InvoiceVatRequestOut"] | null;
+        };
+        /** InvoiceOutletOut */
+        InvoiceOutletOut: {
+            /** Name */
+            name: string;
+            /** Address */
+            address?: string | null;
+        };
+        /** InvoicePaymentOut */
+        InvoicePaymentOut: {
+            /** Method */
+            method: string;
+            /** Amount */
+            amount: string;
+            /**
+             * Refunded Amount
+             * @default 0
+             */
+            refunded_amount: string;
+            /** Paid At */
+            paid_at?: string | null;
+            /** Provider Txn No */
+            provider_txn_no?: string | null;
+        };
+        /** InvoiceVatRequestOut */
+        InvoiceVatRequestOut: {
+            /** Buyer Tax Code */
+            buyer_tax_code: string;
+            /** Buyer Name */
+            buyer_name: string;
+            /** E Invoice Status */
+            e_invoice_status: string;
         };
         /**
          * KitchenMetricsOut
@@ -3491,6 +3704,17 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VatRequestIn */
+        VatRequestIn: {
+            /** Buyer Tax Code */
+            buyer_tax_code: string;
+            /** Buyer Name */
+            buyer_name: string;
+            /** Buyer Address */
+            buyer_address: string;
+            /** Buyer Email */
+            buyer_email: string;
         };
         /** VoidItemRequest */
         VoidItemRequest: {
@@ -5213,6 +5437,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderPaymentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_invoice_api_v1_orders__order_id__invoice_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_vat_request_api_v1_orders__order_id__vat_request_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VatRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EInvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_e_invoice_api_v1_orders__order_id__e_invoice_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EInvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_e_invoice_api_v1_orders__order_id__e_invoice_retry_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EInvoiceRetryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EInvoiceOut"];
                 };
             };
             /** @description Validation Error */

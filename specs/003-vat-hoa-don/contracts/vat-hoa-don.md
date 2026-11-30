@@ -4,7 +4,7 @@ Hợp đồng cho FE và QA. Sau khi code, `docs/api/openapi.json` là nguồn c
 
 ## 1. Cấu hình — `GET/PATCH /api/v1/outlet/settings` (đã có, thêm trường)
 
-- Quyền `OUTLET_SETTINGS`. `PATCH` bắt buộc `Idempotency-Key`, gửi trường nào đổi trường đó.
+- Quyền `OUTLET_SETTINGS`. Gửi trường nào đổi trường đó. `PATCH` không bắt buộc `Idempotency-Key` (giữ như trước 27/11); đặt cùng giá trị lần hai thì không ghi gì thêm.
 
 ```json
 {

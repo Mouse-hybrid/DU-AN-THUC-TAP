@@ -64,6 +64,8 @@ EXCEPTION_ACTIONS = frozenset(
         "POINTS_REVERSAL_SHORTFALL",
         "PAYMENT_AMOUNT_MISMATCH",
         "PAYMENT_LATE_SUCCESS",
+        "EINVOICE_FAILED",
+        "EINVOICE_RETRY_MANUAL",
     }
 )
 VN_TZ = timezone(timedelta(hours=7))

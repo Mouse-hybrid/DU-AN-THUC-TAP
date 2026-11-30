@@ -3343,6 +3343,253 @@
         }
       }
     },
+    "/api/v1/orders/{order_id}/invoice": {
+      "get": {
+        "tags": [
+          "invoice"
+        ],
+        "summary": "Get Invoice",
+        "description": "Hóa đơn của đơn: món, các dòng tiền, các lần đã thu, yêu cầu VAT (không có email).\nĐơn chưa PAID trả `is_preview: true`.",
+        "operationId": "get_invoice_api_v1_orders__order_id__invoice_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/vat-request": {
+      "put": {
+        "tags": [
+          "invoice"
+        ],
+        "summary": "Save Vat Request",
+        "description": "Lưu thông tin xuất hóa đơn VAT, trước hoặc sau khi thanh toán. Đơn đã PAID thì phiếu vào\nhàng chờ gửi ngay; chưa PAID thì chờ tới lúc chốt đơn. Phiếu đã phát hành thì 409.",
+        "operationId": "save_vat_request_api_v1_orders__order_id__vat_request_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VatRequestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EInvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/e-invoice": {
+      "get": {
+        "tags": [
+          "invoice"
+        ],
+        "summary": "Get E Invoice",
+        "operationId": "get_e_invoice_api_v1_orders__order_id__e_invoice_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EInvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/e-invoice/retry": {
+      "post": {
+        "tags": [
+          "invoice"
+        ],
+        "summary": "Retry E Invoice",
+        "description": "Gửi lại ngay (chờ tối đa EINVOICE_TIMEOUT_SECONDS), đặt lại số lần thử. Chỉ cho phiếu\nFAILED hoặc RETRYING.",
+        "operationId": "retry_e_invoice_api_v1_orders__order_id__e_invoice_retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EInvoiceRetryIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EInvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/payments/{payment_id}/check": {
       "post": {
         "tags": [
@@ -6936,6 +7183,116 @@
         ],
         "title": "DayCount"
       },
+      "EInvoiceOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "next_attempt_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Attempt At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "provider_invoice_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Invoice No"
+          },
+          "provider_lookup_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Lookup Code"
+          },
+          "issued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issued At"
+          },
+          "buyer_tax_code": {
+            "type": "string",
+            "title": "Buyer Tax Code"
+          },
+          "buyer_name": {
+            "type": "string",
+            "title": "Buyer Name"
+          },
+          "buyer_address": {
+            "type": "string",
+            "title": "Buyer Address"
+          },
+          "buyer_email": {
+            "type": "string",
+            "title": "Buyer Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "attempts",
+          "buyer_tax_code",
+          "buyer_name",
+          "buyer_address",
+          "buyer_email"
+        ],
+        "title": "EInvoiceOut"
+      },
+      "EInvoiceRetryIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "EInvoiceRetryIn"
+      },
       "EligibleRewardOut": {
         "properties": {
           "reward_id": {
@@ -7015,6 +7372,268 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InvoiceItemOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Unit Price"
+          },
+          "modifiers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Modifiers",
+            "default": []
+          },
+          "line_total": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Line Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "quantity",
+          "unit_price",
+          "line_total"
+        ],
+        "title": "InvoiceItemOut"
+      },
+      "InvoiceOut": {
+        "properties": {
+          "is_preview": {
+            "type": "boolean",
+            "title": "Is Preview"
+          },
+          "outlet": {
+            "$ref": "#/components/schemas/InvoiceOutletOut"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "table_code": {
+            "type": "string",
+            "title": "Table Code"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "subtotal": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Subtotal"
+          },
+          "discount_total": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Discount Total",
+            "default": "0"
+          },
+          "discount_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discount Label"
+          },
+          "service_charge": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Service Charge",
+            "default": "0"
+          },
+          "tax_total": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Tax Total",
+            "default": "0"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Total"
+          },
+          "pricing_rates": {
+            "$ref": "#/components/schemas/PricingRatesOut"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/InvoicePaymentOut"
+            },
+            "type": "array",
+            "title": "Payments",
+            "default": []
+          },
+          "customer_phone_masked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Phone Masked"
+          },
+          "vat_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceVatRequestOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_preview",
+          "outlet",
+          "order_id",
+          "table_code",
+          "created_at",
+          "items",
+          "subtotal",
+          "total",
+          "pricing_rates"
+        ],
+        "title": "InvoiceOut",
+        "description": "`is_preview` = đơn chưa PAID, FE in chữ \"Tạm tính\". Không có email người mua."
+      },
+      "InvoiceOutletOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "InvoiceOutletOut"
+      },
+      "InvoicePaymentOut": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Amount"
+          },
+          "refunded_amount": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Refunded Amount",
+            "default": "0"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "provider_txn_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Txn No"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "amount"
+        ],
+        "title": "InvoicePaymentOut"
+      },
+      "InvoiceVatRequestOut": {
+        "properties": {
+          "buyer_tax_code": {
+            "type": "string",
+            "title": "Buyer Tax Code"
+          },
+          "buyer_name": {
+            "type": "string",
+            "title": "Buyer Name"
+          },
+          "e_invoice_status": {
+            "type": "string",
+            "title": "E Invoice Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "buyer_tax_code",
+          "buyer_name",
+          "e_invoice_status"
+        ],
+        "title": "InvoiceVatRequestOut"
       },
       "KitchenMetricsOut": {
         "properties": {
@@ -10951,6 +11570,42 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VatRequestIn": {
+        "properties": {
+          "buyer_tax_code": {
+            "type": "string",
+            "maxLength": 14,
+            "minLength": 10,
+            "title": "Buyer Tax Code"
+          },
+          "buyer_name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Buyer Name"
+          },
+          "buyer_address": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Buyer Address"
+          },
+          "buyer_email": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Buyer Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "buyer_tax_code",
+          "buyer_name",
+          "buyer_address",
+          "buyer_email"
+        ],
+        "title": "VatRequestIn"
       },
       "VoidItemRequest": {
         "properties": {
