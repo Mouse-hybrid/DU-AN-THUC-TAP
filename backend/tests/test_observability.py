@@ -202,3 +202,63 @@ def test_ops_metrics_is_supervisor_only(client, seed):
     resp = client.get("/api/v1/ops/metrics", headers=login(client, "cashier_test"))
     assert resp.status_code == 403
     assert client.get("/api/v1/ops/metrics").status_code == 401
+
+
+def _load_sentry_script():
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "scripts" / "sentry_test_event.py"
+    spec = importlib.util.spec_from_file_location("sentry_test_event", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_sentry_test_event_without_dsn_exits_2(monkeypatch, capsys):
+    from app.core import observability
+
+    monkeypatch.setattr(observability, "SENTRY_DSN", "")
+    assert _load_sentry_script().main() == 2
+    assert "SENTRY_DSN" in capsys.readouterr().out
+
+
+def test_sentry_test_event_is_scrubbed(monkeypatch, capsys):
+    """Sự kiện thử gửi qua đúng init_sentry (before_send=scrub_event): số điện thoại và mã QR
+    giả phải bị che trước khi rời khỏi app (P2-MON-002)."""
+    import sentry_sdk
+    from sentry_sdk.transport import Transport
+
+    from app.core import observability
+
+    sent: list = []
+
+    class CaptureTransport(Transport):
+        def capture_envelope(self, envelope):
+            sent.append(envelope)
+
+    real_init = sentry_sdk.init
+
+    def init_with_capture(*args, **kwargs):
+        return real_init(*args, transport=CaptureTransport, **kwargs)
+
+    monkeypatch.setattr(observability, "SENTRY_DSN", "https://public@example.invalid/1")
+    monkeypatch.setattr(observability.sentry_sdk, "init", init_with_capture)
+    try:
+        assert _load_sentry_script().main() == 0
+    finally:
+        real_init(dsn=None)
+
+    events = [
+        item.payload.json for envelope in sent for item in envelope.items if item.type == "event"
+    ]
+    assert len(events) == 1
+    text = json.dumps(events[0], ensure_ascii=False)
+    assert "0900000000" not in text
+    assert "FAKE-QR-TOKEN" not in text
+    assert "[phone]" in text and "/public/qr/[token]" in text
+    assert events[0]["tags"]["sentry_test"] == "true"
+    assert events[0]["tags"]["request_id"].startswith("sentry-test-")
+    assert "event_id=" in capsys.readouterr().out
