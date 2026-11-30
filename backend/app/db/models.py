@@ -106,6 +106,8 @@ PAYMENT_STATUS = (
     "REFUNDED",
 )
 
+ORDER_ITEM_PRIORITY = ("NORMAL", "VIP", "ALLERGY", "RUSH")
+
 KITCHEN_QUEUE_STATUS = ("QUEUED", "IN_PROGRESS", "DONE", "CANCELLED")
 
 # Hóa đơn điện tử (specs/003-vat-hoa-don data-model): REQUESTED = có thông tin người mua, đơn chưa
@@ -450,6 +452,7 @@ class OrderItem(Base):
     __table_args__ = (
         _check(ORDER_ITEM_STATUS, "status", "ck_order_item_status"),
         _check(ORDER_ITEM_SOURCE, "source", "ck_order_item_source"),
+        _check(ORDER_ITEM_PRIORITY, "priority", "ck_order_item_priority"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(GUID, primary_key=True, default=new_uuid)
@@ -466,6 +469,10 @@ class OrderItem(Base):
     source: Mapped[str] = mapped_column(
         String(10), nullable=False, default="POS", server_default="POS"
     )  # POS = nhân viên nhập, QR = khách tự gọi
+    # Ưu tiên trên màn bếp (specs/006-kds-thu-gon): RUSH > VIP > ALLERGY > NORMAL.
+    priority: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="NORMAL", server_default="NORMAL"
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

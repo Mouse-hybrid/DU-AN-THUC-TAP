@@ -163,6 +163,7 @@ erDiagram
         numeric unit_price
         str note
         str source
+        str priority
         datetime created_at
         datetime updated_at
     }

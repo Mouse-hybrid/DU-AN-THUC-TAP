@@ -7,6 +7,9 @@ GET /api/v1/kitchen/queue     — các món đang chờ/đang nấu, cũ nhất 
                                 ?item_status=READY -> món bếp đã xong, chờ phục vụ
                                 lấy (screen-34 "ready orders queue").
 GET /api/v1/kitchen/stations  — danh sách trạm bếp của outlet (để gán món vào trạm).
+GET /api/v1/kitchen/expeditor — màn điều phối: món đang làm gom theo bàn (specs/006).
+
+Hàng đợi xếp theo ưu tiên món (RUSH > VIP > ALLERGY > NORMAL) rồi món vào trước đứng trước.
 
 SLA theo BRD BR-KDS-SLA-001..003: timer bắt đầu khi món vào PREPARING (queue
 IN_PROGRESS, started_at), dừng khi READY; giờ server là nguồn chuẩn (edge case
@@ -31,7 +34,9 @@ from app.core.config import (
     KDS_SLA_WARNING_MINUTES,
 )
 from app.core.deps import CurrentStaff, get_current_staff, require_permission
+from app.core.kitchen import priority_rank
 from app.core.permissions import Permission
+from app.core.rbac import role_has
 from app.db.base import get_session
 from app.db.models import (
     KITCHEN_QUEUE_STATUS,
@@ -44,7 +49,12 @@ from app.db.models import (
     RestaurantTable,
     TableSession,
 )
-from app.schemas.kitchen import KitchenQueueEntryOut, KitchenStationOut
+from app.schemas.kitchen import (
+    ExpeditorItemOut,
+    ExpeditorTableOut,
+    KitchenQueueEntryOut,
+    KitchenStationOut,
+)
 from app.schemas.orders import OrderItemModifierOut
 
 router = APIRouter(prefix="/kitchen", tags=["kitchen"])
@@ -158,6 +168,7 @@ def kitchen_queue(
                 station_id=queue_entry.station_id,
                 status=queue_entry.status,
                 item_status=order_item.status,
+                priority=order_item.priority,
                 queued_at=queue_entry.queued_at,
                 started_at=queue_entry.started_at,
                 done_at=queue_entry.done_at,
@@ -165,6 +176,8 @@ def kitchen_queue(
                 sla_status=sla_status,
             )
         )
+    # Ưu tiên trước, rồi món vào trước (specs/006 FR-005). sort ổn định nên cùng mức giữ thứ tự.
+    entries.sort(key=lambda e: (priority_rank(e.priority), e.queued_at))
     return entries
 
 
@@ -183,3 +196,96 @@ def list_kitchen_stations(
         .all()
     )
     return [KitchenStationOut.model_validate(station) for station in stations]
+
+
+_EXPEDITOR_ITEM_STATUSES = ("SENT", "ACCEPTED", "PREPARING", "READY", "REFIRED")
+
+
+@router.get("/expeditor", response_model=list[ExpeditorTableOut])
+def kitchen_expeditor(
+    current: CurrentStaff = Depends(get_current_staff),
+    session: Session = Depends(get_session),
+) -> list[ExpeditorTableOut]:
+    """Màn điều phối (specs/006 US3): mỗi bàn còn bao nhiêu món đang làm, bao nhiêu đã xong, để
+    mang ra cùng lúc. Bàn có món ưu tiên cao hơn lên trước, cùng mức thì bàn chờ lâu hơn lên
+    trước. Quyền VIEW_KDS (bếp) hoặc SERVE_FOOD (phục vụ)."""
+    if not (
+        role_has(session, current.outlet_id, current.role, Permission.VIEW_KDS)
+        or role_has(session, current.outlet_id, current.role, Permission.SERVE_FOOD)
+    ):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail=f"Role '{current.role}' không có quyền thực hiện thao tác này",
+        )
+    rows = session.execute(
+        select(OrderItem, MenuItem.name, Order.id, TableSession.id, RestaurantTable.code)
+        .join(MenuItem, OrderItem.menu_item_id == MenuItem.id)
+        .join(Order, OrderItem.order_id == Order.id)
+        .join(TableSession, Order.table_session_id == TableSession.id)
+        .join(RestaurantTable, TableSession.table_id == RestaurantTable.id)
+        .where(RestaurantTable.outlet_id == current.outlet_id)
+        .where(TableSession.status == "OPEN")
+        .where(OrderItem.status.in_(_EXPEDITOR_ITEM_STATUSES))
+        .order_by(OrderItem.created_at)
+    ).all()
+    oldest_ticket = (
+        dict(
+            session.execute(
+                select(KitchenQueue.order_item_id, KitchenQueue.queued_at)
+                .where(KitchenQueue.order_item_id.in_([row[0].id for row in rows]))
+                .order_by(KitchenQueue.queued_at.desc())
+            ).all()
+        )
+        if rows
+        else {}
+    )
+
+    groups: dict = {}
+    for item, name, order_id, session_id, table_code in rows:
+        group = groups.setdefault(session_id, {"table_code": table_code, "items": [], "queued": []})
+        group["items"].append(
+            ExpeditorItemOut(
+                order_id=order_id,
+                order_item_id=item.id,
+                menu_item_name=name,
+                quantity=item.quantity,
+                status=item.status,
+                priority=item.priority,
+                note=item.note,
+            )
+        )
+        if item.id in oldest_ticket:
+            group["queued"].append(oldest_ticket[item.id])
+
+    tables: list[ExpeditorTableOut] = []
+    for session_id, group in groups.items():
+        items = group["items"]
+        ready = sum(1 for item in items if item.status == "READY")
+        state = "ALL_READY" if ready == len(items) else "PARTIAL_READY" if ready else "IN_PROGRESS"
+        top = min((item.priority for item in items), key=priority_rank)
+        tables.append(
+            ExpeditorTableOut(
+                table_session_id=session_id,
+                table_code=group["table_code"],
+                state=state,
+                ready_count=ready,
+                total=len(items),
+                top_priority=top,
+                oldest_queued_at=min(group["queued"]) if group["queued"] else None,
+                items=sorted(items, key=lambda item: priority_rank(item.priority)),
+            )
+        )
+    far_future = datetime.max.replace(tzinfo=timezone.utc)
+    tables.sort(
+        key=lambda table: (
+            priority_rank(table.top_priority),
+            _aware(table.oldest_queued_at) or far_future,
+        )
+    )
+    return tables
+
+
+def _aware(value: datetime | None) -> datetime | None:
+    if value is not None and value.tzinfo is None:  # SQLite trả datetime naive (UTC)
+        return value.replace(tzinfo=timezone.utc)
+    return value

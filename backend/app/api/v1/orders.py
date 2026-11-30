@@ -101,6 +101,7 @@ from app.schemas.orders import (
     AppliedRewardOut,
     AttachCustomerRequest,
     CreateOrderRequest,
+    ItemPriorityRequest,
     OrderDetailOut,
     OrderItemDetailOut,
     OrderItemModifierOut,
@@ -108,6 +109,7 @@ from app.schemas.orders import (
     OrderSummaryOut,
     PendingMemberOut,
     PricingRatesOut,
+    RecallItemRequest,
     SendToKitchenResponse,
     SplitOrderOut,
     SplitOrderRequest,
@@ -287,6 +289,7 @@ def build_order_detail(session: Session, order: Order) -> OrderDetailOut:
             unit_price=item.unit_price,
             note=item.note,
             source=item.source,
+            priority=item.priority,
             modifiers=[OrderItemModifierOut.model_validate(m) for m in item.modifiers],
             line_total=item.unit_price * item.quantity,
         )
@@ -521,6 +524,7 @@ def add_order_items(
                 # snapshot giá tại thời điểm order — đổi giá menu sau không ảnh hưởng order cũ
                 unit_price=menu_item.price + modifier_total,
                 note=line.note,
+                priority=line.priority or "NORMAL",
                 modifiers=modifiers,
             )
         )
@@ -1508,6 +1512,7 @@ def split_order(
                 unit_price=item.unit_price,
                 note=item.note,
                 source=item.source,
+                priority=item.priority,
                 modifiers=[
                     OrderItemModifier(
                         option_id=m.option_id,
@@ -1776,6 +1781,7 @@ def refire_order_item(
         )
 
     item.status = "REFIRED"
+    item.priority = "RUSH"  # món làm lại lên đầu màn bếp (BR-KDS-EXC-006, specs/006)
     session.add(
         KitchenQueue(order_item_id=item.id, station_id=menu_item.station_id, status="QUEUED")
     )
@@ -2129,6 +2135,143 @@ def serve_order_item(
         current.outlet_id,
         "kitchen",
         "ORDER_ITEM_STATUS_CHANGED",
+        {"order_id": str(order.id), "item_id": str(item.id), "status": item.status},
+    )
+    return result
+
+
+_PRIORITY_EDITABLE_STATUSES = ("CREATED", "SENT", "ACCEPTED", "PREPARING", "READY", "REFIRED")
+
+
+@router.patch("/{order_id}/items/{item_id}/priority", response_model=OrderOut)
+def change_item_priority(
+    order_id: uuid.UUID,
+    item_id: uuid.UUID,
+    payload: ItemPriorityRequest,
+    idempotency_key: str = Depends(require_idempotency_key),
+    current: CurrentStaff = Depends(require_permission(Permission.ORDER_WRITE)),
+    session: Session = Depends(get_session),
+) -> OrderOut:
+    """Đổi mức ưu tiên của món chưa phục vụ (specs/006-kds-thu-gon US1)."""
+    endpoint = f"PATCH /api/v1/orders/{order_id}/items/{item_id}/priority"
+    request_hash = hash_request_body(payload.model_dump(mode="json"))
+    existing = get_idempotent_response(
+        session, key=idempotency_key, endpoint=endpoint, request_hash=request_hash
+    )
+    if existing is not None:
+        if existing.response_status != status.HTTP_200_OK:
+            raise HTTPException(existing.response_status, detail=existing.response_body)
+        return OrderOut.model_validate_json(existing.response_body)
+
+    order, item = _load_order_item_or_404(session, order_id, item_id, current.outlet_id)
+    if order.status in ("PAID", "CLOSED") or item.status not in _PRIORITY_EDITABLE_STATUSES:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail=f"Món đang ở trạng thái '{item.status}', không đổi ưu tiên được",
+        )
+    before = item.priority
+    if payload.priority != before:
+        item.priority = payload.priority
+        session.flush()
+        write_audit_log(
+            session,
+            outlet_id=current.outlet_id,
+            staff_id=current.id,
+            action="ORDER_ITEM_PRIORITY_CHANGED",
+            entity_type="order_item",
+            entity_id=item.id,
+            payload={"priority": {"before": before, "after": payload.priority}},
+        )
+    session.refresh(order)
+    result = OrderOut.model_validate(order)
+    session.add(
+        IdempotencyKey(
+            key=idempotency_key,
+            endpoint=endpoint,
+            request_hash=request_hash,
+            response_status=status.HTTP_200_OK,
+            response_body=result.model_dump_json(),
+        )
+    )
+    session.commit()
+    if payload.priority != before:
+        manager.publish(
+            current.outlet_id,
+            "kitchen",
+            "ORDER_ITEM_PRIORITY_CHANGED",
+            {"order_id": str(order.id), "item_id": str(item.id), "priority": item.priority},
+        )
+    return result
+
+
+@router.post("/{order_id}/items/{item_id}/recall", response_model=OrderOut)
+def recall_order_item(
+    order_id: uuid.UUID,
+    item_id: uuid.UUID,
+    payload: RecallItemRequest,
+    idempotency_key: str = Depends(require_idempotency_key),
+    current: CurrentStaff = Depends(require_permission(Permission.KITCHEN_ACTION)),
+    session: Session = Depends(get_session),
+) -> OrderOut:
+    """READY -> PREPARING khi bếp bấm xong nhầm (specs/006 US2, research R-1). Phiếu bếp mới nhất
+    của món quay lại IN_PROGRESS, giữ thời điểm bắt đầu nấu để SLA tính tiếp."""
+    endpoint = f"POST /api/v1/orders/{order_id}/items/{item_id}/recall"
+    request_hash = hash_request_body(payload.model_dump(mode="json"))
+    existing = get_idempotent_response(
+        session, key=idempotency_key, endpoint=endpoint, request_hash=request_hash
+    )
+    if existing is not None:
+        if existing.response_status != status.HTTP_200_OK:
+            raise HTTPException(existing.response_status, detail=existing.response_body)
+        return OrderOut.model_validate_json(existing.response_body)
+
+    order, item = _load_order_item_or_404(session, order_id, item_id, current.outlet_id)
+    if item.status != "READY":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail=f"Món đang ở trạng thái '{item.status}', chỉ thu hồi được món READY",
+        )
+    ticket = session.scalars(
+        select(KitchenQueue)
+        .where(KitchenQueue.order_item_id == item.id, KitchenQueue.status == "DONE")
+        .order_by(KitchenQueue.queued_at.desc())
+        .limit(1)
+        .with_for_update()
+    ).first()
+    if ticket is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail="Không tìm thấy phiếu bếp đã xong của món này"
+        )
+    item.status = "PREPARING"
+    ticket.status = "IN_PROGRESS"
+    ticket.done_at = None
+    session.flush()
+    session.refresh(order)
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="ORDER_ITEM_RECALLED",
+        entity_type="order_item",
+        entity_id=item.id,
+        payload={"reason": payload.reason},
+    )
+    result = OrderOut.model_validate(order)
+    session.add(
+        IdempotencyKey(
+            key=idempotency_key,
+            endpoint=endpoint,
+            request_hash=request_hash,
+            response_status=status.HTTP_200_OK,
+            response_body=result.model_dump_json(),
+        )
+    )
+    session.commit()
+    _publish_order_updated(current, order, "ITEM_RECALLED", item_id=item.id)
+    manager.publish(
+        current.outlet_id,
+        "kitchen",
+        "ORDER_ITEM_RECALLED",
         {"order_id": str(order.id), "item_id": str(item.id), "status": item.status},
     )
     return result

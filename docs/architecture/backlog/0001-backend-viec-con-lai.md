@@ -62,7 +62,7 @@ Liệt kê phần BRD mà backend chưa làm, thiết kế cho từng phần, v�
 | R4 | Chịu tải 200 người dùng, khóa đồng thời trên Postgres | 2 | P0 | 1 ngày | **Xong phần code** (#65), còn chạy trên staging |
 | R5 | Rewards đợt 3: số điện thoại trên QR, hoàn điểm, hết hạn điểm | 2 | P0 | 1,5 ngày | **Xong** (PR `feat/rewards-dot-3`), còn đo hiệu năng job |
 | R6 | Thuế VAT, phí phục vụ, dữ liệu in hóa đơn | 3 | P0 | 1,5 ngày | Chờ PO chốt thuế suất |
-| R7 | KDS theo BRD: nhận món, ưu tiên, thu hồi, Expeditor, trạng thái trạm | 3 | P1 | 3 ngày | Chưa làm |
+| R7 | KDS theo BRD: nhận món, ưu tiên, thu hồi, Expeditor, trạng thái trạm | 3 | P1 | 3 ngày | Bản thu gọn (spec 006): ưu tiên, thu hồi, điều phối; còn nhận món, trạng thái trạm |
 | R8 | Bàn và đơn: sửa số khách, hủy phiên, bỏ gộp, `expected_version` | 3 | P1 | 1,5 ngày | Đang làm (spec 005); bỏ gộp không làm theo ADR 0004 |
 | R9 | Supervisor duyệt bằng PIN, khóa sau N lần đăng nhập sai | 3 | P1 | 1,5 ngày | Đang làm (spec 004), số đã chốt ở ADR 0004 |
 | R10 | Menu: API trạm bếp, ảnh và mô tả món | 3 | P1 | 1 ngày | Chưa làm |
@@ -180,6 +180,8 @@ Mọi API mới tuân theo các quy ước đã dùng:
 - **Trạng thái (30/11):** làm theo `specs/003-vat-hoa-don/`. Tính VAT, phí phục vụ, tách bill đã merge 27/11 (#116, mặc định tắt). Hóa đơn, yêu cầu VAT, hóa đơn điện tử stub có hàng chờ gửi lại: PR thứ hai. Còn chờ PO chốt thuế suất, phí phục vụ, giá đã gồm VAT chưa, nhà cung cấp hóa đơn điện tử thật.
 
 ### R7. KDS theo BRD
+
+- **Trạng thái (30/11):** bản thu gọn theo `specs/006-kds-thu-gon/`: ưu tiên món (refire → RUSH, hàng đợi xếp theo ưu tiên), thu hồi món READY, `GET /kitchen/expeditor`. Chưa làm: nhận món (chờ PO), trạng thái trạm, báo trễ lên quản lý.
 
 - **Nhận món:**
   - `POST .../accept`, trạng thái `ACCEPTED` nằm giữa `SENT` và `PREPARING`.

@@ -426,6 +426,20 @@ lại `GET /tables/{id}`; `reason = ITEM_READY` thì nhắc phục vụ ra lấy
 - Header **`X-Device-Id`** (không bắt buộc, `A-Z a-z 0-9 . _ : -`, tối đa 64 ký tự) được lưu vào `order_version.device_id`.
 - Không có "bỏ gộp bàn" (ADR 0004): khách muốn trả riêng thì tách bill.
 
+### A22. KDS bản thu gọn (từ 30/11, spec `specs/006-kds-thu-gon/`)
+
+| # | Method | Endpoint | Quyền | Dùng cho | Trạng thái |
+|---|---|---|---|---|---|
+| 107 | PATCH | `/api/v1/orders/{id}/items/{item_id}/priority` (cần `Idempotency-Key`) | S C W (`ORDER_WRITE`) | Đổi ưu tiên món chưa phục vụ: `NORMAL`, `VIP`, `ALLERGY`, `RUSH` | ✅ |
+| 108 | POST | `/api/v1/orders/{id}/items/{item_id}/recall` (cần `Idempotency-Key`) | S K (`KITCHEN_ACTION`) | Thu hồi món `READY` về `PREPARING` khi bếp bấm xong nhầm, body `{"reason"}`; giữ thời điểm bắt đầu nấu | ✅ |
+| 109 | GET | `/api/v1/kitchen/expeditor` | `VIEW_KDS` hoặc `SERVE_FOOD` | Màn điều phối: món đang làm gom theo bàn, `state` `ALL_READY` / `PARTIAL_READY` / `IN_PROGRESS` | ✅ |
+
+**Quy tắc:**
+- Thêm món nhận `priority` (không bắt buộc, bỏ trống = `NORMAL`). QR chỉ nhận `NORMAL`/`ALLERGY`.
+- Món làm lại (`refire`) tự thành `RUSH`.
+- `GET /kitchen/queue` trả thêm `priority`, xếp `RUSH` > `VIP` > `ALLERGY` > `NORMAL`, rồi món vào trước.
+- Chưa làm: bước nhận món `ACCEPTED`, trạng thái trạm, báo trễ lên quản lý.
+
 ## B. API đã có nhưng FE Pha 1 chưa dùng
 
 | API | Vì sao chưa dùng | Sẽ dùng ở đâu / pha nào |
