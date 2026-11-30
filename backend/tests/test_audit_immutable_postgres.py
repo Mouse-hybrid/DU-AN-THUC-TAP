@@ -39,9 +39,7 @@ def _outlet_with_audit(factory, name: str) -> tuple[uuid.UUID, uuid.UUID]:
     outlet = Outlet(name=name)
     session.add(outlet)
     session.flush()
-    row = AuditLog(
-        outlet_id=outlet.id, action="TEST", entity_type="test", entity_id=str(outlet.id)
-    )
+    row = AuditLog(outlet_id=outlet.id, action="TEST", entity_type="test", entity_id=str(outlet.id))
     session.add(row)
     session.commit()
     ids = (outlet.id, row.id)
@@ -107,4 +105,28 @@ def test_loadtest_cleanup_still_removes_its_audit(factory):
     session = factory()
     assert session.get(AuditLog, loadtest_row) is None
     assert session.get(AuditLog, normal_row) is not None
+    session.close()
+
+
+def test_be_evidence_reports_trigger_blocks(factory):
+    """scripts/be_evidence.py (issue #118, P2-AUD-005): thử UPDATE/DELETE bị trigger chặn,
+    dòng audit vẫn còn nguyên sau khi chạy."""
+    import sys
+
+    spec = importlib.util.spec_from_file_location(
+        "be_evidence_pg", Path(__file__).resolve().parent.parent / "scripts" / "be_evidence.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+
+    _, audit_id = _outlet_with_audit(factory, "Outlet evidence")
+    session = factory()
+    result = module.audit_evidence(session, session.get_bind())
+    session.close()
+    assert result["pass"] is True
+    assert result["update_attempt"]["blocked"] is True
+    assert result["delete_attempt"]["blocked"] is True
+    session = factory()
+    assert session.get(AuditLog, audit_id) is not None
     session.close()
