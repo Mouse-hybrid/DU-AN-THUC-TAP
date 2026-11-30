@@ -180,6 +180,7 @@ erDiagram
         int version_number
         str snapshot
         uuid created_by_staff_id FK
+        str device_id
         datetime created_at
     }
     "kitchen_queue" {

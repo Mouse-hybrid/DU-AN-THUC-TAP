@@ -36,6 +36,7 @@ from app.core.config import (
     SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE,
 )
+from app.core.request_context import device_id_var, parse_device_id
 
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
 
@@ -171,6 +172,7 @@ def install_request_middleware(app: FastAPI) -> None:
         incoming = request.headers.get("x-request-id", "")
         request_id = incoming if _REQUEST_ID_RE.match(incoming) else uuid.uuid4().hex
         token = request_id_var.set(request_id)
+        device_token = device_id_var.set(parse_device_id(request.headers.get("x-device-id")))
         # Handler lỗi 500 chạy ngoài middleware này (contextvar đã reset), nên để thêm ở state.
         request.state.request_id = request_id
         sentry_sdk.set_tag("request_id", request_id)  # không có DSN thì không làm gì
@@ -197,6 +199,7 @@ def install_request_middleware(app: FastAPI) -> None:
                     },
                 )
             request_id_var.reset(token)
+            device_id_var.reset(device_token)
 
 
 # --- Sentry --------------------------------------------------------------------

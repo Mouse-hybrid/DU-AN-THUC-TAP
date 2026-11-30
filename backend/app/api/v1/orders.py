@@ -129,6 +129,30 @@ _REFIRABLE_ITEM_STATUSES = ("SERVED", "PICKED_UP")
 _STARTABLE_ITEM_STATUSES = ("SENT", "REFIRED")
 
 
+
+# Xung đột phiên bản đơn (specs/005-ban-va-don, ADR 0004 P2-RFI-VER): client gửi
+# ?expected_version=N, không bắt buộc. Kiểm SAU khi đã khóa dòng đơn và SAU bước trả lại kết quả
+# của Idempotency-Key, nên gửi lại cùng key vẫn nhận kết quả cũ.
+ExpectedVersion = Query(
+    default=None,
+    ge=1,
+    description="Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version",
+)
+
+
+def ensure_expected_version(order: Order, expected_version: int | None) -> None:
+    if expected_version is not None and expected_version != order.current_version:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail={
+                "message": (
+                    f"Đơn đã được thay đổi ở máy khác (phiên bản {order.current_version}), "
+                    "hãy tải lại rồi thử lại"
+                ),
+                "current_version": order.current_version,
+            },
+        )
+
 def _load_order_or_404(
     session: Session, order_id: uuid.UUID, outlet_id: uuid.UUID, *, for_update: bool = True
 ) -> Order:
@@ -449,6 +473,7 @@ def add_order_items(
     order_id: uuid.UUID,
     payload: AddItemsRequest,
     idempotency_key: str = Depends(require_idempotency_key),
+    expected_version: int | None = ExpectedVersion,
     current: CurrentStaff = Depends(require_permission(Permission.ORDER_WRITE)),
     session: Session = Depends(get_session),
 ) -> OrderOut:
@@ -464,6 +489,7 @@ def add_order_items(
         return OrderOut.model_validate_json(existing.response_body)
 
     order = _load_order_or_404(session, order_id, current.outlet_id)
+    ensure_expected_version(order, expected_version)
     if order.status in _CLOSED_ORDER_STATUSES:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
@@ -595,6 +621,7 @@ def update_order_item(
     item_id: uuid.UUID,
     payload: UpdateOrderItemRequest,
     idempotency_key: str = Depends(require_idempotency_key),
+    expected_version: int | None = ExpectedVersion,
     current: CurrentStaff = Depends(require_permission(Permission.ORDER_WRITE)),
     session: Session = Depends(get_session),
 ) -> OrderOut:
@@ -612,6 +639,7 @@ def update_order_item(
         return OrderOut.model_validate_json(existing.response_body)
 
     order, item = _load_order_item_or_404(session, order_id, item_id, current.outlet_id)
+    ensure_expected_version(order, expected_version)
     _ensure_item_editable_before_send(order, item, current)
 
     before = {"quantity": item.quantity, "note": item.note}
@@ -649,6 +677,7 @@ def remove_order_item(
     order_id: uuid.UUID,
     item_id: uuid.UUID,
     idempotency_key: str = Depends(require_idempotency_key),
+    expected_version: int | None = ExpectedVersion,
     current: CurrentStaff = Depends(require_permission(Permission.ORDER_WRITE)),
     session: Session = Depends(get_session),
 ) -> OrderOut:
@@ -666,6 +695,7 @@ def remove_order_item(
         return OrderOut.model_validate_json(existing.response_body)
 
     order, item = _load_order_item_or_404(session, order_id, item_id, current.outlet_id)
+    ensure_expected_version(order, expected_version)
     _ensure_item_editable_before_send(order, item, current)
 
     item.status = "VOIDED"
@@ -732,6 +762,7 @@ def enqueue_for_kitchen(
 def send_order_to_kitchen(
     order_id: uuid.UUID,
     idempotency_key: str = Depends(require_idempotency_key),
+    expected_version: int | None = ExpectedVersion,
     current: CurrentStaff = Depends(require_permission(Permission.SEND_TO_KITCHEN)),
     session: Session = Depends(get_session),
 ) -> SendToKitchenResponse:
@@ -748,6 +779,7 @@ def send_order_to_kitchen(
         return SendToKitchenResponse.model_validate_json(existing.response_body)
 
     order = _load_order_or_404(session, order_id, current.outlet_id)
+    ensure_expected_version(order, expected_version)
     if order.status in _CLOSED_ORDER_STATUSES:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
@@ -1389,6 +1421,7 @@ def split_order(
     order_id: uuid.UUID,
     payload: SplitOrderRequest,
     idempotency_key: str = Depends(require_idempotency_key),
+    expected_version: int | None = ExpectedVersion,
     current: CurrentStaff = Depends(require_permission(Permission.TABLE_TRANSFER)),
     session: Session = Depends(get_session),
 ) -> SplitOrderOut:
@@ -1411,6 +1444,7 @@ def split_order(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Món bị chọn trùng")
 
     order = _load_order_or_404(session, order_id, current.outlet_id)
+    ensure_expected_version(order, expected_version)
     if order.status not in ("NEW", "SENT", "SERVED"):
         raise HTTPException(
             status.HTTP_409_CONFLICT,
@@ -1605,6 +1639,7 @@ def void_order_item(
     payload: VoidItemRequest,
     idempotency_key: str = Depends(require_idempotency_key),
     approval: Approval = Depends(approval_gate("ORDER_ITEM_VOID", "item_id")),
+    expected_version: int | None = ExpectedVersion,
     session: Session = Depends(get_session),
 ) -> OrderOut:
     """Hủy 1 món CHƯA phục vụ xong (CREATED/SENT/ACCEPTED/PREPARING). Món đã
@@ -1624,6 +1659,7 @@ def void_order_item(
         return OrderOut.model_validate_json(existing.response_body)
 
     order, item = _load_order_item_or_404(session, order_id, item_id, current.outlet_id)
+    ensure_expected_version(order, expected_version)
     if order.status in _CLOSED_ORDER_STATUSES:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
@@ -1698,6 +1734,7 @@ def refire_order_item(
     item_id: uuid.UUID,
     idempotency_key: str = Depends(require_idempotency_key),
     approval: Approval = Depends(approval_gate("ORDER_ITEM_REFIRE", "item_id")),
+    expected_version: int | None = ExpectedVersion,
     session: Session = Depends(get_session),
 ) -> OrderOut:
     """Làm lại 1 món đã SERVED/PICKED_UP nhưng có vấn đề (nấu sai, khách phàn
@@ -1717,6 +1754,7 @@ def refire_order_item(
         return OrderOut.model_validate_json(existing.response_body)
 
     order, item = _load_order_item_or_404(session, order_id, item_id, current.outlet_id)
+    ensure_expected_version(order, expected_version)
     if order.status in _CLOSED_ORDER_STATUSES:
         raise HTTPException(
             status.HTTP_409_CONFLICT,

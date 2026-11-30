@@ -50,6 +50,8 @@ Từ 09/11 mọi response có header `X-Request-ID` (FE gửi kèm header này t
 | 7 | GET | `/api/v1/tables/{id}` | mọi role | 05 Chi tiết bàn | ✅ 🧪 |
 | 8 | POST | `/api/v1/tables/{id}/open-session` | S C W | 06 Mở bàn | ✅ 🧪 🖥️ |
 | 9 | POST | `/api/v1/tables/{id}/mark-clean` | S W | 04 Sơ đồ bàn (bàn CLEANING → AVAILABLE) | ✅ 🧪 |
+| 105 | PATCH | `/api/v1/tables/{id}/session` (cần `Idempotency-Key`) | S C W (`TABLE_OPEN`) | Sửa số khách của phiên đang mở, body `{"guest_count"}` 1–100; không có phiên hoặc bàn phụ 409 (từ 30/11, specs/005) | ✅ |
+| 106 | POST | `/api/v1/tables/{id}/session/cancel` (cần `Idempotency-Key`) | S C W (`TABLE_OPEN`) | Hủy phiên khi khách về trước khi gọi món, body `{"reason"}`; phiên đã có món chưa hủy hoặc đã thu tiền 409; bàn và bàn phụ đã gộp về AVAILABLE (từ 30/11) | ✅ |
 
 ### A3. Menu
 
@@ -417,6 +419,12 @@ lại `GET /tables/{id}`; `reason = ITEM_READY` thì nhắc phục vụ ra lấy
 - Cờ `APPROVAL_PIN_REQUIRED` đang **tắt**: người có quyền làm như cũ; mã là đường thêm cho người không có quyền. Bật thì cả Supervisor cũng phải có mã (403 `"Cần quản lý duyệt bằng PIN"`).
 - Đăng nhập sai 5 lần liên tiếp: khóa 15 phút, trả **423** kể cả khi nhập đúng. PIN sai 5 lần: khóa PIN 15 phút, đăng nhập vẫn được. `POST /staff/{id}/unlock` xóa cả hai khóa.
 - `GET /auth/me`, `/staff`: thêm `has_pin`; `/staff` thêm `login_locked_until`, `pin_locked_until`.
+
+### A21. Phiên bản đơn (từ 30/11, spec `specs/005-ban-va-don/`)
+
+- Các API sửa đơn nhận query **`expected_version`** (không bắt buộc): `POST /orders/{id}/items`, `PATCH`/`DELETE /orders/{id}/items/{item_id}`, `POST /orders/{id}/send-to-kitchen`, `/void`, `/refire`, `/split`. Lệch phiên bản thì **409** với `detail = {"message", "current_version"}`; không gửi thì như cũ. Gửi lại cùng Idempotency-Key trả kết quả cũ.
+- Header **`X-Device-Id`** (không bắt buộc, `A-Z a-z 0-9 . _ : -`, tối đa 64 ký tự) được lưu vào `order_version.device_id`.
+- Không có "bỏ gộp bàn" (ADR 0004): khách muốn trả riêng thì tách bill.
 
 ## B. API đã có nhưng FE Pha 1 chưa dùng
 

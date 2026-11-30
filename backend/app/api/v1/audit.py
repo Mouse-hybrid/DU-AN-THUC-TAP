@@ -69,6 +69,7 @@ EXCEPTION_ACTIONS = frozenset(
         "STAFF_LOGIN_LOCKED",
         "STAFF_PIN_LOCKED",
         "STAFF_PIN_RESET",
+        "TABLE_SESSION_CANCELLED",
     }
 )
 VN_TZ = timezone(timedelta(hours=7))

@@ -674,3 +674,35 @@ def test_same_approval_token_used_once(client, seed, db_session_factory):
     session = db_session_factory()
     assert session.scalar(select(func.count()).select_from(ApprovalGrant)) == 1
     session.close()
+
+
+def test_same_expected_version_only_one_wins(client, seed, db_session_factory):
+    """specs/005 SC-002: hai máy cùng thấy phiên bản N và cùng thêm món: đúng một request thành
+    công, request kia nhận 409 kèm current_version."""
+    import uuid as _uuid
+
+    order_id, waiter = _order_with_item_on_new_table(client, seed, db_session_factory, "EV1")
+    version = client.get(f"/api/v1/orders/{order_id}", headers=waiter).json()["current_version"]
+
+    barrier = threading.Barrier(2)
+    codes: list[int] = [0, 0]
+
+    def worker(index):
+        local_client = TestClient(app)
+        barrier.wait()
+        resp = local_client.post(
+            f"/api/v1/orders/{order_id}/items?expected_version={version}",
+            json={"items": [{"menu_item_id": str(seed["menu_item_id"]), "quantity": 1}]},
+            headers={**waiter, "Idempotency-Key": str(_uuid.uuid4())},
+        )
+        codes[index] = resp.status_code
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert sorted(codes) == [201, 409]
+    final = client.get(f"/api/v1/orders/{order_id}", headers=waiter).json()
+    assert final["current_version"] == version + 1

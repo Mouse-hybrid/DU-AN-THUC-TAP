@@ -670,6 +670,156 @@
         }
       }
     },
+    "/api/v1/tables/{table_id}/session": {
+      "patch": {
+        "tags": [
+          "tables"
+        ],
+        "summary": "Update Table Session",
+        "description": "Sửa số khách của phiên đang mở (thêm hoặc bớt người). Số khách dùng khi chia đều tiền.",
+        "operationId": "update_table_session_api_v1_tables__table_id__session_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Table Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableSessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tables/{table_id}/session/cancel": {
+      "post": {
+        "tags": [
+          "tables"
+        ],
+        "summary": "Cancel Table Session",
+        "description": "Hủy phiên khi khách về trước khi gọi món: chỉ khi chưa có món nào còn hiệu lực và chưa thu\ntiền. Phiên đóng (mã QR của phiên hết hiệu lực), đơn rỗng đóng, bàn và các bàn phụ đã gộp về\nAVAILABLE. Đã có món thì dùng hủy món hoặc thanh toán.",
+        "operationId": "cancel_table_session_api_v1_tables__table_id__session_cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Table Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/areas": {
       "get": {
         "tags": [
@@ -1837,6 +1987,25 @@
             }
           },
           {
+            "name": "expected_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version",
+              "title": "Expected Version"
+            },
+            "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version"
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
@@ -1922,6 +2091,25 @@
             }
           },
           {
+            "name": "expected_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version",
+              "title": "Expected Version"
+            },
+            "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version"
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
@@ -2005,6 +2193,25 @@
             }
           },
           {
+            "name": "expected_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version",
+              "title": "Expected Version"
+            },
+            "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version"
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
@@ -2067,6 +2274,25 @@
               "format": "uuid",
               "title": "Order Id"
             }
+          },
+          {
+            "name": "expected_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version",
+              "title": "Expected Version"
+            },
+            "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version"
           },
           {
             "name": "Idempotency-Key",
@@ -2607,6 +2833,25 @@
             }
           },
           {
+            "name": "expected_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version",
+              "title": "Expected Version"
+            },
+            "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version"
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
@@ -2757,6 +3002,25 @@
             }
           },
           {
+            "name": "expected_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version",
+              "title": "Expected Version"
+            },
+            "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version"
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
@@ -2856,6 +3120,25 @@
               "format": "uuid",
               "title": "Item Id"
             }
+          },
+          {
+            "name": "expected_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version",
+              "title": "Expected Version"
+            },
+            "description": "Phiên bản đơn client đang thấy; lệch thì 409 kèm current_version"
           },
           {
             "name": "Idempotency-Key",
@@ -7224,6 +7507,22 @@
           "reason"
         ],
         "title": "CancelPaymentRequest"
+      },
+      "CancelSessionRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CancelSessionRequest",
+        "description": "Hủy phiên khi khách về trước khi gọi món (specs/005-ban-va-don US3)."
       },
       "ChangePasswordRequest": {
         "properties": {
@@ -11897,6 +12196,22 @@
         ],
         "title": "UpdatePermissionRolesRequest",
         "description": "Danh sách đầy đủ vai trò được có quyền này sau khi sửa (không phải phần thêm/bớt)."
+      },
+      "UpdateSessionRequest": {
+        "properties": {
+          "guest_count": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Guest Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "guest_count"
+        ],
+        "title": "UpdateSessionRequest",
+        "description": "Sửa số khách của phiên đang mở (specs/005-ban-va-don US2)."
       },
       "ValidationError": {
         "properties": {
