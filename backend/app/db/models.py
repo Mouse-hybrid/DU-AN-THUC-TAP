@@ -110,6 +110,9 @@ KITCHEN_QUEUE_STATUS = ("QUEUED", "IN_PROGRESS", "DONE", "CANCELLED")
 # Hóa đơn điện tử (specs/003-vat-hoa-don data-model): REQUESTED = có thông tin người mua, đơn chưa
 # PAID; PENDING = chờ job gửi; RETRYING = gửi lỗi, chờ lần sau; ISSUED = đã phát hành;
 # FAILED = hết số lần thử, chờ Supervisor gửi lại tay.
+# Thao tác cần Supervisor duyệt bằng PIN (specs/004-duyet-pin FR-006).
+APPROVAL_ACTION = ("ORDER_ITEM_VOID", "ORDER_ITEM_REFIRE", "PAYMENT_REFUND", "REWARD_OVERRIDE")
+
 EINVOICE_STATUS = ("REQUESTED", "PENDING", "RETRYING", "ISSUED", "FAILED")
 
 # Đúng theo bảng Role trong BRD (mục "Role || Description || Key
@@ -762,6 +765,24 @@ class Staff(Base):
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Duyệt bằng PIN và khóa sau nhiều lần sai (specs/004-duyet-pin, ADR 0004 P2-RFI-PIN).
+    pin_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    failed_login_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    login_locked_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    failed_pin_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    pin_locked_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    @property
+    def has_pin(self) -> bool:
+        return self.pin_hash is not None
     # Tăng khi đổi mật khẩu/khóa/đổi role để thu hồi mọi JWT đã cấp.
     token_version: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
@@ -883,3 +904,28 @@ class EInvoice(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+# ---------------------------------------------------------------------------
+# ApprovalGrant — mã duyệt Supervisor cấp bằng PIN (specs/004-duyet-pin): một lần, 60 giây, gắn
+# với thao tác + đối tượng + người xin. Chỉ lưu SHA-256 của mã. Không xóa dòng cũ (dấu vết).
+# ---------------------------------------------------------------------------
+
+
+class ApprovalGrant(Base):
+    __tablename__ = "approval_grant"
+    __table_args__ = (
+        UniqueConstraint("token_hash", name="uq_approval_grant_token_hash"),
+        _check(APPROVAL_ACTION, "action", "ck_approval_grant_action"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(GUID, primary_key=True, default=new_uuid)
+    outlet_id: Mapped[uuid.UUID] = mapped_column(GUID, ForeignKey("outlet.id"), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    action: Mapped[str] = mapped_column(String(40), nullable=False)
+    entity_id: Mapped[uuid.UUID] = mapped_column(GUID, nullable=False)
+    requested_by: Mapped[uuid.UUID] = mapped_column(GUID, ForeignKey("staff.id"), nullable=False)
+    approved_by: Mapped[uuid.UUID] = mapped_column(GUID, ForeignKey("staff.id"), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

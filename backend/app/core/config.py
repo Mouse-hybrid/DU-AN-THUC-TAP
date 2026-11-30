@@ -135,3 +135,11 @@ EINVOICE_PROVIDER = os.getenv("EINVOICE_PROVIDER", "stub").strip().lower()
 EINVOICE_STUB_FAIL = os.getenv("EINVOICE_STUB_FAIL", "false").lower() == "true"
 EINVOICE_MAX_ATTEMPTS = int(os.getenv("EINVOICE_MAX_ATTEMPTS", "5"))
 EINVOICE_TIMEOUT_SECONDS = float(os.getenv("EINVOICE_TIMEOUT_SECONDS", "10"))
+
+# Duyệt bằng PIN, khóa sau nhiều lần sai (specs/004-duyet-pin, ADR 0004 P2-RFI-PIN).
+LOGIN_MAX_FAILED = int(os.getenv("LOGIN_MAX_FAILED", "5"))
+LOGIN_LOCK_MINUTES = int(os.getenv("LOGIN_LOCK_MINUTES", "15"))
+APPROVAL_TOKEN_TTL_SECONDS = int(os.getenv("APPROVAL_TOKEN_TTL_SECONDS", "60"))
+# false = người có quyền làm như cũ, mã duyệt là đường thêm cho người không có quyền. Bật true khi
+# FE có hộp duyệt và QA đã cập nhật test (research R-4).
+APPROVAL_PIN_REQUIRED = os.getenv("APPROVAL_PIN_REQUIRED", "false").lower() == "true"

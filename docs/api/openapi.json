@@ -119,6 +119,100 @@
         ]
       }
     },
+    "/api/v1/auth/pin": {
+      "put": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Set Pin",
+        "description": "Tự đặt hoặc đổi PIN 6 số, cần nhập lại mật khẩu. Đặt PIN mới thì mở khóa PIN.",
+        "operationId": "set_pin_api_v1_auth_pin_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetPinOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/approve": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Approve",
+        "description": "Người duyệt (thường là Supervisor) nhập tên đăng nhập và PIN trên máy của người làm thao\ntác. Mã cấp ra chỉ dùng cho đúng `action` + `entity_id` + người đang đăng nhập, một lần,\ntrong 60 giây. Không nhận Idempotency-Key: mỗi lần gọi cấp một mã mới (plan.md).",
+        "operationId": "approve_api_v1_auth_approve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/tables/{table_id}/open-session": {
       "post": {
         "tags": [
@@ -2282,6 +2376,22 @@
             }
           },
           {
+            "name": "X-Approval-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Approval-Token"
+            }
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
@@ -2618,7 +2728,7 @@
           "orders"
         ],
         "summary": "Void Order Item",
-        "description": "Hủy 1 món CHƯA phục vụ xong (CREATED/SENT/ACCEPTED/PREPARING). Món đã\nSERVED/PICKED_UP thì không void được nữa — dùng `refire` nếu cần làm lại.",
+        "description": "Hủy 1 món CHƯA phục vụ xong (CREATED/SENT/ACCEPTED/PREPARING). Món đã\nSERVED/PICKED_UP thì không void được nữa — dùng `refire` nếu cần làm lại.\nNgười không có quyền OVERRIDE làm được khi có mã duyệt PIN (header `X-Approval-Token`,\nspecs/004-duyet-pin).",
         "operationId": "void_order_item_api_v1_orders__order_id__items__item_id__void_post",
         "security": [
           {
@@ -2660,6 +2770,22 @@
                 }
               ],
               "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-Approval-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Approval-Token"
             }
           }
         ],
@@ -2703,7 +2829,7 @@
           "orders"
         ],
         "summary": "Refire Order Item",
-        "description": "Làm lại 1 món đã SERVED/PICKED_UP nhưng có vấn đề (nấu sai, khách phàn\nnàn...) — chuyển status sang REFIRED và tạo lại 1 kitchen_queue entry mới\nđể bếp làm lại, KHÔNG tạo order_item mới (giữ nguyên lịch sử món gốc).",
+        "description": "Làm lại 1 món đã SERVED/PICKED_UP nhưng có vấn đề (nấu sai, khách phàn\nnàn...) — chuyển status sang REFIRED và tạo lại 1 kitchen_queue entry mới\nđể bếp làm lại, KHÔNG tạo order_item mới (giữ nguyên lịch sử món gốc).\nNgười không có quyền OVERRIDE làm được khi có mã duyệt PIN.",
         "operationId": "refire_order_item_api_v1_orders__order_id__items__item_id__refire_post",
         "security": [
           {
@@ -2745,6 +2871,22 @@
                 }
               ],
               "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-Approval-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Approval-Token"
             }
           }
         ],
@@ -3306,6 +3448,22 @@
                 }
               ],
               "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-Approval-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Approval-Token"
             }
           }
         ],
@@ -5072,6 +5230,55 @@
         }
       }
     },
+    "/api/v1/staff/{staff_id}/reset-pin": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Reset Staff Pin",
+        "description": "Xóa PIN của người khác (quên PIN hoặc PIN bị khóa) để họ tự đặt lại bằng PUT /auth/pin.\nKhông làm cho chính mình (ADR 0004: Supervisor khác đặt lại).",
+        "operationId": "reset_staff_pin_api_v1_staff__staff_id__reset_pin_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "staff_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Staff Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/outlet/settings": {
       "get": {
         "tags": [
@@ -6655,6 +6862,87 @@
         "title": "ApplyRewardRequest",
         "description": "Không có trường số tiền: server tự tính (RW-020). `points` chỉ dùng cho ưu đãi đổi điểm.\n`override_reason`: chỉ Supervisor, bỏ qua thời hạn, đơn tối thiểu, số lượt."
       },
+      "ApproveOut": {
+        "properties": {
+          "approval_token": {
+            "type": "string",
+            "title": "Approval Token"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "approved_by": {
+            "$ref": "#/components/schemas/ApproverOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "approval_token",
+          "expires_at",
+          "approved_by"
+        ],
+        "title": "ApproveOut",
+        "description": "Gửi `approval_token` trong header `X-Approval-Token` của thao tác, trước `expires_at`."
+      },
+      "ApproveRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ORDER_ITEM_VOID",
+              "ORDER_ITEM_REFIRE",
+              "PAYMENT_REFUND",
+              "REWARD_OVERRIDE"
+            ],
+            "title": "Action"
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entity Id"
+          },
+          "approver_username": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Approver Username"
+          },
+          "pin": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "entity_id",
+          "approver_username",
+          "pin"
+        ],
+        "title": "ApproveRequest"
+      },
+      "ApproverOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "full_name"
+        ],
+        "title": "ApproverOut"
+      },
       "AreaCreate": {
         "properties": {
           "name": {
@@ -7975,6 +8263,11 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "has_pin": {
+            "type": "boolean",
+            "title": "Has Pin",
+            "default": false
           },
           "permissions": {
             "items": {
@@ -10746,6 +11039,39 @@
         ],
         "title": "SendToKitchenResponse"
       },
+      "SetPinOut": {
+        "properties": {
+          "has_pin": {
+            "type": "boolean",
+            "title": "Has Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "has_pin"
+        ],
+        "title": "SetPinOut"
+      },
+      "SetPinRequest": {
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "title": "Current Password"
+          },
+          "pin": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_password",
+          "pin"
+        ],
+        "title": "SetPinRequest",
+        "description": "PIN 6 số (ADR 0004). Không nhận số lặp (000000) hay dãy liên tục (123456)."
+      },
       "SplitLine": {
         "properties": {
           "order_item_id": {
@@ -10929,6 +11255,35 @@
             "type": "boolean",
             "title": "Is Active"
           },
+          "has_pin": {
+            "type": "boolean",
+            "title": "Has Pin",
+            "default": false
+          },
+          "login_locked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Login Locked Until"
+          },
+          "pin_locked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin Locked Until"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -10976,6 +11331,11 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "has_pin": {
+            "type": "boolean",
+            "title": "Has Pin",
+            "default": false
           }
         },
         "type": "object",

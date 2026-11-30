@@ -26,6 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core import lockout
 from app.core.audit import write_audit_log
 from app.core.deps import (
     CurrentStaff,
@@ -323,9 +324,19 @@ def _set_active(
     staff = _load_staff_or_404(session, staff_id, current.outlet_id)
     _reject_self(staff, current, "Không thể tự khóa hoặc mở khóa tài khoản của chính mình")
 
-    if staff.is_active != is_active:
-        staff.is_active = is_active
-        staff.token_version += 1
+    temporarily_locked = bool(
+        lockout.minutes_left(staff, "login")
+        or lockout.minutes_left(staff, "pin")
+        or staff.failed_login_count
+        or staff.failed_pin_count
+    )
+    if staff.is_active != is_active or (is_active and temporarily_locked):
+        if staff.is_active != is_active:
+            staff.is_active = is_active
+            staff.token_version += 1
+        if is_active:
+            # Mở khóa cũng xóa khóa tạm do nhập sai mật khẩu/PIN (specs/004-duyet-pin FR-008).
+            lockout.clear(staff)
         write_audit_log(
             session,
             outlet_id=current.outlet_id,
@@ -383,3 +394,30 @@ def reset_staff_password(
     session.commit()
     session.refresh(staff)
     return StaffDetailOut.model_validate(staff)
+
+
+@router.post("/{staff_id}/reset-pin", response_model=StaffDetailOut)
+def reset_staff_pin(
+    staff_id: uuid.UUID,
+    current: CurrentStaff = Depends(require_permission(Permission.STAFF_MANAGE)),
+    session: Session = Depends(get_session),
+) -> StaffDetailOut:
+    """Xóa PIN của người khác (quên PIN hoặc PIN bị khóa) để họ tự đặt lại bằng PUT /auth/pin.
+    Không làm cho chính mình (ADR 0004: Supervisor khác đặt lại)."""
+    staff = _load_staff_or_404(session, staff_id, current.outlet_id)
+    _reject_self(staff, current, "Tự đổi PIN qua PUT /auth/pin")
+    staff.pin_hash = None
+    lockout.record_success(staff, "pin")
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="STAFF_PIN_RESET",
+        entity_type="staff",
+        entity_id=staff.id,
+        payload={"username": staff.username},
+    )
+    session.commit()
+    session.refresh(staff)
+    return StaffDetailOut.model_validate(staff)
+

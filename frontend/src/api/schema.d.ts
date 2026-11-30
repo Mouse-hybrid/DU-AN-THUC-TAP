@@ -55,6 +55,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Pin
+         * @description Tự đặt hoặc đổi PIN 6 số, cần nhập lại mật khẩu. Đặt PIN mới thì mở khóa PIN.
+         */
+        put: operations["set_pin_api_v1_auth_pin_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve
+         * @description Người duyệt (thường là Supervisor) nhập tên đăng nhập và PIN trên máy của người làm thao
+         *     tác. Mã cấp ra chỉ dùng cho đúng `action` + `entity_id` + người đang đăng nhập, một lần,
+         *     trong 60 giây. Không nhận Idempotency-Key: mỗi lần gọi cấp một mã mới (plan.md).
+         */
+        post: operations["approve_api_v1_auth_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tables/{table_id}/open-session": {
         parameters: {
             query?: never;
@@ -688,6 +730,8 @@ export interface paths {
          * Void Order Item
          * @description Hủy 1 món CHƯA phục vụ xong (CREATED/SENT/ACCEPTED/PREPARING). Món đã
          *     SERVED/PICKED_UP thì không void được nữa — dùng `refire` nếu cần làm lại.
+         *     Người không có quyền OVERRIDE làm được khi có mã duyệt PIN (header `X-Approval-Token`,
+         *     specs/004-duyet-pin).
          */
         post: operations["void_order_item_api_v1_orders__order_id__items__item_id__void_post"];
         delete?: never;
@@ -710,6 +754,7 @@ export interface paths {
          * @description Làm lại 1 món đã SERVED/PICKED_UP nhưng có vấn đề (nấu sai, khách phàn
          *     nàn...) — chuyển status sang REFIRED và tạo lại 1 kitchen_queue entry mới
          *     để bếp làm lại, KHÔNG tạo order_item mới (giữ nguyên lịch sử món gốc).
+         *     Người không có quyền OVERRIDE làm được khi có mã duyệt PIN.
          */
         post: operations["refire_order_item_api_v1_orders__order_id__items__item_id__refire_post"];
         delete?: never;
@@ -1304,6 +1349,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/{staff_id}/reset-pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Staff Pin
+         * @description Xóa PIN của người khác (quên PIN hoặc PIN bị khóa) để họ tự đặt lại bằng PUT /auth/pin.
+         *     Không làm cho chính mình (ADR 0004: Supervisor khác đặt lại).
+         */
+        post: operations["reset_staff_pin_api_v1_staff__staff_id__reset_pin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/outlet/settings": {
         parameters: {
             query?: never;
@@ -1771,6 +1837,47 @@ export interface components {
             points?: number | null;
             /** Override Reason */
             override_reason?: string | null;
+        };
+        /**
+         * ApproveOut
+         * @description Gửi `approval_token` trong header `X-Approval-Token` của thao tác, trước `expires_at`.
+         */
+        ApproveOut: {
+            /** Approval Token */
+            approval_token: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            approved_by: components["schemas"]["ApproverOut"];
+        };
+        /** ApproveRequest */
+        ApproveRequest: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "ORDER_ITEM_VOID" | "ORDER_ITEM_REFIRE" | "PAYMENT_REFUND" | "REWARD_OVERRIDE";
+            /**
+             * Entity Id
+             * Format: uuid
+             */
+            entity_id: string;
+            /** Approver Username */
+            approver_username: string;
+            /** Pin */
+            pin: string;
+        };
+        /** ApproverOut */
+        ApproverOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
         };
         /** AreaCreate */
         AreaCreate: {
@@ -2297,6 +2404,11 @@ export interface components {
             full_name: string;
             /** Role */
             role: string;
+            /**
+             * Has Pin
+             * @default false
+             */
+            has_pin: boolean;
             /** Permissions */
             permissions: string[];
         };
@@ -3399,6 +3511,21 @@ export interface components {
             /** Kitchen Queue Entries Created */
             kitchen_queue_entries_created: number;
         };
+        /** SetPinOut */
+        SetPinOut: {
+            /** Has Pin */
+            has_pin: boolean;
+        };
+        /**
+         * SetPinRequest
+         * @description PIN 6 số (ADR 0004). Không nhận số lặp (000000) hay dãy liên tục (123456).
+         */
+        SetPinRequest: {
+            /** Current Password */
+            current_password: string;
+            /** Pin */
+            pin: string;
+        };
         /** SplitLine */
         SplitLine: {
             /**
@@ -3470,6 +3597,15 @@ export interface components {
             /** Is Active */
             is_active: boolean;
             /**
+             * Has Pin
+             * @default false
+             */
+            has_pin: boolean;
+            /** Login Locked Until */
+            login_locked_until?: string | null;
+            /** Pin Locked Until */
+            pin_locked_until?: string | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -3498,6 +3634,11 @@ export interface components {
             full_name: string;
             /** Role */
             role: string;
+            /**
+             * Has Pin
+             * @default false
+             */
+            has_pin: boolean;
         };
         /** StaffResetPassword */
         StaffResetPassword: {
@@ -3803,6 +3944,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_pin_api_v1_auth_pin_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPinRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetPinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_api_v1_auth_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApproveOut"];
                 };
             };
             /** @description Validation Error */
@@ -4930,6 +5137,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "X-Approval-Token"?: string | null;
                 "Idempotency-Key"?: string | null;
             };
             path: {
@@ -5105,6 +5313,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "X-Approval-Token"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5143,6 +5352,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "X-Approval-Token"?: string | null;
             };
             path: {
                 order_id: string;
@@ -5418,6 +5628,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "X-Approval-Token"?: string | null;
             };
             path: {
                 payment_id: string;
@@ -6210,6 +6421,37 @@ export interface operations {
                 "application/json": components["schemas"]["StaffResetPassword"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_staff_pin_api_v1_staff__staff_id__reset_pin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
