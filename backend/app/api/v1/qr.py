@@ -433,6 +433,7 @@ def qr_submit(
                 unit_price=menu_item.price + modifier_total,
                 note=line.note,
                 source="QR",
+                priority=line.priority or "NORMAL",
                 modifiers=modifiers,
             )
         )

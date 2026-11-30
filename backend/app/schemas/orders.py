@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.core.kitchen import Priority
 from app.core.pricing import PricingRates
 
 
@@ -19,6 +20,7 @@ class OrderItemCreate(BaseModel):
     menu_item_id: uuid.UUID
     quantity: int = Field(default=1, ge=1, le=50)
     note: str | None = None
+    priority: Priority | None = None  # ưu tiên trên màn bếp (specs/006); bỏ trống = NORMAL
     modifier_option_ids: list[uuid.UUID] = Field(default_factory=list, max_length=30)
 
 
@@ -63,6 +65,7 @@ class OrderItemOut(BaseModel):
     unit_price: Decimal  # đã gồm giá cộng thêm của các tùy chọn
     note: str | None
     source: str = "POS"
+    priority: str = "NORMAL"
     modifiers: list[OrderItemModifierOut] = []
 
     model_config = {"from_attributes": True}
@@ -195,3 +198,13 @@ class SplitOrderOut(BaseModel):
 
 class VoidItemRequest(BaseModel):
     reason: str | None = None
+
+
+class ItemPriorityRequest(BaseModel):
+    priority: Priority
+
+
+class RecallItemRequest(BaseModel):
+    """Thu hồi món đã báo xong về lại bếp (specs/006 US2)."""
+
+    reason: str = Field(min_length=3, max_length=500)

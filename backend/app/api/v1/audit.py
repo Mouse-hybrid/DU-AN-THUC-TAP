@@ -70,6 +70,7 @@ EXCEPTION_ACTIONS = frozenset(
         "STAFF_PIN_LOCKED",
         "STAFF_PIN_RESET",
         "TABLE_SESSION_CANCELLED",
+        "ORDER_ITEM_RECALLED",
     }
 )
 VN_TZ = timezone(timedelta(hours=7))

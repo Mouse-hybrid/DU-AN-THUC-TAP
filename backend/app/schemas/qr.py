@@ -9,6 +9,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.kitchen import QrPriority
 from app.schemas.menu import ModifierGroupOut
 from app.schemas.orders import OrderItemModifierOut
 from app.schemas.rewards import Phone
@@ -59,6 +60,8 @@ class QrOrderLine(BaseModel):
     quantity: int = Field(default=1, ge=1, le=20)
     note: str | None = Field(default=None, max_length=200)
     modifier_option_ids: list[uuid.UUID] = Field(default_factory=list, max_length=30)
+    # Khách chỉ báo được dị ứng; VIP/RUSH do nhân viên đặt (specs/006 research R-3).
+    priority: QrPriority | None = None  # bỏ trống = NORMAL
 
 
 class QrSubmitRequest(BaseModel):

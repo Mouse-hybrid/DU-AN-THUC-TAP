@@ -889,6 +889,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{order_id}/items/{item_id}/priority": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Item Priority
+         * @description Đổi mức ưu tiên của món chưa phục vụ (specs/006-kds-thu-gon US1).
+         */
+        patch: operations["change_item_priority_api_v1_orders__order_id__items__item_id__priority_patch"];
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/items/{item_id}/recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recall Order Item
+         * @description READY -> PREPARING khi bếp bấm xong nhầm (specs/006 US2, research R-1). Phiếu bếp mới nhất
+         *     của món quay lại IN_PROGRESS, giữ thời điểm bắt đầu nấu để SLA tính tiếp.
+         */
+        post: operations["recall_order_item_api_v1_orders__order_id__items__item_id__recall_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{order_id}/payments": {
         parameters: {
             query?: never;
@@ -1129,6 +1170,28 @@ export interface paths {
         };
         /** List Kitchen Stations */
         get: operations["list_kitchen_stations_api_v1_kitchen_stations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kitchen/expeditor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kitchen Expeditor
+         * @description Màn điều phối (specs/006 US3): mỗi bàn còn bao nhiêu món đang làm, bao nhiêu đã xong, để
+         *     mang ra cùng lúc. Bàn có món ưu tiên cao hơn lên trước, cùng mức thì bàn chờ lâu hơn lên
+         *     trước. Quyền VIEW_KDS (bếp) hoặc SERVE_FOOD (phục vụ).
+         */
+        get: operations["kitchen_expeditor_api_v1_kitchen_expeditor_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2197,6 +2260,54 @@ export interface components {
              */
             max_points: number;
         };
+        /** ExpeditorItemOut */
+        ExpeditorItemOut: {
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /**
+             * Order Item Id
+             * Format: uuid
+             */
+            order_item_id: string;
+            /** Menu Item Name */
+            menu_item_name: string;
+            /** Quantity */
+            quantity: number;
+            /** Status */
+            status: string;
+            /** Priority */
+            priority: string;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * ExpeditorTableOut
+         * @description Một bàn trên màn điều phối. `state`: ALL_READY | PARTIAL_READY | IN_PROGRESS.
+         */
+        ExpeditorTableOut: {
+            /**
+             * Table Session Id
+             * Format: uuid
+             */
+            table_session_id: string;
+            /** Table Code */
+            table_code: string;
+            /** State */
+            state: string;
+            /** Ready Count */
+            ready_count: number;
+            /** Total */
+            total: number;
+            /** Top Priority */
+            top_priority: string;
+            /** Oldest Queued At */
+            oldest_queued_at?: string | null;
+            /** Items */
+            items: components["schemas"]["ExpeditorItemOut"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2305,6 +2416,14 @@ export interface components {
             /** E Invoice Status */
             e_invoice_status: string;
         };
+        /** ItemPriorityRequest */
+        ItemPriorityRequest: {
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "NORMAL" | "VIP" | "ALLERGY" | "RUSH";
+        };
         /**
          * KitchenMetricsOut
          * @description Món trễ = nấu (PREPARING tới READY) lâu hơn `late_after_minutes` (ngưỡng DELAYED).
@@ -2363,6 +2482,11 @@ export interface components {
             status: string;
             /** Item Status */
             item_status: string;
+            /**
+             * Priority
+             * @default NORMAL
+             */
+            priority: string;
             /**
              * Queued At
              * Format: date-time
@@ -2788,6 +2912,8 @@ export interface components {
             quantity: number;
             /** Note */
             note?: string | null;
+            /** Priority */
+            priority?: ("NORMAL" | "VIP" | "ALLERGY" | "RUSH") | null;
             /** Modifier Option Ids */
             modifier_option_ids?: string[];
         };
@@ -2820,6 +2946,11 @@ export interface components {
              * @default POS
              */
             source: string;
+            /**
+             * Priority
+             * @default NORMAL
+             */
+            priority: string;
             /**
              * Modifiers
              * @default []
@@ -2864,6 +2995,11 @@ export interface components {
              * @default POS
              */
             source: string;
+            /**
+             * Priority
+             * @default NORMAL
+             */
+            priority: string;
             /**
              * Modifiers
              * @default []
@@ -3361,6 +3497,8 @@ export interface components {
             note?: string | null;
             /** Modifier Option Ids */
             modifier_option_ids?: string[];
+            /** Priority */
+            priority?: ("NORMAL" | "ALLERGY") | null;
         };
         /**
          * QrOrderOut
@@ -3417,6 +3555,14 @@ export interface components {
         QrSubmitRequest: {
             /** Items */
             items: components["schemas"]["QrOrderLine"][];
+        };
+        /**
+         * RecallItemRequest
+         * @description Thu hồi món đã báo xong về lại bếp (specs/006 US2).
+         */
+        RecallItemRequest: {
+            /** Reason */
+            reason: string;
         };
         /**
          * RefundPaymentRequest
@@ -5671,6 +5817,82 @@ export interface operations {
             };
         };
     };
+    change_item_priority_api_v1_orders__order_id__items__item_id__priority_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                order_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemPriorityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recall_order_item_api_v1_orders__order_id__items__item_id__recall_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                order_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecallItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_order_payments_api_v1_orders__order_id__payments_get: {
         parameters: {
             query?: never;
@@ -6077,6 +6299,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KitchenStationOut"][];
+                };
+            };
+        };
+    };
+    kitchen_expeditor_api_v1_kitchen_expeditor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpeditorTableOut"][];
                 };
             };
         };

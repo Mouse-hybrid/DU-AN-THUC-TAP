@@ -32,6 +32,7 @@ class KitchenQueueEntryOut(BaseModel):
     station_id: uuid.UUID
     status: str  # trạng thái PHIẾU bếp: QUEUED | IN_PROGRESS | DONE | CANCELLED
     item_status: str  # trạng thái MÓN: SENT, PREPARING, READY, PICKED_UP, SERVED...
+    priority: str = "NORMAL"  # RUSH > VIP > ALLERGY > NORMAL (specs/006)
     queued_at: datetime
     started_at: datetime | None
     done_at: datetime | None = None  # lúc bếp bấm xong món (màn 34: "xong lúc")
@@ -39,3 +40,26 @@ class KitchenQueueEntryOut(BaseModel):
     # nấu (IN_PROGRESS); món chưa bắt đầu nấu -> elapsed_minutes=null, NORMAL.
     elapsed_minutes: float | None = None
     sla_status: str = "NORMAL"  # NORMAL | WARNING | DELAYED | CRITICAL
+
+
+class ExpeditorItemOut(BaseModel):
+    order_id: uuid.UUID
+    order_item_id: uuid.UUID
+    menu_item_name: str
+    quantity: int
+    status: str
+    priority: str
+    note: str | None = None
+
+
+class ExpeditorTableOut(BaseModel):
+    """Một bàn trên màn điều phối. `state`: ALL_READY | PARTIAL_READY | IN_PROGRESS."""
+
+    table_session_id: uuid.UUID
+    table_code: str
+    state: str
+    ready_count: int
+    total: int
+    top_priority: str
+    oldest_queued_at: datetime | None = None
+    items: list[ExpeditorItemOut]
