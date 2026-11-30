@@ -7,7 +7,7 @@
       "suite": "phase2",
       "source_filename": "AFG_POS_QAQC_71_Phase2_Bug_Report_update(2)(4).xlsx",
       "source_sha256": "94713354bb71f35895fd921a47d0bc6c904867eec5aa7cb0ea6bed7f599edfd2",
-      "source_adjustment": "P2-USR-008 user run 2026-11-26, evidence verified",
+      "source_adjustment": "P2-USR-008 user run 2026-11-26, evidence verified 2026-11-30 metadata correction only: fixed P2-QR-005 evidence mislinked to P2-USR-005; aligned TBL-001/TBL-006/ORD-002 and RWD-001 references with supplied full outputs. No status, threshold, historical build or source workbook fingerprint changed; original RWD-001 full-run filename remains unverified.",
       "cases": [
         {
           "id": "P2-PAY-001",
@@ -67,7 +67,7 @@
         {
           "id": "P2-TBL-001",
           "status": "Passed",
-          "evidence": "evidence\\P2_TBL_001_RETEST_2026-11-11_fe618838.json"
+          "evidence": "evidence/P2_TBL_001_20261125.json | RUN-20261125024659332-P2TBL001 | SHA 89d8889185d0a90ea3bd7cc1c01d41916495129a; evidence\\P2_TBL_001_RETEST_2026-11-11_fe618838.json [evidence lịch sử]"
         },
         {
           "id": "P2-TBL-002",
@@ -92,7 +92,7 @@
         {
           "id": "P2-TBL-006",
           "status": "Passed",
-          "evidence": "evidence\\P2_TBL_006_2026-11-09_9a4cd5c.json; run RUN-20261109043100886-P2TBL006; staging 9a4cd5c"
+          "evidence": "evidence/P2_TBL_006_20261125.json | RUN-20261125024705274-P2TBL006 | SHA 89d8889185d0a90ea3bd7cc1c01d41916495129a; evidence\\P2_TBL_006_2026-11-09_9a4cd5c.json; run RUN-20261109043100886-P2TBL006; staging 9a4cd5c [evidence lịch sử]"
         },
         {
           "id": "P2-TBL-007",
@@ -217,7 +217,7 @@
         {
           "id": "P2-QR-005",
           "status": "Passed",
-          "evidence": "evidence\\P2_USR_005_AUDIT_20261124.json; evidence\\PF_P2_USR_005_2026-11-11.json"
+          "evidence": "evidence/P2_QR_005_20261125.json | RUN-20261125023429522-P2QR005 | SHA 89d8889185d0a90ea3bd7cc1c01d41916495129a | result PASSED, cleanup/build ổn định. Sửa liên kết nhầm P2-USR-005; giữ dấu vết trong log metadata."
         },
         {
           "id": "P2-QR-006",
@@ -272,7 +272,7 @@
         {
           "id": "P2-RWD-001",
           "status": "Passed",
-          "evidence": "evidence\\PF_P2_RWD_001_PII_AUDIT_2026-11-11.json"
+          "evidence": "Output QAQC P2-RWD-001 checked_at=2026-11-25T11:45:33.762Z, result=PASSED, SHA b99723ba4d3452cb7079d13e9f4879223d243ddd; tên JSON gốc cần xác minh trên máy QAQC. Lịch sử: evidence\\PF_P2_RWD_001_PII_AUDIT_2026-11-11.json"
         },
         {
           "id": "P2-RWD-002",
@@ -357,7 +357,7 @@
         {
           "id": "P2-ORD-002",
           "status": "Passed",
-          "evidence": "evidence\\PF_P2_ORD_002_2026-11-12.json"
+          "evidence": "evidence/P2_ORD_002_20261125.json | RUN-20261125025135402-P2ORD002 | SHA 89d8889185d0a90ea3bd7cc1c01d41916495129a; evidence\\PF_P2_ORD_002_2026-11-12.json [evidence lịch sử]"
         },
         {
           "id": "P2-ORD-003",
