@@ -1,0 +1,71 @@
+name: BE evidence staging
+# Thu bang chung BE cho QA (issue #118): P2-AUD-005 (trigger chan sua/xoa audit_log),
+# P2-QR-007 (ma QR het han/sai), P2-USR-005 (mat khau la hash, log khong lo bi mat).
+# CHI DOC: thu sua audit trong transaction roi rollback; khong in ma QR, mat khau, token.
+# Bam tay: Actions -> BE evidence staging -> Run workflow. Ket qua: Summary + artifact JSON.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+jobs:
+  evidence:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Khoi phuc .env.staging (khong nam trong git, luu ben ngoai checkout)
+        run: cp ~/secrets/pos-staging/.env.staging .env.staging
+      - name: DB va API (P2-AUD-005, P2-QR-007, P2-USR-005 phan DB)
+        run: |
+          set -euo pipefail
+          docker compose --env-file .env.staging -f infra/compose/compose.staging.yml \
+            exec -T api python scripts/be_evidence.py > be-evidence.json
+          cat be-evidence.json
+      - name: Quet log 7 ngay tim bi mat (P2-USR-005) - chi dem, khong in dong log
+        run: |
+          set -euo pipefail
+          docker compose --env-file .env.staging -f infra/compose/compose.staging.yml \
+            logs --no-color --since 168h api nginx > /tmp/pos-logs.txt 2>&1 || true
+          lines=$(wc -l < /tmp/pos-logs.txt)
+          count() { grep -c -E "$1" /tmp/pos-logs.txt || true; }
+          jwt=$(count 'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}')
+          bearer=$(count 'Bearer [A-Za-z0-9._-]{20,}')
+          pwfield=$(count '"(password|new_password|current_password|pin)" *:')
+          bcrypt=$(count '\$2[aby]\$[0-9]{2}\$')
+          qrtoken=$(count '/public/qr/[A-Za-z0-9_-]{16,}')
+          rm -f /tmp/pos-logs.txt
+          printf '{"log_lines": %s, "jwt": %s, "bearer": %s, "password_fields": %s, "bcrypt_hash": %s, "qr_token_in_url": %s}\n' \
+            "$lines" "$jwt" "$bearer" "$pwfield" "$bcrypt" "$qrtoken" > log-scan.json
+          cat log-scan.json
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### BE evidence (issue #118)'
+            echo
+            echo 'Ung dung:'; curl -s http://127.0.0.1/version || true; echo
+            echo
+            echo '```json'
+            cat be-evidence.json 2>/dev/null || echo '{}'
+            echo '```'
+            echo
+            echo 'Quet log 7 ngay (so dong khop; 0 la dat):'
+            echo '```json'
+            cat log-scan.json 2>/dev/null || echo '{}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: be-evidence-${{ github.run_id }}
+          path: |
+            be-evidence.json
+            log-scan.json
+          if-no-files-found: warn
