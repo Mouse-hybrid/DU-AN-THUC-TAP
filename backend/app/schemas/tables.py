@@ -14,6 +14,18 @@ class OpenSessionRequest(BaseModel):
     guest_count: int = Field(default=1, ge=1, le=100)
 
 
+class UpdateSessionRequest(BaseModel):
+    """Sửa số khách của phiên đang mở (specs/005-ban-va-don US2)."""
+
+    guest_count: int = Field(ge=1, le=100)
+
+
+class CancelSessionRequest(BaseModel):
+    """Hủy phiên khi khách về trước khi gọi món (specs/005-ban-va-don US3)."""
+
+    reason: str = Field(min_length=3, max_length=500)
+
+
 class TableSessionOut(BaseModel):
     id: uuid.UUID
     table_id: uuid.UUID

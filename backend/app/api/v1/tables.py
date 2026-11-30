@@ -6,6 +6,8 @@ PATCH /api/v1/tables/{table_id}                  — gán bàn vào tầng/khu (
 POST /api/v1/tables/{table_id}/transfer          — chuyển khách sang bàn khác.
 POST /api/v1/tables/{table_id}/merge             — gộp bàn khác vào bàn này: một phiên, một đơn.
 POST /api/v1/tables/{table_id}/mark-clean        — CLEANING -> AVAILABLE (xác nhận đã dọn xong).
+PATCH /api/v1/tables/{table_id}/session          — sửa số khách của phiên đang mở (specs/005).
+POST /api/v1/tables/{table_id}/session/cancel    — hủy phiên khi khách về trước khi gọi món.
                                                     (Bàn vào CLEANING khi order được pay, xem
                                                     orders.py — pay đóng luôn table_session.)
 
@@ -37,6 +39,7 @@ from app.core.deps import (
     require_permission,
 )
 from app.core.loyalty import active_order_reward
+from app.core.payments import has_collected_payment
 from app.core.permissions import Permission
 from app.core.rbac import role_has
 from app.core.realtime import manager
@@ -51,6 +54,7 @@ from app.db.models import (
     TableSession,
 )
 from app.schemas.tables import (
+    CancelSessionRequest,
     OpenSessionRequest,
     TableAreaAssign,
     TableDashboardItem,
@@ -61,6 +65,7 @@ from app.schemas.tables import (
     TableSessionOut,
     TableTransferOut,
     TableTransferRequest,
+    UpdateSessionRequest,
 )
 
 router = APIRouter(prefix="/tables", tags=["tables"])
@@ -742,4 +747,174 @@ def mark_table_clean(
         "TABLE_STATUS_CHANGED",
         {"table_id": str(table.id), "status": "AVAILABLE"},
     )
+    return result
+
+
+def _table_with_open_session(
+    session: Session, table_id: uuid.UUID, current: CurrentStaff
+) -> tuple[RestaurantTable, TableSession]:
+    """Khóa bàn rồi phiên đang mở (thứ tự khóa: bàn → phiên → đơn). Bàn phụ đã gộp vào bàn khác
+    thì phải thao tác ở bàn chính."""
+    table = _lock_table(session, table_id)
+    if table is None or table.outlet_id != current.outlet_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Không tìm thấy bàn")
+    if table.merged_into_table_id is not None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="Bàn đã gộp vào bàn khác, hãy thao tác ở bàn chính",
+        )
+    table_session = _open_session(session, table.id)
+    if table_session is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Bàn không có phiên đang mở")
+    return table, table_session
+
+
+@router.patch("/{table_id}/session", response_model=TableSessionOut)
+def update_table_session(
+    table_id: uuid.UUID,
+    payload: UpdateSessionRequest,
+    idempotency_key: str = Depends(require_idempotency_key),
+    current: CurrentStaff = Depends(require_permission(Permission.TABLE_OPEN)),
+    session: Session = Depends(get_session),
+) -> TableSessionOut:
+    """Sửa số khách của phiên đang mở (thêm hoặc bớt người). Số khách dùng khi chia đều tiền."""
+    endpoint = f"PATCH /api/v1/tables/{table_id}/session"
+    request_hash = hash_request_body(payload.model_dump(mode="json"))
+    existing = get_idempotent_response(
+        session, key=idempotency_key, endpoint=endpoint, request_hash=request_hash
+    )
+    if existing is not None:
+        if existing.response_status != status.HTTP_200_OK:
+            raise HTTPException(existing.response_status, detail=existing.response_body)
+        return TableSessionOut.model_validate_json(existing.response_body)
+
+    table, table_session = _table_with_open_session(session, table_id, current)
+    before = table_session.guest_count
+    if payload.guest_count != before:
+        table_session.guest_count = payload.guest_count
+        session.flush()
+        write_audit_log(
+            session,
+            outlet_id=current.outlet_id,
+            staff_id=current.id,
+            action="TABLE_SESSION_UPDATED",
+            entity_type="table_session",
+            entity_id=table_session.id,
+            payload={
+                "table_id": str(table.id),
+                "guest_count": {"before": before, "after": payload.guest_count},
+            },
+        )
+    result = TableSessionOut.model_validate(table_session)
+    session.add(
+        IdempotencyKey(
+            key=idempotency_key,
+            endpoint=endpoint,
+            request_hash=request_hash,
+            response_status=status.HTTP_200_OK,
+            response_body=result.model_dump_json(),
+        )
+    )
+    session.commit()
+    manager.publish(
+        current.outlet_id,
+        "tables",
+        "TABLE_SESSION_UPDATED",
+        {
+            "table_id": str(table.id),
+            "table_session_id": str(table_session.id),
+            "guest_count": table_session.guest_count,
+        },
+    )
+    return result
+
+
+@router.post("/{table_id}/session/cancel", response_model=TableOut)
+def cancel_table_session(
+    table_id: uuid.UUID,
+    payload: CancelSessionRequest,
+    idempotency_key: str = Depends(require_idempotency_key),
+    current: CurrentStaff = Depends(require_permission(Permission.TABLE_OPEN)),
+    session: Session = Depends(get_session),
+) -> TableOut:
+    """Hủy phiên khi khách về trước khi gọi món: chỉ khi chưa có món nào còn hiệu lực và chưa thu
+    tiền. Phiên đóng (mã QR của phiên hết hiệu lực), đơn rỗng đóng, bàn và các bàn phụ đã gộp về
+    AVAILABLE. Đã có món thì dùng hủy món hoặc thanh toán."""
+    endpoint = f"POST /api/v1/tables/{table_id}/session/cancel"
+    request_hash = hash_request_body(payload.model_dump(mode="json"))
+    existing = get_idempotent_response(
+        session, key=idempotency_key, endpoint=endpoint, request_hash=request_hash
+    )
+    if existing is not None:
+        if existing.response_status != status.HTTP_200_OK:
+            raise HTTPException(existing.response_status, detail=existing.response_body)
+        return TableOut.model_validate_json(existing.response_body)
+
+    table, table_session = _table_with_open_session(session, table_id, current)
+    orders = list(
+        session.scalars(
+            select(Order)
+            .where(Order.table_session_id == table_session.id)
+            .options(selectinload(Order.items))
+            .with_for_update()
+        )
+    )
+    if any(item.status != "VOIDED" for order in orders for item in order.items):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="Phiên đã có món, hãy hủy món hoặc thanh toán thay vì hủy phiên",
+        )
+    if any(has_collected_payment(session, order.id) for order in orders):
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Phiên đã thu tiền, không hủy được")
+
+    now = datetime.now(timezone.utc)
+    for order in orders:
+        order.status = "CLOSED"
+    table_session.status = "CLOSED"
+    table_session.closed_at = now
+    table_session.pending_member_phone = None
+    table.status = "AVAILABLE"
+    released = list(
+        session.scalars(
+            select(RestaurantTable)
+            .where(RestaurantTable.merged_into_table_id == table.id)
+            .with_for_update()
+        )
+    )
+    for merged in released:
+        merged.status = "AVAILABLE"
+        merged.merged_into_table_id = None
+    session.flush()
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="TABLE_SESSION_CANCELLED",
+        entity_type="table_session",
+        entity_id=table_session.id,
+        payload={
+            "table_id": str(table.id),
+            "reason": payload.reason,
+            "orders_closed": [str(order.id) for order in orders],
+            "released_tables": [str(merged.id) for merged in released],
+        },
+    )
+    result = TableOut.model_validate(table)
+    session.add(
+        IdempotencyKey(
+            key=idempotency_key,
+            endpoint=endpoint,
+            request_hash=request_hash,
+            response_status=status.HTTP_200_OK,
+            response_body=result.model_dump_json(),
+        )
+    )
+    session.commit()
+    for changed in (table, *released):
+        manager.publish(
+            current.outlet_id,
+            "tables",
+            "TABLE_SESSION_CANCELLED",
+            {"table_id": str(changed.id), "status": changed.status},
+        )
     return result

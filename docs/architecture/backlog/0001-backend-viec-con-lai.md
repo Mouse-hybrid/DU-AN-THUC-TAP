@@ -63,7 +63,7 @@ Liệt kê phần BRD mà backend chưa làm, thiết kế cho từng phần, v�
 | R5 | Rewards đợt 3: số điện thoại trên QR, hoàn điểm, hết hạn điểm | 2 | P0 | 1,5 ngày | **Xong** (PR `feat/rewards-dot-3`), còn đo hiệu năng job |
 | R6 | Thuế VAT, phí phục vụ, dữ liệu in hóa đơn | 3 | P0 | 1,5 ngày | Chờ PO chốt thuế suất |
 | R7 | KDS theo BRD: nhận món, ưu tiên, thu hồi, Expeditor, trạng thái trạm | 3 | P1 | 3 ngày | Chưa làm |
-| R8 | Bàn và đơn: sửa số khách, hủy phiên, bỏ gộp, `expected_version` | 3 | P1 | 1,5 ngày | Chưa làm |
+| R8 | Bàn và đơn: sửa số khách, hủy phiên, bỏ gộp, `expected_version` | 3 | P1 | 1,5 ngày | Đang làm (spec 005); bỏ gộp không làm theo ADR 0004 |
 | R9 | Supervisor duyệt bằng PIN, khóa sau N lần đăng nhập sai | 3 | P1 | 1,5 ngày | Đang làm (spec 004), số đã chốt ở ADR 0004 |
 | R10 | Menu: API trạm bếp, ảnh và mô tả món | 3 | P1 | 1 ngày | Chưa làm |
 | R11 | Realtime nhiều tiến trình (Redis), ngắt WebSocket khi khóa tài khoản | 3 | P1 | 1 ngày | Chưa làm |
@@ -205,6 +205,7 @@ Mọi API mới tuân theo các quy ước đã dùng:
 - **Phiên bản đơn:**
   - Client gửi `expected_version` khi sửa đơn; lệch phiên bản thì trả 409 (BR-OM-VER-005).
   - Ghi `device_id` vào phiên bản đơn.
+- **Trạng thái (30/11):** làm theo `specs/005-ban-va-don/`: `expected_version` (query, không bắt buộc) ở 7 API sửa đơn, `X-Device-Id`, `PATCH /tables/{id}/session`, `POST /tables/{id}/session/cancel`. Bỏ gộp không làm (ADR 0004).
 
 ### R9. Supervisor duyệt bằng PIN
 
