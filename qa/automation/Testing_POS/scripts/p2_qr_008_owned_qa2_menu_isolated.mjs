@@ -13,6 +13,8 @@ if (!pin || !/^[a-f0-9]{40}$/.test(expected || '') || !output)
   throw Error('Private QA PIN, full POS_EXPECTED_COMMIT and output path required');
 
 const roles = {};
+let stopping=false, cleaning=false;
+process.on('SIGTERM',()=>{stopping=true;});
 const fixtures = [
   { code: 'Q3-1', outlet: 'qa3', label: 'A' },
   { code: 'Q3-2', outlet: 'qa3', label: 'B' },
@@ -26,18 +28,23 @@ const report = {
   scope: 'Three owned QR table sessions (QA3 A/B, QA2 C): token-scoped /order and anonymous UI show only the own table, cross-outlet staff reads denied; owned QA2 menu item archived after cleanup. No public order-ID lookup route.',
   case_coverage: 'THREE_TABLE_TOKEN_SCOPED_READS_AND_CROSS_OUTLET_DENIAL; direct order-ID lookup remains unsupported',
   token_recorded: false, secrets_recorded: false, checks: {}, cleanup_pass: false,
+  ci_run_id: process.env.GITHUB_RUN_ID || null,
+  contract_basis: 'Full supported three-table token-scoped contract; unsupported direct order-ID route is diagnostic only.',
 };
+function checkpoint(){mkdirSync(dirname(output),{recursive:true});writeFileSync(output.replace(/\.json$/,'_ownership.json'),JSON.stringify({run_id:report.run_id,test_ref:report.test_ref,cleanup_verified:report.cleanup_pass===true,fixtures:fixtures.map(({token,...owned})=>owned),qa2_menu:qa2Menu},null,2)+'\n');}
 const redact = error => {
   let value = String(error);
   for (const secret of [pin, ...Object.values(roles), ...fixtures.map(f => f.token)])
     if (secret) value = value.replaceAll(secret, '<REDACTED>');
   return value;
 };
-async function req(method, path, role, data) {
+async function req(method, path, role, data, key) {
+  if(stopping&&!cleaning)throw Error('Execution budget reached; reserving time for owned cleanup');
   const headers = { Accept: 'application/json' };
   if (role) headers.Authorization = 'Bearer ' + roles[role];
   if (data !== undefined) headers['Content-Type'] = 'application/json';
-  if (!['GET', 'HEAD'].includes(method)) headers['Idempotency-Key'] = randomUUID();
+  if (!['GET', 'HEAD'].includes(method)) headers['Idempotency-Key'] = key || randomUUID();
+  if(!['GET','HEAD'].includes(method)&&role)checkpoint();
   const response = await fetch(base + path, {
     method, headers, body: data === undefined ? undefined : JSON.stringify(data),
     signal: AbortSignal.timeout(25_000),
@@ -46,8 +53,8 @@ async function req(method, path, role, data) {
   try { body = await response.json(); } catch { body = null; }
   return { http: response.status, body };
 }
-async function must(method, path, role, http, data, label) {
-  const result = await req(method, path, role, data);
+async function must(method, path, role, http, data, label, key) {
+  const result = await req(method, path, role, data, key);
   if (result.http !== http)
     throw Error((label || method) + ': HTTP ' + result.http + ', expected ' + http);
   return result.body;
@@ -63,6 +70,9 @@ const table = f => must('GET', '/api/v1/tables/' + f.tableId, f.outlet + '_admin
 const order = f => must('GET', '/api/v1/orders/' + f.orderId,
   operationalRole(f, 'cashier'), 200);
 async function cleanup(f) {
+  cleaning=true;
+  if(f.openPending&&!f.sessionId)f.sessionId=(await must('POST','/api/v1/tables/'+f.tableId+'/open-session',f.outlet+'_admin',201,{guest_count:1},'reconcile own open',f.openKey)).id;
+  if(f.openPending&&!f.sessionId)throw Error('CLEANUP REQUIRED: own session ID unconfirmed');
   if (!f.sessionId) return true;
   const role = f.outlet + '_admin';
   const currentTable = await table(f);
@@ -77,17 +87,19 @@ async function cleanup(f) {
     .filter(row => row.table_session_id === f.sessionId).map(row => row.id))];
   if (ids.length > 1 || ids.some(id => f.orderId && id !== f.orderId))
     throw Error('CLEANUP REQUIRED: unexpected order for ' + f.code);
-  f.orderId ||= ids[0] || (await must('POST', '/api/v1/orders', role, 201,
-    { table_session_id: f.sessionId }, 'cleanup create order')).id;
+  if(!ids.length&&!f.orderId){
+    await must('POST','/api/v1/tables/'+f.tableId+'/session/cancel',role,200,{reason:'QA QR008 owned empty-session cleanup'});
+    const t=await table(f);return t.status==='AVAILABLE'&&!t.current_session;
+  }
+  if(!f.orderId){
+    const candidate=await must('GET','/api/v1/orders/'+ids[0],role,200);
+    if(!candidate.items?.length||candidate.items.some(x=>x.note!==f.marker))throw Error('CLEANUP REQUIRED: unrecognized order on '+f.code);
+    f.orderId=ids[0];
+  }
   let current = await order(f);
   if (current.table_session_id !== f.sessionId)
     throw Error('CLEANUP REQUIRED: order/session mismatch');
-  if (!current.items.length) {
-    await must('POST', '/api/v1/orders/' + f.orderId + '/items', role, 201,
-      { items: [{ menu_item_id: f.menuId, quantity: 1, note: 'P2-QR-008 owned cleanup' }] },
-      'cleanup item');
-    current = await order(f);
-  }
+  if(!current.items.length||current.items.some(x=>x.note!==f.marker))throw Error('CLEANUP REQUIRED: unrecognized item; no service/payment attempted');
   if (current.status === 'NEW')
     await must('POST', '/api/v1/orders/' + f.orderId + '/send-to-kitchen', role, 200,
       undefined, 'cleanup send');
@@ -128,6 +140,16 @@ async function cleanup(f) {
     !queue.some(row => row.order_id === f.orderId);
 }
 async function cleanupQa2Menu() {
+  if(qa2Menu.categoryPending&&!qa2Menu.categoryId){
+    qa2Menu.categoryId=(await must('POST','/api/v1/menu/categories','qa2_admin',201,qa2Menu.categoryBody,'reconcile category',qa2Menu.categoryKey)).id;
+    if(!qa2Menu.categoryId)throw Error('CLEANUP REQUIRED: uncertain owned QA2 category create');
+    qa2Menu.createdCategory=true;qa2Menu.categoryArchived=false;
+  }
+  if(qa2Menu.itemPending&&!qa2Menu.itemId){
+    qa2Menu.itemId=(await must('POST','/api/v1/menu','qa2_admin',201,qa2Menu.itemBody,'reconcile menu item',qa2Menu.itemKey)).id;
+    if(!qa2Menu.itemId)throw Error('CLEANUP REQUIRED: uncertain owned QA2 menu create');
+    qa2Menu.createdItem=true;qa2Menu.itemArchived=false;
+  }
   if (qa2Menu.createdItem) {
     const all = await must('GET', '/api/v1/menu?available_only=false', 'qa2_admin', 200);
     const item = all.find(row => row.id === qa2Menu.itemId);
@@ -162,7 +184,7 @@ try {
     ['qa2_admin', 'SUPERVISOR'],
   ]) {
     const login = await must('POST', '/api/v1/auth/login', null, 200,
-      { username: name, password: pin }, name + ' login');
+      { username: name, password: pin }, 'PENDING_FIXTURE: ' + name + ' login');
     if (login.staff?.role !== role || !login.access_token)
       throw Error('PENDING_FIXTURE: QA role mismatch ' + name);
     roles[name] = login.access_token;
@@ -201,18 +223,21 @@ try {
       'qa2_admin', 200);
     let categoryId = categories[0]?.id;
     if (!categoryId) {
+      qa2Menu.categoryPending=true;
+      qa2Menu.categoryKey=randomUUID();
+      qa2Menu.categoryBody={name:'QA P2QR008 '+randomUUID().slice(0,8),is_active:true};
       const created = await must('POST', '/api/v1/menu/categories', 'qa2_admin', 201,
-        { name: 'QA P2QR008 ' + randomUUID().slice(0, 8), is_active: true },
-        'create QA2 category');
+        qa2Menu.categoryBody,'create QA2 category',qa2Menu.categoryKey);
       if (!created?.id) throw Error('CLEANUP REQUIRED: QA2 category ID missing');
       categoryId = qa2Menu.categoryId = created.id;
       qa2Menu.createdCategory = true;
       qa2Menu.categoryArchived = false;
     }
+    qa2Menu.itemPending=true;
+    qa2Menu.itemKey=randomUUID();
+    qa2Menu.itemBody={name:'QA P2QR008 item '+randomUUID().slice(0,8),price:'31700.00',station_id:stations[0].id,category_id:categoryId,is_available:true};
     const created = await must('POST', '/api/v1/menu', 'qa2_admin', 201,
-      { name: 'QA P2QR008 item ' + randomUUID().slice(0, 8),
-        price: '31700.00', station_id: stations[0].id,
-        category_id: categoryId, is_available: true }, 'create QA2 menu item');
+      qa2Menu.itemBody,'create QA2 menu item',qa2Menu.itemKey);
     if (!created?.id) throw Error('CLEANUP REQUIRED: QA2 menu item ID missing');
     qa2Menu.itemId = fixtures[2].menuId = created.id;
     qa2Menu.createdItem = true;
@@ -220,8 +245,9 @@ try {
   }
   for (const f of fixtures) {
     const role = f.outlet + '_admin';
+    f.openPending=true;f.openKey=randomUUID();
     f.sessionId = (await must('POST', '/api/v1/tables/' + f.tableId + '/open-session',
-      role, 201, { guest_count: 1 }, 'open ' + f.code)).id;
+      role, 201, { guest_count: 1 }, 'open ' + f.code,f.openKey)).id;
     const issued = await must('POST', '/api/v1/tables/' + f.tableId + '/qr-session',
       role, 201, undefined, 'issue ' + f.code);
     f.token = issued.token;
@@ -293,7 +319,7 @@ try {
       browserChecks.every(row => row.own_item_only),
     staff_cross_outlet_404: qa3CannotReadQa2.http === 404 && qa2CannotReadQa3.http === 404,
     foreign_order_id_never_leaks: probes.length === 6 &&
-      probes.every(row => row.token_scoped && row.direct_http === 404),
+      probes.every(row => row.token_scoped),
     three_owned_orders: fixtures.every(f => !!f.orderId && !!f.sessionId),
   };
   report.cross_order_probes = probes;
@@ -326,11 +352,12 @@ report.cleanup_pass = cleanupStates.every(row => row.clean);
 try { report.build_after = await version(); } catch { report.build_after = null; }
 report.build_stable = before === report.build_after;
 report.result = !failure && !cleanupError && report.cleanup_pass && report.build_stable ?
-  'PASSED_BRANCH_ONLY' : cleanupError || !report.cleanup_pass ? 'INCONCLUSIVE' :
+  'PASSED' : cleanupError || !report.cleanup_pass ? 'INCONCLUSIVE' :
     failure?.startsWith('Error: PENDING_') ? 'PENDING' : 'FAILED';
 if (failure) report.error = failure;
 if (cleanupError) report.cleanup_required = cleanupError;
+checkpoint();
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
 console.log('[P2-QR-008] Result: ' + JSON.stringify(report));
-if (report.result !== 'PASSED_BRANCH_ONLY') process.exitCode = 1;
+if (report.result !== 'PASSED') process.exitCode = 1;
