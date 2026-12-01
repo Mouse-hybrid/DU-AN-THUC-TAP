@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 
+import anyio.to_thread
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -9,7 +10,13 @@ from sqlalchemy.exc import SQLAlchemyError
 # DATABASE_URL/APP_ENV va engine dung chung voi Alembic (migrations/env.py) qua
 # app/core/config.py va app/db/base.py - khong duplicate logic o day nua.
 from app.api.v1 import api_v1_router
-from app.core.config import APP_ENV, BUILT_AT, CORS_ALLOW_ORIGINS, GIT_COMMIT
+from app.core.config import (
+    API_THREADPOOL_SIZE,
+    APP_ENV,
+    BUILT_AT,
+    CORS_ALLOW_ORIGINS,
+    GIT_COMMIT,
+)
 from app.core.error_handlers import register_exception_handlers
 from app.core.observability import configure_logging, init_sentry, install_request_middleware
 from app.core.realtime import manager as realtime_manager
@@ -22,6 +29,9 @@ init_sentry()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # Số luồng chạy endpoint sync = số kết nối DB tối đa (config.API_THREADPOOL_SIZE), để request
+    # không giữ luồng chờ kết nối rồi treo tới khi nginx trả 504 (test tải 01/12).
+    anyio.to_thread.current_default_thread_limiter().total_tokens = API_THREADPOOL_SIZE
     # Mỗi tiến trình uvicorn nghe Redis để nhận sự kiện realtime của tiến trình khác (R11).
     await realtime_manager.start_listener()
     try:
