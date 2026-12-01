@@ -1,35 +1,46 @@
-# QA acceptance proposals before 2026-12-08
+# Tiêu chí QA đề xuất cho phạm vi cần hoàn tất trước 08/12/2026
 
-Status: QA proposal for BE/FE/PO review. No implementation or business acceptance claimed.
-Baseline checked: application 4347b23, QA 1899c93. Existing 116/71/42 suites retain their historical results.
+Trạng thái: bản QA đề xuất để BE/FE/PO chốt. Chưa có kết quả nghiệm thu cho tính năng mới.
+Baseline đối chiếu: app 4347b23, QA 1899c93. Giữ lịch sử ba bộ 116/71/42 ca; các ID dưới đây chưa được cộng vào mẫu số hiện hành.
 
-## Table layout and furniture palette
+## 1. Layout kéo bàn/ghế từ kho vào sảnh
 
-- LAYOUT-01: authorized manager drags an unplaced table/chair into an allowed hall. Saved object ID, hall and position survive reload/login on a second client.
-- LAYOUT-02: move/reposition or return an eligible object to the palette without duplicates, lost chairs or invalid coordinates. Failed save is shown and does not look persisted.
-- LAYOUT-03: unauthorized staff cannot save a layout through UI or direct API; cross-outlet writes are denied.
-- LAYOUT-04: conflicting edits from two clients are handled explicitly. Behaviour for occupied/merged tables, resize/rotation, boundaries and overlapping objects needs PO/BE/FE agreement before expected results are frozen.
-- Open contract: object model for chairs vs table seats, stable IDs, placement coordinates, permissions and operation history. Current table-area assignment is not this layout contract.
+| ID | Điều kiện cần kiểm |
+|---|---|
+| LAYOUT-01 | Người có quyền kéo bàn/ghế chưa đặt vào sảnh; lưu đúng ID, khu vực và tọa độ; tải lại/đăng nhập máy khác vẫn đúng vị trí. |
+| LAYOUT-02 | Di chuyển hoặc đưa đối tượng đủ điều kiện về kho không tạo bản sao, mất đối tượng hay tọa độ sai. Lưu lỗi phải hiển thị rõ, không giả vờ đã lưu. |
+| LAYOUT-03 | Vai trò không có quyền bị chặn cả UI và API; không sửa layout của outlet khác. |
+| LAYOUT-04 | Hai máy sửa đồng thời có xử lý xung đột rõ ràng; kiểm bàn đang có khách/gộp bàn theo policy đã chốt. |
 
-## Role dashboards
+Cần chốt: mô hình ghế riêng hay số ghế của bàn, quyền sửa, tọa độ/biên/va chạm, xoay/kích thước, bàn đang phục vụ có được đưa về kho không, lịch sử thay đổi. Gán bàn vào khu vực hiện có chưa thay thế được chức năng layout kéo thả.
 
-- DASH-01: Waiter counters for active tables, ready items and billing requests match APIs and update after served/transfer/merge.
-- DASH-02: Kitchen queue/workload and completion/late counters match the same item identities on KDS.
-- DASH-03: Cashier unpaid/partial/pending/paid totals match payment ledger; pending/failed is not counted as collected.
-- DASH-04: each role sees only authorized metrics for its outlet. Empty/error/reconnect states are handled; no misleading zero when data failed to load.
-- Open contract: reporting window, timezone, count units (item lines vs portions vs orders), refresh policy and access to revenue/customer details.
+## 2. Dashboard cho Waiter, Kitchen và Cashier
 
-## Per-item preparation-time scheduling
+| ID | Điều kiện cần kiểm |
+|---|---|
+| DASH-01 | Waiter: số bàn phục vụ, món sẵn sàng và yêu cầu thanh toán khớp API; cập nhật sau phục vụ/chuyển/gộp bàn. |
+| DASH-02 | Kitchen: hàng đợi, khối lượng việc và số món hoàn thành/trễ khớp đúng item/ticket trên KDS. |
+| DASH-03 | Cashier: tiền chưa trả/đã trả một phần/đang chờ/đã thu khớp ledger; pending hoặc failed không cộng thành tiền đã thu. |
+| DASH-04 | Mỗi vai trò chỉ thấy chỉ số và outlet được phép; kiểm trạng thái rỗng, tải lỗi, mất kết nối và đồng bộ lại. Tải lỗi không được hiển thị số 0 gây hiểu nhầm. |
 
-- ETA-01: configured preparation duration is validated, stored/snapshotted per ordered item and returned by the API. Examples 34 min for pho and 15 min for spring rolls are QA input examples, not approved restaurant rules.
-- ETA-02: common serving deadline example 12:40 yields latest-start estimates 12:06 and 12:25 respectively, subject to the approved scheduling rule and station capacity.
-- ETA-03: waiting time, urgency and deadline changes produce deterministic queue ordering, with an explicit tie-break rule. Test rush updates, large quantities, multiple stations and no starvation of waiting items.
-- ETA-04: start/ready/pickup/served and recall/refire preserve the approved timing semantics. Clock-controlled tests cover boundaries without making users wait 34 minutes.
-- Open contract: start of timer, target serving time, quantity/batch effects, priority overrides and treatment of ALLERGY/VIP. Existing default SLA 8/12/15 minutes must be reconciled with per-dish duration; existing RUSH/VIP/ALLERGY/NORMAL sorting is not ETA scheduling.
+Cần chốt: khoảng thời gian báo cáo, múi giờ, đơn vị đếm (dòng món/phần ăn/đơn), refresh, quyền xem doanh thu và thông tin khách.
 
-## SIT, UAT and system description
+## 3. KDS theo thời gian chế biến từng món
 
-- Keep the original 16-step run as a baseline. Add traceable layout -> table open -> POS/QR -> ETA/KDS -> served -> cashier -> paid -> cleaned dashboard checks on one owned fixture.
-- UAT needs role representatives to review usability and metrics; automated Passed is functional evidence, not business sign-off.
-- Record application/QA SHA, new acceptance IDs, JSON/PNG evidence, cleanup and known defects. Describe roles, screens, APIs/state transitions, integrations and CI/CD in the system document.
-- Proposed delivery checkpoints: scope/contracts on Dec 1; stable feature build by Dec 3; main SIT/UAT on Dec 4; final retest/handover by Dec 7. These are proposed team targets, not BE/FE commitments.
+| ID | Điều kiện cần kiểm |
+|---|---|
+| ETA-01 | Thời gian chế biến được kiểm giá trị hợp lệ và lưu snapshot trên item; sửa menu sau đó không làm sai lịch sử đơn. |
+| ETA-02 | Khi có cùng giờ cần phục vụ, hệ thống tính thời điểm cần bắt đầu theo quy tắc đã chốt. Ví dụ cần xong 12:40: phở 34 phút bắt đầu muộn nhất 12:06, chả giò 15 phút là 12:25. |
+| ETA-03 | Thay yêu cầu gấp, thời gian chờ hoặc deadline tạo thứ tự xác định; kiểm nhiều phần, nhiều station, hòa ưu tiên và không bỏ đói món chờ lâu. |
+| ETA-04 | Start/ready/pickup/served và recall/refire giữ đúng ý nghĩa timer; dùng đồng hồ kiểm thử cho mốc biên, không cần đợi thật 34 phút. |
+
+34/15 phút chỉ là dữ liệu minh họa QA, chưa phải định mức nhà hàng được duyệt. Chỉ biết món nấu lâu hơn chưa đủ để kết luận luôn ưu tiên cao hơn nếu chưa có quy tắc deadline/khách cần gấp.
+
+Cần BE/PO chốt: timer bắt đầu khi gửi hay khi bắt đầu nấu, giờ phục vụ mục tiêu, ảnh hưởng số lượng/nấu theo mẻ, công suất station, quyền đổi ưu tiên, ALLERGY/VIP và quy tắc hòa. KDS hiện hành có RUSH > VIP > ALLERGY > NORMAL, cùng mức FIFO; SLA mặc định 8/12/15 phút từ PREPARING đến READY cần được đối chiếu với thời gian riêng từng món. Đây chưa phải thuật toán ETA mới.
+
+## SIT, UAT và mô tả hệ thống
+
+- Giữ nguyên evidence 16 bước cũ. Bổ sung luồng layout → mở bàn → POS/QR → ETA/KDS → phục vụ → thanh toán → dọn bàn và đối soát dashboard trên fixture riêng.
+- UAT cần người đại diện vai trò xem thao tác và chỉ số; Passed tự động là evidence chức năng, chưa thay chữ ký nghiệm thu nghiệp vụ.
+- Mỗi run ghi app/QA SHA, ID tiêu chí, JSON/PNG, cleanup và defect còn mở. Mô tả hệ thống phải có vai trò, màn hình, API/trạng thái, tích hợp, CI/CD và giới hạn đã biết.
+- Mốc phối hợp đề xuất: 01/12 chốt scope/contract; 03/12 có build ổn định; 04/12 SIT/UAT chính; 07/12 retest và bàn giao. Đây là đề xuất QA, chưa phải cam kết BE/FE.

@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-12-01T02:09:18.172Z",
+  "result": "PASSED",
+  "application_sha": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "ci_run_id": "46558440999",
+  "qa_source_sha": "d45eeeb9603b933525bcd5fb453deec48e0777f5",
+  "validation_run_id": "46558842958",
+  "validator_source_sha": "c994d77981f63792373e552e9289ce6c8dcc0741",
+  "cases": [
+    {
+      "test_ref": "P2-QR-008",
+      "run_id": "RUN-20261201020611365-P2QR008",
+      "result": "PASSED",
+      "cleanup_pass": true
+    },
+    {
+      "test_ref": "P2-ORD-001",
+      "run_id": "RUN-20261201020622919-P2ORD001",
+      "result": "PASSED",
+      "cleanup_pass": true
+    }
+  ],
+  "errors": []
+}
