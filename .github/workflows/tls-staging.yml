@@ -68,6 +68,11 @@ jobs:
           fi
           if [ "$TEST_CERT" = "true" ]; then
             args="$args --test-cert --break-my-certs"
+          elif grep -qs "acme-staging" "$HOME/pos-letsencrypt/renewal/$DOMAIN.conf"; then
+            # Dang co chung chi THU con han: --keep-until-expiring se giu nguyen no
+            # ("not yet due for renewal"), nen phai ep xin chung chi that.
+            echo "Dang dung chung chi thu, xin chung chi that thay the"
+            args="$args --force-renewal"
           fi
           # shellcheck disable=SC2086
           docker run --rm \
@@ -79,14 +84,21 @@ jobs:
         run: |
           compose="docker compose --env-file .env.staging -f infra/compose/compose.staging.yml"
           $compose run --rm --no-deps -T nginx nginx -t
-          $compose restart nginx
+          # Tao lai container (khong dung restart): restart giu bien moi truong cu, nen
+          # TLS_DOMAIN vua them vao .env.staging khong toi nginx va HTTPS khong bat.
+          $compose up -d --no-deps --force-recreate nginx
       - name: Kiem tra HTTPS
-        if: steps.domain.outputs.skip != 'true' && inputs.test_cert != true
+        if: steps.domain.outputs.skip != 'true'
         env:
           DOMAIN: ${{ steps.domain.outputs.domain }}
+          TEST_CERT: ${{ inputs.test_cert }}
         run: |
+          # Chung chi thu khong duoc tin: van kiem cong 443 va nginx tra loi, chi bo qua kiem CA.
+          insecure=""
+          if [ "$TEST_CERT" = "true" ]; then insecure="--insecure"; fi
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            if curl --fail --silent --show-error --max-time 10 "https://$DOMAIN/ready"; then
+            # shellcheck disable=SC2086
+            if curl --fail --silent --show-error --max-time 10 $insecure "https://$DOMAIN/ready"; then
               echo
               echo "HTTPS dang chay: https://$DOMAIN/"
               exit 0
