@@ -66,7 +66,7 @@ Liệt kê phần BRD mà backend chưa làm, thiết kế cho từng phần, v�
 | R8 | Bàn và đơn: sửa số khách, hủy phiên, bỏ gộp, `expected_version` | 3 | P1 | 1,5 ngày | Đang làm (spec 005); bỏ gộp không làm theo ADR 0004 |
 | R9 | Supervisor duyệt bằng PIN, khóa sau N lần đăng nhập sai | 3 | P1 | 1,5 ngày | Đang làm (spec 004), số đã chốt ở ADR 0004 |
 | R10 | Menu: API trạm bếp, ảnh và mô tả món | 3 | P1 | 1 ngày | Chưa làm |
-| R11 | Realtime nhiều tiến trình (Redis), ngắt WebSocket khi khóa tài khoản | 3 | P1 | 1 ngày | Chưa làm |
+| R11 | Realtime nhiều tiến trình (Redis), ngắt WebSocket khi khóa tài khoản | 3 | P1 | 1 ngày | Redis pub/sub + 4 tiến trình (spec 007); còn số đo API gộp, ngắt WebSocket khi khóa |
 | R12 | Stub tích hợp: đồng bộ offline, ERP, hóa đơn điện tử | 3 | P1 | 1,5 ngày | Chưa làm |
 | R13 | Hạ tầng production: domain, HTTPS, rollback, backup, runbook | 4 | P0 | 3 ngày | Chờ domain, server |
 | R14 | Gửi món theo lượt | — | P2 | 2 ngày | Chờ PO |
@@ -225,7 +225,7 @@ Mọi API mới tuân theo các quy ước đã dùng:
 
 ### R11. Realtime nhiều tiến trình
 
-- Đổi bộ phát event trong bộ nhớ sang Redis pub/sub. Số đo API (R3) cũng đưa sang Redis hoặc Prometheus.
+- Đã làm (spec 007, 01/12): bộ phát event qua Redis pub/sub, staging chạy 4 tiến trình uvicorn. Còn: số đo API (R3) gộp qua Redis hoặc Prometheus.
 - Ngắt WebSocket của tài khoản vừa bị khóa hoặc đổi quyền.
 
 ### R12. Stub tích hợp
@@ -282,7 +282,7 @@ Mọi API mới tuân theo các quy ước đã dùng:
 | BE do 1 người làm | Không có thời gian dự phòng cho ốm, review | P1 chỉ làm khi Pha 3 ít lỗi; PR nhỏ, CI bắt buộc |
 | FE vừa ghép toàn bộ API Pha 2 trong một PR lớn (#67, 09/11) | Lỗi ghép nối dồn lại, QA phát hiện muộn | QA test theo từng màn ngay tuần này; BE giữ API ổn định, báo FE ngay khi có API mới |
 | Quy tắc thanh toán, Rewards trong BRD chỉ có tiêu đề | Thiết kế lệch kỳ vọng của PO | PO duyệt R1, R2, R5, R6 |
-| Realtime chỉ 1 tiến trình | Không mở rộng ngang được khi production | Làm R11 trước go-live nếu chạy nhiều worker |
+| Realtime phụ thuộc Redis | Redis mất thì client ở tiến trình khác lỡ sự kiện tới khi tự tải lại | Redis tự khởi động lại; API tự nối lại (spec 007) |
 
 **Cần PO hoặc mentor chốt:**
 

@@ -32,8 +32,14 @@ services:
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
       VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-}
       VNPAY_IPN_ENABLED: ${VNPAY_IPN_ENABLED:-false}
+      # Nhiều tiến trình uvicorn (specs/007): sự kiện realtime đi qua Redis để WebSocket ở tiến
+      # trình nào cũng nhận. Mỗi tiến trình có pool DB riêng (tối đa 15 kết nối).
+      REDIS_URL: redis://redis:6379/0
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-4}
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
@@ -54,6 +60,19 @@ services:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pos_app -d pos_staging"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [app_net]
+
+  # Chỉ dùng làm kênh pub/sub cho realtime (không lưu dữ liệu, không mở cổng ra ngoài).
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5

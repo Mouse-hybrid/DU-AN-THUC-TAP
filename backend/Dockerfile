@@ -18,4 +18,6 @@ ENV GIT_COMMIT=${GIT_COMMIT} \
     BUILT_AT=${BUILT_AT}
 USER app
 EXPOSE 8000
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# UVICORN_WORKERS > 1 cần REDIS_URL để WebSocket nhận sự kiện từ mọi tiến trình (specs/007).
+ENV UVICORN_WORKERS=1
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS}"]

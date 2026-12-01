@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -10,15 +12,29 @@ from app.api.v1 import api_v1_router
 from app.core.config import APP_ENV, BUILT_AT, CORS_ALLOW_ORIGINS, GIT_COMMIT
 from app.core.error_handlers import register_exception_handlers
 from app.core.observability import configure_logging, init_sentry, install_request_middleware
+from app.core.realtime import manager as realtime_manager
 from app.db.base import engine as database_engine
 
 configure_logging()
 init_sentry()
 
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Mỗi tiến trình uvicorn nghe Redis để nhận sự kiện realtime của tiến trình khác (R11).
+    await realtime_manager.start_listener()
+    try:
+        yield
+    finally:
+        await realtime_manager.stop_listener()
+
+
 app = FastAPI(
     title="POS Staging API",
     description="Backend API cho hệ thống POS nhà hàng NOVA.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 if CORS_ALLOW_ORIGINS:
     # FE (POS/KDS/QR) chạy ở domain/cổng khác API -> trình duyệt cần header CORS.

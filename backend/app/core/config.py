@@ -99,6 +99,11 @@ VNPAY_TIMEOUT_SECONDS = float(os.getenv("VNPAY_TIMEOUT_SECONDS", "10"))
 # IPN chỉ bật khi server có HTTPS (VNPay gọi vào); staging http thì để false.
 VNPAY_IPN_ENABLED = os.getenv("VNPAY_IPN_ENABLED", "false").lower() == "true"
 
+# --- Realtime nhiều tiến trình (specs/007, R11) -----------------------------------------
+# Có REDIS_URL thì sự kiện WebSocket đi qua Redis pub/sub để mọi tiến trình uvicorn cùng nhận;
+# để trống (dev, test, 1 tiến trình) thì đẩy trong tiến trình như trước.
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+
 # --- Bản đang chạy (GET /version) ---------------------------------------------
 # Gắn lúc build image (Dockerfile ARG GIT_COMMIT/BUILT_AT, deploy-staging.sh truyền
 # vào) để QA/mentor biết staging đang chạy đúng commit nào.
