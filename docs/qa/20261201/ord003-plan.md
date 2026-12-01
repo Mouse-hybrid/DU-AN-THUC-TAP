@@ -7,3 +7,5 @@ Steps: (1) verify current app/contract; (2) update obsolete body-PIN script; (3)
 Ruling: Supervisor without header follows configured optional behavior; the missing-header denial is asserted for WAITER with no OVERRIDE permission. Do not call a valid direct Supervisor action merely to infer configuration. Do not change server config or seed PIN. Security-attempt audits are allowed; denial snapshots compare order/history/payment/tickets and business audits.
 
 Static review corrected two false-pass gaps before CI: include APPROVAL_GRANTED audit in the private-value scan; compare complete keep-item and keep-ticket snapshots, original cancelled-ticket ID and item cardinality. No staging run attempted before these fixes.
+
+Complete: CI46573898056/RUN-20261201041121430-P2ORD003 PASSED; all11 checks and both cleanups true, app4347b23 stable, Supervisor mode DIRECT_OVERRIDE_ALLOWED.45/45 policy tests passed. Exact current-contract B74:V74 copy block supplied; workbook/shared gate not edited.
