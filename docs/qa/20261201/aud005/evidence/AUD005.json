@@ -1,0 +1,221 @@
+{
+  "run_id": "RUN-20261201121645568-AUD005",
+  "test_ref": "PF-P2-AUD-005-ISOLATED",
+  "checked_at": "2026-12-01T12:16:45.569Z",
+  "ci_run_id": "46644502158",
+  "ci_run_attempt": "1",
+  "qa_source_sha": "22ede41526132bfadbe2ceba84dbb229d5ba16ee",
+  "scope": "Fresh owned QA3 table/reward/payment audits; actor/time/entity; audit API PATCH/DELETE denial and stable business state. API-only, not DB or system-error log proof.",
+  "case_coverage": "FRESH_THREE_ACTION_AUDITS_AND_API_IMMUTABILITY_ONLY",
+  "full_case_status": "Skipped",
+  "remaining_coverage": [
+    "DB_LEVEL_IMMUTABILITY",
+    "SYSTEM_ERROR_SERVER_LOG_CORRELATION"
+  ],
+  "secrets_recorded": false,
+  "token_recorded": false,
+  "checks": {
+    "audit_contract_get_only": true,
+    "fresh_table_reward_payment_audits": true,
+    "actor_time_entity_once": true,
+    "lower_roles_audit_denied": true,
+    "patch_delete_denied": true,
+    "audit_unchanged_after_each_attempt": true,
+    "order_ledger_reward_unchanged": true,
+    "safe_404_request_id": true
+  },
+  "cleanup_pass": true,
+  "staging_commit": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "actors": {
+    "admin": {
+      "id": "250ddb13-ee22-4f92-8546-70980e17ac29",
+      "username": "qa3_admin",
+      "role": "SUPERVISOR"
+    },
+    "waiter": {
+      "id": "e277ccc5-d57c-4358-b392-cd4feee736f7",
+      "username": "qa3_waiter",
+      "role": "WAITER"
+    },
+    "cashier": {
+      "id": "d7040d4b-a188-49a9-8f88-3af27f2351ba",
+      "username": "qa3_cashier",
+      "role": "CASHIER"
+    }
+  },
+  "fingerprints": {
+    "before": "66665813291a869f3d9badfaeb039d54e9802277c64173f9f3958c88cf1496a6",
+    "after": "66665813291a869f3d9badfaeb039d54e9802277c64173f9f3958c88cf1496a6"
+  },
+  "audit_evidence": [
+    {
+      "action": "TABLE_SESSION_OPENED",
+      "count": 1,
+      "id": "dc370e08-a294-4519-9182-c78c6b45b183",
+      "staff_id": "e277ccc5-d57c-4358-b392-cd4feee736f7",
+      "staff_username": "qa3_waiter",
+      "staff_role": "WAITER",
+      "entity_type": "table_session",
+      "entity_id": "ec0192a3-2db2-4656-af2e-f12c0442123e",
+      "created_at": "2026-12-01T12:16:48.818805Z",
+      "payload": {
+        "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+        "guest_count": 1
+      }
+    },
+    {
+      "action": "REWARD_CREATED",
+      "count": 1,
+      "id": "fa28e7da-5d7a-4ffe-940f-1ea2bb702a75",
+      "staff_id": "250ddb13-ee22-4f92-8546-70980e17ac29",
+      "staff_username": "qa3_admin",
+      "staff_role": "SUPERVISOR",
+      "entity_type": "reward",
+      "entity_id": "f55a5db1-8314-4cf0-a972-ec3d172fdd37",
+      "created_at": "2026-12-01T12:16:49.132735Z",
+      "payload": {
+        "name": "QA AUD005 RUN-20261201121645568-AUD005",
+        "reward_type": "FIXED",
+        "value": "1.00",
+        "min_order_amount": "0",
+        "max_discount": null,
+        "valid_from": null,
+        "valid_to": null,
+        "max_uses": null
+      }
+    },
+    {
+      "action": "PAYMENT_RECORDED",
+      "count": 1,
+      "id": "ec2cb6e8-1bcb-4f1c-bfb9-5b447758fef9",
+      "staff_id": "d7040d4b-a188-49a9-8f88-3af27f2351ba",
+      "staff_username": "qa3_cashier",
+      "staff_role": "CASHIER",
+      "entity_type": "order",
+      "entity_id": "e858a2ad-d138-4173-b62e-3ca1dd8091d4",
+      "created_at": "2026-12-01T12:16:50.446045Z",
+      "payload": {
+        "payment_id": "f6b7501a-45cd-41e1-b5e2-5678db3b3020",
+        "method": "CASH",
+        "amount": "50000.00",
+        "change_due": "0.00",
+        "remaining_after": "0.00"
+      }
+    },
+    {
+      "action": "ORDER_REWARD_APPLIED",
+      "count": 1,
+      "id": "e85fb1fd-3ffb-4488-a149-5f81d8a83e77",
+      "staff_id": "d7040d4b-a188-49a9-8f88-3af27f2351ba",
+      "staff_username": "qa3_cashier",
+      "staff_role": "CASHIER",
+      "entity_type": "order",
+      "entity_id": "e858a2ad-d138-4173-b62e-3ca1dd8091d4",
+      "created_at": "2026-12-01T12:16:49.269936Z",
+      "payload": {
+        "reward_id": "f55a5db1-8314-4cf0-a972-ec3d172fdd37",
+        "discount": "1.00",
+        "points": 0,
+        "override_reason": null
+      }
+    },
+    {
+      "action": "ORDER_REWARD_REMOVED",
+      "count": 1,
+      "id": "ee52b816-9311-49e7-b93e-f224120d069f",
+      "staff_id": "d7040d4b-a188-49a9-8f88-3af27f2351ba",
+      "staff_username": "qa3_cashier",
+      "staff_role": "CASHIER",
+      "entity_type": "order",
+      "entity_id": "e858a2ad-d138-4173-b62e-3ca1dd8091d4",
+      "created_at": "2026-12-01T12:16:49.470939Z",
+      "payload": {
+        "reward_id": "f55a5db1-8314-4cf0-a972-ec3d172fdd37"
+      }
+    }
+  ],
+  "role_denials": {
+    "waiter": 403,
+    "cashier": 403,
+    "kitchen": 403
+  },
+  "mutation_probes": [
+    {
+      "method": "PATCH",
+      "target": "collection",
+      "audit_id": null,
+      "http": 405,
+      "unchanged": true
+    },
+    {
+      "method": "PATCH",
+      "target": "table",
+      "audit_id": "dc370e08-a294-4519-9182-c78c6b45b183",
+      "http": 404,
+      "unchanged": true
+    },
+    {
+      "method": "PATCH",
+      "target": "reward",
+      "audit_id": "fa28e7da-5d7a-4ffe-940f-1ea2bb702a75",
+      "http": 404,
+      "unchanged": true
+    },
+    {
+      "method": "PATCH",
+      "target": "payment",
+      "audit_id": "ec2cb6e8-1bcb-4f1c-bfb9-5b447758fef9",
+      "http": 404,
+      "unchanged": true
+    },
+    {
+      "method": "DELETE",
+      "target": "collection",
+      "audit_id": null,
+      "http": 405,
+      "unchanged": true
+    },
+    {
+      "method": "DELETE",
+      "target": "table",
+      "audit_id": "dc370e08-a294-4519-9182-c78c6b45b183",
+      "http": 404,
+      "unchanged": true
+    },
+    {
+      "method": "DELETE",
+      "target": "reward",
+      "audit_id": "fa28e7da-5d7a-4ffe-940f-1ea2bb702a75",
+      "http": 404,
+      "unchanged": true
+    },
+    {
+      "method": "DELETE",
+      "target": "payment",
+      "audit_id": "ec2cb6e8-1bcb-4f1c-bfb9-5b447758fef9",
+      "http": 404,
+      "unchanged": true
+    }
+  ],
+  "trace_probe": {
+    "http": 404,
+    "request_id": "qa-aud005-3c5002f2-95d9-4055-8b96-3feafdcdbbcc",
+    "matches": true,
+    "scope": "404 correlation header only; no 5xx or server log assertion"
+  },
+  "cleanup_state": {
+    "table_available": true,
+    "order_closed": true,
+    "no_active_ticket": true,
+    "reward_inactive": true
+  },
+  "build_after": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "build_stable": true,
+  "finished_at": "2026-12-01T12:16:53.693Z",
+  "table_code": "Q3-1",
+  "order_id": "e858a2ad-d138-4173-b62e-3ca1dd8091d4",
+  "session_id": "ec0192a3-2db2-4656-af2e-f12c0442123e",
+  "reward_id": "f55a5db1-8314-4cf0-a972-ec3d172fdd37",
+  "payment_id": "f6b7501a-45cd-41e1-b5e2-5678db3b3020",
+  "result": "PASSED_BRANCH_ONLY"
+}

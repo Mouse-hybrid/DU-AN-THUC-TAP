@@ -1,0 +1,9 @@
+{
+  "test_ref": "PF-P2-AUD-005-ISOLATED",
+  "result": "PASSED_BRANCH_ONLY",
+  "full_case_status": "Skipped",
+  "application_sha": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "qa_source_sha": "22ede41526132bfadbe2ceba84dbb229d5ba16ee",
+  "ci_run_id": "46644502158",
+  "errors": []
+}
