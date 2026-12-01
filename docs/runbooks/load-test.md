@@ -67,8 +67,18 @@ docker compose --env-file .env.staging -f infra/compose/compose.staging.yml \
 
 ## Xem trong lúc chạy
 
-- `GET /api/v1/ops/metrics` (đăng nhập `lt_supervisor`): p95 và lỗi 5xx theo route. Số đo tính từ lần deploy gần nhất, gồm cả request thật.
-- `docker stats`: CPU, RAM của `api` và `db`.
+- `GET /api/v1/ops/metrics` (đăng nhập `lt_supervisor`): p95 và lỗi 5xx theo route. Số đo tính từ lần deploy gần nhất, gồm cả request thật. Từ R11 API chạy nhiều tiến trình và phần `api` chỉ là số của **một** tiến trình (khoảng 1/N số request); lấy số đo chính từ Locust.
+- `docker stats`: CPU, RAM của `api`, `db` và `redis`. Với 4 tiến trình, `api` có thể lên tới 400% (4 lõi).
+
+## Trước khi chạy lại
+
+- Dọn dữ liệu lần trước (`cleanup --yes`), nếu không các bàn còn mở làm phần lớn request trả 409 và kết quả không dùng được.
+- Kiểm không có deploy hay gate QA đang chạy (tab Actions), nếu không sẽ có 502 lúc container được tạo lại.
+
+## Kết quả 01/12/2026 (1 tiến trình) và R11
+
+- 1 tiến trình uvicorn: khoảng 20 request/giây; p50 phía server khoảng 700 ms; hàng đợi bếp p95 2,7 giây; CPU `api` 89% một lõi, máy chủ chỉ dùng 3–5%, `db` 7–21%. Nghẽn ở CPU của một tiến trình Python.
+- R11 (specs/007-realtime-nhieu-tien-trinh): API chạy `UVICORN_WORKERS` tiến trình (staging 4), sự kiện WebSocket đi qua Redis để màn bếp/bàn ở tiến trình nào cũng nhận. Đổi số tiến trình: thêm `UVICORN_WORKERS=` vào `.env.staging` rồi tạo lại api (`up -d --no-deps --force-recreate api`).
 
 ## Chạy thử ở máy local
 

@@ -35,10 +35,12 @@ Bốn phần, đều đã có trong code từ 09/11. Phần cần người làm 
 
 | Nhóm | Chỉ số | Khoảng thời gian |
 |---|---|---|
-| `api` | số request, tỉ lệ lỗi 5xx, p50/p95, 20 route chậm nhất | từ lúc API khởi động (deploy là reset) |
+| `api` | số request, tỉ lệ lỗi 5xx, p50/p95, 20 route chậm nhất | từ lúc API khởi động (deploy là reset); **theo từng tiến trình** (xem dưới) |
 | `kitchen` | món nấu xong, món trễ (nấu lâu hơn ngưỡng DELAYED 12 phút), tỉ lệ trễ, món đang nấu đã quá ngưỡng | `hours` giờ gần nhất (mặc định 24) |
 | `payments` | số lần theo trạng thái, tỉ lệ thành công (không tính lần hủy) | `hours` giờ gần nhất |
 | `alerts` | chỉ số vượt ngưỡng | — |
+
+Từ R11 (specs/007) API chạy nhiều tiến trình uvicorn (`UVICORN_WORKERS`, staging 4). Phần `api` được đếm trong bộ nhớ của từng tiến trình, mỗi lần gọi rơi vào một tiến trình bất kỳ, nên chỉ thấy khoảng 1/N số request và hai lần gọi liền nhau có thể ra số khác nhau. Tỉ lệ lỗi và p95 vẫn dùng được làm dấu hiệu; phần `kitchen` và `payments` đọc từ DB nên đúng cho toàn hệ thống.
 
 Ngưỡng cảnh báo mặc định (đổi qua env, chờ PO chốt số):
 
@@ -49,7 +51,7 @@ Ngưỡng cảnh báo mặc định (đổi qua env, chờ PO chốt số):
 | `ALERT_KITCHEN_LATE_RATE` | 0.2 | món trễ trên 20% số món nấu xong |
 | `ALERT_MIN_SAMPLES` | 20 | chưa đủ số mẫu này thì không cảnh báo |
 
-Hạn chế: số đo API giữ trong bộ nhớ từng tiến trình. Staging chạy 1 tiến trình nên đủ; chạy nhiều tiến trình ở production thì cần đưa sang Redis hoặc Prometheus (làm cùng R11).
+Hạn chế: số đo API giữ trong bộ nhớ từng tiến trình. Từ R11 staging chạy 4 tiến trình nên phần `api` chỉ là mẫu của một tiến trình (xem mục 3); cần số tổng thì đưa sang Prometheus hoặc gom qua Redis (chưa làm).
 
 ## 4. Báo khi staging ngừng
 
