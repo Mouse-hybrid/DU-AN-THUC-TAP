@@ -29,11 +29,12 @@ for (const [name, file] of [['P2-QR-008','QR.json'],['P2-ORD-001','ORD.json']]) 
 }
 const passed = errors.length === 0;
 const output = { checked_at: new Date().toISOString(), result: passed?'PASSED':'FAILED', application_sha:sha,
-  ci_run_id:ciRun, qa_source_sha:process.env.GITHUB_SHA || null,
+  ci_run_id:ciRun, qa_source_sha:process.env.EVIDENCE_QA_SHA || process.env.GITHUB_SHA || null,
+  validation_run_id:process.env.GITHUB_RUN_ID || null, validator_source_sha:process.env.GITHUB_SHA || null,
   cases: reports.map(r=>({test_ref:r.test_ref,run_id:r.run_id,result:r.result,cleanup_pass:r.cleanup_pass})), errors };
 if (dir) {
   writeFileSync(join(dir,'P2_TARGETED_GATE.json'),JSON.stringify(output,null,2)+'\n');
-  writeFileSync(join(dir,'P2_TARGETED_SUMMARY.md'),`### Phase 2 targeted retest\n\nApplication: ${sha}\n\nQA source: ${output.qa_source_sha}\n\n| Case | Run | Result | Cleanup |\n|---|---|---|---|\n`+output.cases.map(r=>`| ${r.test_ref} | ${r.run_id} | ${r.result} | ${r.cleanup_pass} |`).join('\n')+`\n\nGate: ${output.result}\n`+errors.map(e=>`- ${e}`).join('\n')+'\n');
+  writeFileSync(join(dir,'P2_TARGETED_SUMMARY.md'),`### Phase 2 targeted retest\n\nApplication: ${sha}\n\nQA source: ${output.qa_source_sha}\n\nBusiness evidence CI run: ${ciRun}\n\nValidation CI run: ${output.validation_run_id}\n\nValidator source: ${output.validator_source_sha}\n\n| Case | Run | Result | Cleanup |\n|---|---|---|---|\n`+output.cases.map(r=>`| ${r.test_ref} | ${r.run_id} | ${r.result} | ${r.cleanup_pass} |`).join('\n')+`\n\nGate: ${output.result}\n`+errors.map(e=>`- ${e}`).join('\n')+'\n');
 }
 console.log('P2 evidence gate '+output.result+'; '+JSON.stringify(output));
 if (!passed) process.exitCode=1;

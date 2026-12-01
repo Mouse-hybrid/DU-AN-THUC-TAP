@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   targeted:
     runs-on: [self-hosted, staging]
@@ -20,6 +21,9 @@ jobs:
     env:
       POS_EXPECTED_COMMIT: 4347b23e03ba3b5e24d90034cf8bfc79649cb3dd
       QA_CHECKOUT: qa-p2-${{ github.run_id }}-${{ github.run_attempt }}
+      # Explicit recovery of the completed business run. Ordinary pushes execute fresh fixtures.
+      EVIDENCE_CI_RUN: ${{ contains(github.event.head_commit.message, '[evidence-only]') && '46558440999' || github.run_id }}
+      EVIDENCE_QA_SHA: ${{ contains(github.event.head_commit.message, '[evidence-only]') && 'd45eeeb9603b933525bcd5fb453deec48e0777f5' || github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +42,16 @@ jobs:
           PY
       - name: Prepare pinned browser image
         run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Recover the original business reports without repeating fixture writes
+        if: env.EVIDENCE_CI_RUN != github.run_id
+        uses: actions/download-artifact@v4
+        with:
+          name: p2-targeted-46558440999-attempt-1
+          run-id: 46558440999
+          github-token: ${{ github.token }}
+          path: ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/p2-targeted
       - name: Execute serial owned-fixture cases using private QA PIN
+        if: env.EVIDENCE_CI_RUN == github.run_id
         env:
           S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
         run: |
@@ -63,8 +76,11 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          cd "$QA_CHECKOUT/qa/automation/Testing_POS"
-          node scripts/check_p2_targeted_gate.mjs evidence/p2-targeted "$POS_EXPECTED_COMMIT" "$GITHUB_RUN_ID"
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env GITHUB_SHA --env GITHUB_RUN_ID --env EVIDENCE_QA_SHA \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble \
+            node scripts/check_p2_targeted_gate.mjs evidence/p2-targeted "$POS_EXPECTED_COMMIT" "$EVIDENCE_CI_RUN"
       - name: Publish evidence summary
         if: always()
         run: |
