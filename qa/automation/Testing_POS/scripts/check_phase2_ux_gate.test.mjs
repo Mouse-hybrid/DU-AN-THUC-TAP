@@ -19,8 +19,10 @@ function fixture({changeReport,changeRow,tamper=false}={}){
  mkdirSync(join(dir,'scripts'));mkdirSync(join(dir,'evidence/qa27'),{recursive:true});
  const manifest=structuredClone(original);
  for(const suite of manifest.suites)for(const row of suite.cases){
-  if(row.evidence_file && row.id!=='S4-UX-034')
-   writeFileSync(join(dir,row.evidence_file),readFileSync(join(here,'..',row.evidence_file)));
+  for(const key of ['evidence_file','evidence_gate_file'])if(row[key] && !(row.id==='S4-UX-034'&&key==='evidence_file')){
+   const target=join(dir,row[key]);mkdirSync(dirname(target),{recursive:true});
+   writeFileSync(target,readFileSync(join(here,'..',row[key])));
+  }
  }
  const report=JSON.parse(uatBytes);
  if(changeReport)changeReport(report);
@@ -44,10 +46,10 @@ function check(options,code,pattern){
  }finally{rmSync(f.dir,{recursive:true,force:true});}
 }
 
-test('accept original UAT failed-return/UI-retry evidence as UX 40/42 while Phase 2 stays 57/71',()=>{
+test('accept original UAT failed-return/UI-retry evidence as UX 40/42 with verified Phase 2 supplements 60/71',()=>{
  const f=fixture();
  try{const r=f.run();assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/ux_ui \| 40\/42/);
-  assert.match(r.stdout,/phase2 \| 57\/71/);assert.match(readFileSync(join(f.dir,'summary.md'),'utf8'),/40\/42/);
+  assert.match(r.stdout,/phase2 \| 60\/71/);assert.match(readFileSync(join(f.dir,'summary.md'),'utf8'),/40\/42/);
  }finally{rmSync(f.dir,{recursive:true,force:true});}
 });
 test('reject UI retry assertion missing even if UAT overall says Passed',()=>check({changeReport:r=>r.checks.retry_UI_new_id_signed_return_settles_once=false},1,/UAT|retry/));

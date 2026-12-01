@@ -1,0 +1,110 @@
+{
+  "run_id": "RUN-20261201020611365-P2QR008",
+  "test_ref": "P2-QR-008",
+  "checked_at": "2026-12-01T02:06:11.365Z",
+  "scope": "Three owned QR table sessions (QA3 A/B, QA2 C): token-scoped /order and anonymous UI show only the own table, cross-outlet staff reads denied; owned QA2 menu item archived after cleanup. No public order-ID lookup route.",
+  "case_coverage": "THREE_TABLE_TOKEN_SCOPED_READS_AND_CROSS_OUTLET_DENIAL; direct order-ID lookup remains unsupported",
+  "token_recorded": false,
+  "secrets_recorded": false,
+  "checks": {
+    "public_api_table_bound": true,
+    "anonymous_browser_table_bound": true,
+    "staff_cross_outlet_404": true,
+    "foreign_order_id_never_leaks": true,
+    "three_owned_orders": true
+  },
+  "cleanup_pass": true,
+  "ci_run_id": "46558440999",
+  "contract_basis": "Full supported three-table token-scoped contract; unsupported direct order-ID route is diagnostic only.",
+  "staging_commit": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "outlet_ids": {
+    "qa3": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+    "qa2": "24dbd1db-2419-4d53-9826-8a386a363c93"
+  },
+  "browser_checks": [
+    {
+      "code": "Q3-1",
+      "own_item_only": true,
+      "screenshot": "P2_QR_008_A_RUN-20261201020611365-P2QR008.png"
+    },
+    {
+      "code": "Q3-2",
+      "own_item_only": true,
+      "screenshot": "P2_QR_008_B_RUN-20261201020611365-P2QR008.png"
+    },
+    {
+      "code": "Q2-1",
+      "own_item_only": true,
+      "screenshot": "P2_QR_008_C_RUN-20261201020611365-P2QR008.png"
+    }
+  ],
+  "cross_order_probes": [
+    {
+      "from": "Q3-1",
+      "to": "Q3-2",
+      "token_scoped": true,
+      "direct_http": 404
+    },
+    {
+      "from": "Q3-1",
+      "to": "Q2-1",
+      "token_scoped": true,
+      "direct_http": 404
+    },
+    {
+      "from": "Q3-2",
+      "to": "Q3-1",
+      "token_scoped": true,
+      "direct_http": 404
+    },
+    {
+      "from": "Q3-2",
+      "to": "Q2-1",
+      "token_scoped": true,
+      "direct_http": 404
+    },
+    {
+      "from": "Q2-1",
+      "to": "Q3-1",
+      "token_scoped": true,
+      "direct_http": 404
+    },
+    {
+      "from": "Q2-1",
+      "to": "Q3-2",
+      "token_scoped": true,
+      "direct_http": 404
+    }
+  ],
+  "http": {
+    "qa3_to_qa2_order": 404,
+    "qa2_to_qa3_order": 404
+  },
+  "qa2_menu_fixture": {
+    "created": true,
+    "item_archived": true,
+    "category_created": true,
+    "category_archived": true
+  },
+  "cleanup_state": [
+    {
+      "code": "Q2-1",
+      "clean": true
+    },
+    {
+      "code": "Q3-2",
+      "clean": true
+    },
+    {
+      "code": "Q3-1",
+      "clean": true
+    },
+    {
+      "code": "QA2 owned menu",
+      "clean": true
+    }
+  ],
+  "build_after": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "build_stable": true,
+  "result": "PASSED"
+}

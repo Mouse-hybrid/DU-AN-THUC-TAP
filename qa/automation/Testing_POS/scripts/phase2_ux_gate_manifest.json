@@ -7,7 +7,7 @@
       "suite": "phase2",
       "source_filename": "AFG_POS_QAQC_71_Phase2_Bug_Report_update(2)(4).xlsx",
       "source_sha256": "94713354bb71f35895fd921a47d0bc6c904867eec5aa7cb0ea6bed7f599edfd2",
-      "source_adjustment": "P2-USR-008 user run 2026-11-26, evidence verified 2026-11-30 metadata correction only: fixed P2-QR-005 evidence mislinked to P2-USR-005; aligned TBL-001/TBL-006/ORD-002 and RWD-001 references with supplied full outputs. No status, threshold, historical build or source workbook fingerprint changed; original RWD-001 full-run filename remains unverified.",
+      "source_adjustment": "P2-USR-008 user run 2026-11-26, evidence verified 2026-11-30 metadata correction only: fixed P2-QR-005 evidence mislinked to P2-USR-005; aligned TBL-001/TBL-006/ORD-002 and RWD-001 references with supplied full outputs. No status, threshold, historical build or source workbook fingerprint changed; original RWD-001 full-run filename remains unverified. 2026-12-01: QAQC confirmed P2-QR-008, P2-ORD-001 and P2-ORD-003 workbook updates. Three original verified reports and producer gates supplement the historical 57/71 baseline, yielding 60/71. Each retains original app/QA SHA and CI run. Source workbook filename/fingerprint and baseline build remain historical; no claim of 71 current-build executions. ORD003 covers employee approval header path; Supervisor may directly override under recorded configuration.",
       "cases": [
         {
           "id": "P2-PAY-001",
@@ -231,8 +231,18 @@
         },
         {
           "id": "P2-QR-008",
-          "status": "Skipped",
-          "evidence": "evidence\\PF_P2_QR_008_2026-11-12.json; evidence\\P2_QR_008_FULL_20261124_R2.json"
+          "status": "Passed",
+          "evidence": "RUN-20261201020611365-P2QR008; CI 46558440999; verified original report and producer gate",
+          "evidence_file": "evidence/qa20261201/QR.json",
+          "evidence_sha256": "142ae8cc90c9fa5862e3139d66ff40d23bb829642e586050344980590f04dbe3",
+          "evidence_format": "phase2-targeted-v1",
+          "evidence_test_ref": "P2-QR-008",
+          "evidence_run_id": "RUN-20261201020611365-P2QR008",
+          "evidence_build": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+          "evidence_ci_run_id": "46558440999",
+          "evidence_qa_sha": "d45eeeb9603b933525bcd5fb453deec48e0777f5",
+          "evidence_gate_file": "evidence/qa20261201/P2_TARGETED_GATE.json",
+          "evidence_gate_sha256": "bde7c47c3a74e27e6c707ecbef9b0814da25c62bb61786e632511a10b7f64f87"
         },
         {
           "id": "P2-QR-009",
@@ -351,8 +361,18 @@
         },
         {
           "id": "P2-ORD-001",
-          "status": "Skipped",
-          "evidence": ""
+          "status": "Passed",
+          "evidence": "RUN-20261201020622919-P2ORD001; CI 46558440999; verified original report and producer gate",
+          "evidence_file": "evidence/qa20261201/ORD.json",
+          "evidence_sha256": "4f02586974c5fecc47dad5b0981fc2c9ed6a5a2a543351814810132882a3c33d",
+          "evidence_format": "phase2-targeted-v1",
+          "evidence_test_ref": "P2-ORD-001",
+          "evidence_run_id": "RUN-20261201020622919-P2ORD001",
+          "evidence_build": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+          "evidence_ci_run_id": "46558440999",
+          "evidence_qa_sha": "d45eeeb9603b933525bcd5fb453deec48e0777f5",
+          "evidence_gate_file": "evidence/qa20261201/P2_TARGETED_GATE.json",
+          "evidence_gate_sha256": "bde7c47c3a74e27e6c707ecbef9b0814da25c62bb61786e632511a10b7f64f87"
         },
         {
           "id": "P2-ORD-002",
@@ -361,8 +381,19 @@
         },
         {
           "id": "P2-ORD-003",
-          "status": "Skipped",
-          "evidence": "evidence\\P2_ORD_003_FULL_20261124.json"
+          "status": "Passed",
+          "evidence": "RUN-20261201041121430-P2ORD003; CI 46573898056; verified original report and producer gate",
+          "evidence_file": "evidence/qa20261201/ORD003.json",
+          "evidence_sha256": "658904f84204b894c6dad04b176401b581afbac3960fbe073c715f310ca3790e",
+          "evidence_format": "phase2-targeted-v1",
+          "evidence_test_ref": "P2-ORD-003",
+          "evidence_run_id": "RUN-20261201041121430-P2ORD003",
+          "evidence_build": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+          "evidence_ci_run_id": "46573898056",
+          "evidence_qa_sha": "2ea7e7bcc5ae357e86aab597144d491eb177584d",
+          "evidence_gate_file": "evidence/qa20261201/ORD003_GATE.json",
+          "evidence_gate_sha256": "0c633e03c4a70d4c6b8cd179b73c023eb692c764f03b72a8b06a7068f2f3bf85",
+          "evidence_scope": "Employee approval header path; Supervisor DIRECT_OVERRIDE_ALLOWED per configuration; expiry/lockout/UI not covered."
         }
       ]
     },
@@ -595,5 +626,6 @@
         }
       ]
     }
-  ]
+  ],
+  "snapshot_updated_at": "2026-12-01"
 }

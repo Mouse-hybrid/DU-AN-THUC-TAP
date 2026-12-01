@@ -7,12 +7,16 @@ on:
     paths:
       - qa/automation/Testing_POS/scripts/phase2_ux_gate_manifest.json
       - qa/automation/Testing_POS/scripts/check_phase2_ux_gate*.mjs
+      - qa/automation/Testing_POS/scripts/check_phase2_snapshot_supplements.test.mjs
+      - qa/automation/Testing_POS/evidence/qa20261201/**
       - qa/automation/Testing_POS/evidence/qa27/**
       - .github/workflows/phase2-ux-evidence-gate.yml
   pull_request:
     paths:
       - qa/automation/Testing_POS/scripts/phase2_ux_gate_manifest.json
       - qa/automation/Testing_POS/scripts/check_phase2_ux_gate*.mjs
+      - qa/automation/Testing_POS/scripts/check_phase2_snapshot_supplements.test.mjs
+      - qa/automation/Testing_POS/evidence/qa20261201/**
       - qa/automation/Testing_POS/evidence/qa27/**
       - .github/workflows/phase2-ux-evidence-gate.yml
 
@@ -30,6 +34,6 @@ jobs:
         with:
           node-version: '22'
       - name: Test supplemental evidence acceptance and rejection
-        run: node --test check_phase2_ux_gate.test.mjs
+        run: node --test check_phase2_ux_gate.test.mjs check_phase2_snapshot_supplements.test.mjs
       - name: Verify Phase 2 and UX/UI case evidence
         run: node check_phase2_ux_gate.mjs

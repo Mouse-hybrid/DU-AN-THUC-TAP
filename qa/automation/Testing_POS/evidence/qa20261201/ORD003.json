@@ -1,0 +1,59 @@
+{
+  "run_id": "RUN-20261201041121430-P2ORD003",
+  "test_ref": "P2-ORD-003",
+  "checked_at": "2026-12-01T04:11:21.432Z",
+  "ci_run_id": "46573898056",
+  "scope": "QA3 employee approval path: missing/wrong PIN and invalid/bound tokens denied atomically; correct Supervisor approval voids one PREPARING item once; actor/approver audit and owned order/account cleanup. API only. Shared PIN untouched; Supervisor no-header policy recorded separately.",
+  "case_coverage": "AUTH_APPROVE_HEADER_PREPARING_VOID_AND_REPLAY",
+  "secrets_recorded": false,
+  "checks": {
+    "missing_and_wrong_pin_denied_atomically": true,
+    "missing_and_invalid_header_denied_atomically": true,
+    "approval_bound_to_entity_action_requester": true,
+    "only_preparing_target_voided": true,
+    "only_target_ticket_cancelled": true,
+    "actor_approver_time_audit_once": true,
+    "same_key_replay_no_duplicate": true,
+    "no_payment_before_cleanup": true,
+    "owned_wrong_pin_audit_once": true,
+    "approval_grant_audit_once": true,
+    "audit_omits_private_values": true
+  },
+  "cleanup_pass": true,
+  "staging_commit": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "supervisor_no_header_policy": "DIRECT_OVERRIDE_ALLOWED",
+  "http": {
+    "missing_approval": 403,
+    "missing_pin": 422,
+    "wrong_pin": 401,
+    "invalid_approval": 403,
+    "wrong_entity": 403,
+    "wrong_action": 403,
+    "wrong_requester": 403,
+    "approved_void": 200,
+    "same_key_replay": 200
+  },
+  "audit": {
+    "void_count": 1,
+    "grant_count": 1,
+    "wrong_pin_count": 1,
+    "actor_id": "e277ccc5-d57c-4358-b392-cd4feee736f7",
+    "approved_by": "f14b6c8b-ca48-43f3-9215-07823ac78154"
+  },
+  "order_id": "7c999301-ab5b-43cc-9d1d-992cd947f016",
+  "item_id": "f1b37d48-5642-4899-8729-9a1824eca7af",
+  "owned_approver_id": "f14b6c8b-ca48-43f3-9215-07823ac78154",
+  "policy_scope": "Employee approval header path; direct Supervisor optional according to recorded configuration. Expiry/lockout policy outside this case.",
+  "cleanup_state": {
+    "table_available": true,
+    "order_closed": true,
+    "no_active_ticket": true
+  },
+  "staff_cleanup": {
+    "staff_id": "f14b6c8b-ca48-43f3-9215-07823ac78154",
+    "locked": true
+  },
+  "build_after": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "build_stable": true,
+  "result": "PASSED"
+}

@@ -1,0 +1,86 @@
+{
+  "run_id": "RUN-20261201023222204-QAKDS008",
+  "test_ref": "QA-KDS-008",
+  "checked_at": "2026-12-01T02:32:22.204Z",
+  "ci_run_id": "46561790397",
+  "scope": "Owned QA3: five SENT items in one station, RUSH > VIP > ALLERGY > NORMAL and FIFO of two NORMAL items, API queue plus Kitchen UI order/reload; owned cleanup. No per-dish ETA claim.",
+  "case_coverage": "EXISTING_PRIORITY_ORDER_AND_FIFO_API_UI_NOT_ETA",
+  "secrets_recorded": false,
+  "checks": {
+    "five_owned_items": true,
+    "priority_order_api": true,
+    "station_and_priority_match": true,
+    "normal_fifo": true,
+    "no_payment_before_cleanup": true,
+    "priority_order_ui": true,
+    "reload_keeps_order": true,
+    "no_ui_business_write": true
+  },
+  "cleanup_pass": true,
+  "ui_writes": [],
+  "staging_commit": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "queue": [
+    {
+      "id": "4d63ffab-1c67-4af0-bfd6-9814bf9cf54f",
+      "item_id": "666cb3ab-8ffc-4cde-bcd6-8fa4f48aee14",
+      "priority": "RUSH",
+      "queued_at": "2026-12-01T02:32:26.414702Z",
+      "label": "RUSH",
+      "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1"
+    },
+    {
+      "id": "aa29b0e8-9888-4b15-9c4d-2f9ec77bb6b9",
+      "item_id": "7ed2744f-158d-4510-964c-2c68400be68d",
+      "priority": "VIP",
+      "queued_at": "2026-12-01T02:32:26.211548Z",
+      "label": "VIP",
+      "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1"
+    },
+    {
+      "id": "cd685c3c-0b62-4a5f-b133-9f9767027950",
+      "item_id": "ffc2f356-4a7f-4af1-9f07-dd2237369a4c",
+      "priority": "ALLERGY",
+      "queued_at": "2026-12-01T02:32:26.012623Z",
+      "label": "ALLERGY",
+      "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1"
+    },
+    {
+      "id": "37b7cad8-a6f7-4fb9-8287-48dc8bd7b331",
+      "item_id": "62c41095-94a5-4489-82b7-63e48692c65e",
+      "priority": "NORMAL",
+      "queued_at": "2026-12-01T02:32:25.588218Z",
+      "label": "NORMAL-1",
+      "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1"
+    },
+    {
+      "id": "9ff84648-becd-428c-8f1e-b28715ba3b4c",
+      "item_id": "9ae7d92b-944d-443a-9b75-924c612b113e",
+      "priority": "NORMAL",
+      "queued_at": "2026-12-01T02:32:25.812659Z",
+      "label": "NORMAL-2",
+      "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1"
+    }
+  ],
+  "ui_order": [
+    "RUSH",
+    "VIP",
+    "ALLERGY",
+    "NORMAL-1",
+    "NORMAL-2"
+  ],
+  "screenshots": [
+    "RUN-20261201023222204-QAKDS008_priority_order.png",
+    "RUN-20261201023222204-QAKDS008_after_reload.png"
+  ],
+  "table_code": "Q3-1",
+  "order_id": "5c16df25-91a3-47cb-9d7a-9b3379abbc79",
+  "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1",
+  "cleanup_state": {
+    "table_available": true,
+    "order_closed": true,
+    "no_active_ticket": true
+  },
+  "build_after": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "build_stable": true,
+  "result": "PASSED"
+}

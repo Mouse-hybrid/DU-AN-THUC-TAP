@@ -1,0 +1,86 @@
+{
+  "run_id": "RUN-20261201020622919-P2ORD001",
+  "test_ref": "P2-ORD-001",
+  "checked_at": "2026-12-01T02:06:22.919Z",
+  "ci_run_id": "46558440999",
+  "scope": "QA3 owned order: two authorized clients; seven stale mutation guards, idempotency replay, fresh update, stable order/history/audit/ledger/tickets; owned cleanup. UI excluded.",
+  "case_coverage": "SEVEN_STALE_ORDER_MUTATIONS_AND_REPLAY",
+  "secrets_recorded": false,
+  "checks": {
+    "matching_version_accepted": true,
+    "all_stale_endpoints_409_current_version": true,
+    "stale_writes_leave_state_unchanged": true,
+    "same_key_replay_before_version_check": true,
+    "fresh_client_update_accepted": true,
+    "second_stale_patch_denied": true,
+    "no_payment_before_cleanup": true
+  },
+  "cleanup_pass": true,
+  "staging_commit": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "stale_probes": [
+    {
+      "operation": "POST /items",
+      "http": 409,
+      "current_version": 2,
+      "matches": true
+    },
+    {
+      "operation": "PATCH /items/ddb52a2c-6d51-4c86-a759-e311166629c9",
+      "http": 409,
+      "current_version": 2,
+      "matches": true
+    },
+    {
+      "operation": "DELETE /items/ddb52a2c-6d51-4c86-a759-e311166629c9",
+      "http": 409,
+      "current_version": 2,
+      "matches": true
+    },
+    {
+      "operation": "POST /send-to-kitchen",
+      "http": 409,
+      "current_version": 2,
+      "matches": true
+    },
+    {
+      "operation": "POST /items/ddb52a2c-6d51-4c86-a759-e311166629c9/void",
+      "http": 409,
+      "current_version": 2,
+      "matches": true
+    },
+    {
+      "operation": "POST /items/ddb52a2c-6d51-4c86-a759-e311166629c9/refire",
+      "http": 409,
+      "current_version": 2,
+      "matches": true
+    },
+    {
+      "operation": "POST /split",
+      "http": 409,
+      "current_version": 2,
+      "matches": true
+    }
+  ],
+  "versions": {
+    "initial": 1,
+    "after_add": 2,
+    "after_fresh_patch": 3
+  },
+  "http": {
+    "matching_add": 201,
+    "replay": 201,
+    "fresh_patch": 200,
+    "stale_patch": 409
+  },
+  "cleanup_state": {
+    "table_available": true,
+    "order_closed": true,
+    "no_active_ticket": true
+  },
+  "build_after": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "build_stable": true,
+  "table_code": "Q3-1",
+  "order_id": "8acdffeb-20cd-4281-9c41-945872f71b60",
+  "session_id": "0a57681d-8ad5-4f87-84ac-1c51b9fa557b",
+  "result": "PASSED"
+}

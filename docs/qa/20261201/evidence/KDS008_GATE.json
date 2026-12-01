@@ -1,0 +1,8 @@
+{
+  "test_ref": "QA-KDS-008",
+  "result": "PASSED",
+  "ci_run_id": "46561790397",
+  "application_sha": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "qa_source_sha": "8933f9035e9583f4931052409a4d93a29a0f46e5",
+  "errors": []
+}

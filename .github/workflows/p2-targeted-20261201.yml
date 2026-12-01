@@ -1,0 +1,99 @@
+name: Phase 2 QR008 ORD001 targeted retest
+on:
+  push:
+    branches: [qa/p2-targeted-20261201]
+    paths:
+      - .github/workflows/p2-targeted-20261201.yml
+      - qa/automation/Testing_POS/scripts/p2_ord_001_stale_version_isolated.mjs
+      - qa/automation/Testing_POS/scripts/p2_qr_008_owned_qa2_menu_isolated.mjs
+      - qa/automation/Testing_POS/scripts/check_p2_targeted_gate.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  targeted:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 30
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      POS_EXPECTED_COMMIT: 4347b23e03ba3b5e24d90034cf8bfc79649cb3dd
+      QA_CHECKOUT: qa-p2-${{ github.run_id }}-${{ github.run_attempt }}
+      # Explicit recovery of the completed business run. Ordinary pushes execute fresh fixtures.
+      EVIDENCE_CI_RUN: ${{ contains(github.event.head_commit.message, '[evidence-only]') && '46558440999' || github.run_id }}
+      EVIDENCE_QA_SHA: ${{ contains(github.event.head_commit.message, '[evidence-only]') && 'd45eeeb9603b933525bcd5fb453deec48e0777f5' || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: ${{ env.QA_CHECKOUT }}
+          persist-credentials: false
+      - name: Require matching application SHA before any fixture writes
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_CHECKOUT/qa/automation/Testing_POS/evidence/p2-targeted"
+          python3 - <<'PY'
+          import json, os, urllib.request
+          v=json.load(urllib.request.urlopen('http://160.191.47.17/version',timeout=15))
+          assert v.get('environment')=='staging' and v.get('commit')==os.environ['POS_EXPECTED_COMMIT'], 'Staging SHA differs from pinned build'
+          print('Pinned staging SHA verified:', v['commit'])
+          PY
+      - name: Prepare pinned browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Recover the original business reports without repeating fixture writes
+        if: env.EVIDENCE_CI_RUN != github.run_id
+        uses: actions/download-artifact@v4
+        with:
+          name: p2-targeted-46558440999-attempt-1
+          run-id: 46558440999
+          github-token: ${{ github.token }}
+          path: ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/p2-targeted
+      - name: Execute serial owned-fixture cases using private QA PIN
+        if: env.EVIDENCE_CI_RUN == github.run_id
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN" || { echo 'S2_STAGING_PIN missing; no login attempted' >&2; exit 1; }
+          container="qa-p2-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env POS_EXPECTED_COMMIT --env GITHUB_RUN_ID --env CI=true \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-p2-npm-cache \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              timeout 180 npm ci || exit $?
+              timeout --kill-after=150 300 node scripts/p2_qr_008_owned_qa2_menu_isolated.mjs evidence/p2-targeted/QR.json
+              qr_status=$?
+              node --input-type=module -e "import fs from \"node:fs\"; const r=JSON.parse(fs.readFileSync(\"evidence/p2-targeted/QR.json\")); if(r.cleanup_pass!==true)process.exit(1);" || exit 1
+              timeout --kill-after=150 300 node scripts/p2_ord_001_stale_version_isolated.mjs evidence/p2-targeted/ORD.json
+              ord_status=$?
+              if [ "$qr_status" -ne 0 ] || [ "$ord_status" -ne 0 ]; then exit 1; fi
+            '
+      - name: Require fresh successful reports and cleanup for both cases
+        if: always()
+        run: |
+          set -euo pipefail
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env GITHUB_SHA --env GITHUB_RUN_ID --env EVIDENCE_QA_SHA \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble \
+            node scripts/check_p2_targeted_gate.mjs evidence/p2-targeted "$POS_EXPECTED_COMMIT" "$EVIDENCE_CI_RUN"
+      - name: Publish evidence summary
+        if: always()
+        run: |
+          p="$QA_CHECKOUT/qa/automation/Testing_POS/evidence/p2-targeted/P2_TARGETED_SUMMARY.md"
+          if [ -f "$p" ]; then cat "$p" >> "$GITHUB_STEP_SUMMARY"; else echo 'No complete targeted report produced.' >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload sanitized JSON and customer screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-targeted-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/p2-targeted/*.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/p2-targeted/*.png
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/p2-targeted/*.md
+          if-no-files-found: error
+          retention-days: 14

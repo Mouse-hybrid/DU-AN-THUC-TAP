@@ -1,0 +1,38 @@
+{
+  "source_application_sha": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "source_workflow": ".github/workflows/three-gates-postdeploy.yml",
+  "method": "Executed exact qa-outcome shell step in controlled local environments, not a staging/CD run",
+  "cases": [
+    {
+      "gates": "success",
+      "sit": "success",
+      "exit": 0
+    },
+    {
+      "gates": "success",
+      "sit": "skipped",
+      "exit": 1
+    },
+    {
+      "gates": "success",
+      "sit": "failure",
+      "exit": 1
+    },
+    {
+      "gates": "failure",
+      "sit": "skipped",
+      "exit": 1
+    },
+    {
+      "gates": "skipped",
+      "sit": "success",
+      "exit": 1
+    },
+    {
+      "gates": "success",
+      "sit": "cancelled",
+      "exit": 1
+    }
+  ],
+  "result": "PASSED"
+}
