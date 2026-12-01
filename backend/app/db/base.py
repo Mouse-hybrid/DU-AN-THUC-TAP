@@ -12,7 +12,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from sqlalchemy.types import CHAR, TypeDecorator
 
-from app.core.config import DATABASE_URL
+from app.core.config import (
+    DATABASE_URL,
+    DB_MAX_OVERFLOW,
+    DB_POOL_SIZE,
+    DB_POOL_TIMEOUT_SECONDS,
+)
 
 
 class GUID(TypeDecorator):
@@ -51,9 +56,25 @@ class Base(DeclarativeBase):
 # echo=False mặc định; bật SQL_ECHO=1 khi cần debug query lúc dev local.
 import os  # noqa: E402
 
+
+def _pool_options(url: str) -> dict:
+    """Kích thước pool cho Postgres (config.DB_POOL_SIZE...). SQLite của test giữ mặc định."""
+    if url.startswith("sqlite"):
+        return {}
+    return {
+        "pool_size": DB_POOL_SIZE,
+        "max_overflow": DB_MAX_OVERFLOW,
+        "pool_timeout": DB_POOL_TIMEOUT_SECONDS,
+    }
+
+
 engine = (
     create_engine(
-        DATABASE_URL, pool_pre_ping=True, pool_recycle=300, echo=bool(os.getenv("SQL_ECHO"))
+        DATABASE_URL,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        echo=bool(os.getenv("SQL_ECHO")),
+        **_pool_options(DATABASE_URL),
     )
     if DATABASE_URL
     else None

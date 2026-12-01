@@ -11,4 +11,5 @@
 - [x] T005 Test `tests/test_realtime_redis.py`; CI có service Redis.
 - [x] T006 Runbook test tải và giám sát: ghi chú `/ops/metrics` theo tiến trình.
 - [ ] T007 Toàn bộ test đạt trên CI (SC-001).
+- [x] T009 Sửa cạn kết nối DB khi chạy 200 người dùng: `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT_SECONDS`; threadpool = số kết nối (`tests/test_db_pool.py`).
 - [ ] T008 Deploy, kiểm `docker compose ps` có `redis` healthy, màn bếp nhận sự kiện; chạy lại test tải 20 rồi 200 người dùng (SC-002).

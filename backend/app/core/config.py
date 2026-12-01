@@ -99,6 +99,17 @@ VNPAY_TIMEOUT_SECONDS = float(os.getenv("VNPAY_TIMEOUT_SECONDS", "10"))
 # IPN chỉ bật khi server có HTTPS (VNPay gọi vào); staging http thì để false.
 VNPAY_IPN_ENABLED = os.getenv("VNPAY_IPN_ENABLED", "false").lower() == "true"
 
+# --- Kết nối DB và luồng xử lý mỗi tiến trình (specs/007, test tải 01/12) -------------------
+# Endpoint sync chạy trong threadpool của anyio (mặc định 40 luồng). Nếu số luồng lớn hơn số kết
+# nối DB, các request phải chờ kết nối (QueuePool timeout) và bị treo tới khi nginx trả 504.
+# Vì vậy số luồng mỗi tiến trình = DB_POOL_SIZE + DB_MAX_OVERFLOW: request dư xếp hàng trong
+# event loop thay vì giữ luồng chờ kết nối. Tổng kết nối = số tiến trình x (pool + overflow);
+# staging 4 x 20 = 80, dưới giới hạn 100 mặc định của Postgres.
+DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "10"))
+DB_MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW", "10"))
+DB_POOL_TIMEOUT_SECONDS = int(os.getenv("DB_POOL_TIMEOUT_SECONDS", "10"))
+API_THREADPOOL_SIZE = DB_POOL_SIZE + DB_MAX_OVERFLOW
+
 # --- Realtime nhiều tiến trình (specs/007, R11) -----------------------------------------
 # Có REDIS_URL thì sự kiện WebSocket đi qua Redis pub/sub để mọi tiến trình uvicorn cùng nhận;
 # để trống (dev, test, 1 tiến trình) thì đẩy trong tiến trình như trước.

@@ -79,6 +79,7 @@ docker compose --env-file .env.staging -f infra/compose/compose.staging.yml \
 
 - 1 tiến trình uvicorn: khoảng 20 request/giây; p50 phía server khoảng 700 ms; hàng đợi bếp p95 2,7 giây; CPU `api` 89% một lõi, máy chủ chỉ dùng 3–5%, `db` 7–21%. Nghẽn ở CPU của một tiến trình Python.
 - R11 (specs/007-realtime-nhieu-tien-trinh): API chạy `UVICORN_WORKERS` tiến trình (staging 4), sự kiện WebSocket đi qua Redis để màn bếp/bàn ở tiến trình nào cũng nhận. Đổi số tiến trình: thêm `UVICORN_WORKERS=` vào `.env.staging` rồi tạo lại api (`up -d --no-deps --force-recreate api`).
+- Lần chạy 200 người dùng đầu tiên sau R11 (01/12, 17:32 UTC): 1.612 lỗi 504 dù CPU `api` chỉ khoảng 50%. Log có `QueuePool limit of size 5 overflow 10 reached`: mỗi tiến trình chạy 40 luồng nhưng chỉ có 15 kết nối DB. Đã sửa: số luồng bằng số kết nối (`DB_POOL_SIZE` + `DB_MAX_OVERFLOW`, mặc định 20). Tăng `UVICORN_WORKERS` thì kiểm tổng kết nối (tiến trình x 20) vẫn dưới `max_connections` của Postgres (100).
 
 ## Chạy thử ở máy local
 

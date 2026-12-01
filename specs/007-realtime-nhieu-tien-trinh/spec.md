@@ -52,6 +52,7 @@ Waiter gửi bếp; request rơi vào tiến trình 2, màn bếp nối WebSocke
 - **FR-002**: `publish()` không bao giờ raise; Redis lỗi thì đẩy trong tiến trình và ghi log `WARNING`.
 - **FR-003**: Task nghe Redis khởi động cùng app (lifespan) và dừng khi tắt; mất kết nối thì thử lại có giãn cách.
 - **FR-004**: Số tiến trình đặt qua `UVICORN_WORKERS` (image mặc định 1, compose staging mặc định 4).
+- **FR-006**: Số luồng chạy endpoint sync mỗi tiến trình bằng `DB_POOL_SIZE + DB_MAX_OVERFLOW` (mặc định 10 + 10), để request dư xếp hàng thay vì giữ luồng chờ kết nối DB.
 - **FR-005**: Redis chỉ làm kênh pub/sub: không lưu xuống đĩa, không mở cổng ra ngoài mạng Docker.
 
 ## Success Criteria
@@ -62,4 +63,4 @@ Waiter gửi bếp; request rơi vào tiến trình 2, màn bếp nối WebSocke
 ## Giới hạn đã biết
 
 - `GET /api/v1/ops/metrics` phần `api` đếm theo **từng tiến trình**: mỗi lần gọi rơi vào một tiến trình ngẫu nhiên, nên chỉ thấy khoảng 1/N số request. Phần `kitchen` và `payments` đọc từ DB nên vẫn đúng. Khi test tải, lấy số đo từ Locust.
-- Pool kết nối DB tính theo tiến trình (5 + 10 tràn); 4 tiến trình tối đa 60 kết nối, dưới giới hạn 100 mặc định của Postgres.
+- Pool kết nối DB tính theo tiến trình. Test tải 200 người dùng ngày 01/12 (sau R11) bị 1.612 lỗi 504: mỗi tiến trình chạy tối đa 40 luồng nhưng chỉ có 15 kết nối DB (5 + 10 tràn), request giữ luồng chờ kết nối 30 giây (`QueuePool limit ... connection timed out`). Sửa (FR-006): pool 10 + 10 tràn, số luồng mỗi tiến trình bằng số kết nối (20), chờ kết nối tối đa 10 giây. 4 tiến trình tối đa 80 kết nối, dưới giới hạn 100 mặc định của Postgres.
