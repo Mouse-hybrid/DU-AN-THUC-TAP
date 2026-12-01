@@ -1,0 +1,320 @@
+{
+  "test_ref": "PF-LDK-THREE-CASES",
+  "run_id": "RUN-20261201125640115-LDK3",
+  "checked_at": "2026-12-01T12:56:40.116Z",
+  "ci_run_id": "46651142309",
+  "ci_run_attempt": "1",
+  "qa_source_sha": "33f65afdcc96aabed41569eab07347b6e21662bd",
+  "secrets_recorded": false,
+  "token_recorded": false,
+  "scope": "Existing KDS station UI, responsive observation and live cashier reward/payment totals; new role-dashboard and per-dish ETA coverage remain unavailable. Owned API setup/cleanup, no shared config/PIN changes.",
+  "cases": {
+    "QA-DASH-006": {
+      "branch_result": "PASSED",
+      "full_case_status": "Not Executed",
+      "remaining_coverage": [
+        "NEW_ROLE_DASHBOARD"
+      ],
+      "checks": {
+        "two_station_api_ui_match": true,
+        "switch_back_no_duplicate": true,
+        "read_only_unchanged": true
+      },
+      "screenshots": [
+        "RUN-20261201125640115-LDK3_DASH006_station_A.png",
+        "RUN-20261201125640115-LDK3_DASH006_station_B.png",
+        "RUN-20261201125640115-LDK3_DASH006_all_stations.png"
+      ],
+      "station_results": [
+        {
+          "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1",
+          "item_ids": [
+            "0cbfdaee-14bb-422f-b5b7-1f58d13e4b37"
+          ],
+          "ui_match": true
+        },
+        {
+          "station_id": "36913d37-329f-4b43-9346-0bdb3968251a",
+          "item_ids": [
+            "1e712504-a0e5-482a-ad07-83764018854d"
+          ],
+          "ui_match": true
+        }
+      ]
+    },
+    "QA-DASH-015": {
+      "branch_result": "PASSED",
+      "full_case_status": "Not Executed",
+      "remaining_coverage": [
+        "NEW_ROLE_DASHBOARD"
+      ],
+      "checks": {
+        "before_315000": true,
+        "applied_283500": true,
+        "removed_315000": true,
+        "no_reload": true,
+        "ledger_unchanged": true,
+        "two_reward_ui_writes": true,
+        "reward_audit_once": true
+      },
+      "screenshots": [
+        "RUN-20261201125640115-LDK3_DASH015_before_315000.png",
+        "RUN-20261201125640115-LDK3_DASH015_applied_283500.png",
+        "RUN-20261201125640115-LDK3_DASH015_removed_315000.png"
+      ]
+    },
+    "QA-KDS-020": {
+      "branch_result": "PASSED",
+      "full_case_status": "Not Executed",
+      "remaining_coverage": [
+        "PER_DISH_ETA_AND_PRIORITY_UI"
+      ],
+      "checks": {
+        "current_content_readable": true,
+        "three_viewports_measured": true,
+        "same_owned_ticket": true,
+        "keyboard_tab_focus": true,
+        "no_ui_business_write": true
+      },
+      "screenshots": [
+        "RUN-20261201125640115-LDK3_KDS020_375.png",
+        "RUN-20261201125640115-LDK3_KDS020_768.png",
+        "RUN-20261201125640115-LDK3_KDS020_1366.png"
+      ],
+      "observation": "elapsed waiting/SLA is visible; separate priority badge and per-dish ETA are recorded independently and not assumed available."
+    }
+  },
+  "images": [
+    {
+      "name": "RUN-20261201125640115-LDK3_DASH006_station_A.png",
+      "sha256": "5a40f9bd6029e42bce22fd9595579381d009c026c60a1ecb8406b64a8bcb9cda"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_DASH006_station_B.png",
+      "sha256": "05d56b1bd428e959fbbbd78f27e28bafa60d2fb885a6186077aaaf5b60693201"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_DASH006_all_stations.png",
+      "sha256": "e82b2d9ee61524d3d5aa8784abf8dcb6812b38438e188568dfa7bcffc292feeb"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_KDS020_375.png",
+      "sha256": "33ec77fbf2d4dd39bd0201c2e9e0a528a73527834214a0fed38f2ad0403fd769"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_KDS020_768.png",
+      "sha256": "10965b3f821de767a627007b946655966b6cd733f4ff4457b92b1160e1ca3ba4"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_KDS020_1366.png",
+      "sha256": "96381db50c7a680eee8a680d2db367089a0be729a0459a671accb31c4a76876c"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_DASH015_before_315000.png",
+      "sha256": "1d6c5698cf3eb4fe83c7fa423d0b2e95629bf2ae500fa3e2c25772f80959c765"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_DASH015_applied_283500.png",
+      "sha256": "1d7d0a9eef33c0dff40dc5049425391b4818c70573e5e0bcdf93781bab836325"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_DASH015_removed_315000.png",
+      "sha256": "2aa4419adb7bd9f1fbfef6b8cfbe88230b62106b6554daa51234f9f85c20838e"
+    },
+    {
+      "name": "RUN-20261201125640115-LDK3_final_cleanup_tables.png",
+      "sha256": "8c5f60baebc76a8ab1c2444536285156221325523e4b6355b04c29e27bb4d01d"
+    }
+  ],
+  "ui_writes": [
+    {
+      "role": "cashier",
+      "method": "POST",
+      "path": "/api/v1/orders/a04ed2b4-5293-445e-a459-6e640f9b8855/rewards"
+    },
+    {
+      "role": "cashier",
+      "method": "DELETE",
+      "path": "/api/v1/orders/a04ed2b4-5293-445e-a459-6e640f9b8855/rewards/54f6eb0c-e548-4c22-8e95-8651db5852fb"
+    }
+  ],
+  "cleanup_pass": true,
+  "staging_commit": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "contract": {
+    "per_dish_eta_fields": [],
+    "separate_dashboard_routes": []
+  },
+  "fixture": {
+    "table_code": "Q3-1",
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "session_id": "f826abc3-29d9-46a3-bf57-baba2d2aba8e",
+    "order_id": "a04ed2b4-5293-445e-a459-6e640f9b8855",
+    "reward_id": "0f570110-455c-4b02-a2bc-20d7331a4a9d",
+    "definitions": [
+      {
+        "label": "A",
+        "item_id": "0cbfdaee-14bb-422f-b5b7-1f58d13e4b37",
+        "menu_id": "e2470bc0-8c0b-4cbc-9c65-0eef5d0eb20b",
+        "name": "Cơm tấm sườn",
+        "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1",
+        "quantity": 3,
+        "unit_price": 55000,
+        "priority": "ALLERGY",
+        "note": "QA LDK d9eea928 tram A. DI UNG DAU PHONG. Xin kiem tra thanh phan, dung rieng dung cu va thong bao nhan vien truoc khi che bien. Ghi chu dai de doi chieu UI tren dien thoai, tablet va desktop."
+      },
+      {
+        "label": "B",
+        "item_id": "1e712504-a0e5-482a-ad07-83764018854d",
+        "menu_id": "4d5911ef-16d6-41d1-9ffe-e7b3e97c36f8",
+        "name": "Nước cam",
+        "station_id": "36913d37-329f-4b43-9346-0bdb3968251a",
+        "quantity": 5,
+        "unit_price": 30000,
+        "priority": "NORMAL",
+        "note": "QA LDK da8fc256 tram B. DI UNG DAU PHONG. Xin kiem tra thanh phan, dung rieng dung cu va thong bao nhan vien truoc khi che bien. Ghi chu dai de doi chieu UI tren dien thoai, tablet va desktop."
+      }
+    ]
+  },
+  "responsive": [
+    {
+      "width": 375,
+      "height": 812,
+      "measured": true,
+      "measures": {
+        ".nova-kds-table": {
+          "text": "Bàn Q3-1",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-item h2": {
+          "text": "3× Cơm tấm sườn",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-note": {
+          "text": "Ghi chú: QA LDK d9eea928 tram A. DI UNG DAU PHONG. Xin kiem tra thanh phan, dung rieng dung cu va thong bao nhan vien truoc khi che bien. Ghi chu dai de doi chieu UI tren dien thoai, tablet va desktop.",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-timer": {
+          "text": "Thời gian chờ 0p",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-action": {
+          "text": "Bắt đầu nấu",
+          "horizontal_text_readable": true,
+          "visible": true
+        }
+      },
+      "keyboard_tab_focus": true,
+      "priority_label_visible": false,
+      "per_dish_eta_available": false,
+      "page_scroll_width": 375
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "measured": true,
+      "measures": {
+        ".nova-kds-table": {
+          "text": "Bàn Q3-1",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-item h2": {
+          "text": "3× Cơm tấm sườn",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-note": {
+          "text": "Ghi chú: QA LDK d9eea928 tram A. DI UNG DAU PHONG. Xin kiem tra thanh phan, dung rieng dung cu va thong bao nhan vien truoc khi che bien. Ghi chu dai de doi chieu UI tren dien thoai, tablet va desktop.",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-timer": {
+          "text": "Thời gian chờ 0p",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-action": {
+          "text": "Bắt đầu nấu",
+          "horizontal_text_readable": true,
+          "visible": true
+        }
+      },
+      "keyboard_tab_focus": true,
+      "priority_label_visible": false,
+      "per_dish_eta_available": false,
+      "page_scroll_width": 768
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "measured": true,
+      "measures": {
+        ".nova-kds-table": {
+          "text": "Bàn Q3-1",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-item h2": {
+          "text": "3× Cơm tấm sườn",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-note": {
+          "text": "Ghi chú: QA LDK d9eea928 tram A. DI UNG DAU PHONG. Xin kiem tra thanh phan, dung rieng dung cu va thong bao nhan vien truoc khi che bien. Ghi chu dai de doi chieu UI tren dien thoai, tablet va desktop.",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-timer": {
+          "text": "Thời gian chờ 0p",
+          "horizontal_text_readable": true,
+          "visible": true
+        },
+        ".nova-kds-action": {
+          "text": "Bắt đầu nấu",
+          "horizontal_text_readable": true,
+          "visible": true
+        }
+      },
+      "keyboard_tab_focus": true,
+      "priority_label_visible": false,
+      "per_dish_eta_available": false,
+      "page_scroll_width": 1366
+    }
+  ],
+  "money_trace": [
+    {
+      "total": 315000,
+      "remaining": 315000,
+      "paid": 0,
+      "ui_total": 315000
+    },
+    {
+      "total": 283500,
+      "remaining": 283500,
+      "paid": 0,
+      "ui_total": 283500
+    },
+    {
+      "total": 315000,
+      "remaining": 315000,
+      "paid": 0,
+      "ui_total": 315000
+    }
+  ],
+  "cleanup_state": {
+    "table_available": true,
+    "order_closed": true,
+    "no_active_ticket": true,
+    "reward_inactive": true
+  },
+  "cleanup_screenshot": "RUN-20261201125640115-LDK3_final_cleanup_tables.png",
+  "build_after": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "build_stable": true,
+  "finished_at": "2026-12-01T12:56:56.376Z",
+  "full_cases_passed": 0,
+  "result": "PASSED_BRANCH_ONLY"
+}

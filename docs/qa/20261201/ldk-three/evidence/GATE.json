@@ -1,0 +1,9 @@
+{
+  "test_ref": "PF-LDK-THREE-CASES",
+  "result": "PASSED_BRANCH_ONLY",
+  "full_cases_passed": 0,
+  "application_sha": "4347b23e03ba3b5e24d90034cf8bfc79649cb3dd",
+  "qa_source_sha": "33f65afdcc96aabed41569eab07347b6e21662bd",
+  "ci_run_id": "46651142309",
+  "errors": []
+}
