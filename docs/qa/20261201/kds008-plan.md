@@ -7,3 +7,5 @@ Scope: execute the new workbook case QA-KDS-008 against pinned app4347b23. Five 
 3. Static review of runner, gate, workflow against pinned source. Complete: no important findings.
 4. Push only new KDS workflow/script paths to isolated qa/p2-targeted-20261201; existing P2 workflow path filters exclude this change. Run serially under staging concurrency/private PIN; no seed PIN change, no app deploy/merge.
 5. Inspect actual JSON and two PNGs, preserve run/SHA/cleanup, then provide exact workbook copy cells. Do not edit the user workbook or assume Passed.
+
+Execution complete: CI46561790397, RUN-20261201023222204-QAKDS008, all8checks=true, cleanup/build stable=true; two PNGs visually reviewed.35/35 evidence policy tests passed. Workbook not modified; exact K47:V47 copy block provided.
