@@ -7671,6 +7671,16 @@
             "type": "array",
             "title": "Decor",
             "default": []
+          },
+          "cols": {
+            "type": "integer",
+            "title": "Cols",
+            "default": 20
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows",
+            "default": 12
           }
         },
         "type": "object",
@@ -7736,6 +7746,32 @@
               }
             ],
             "title": "Decor"
+          },
+          "cols": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 40.0,
+                "minimum": 8.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cols"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30.0,
+                "minimum": 6.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows"
           }
         },
         "type": "object",
@@ -8185,7 +8221,8 @@
               "WALL",
               "DOOR",
               "PLANT",
-              "BAR"
+              "BAR",
+              "ZONE"
             ],
             "title": "Kind"
           },
@@ -8212,6 +8249,18 @@
             "maximum": 40.0,
             "minimum": 1.0,
             "title": "H"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
           }
         },
         "type": "object",
@@ -12507,10 +12556,13 @@
           "seats": {
             "type": "integer",
             "enum": [
+              1,
               2,
               4,
               6,
-              8
+              8,
+              10,
+              12
             ],
             "title": "Seats"
           },
@@ -12535,6 +12587,17 @@
             "type": "boolean",
             "title": "Rotated",
             "default": false
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "RECT",
+              "ROUND",
+              "BOOTH",
+              "STOOL"
+            ],
+            "title": "Shape",
+            "default": "RECT"
           }
         },
         "type": "object",
@@ -12627,6 +12690,11 @@
             "type": "boolean",
             "title": "Rotated",
             "default": false
+          },
+          "shape": {
+            "type": "string",
+            "title": "Shape",
+            "default": "RECT"
           },
           "current_session_id": {
             "anyOf": [
@@ -12759,6 +12827,11 @@
             "type": "boolean",
             "title": "Rotated",
             "default": false
+          },
+          "shape": {
+            "type": "string",
+            "title": "Shape",
+            "default": "RECT"
           },
           "current_session": {
             "anyOf": [
@@ -12928,6 +13001,11 @@
             "type": "boolean",
             "title": "Rotated",
             "default": false
+          },
+          "shape": {
+            "type": "string",
+            "title": "Shape",
+            "default": "RECT"
           }
         },
         "type": "object",
@@ -13056,10 +13134,13 @@
               {
                 "type": "integer",
                 "enum": [
+                  1,
                   2,
                   4,
                   6,
-                  8
+                  8,
+                  10,
+                  12
                 ]
               },
               {
@@ -13104,6 +13185,23 @@
               }
             ],
             "title": "Rotated"
+          },
+          "shape": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "RECT",
+                  "ROUND",
+                  "BOOTH",
+                  "STOOL"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shape"
           },
           "is_active": {
             "anyOf": [

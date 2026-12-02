@@ -3332,3 +3332,220 @@ button.nova-table-stat { font: inherit; text-align: left; cursor: pointer; }
   .nova-map-workspace { grid-template-columns: minmax(0, 1fr); }
   .nova-map-workspace > .nova-layout-side { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 }
+
+/* ---- Sơ đồ v4: kiểu bản vẽ mặt bằng như mẫu UX/UI ---- */
+/* Sàn sáng xanh nhạt, lưới mảnh; tường bao vẽ sẵn bên ngoài mặt bằng (đường đôi). */
+.nova-layout-scroll { padding: 12px; }
+.nova-floor-room, .nova-map-canvas {
+  background-color: #f8fbff;
+  background-image: linear-gradient(#e8eff8 1px, transparent 1px), linear-gradient(90deg, #e8eff8 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: 0 0;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px #b9c7d9, 0 0 0 8px #eef3fa, 0 0 0 10px #b9c7d9, 0 6px 20px 10px rgb(30 58 95 / 8%);
+}
+.nova-map-canvas { background-image: linear-gradient(#f0f4fa 1px, transparent 1px), linear-gradient(90deg, #f0f4fa 1px, transparent 1px); }
+.nova-layout-summary strong { color: #1d4ed8; text-transform: uppercase; letter-spacing: 0.4px; }
+
+/* Vách ngăn: đường đôi mảnh nằm giữa ô */
+.nova-decor { position: relative; }
+.nova-decor--wall { background: transparent; box-shadow: none; border-radius: 0; transform: none; }
+.nova-decor--wall.nova-decor--vertical { transform: none; }
+.nova-decor--wall::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 10px; transform: translateY(-50%); box-sizing: border-box; border: 2px solid #b9c7d9; border-radius: 2px; background: #eef3fa; }
+.nova-decor--wall.nova-decor--vertical::before { left: 50%; right: auto; top: 0; bottom: 0; width: 10px; height: auto; transform: translateX(-50%); }
+
+/* Cửa hai cánh, cây xanh, quầy bar có ghế cao */
+.nova-decor--door { border: 0; border-radius: 0; background: transparent; color: inherit; }
+.nova-decor svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nova-decor--door path { fill: none; stroke: #8ea2bb; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.nova-decor--plant { border-radius: 0; background: transparent; box-shadow: none; transform: none; }
+.nova-decor--plant svg { inset: 6%; width: 88%; height: 88%; filter: drop-shadow(0 2px 2px rgb(21 128 61 / 30%)); }
+.nova-decor--plant polygon { fill: #4ade80; stroke: #15803d; stroke-width: 2; stroke-linejoin: round; }
+.nova-decor--plant circle { fill: #15803d; }
+.nova-decor--bar { display: flex; flex-direction: column; gap: 3px; border-radius: 0; background: transparent; color: #334155; box-shadow: none; }
+.nova-decor--bar.nova-decor--vertical { flex-direction: row; }
+.nova-decor-stools { display: flex; justify-content: space-around; align-items: center; flex: 0 0 38%; }
+.nova-decor--bar.nova-decor--vertical .nova-decor-stools { flex-direction: column; }
+.nova-decor-stools i { width: 18px; height: 14px; border-radius: 7px; background: linear-gradient(#64748b, #475569); box-shadow: 0 1px 2px rgb(15 23 42 / 35%); }
+.nova-decor-counter { flex: 1; display: grid; place-items: center; border: 2px solid #b9c7d9; border-radius: 10px; background: linear-gradient(#f1f5f9, #dfe6ee); box-shadow: 0 3px 6px rgb(30 58 95 / 15%); }
+.nova-decor-counter small { font-size: 11px; font-weight: 700; color: #475569; }
+.nova-decor--bar.nova-decor--vertical .nova-decor-counter small { writing-mode: vertical-rl; }
+
+/* Bàn: ghế đặc màu trạng thái, mặt bàn bóng nhẹ như mẫu */
+.nova-floor-chairs i { background: color-mix(in srgb, var(--tone) 62%, white); border: 2px solid color-mix(in srgb, var(--tone) 88%, black); box-shadow: 0 1px 2px rgb(15 23 42 / 20%); }
+.nova-floor-top { background: radial-gradient(circle at 30% 22%, color-mix(in srgb, var(--tone) 55%, white), var(--tone) 62%, color-mix(in srgb, var(--tone) 88%, black)); border: 2px solid color-mix(in srgb, var(--tone) 80%, black); box-shadow: 0 6px 12px color-mix(in srgb, var(--tone) 30%, transparent), inset 0 0 0 2px rgb(255 255 255 / 30%); text-shadow: 0 1px 1px rgb(0 0 0 / 20%); }
+.nova-floor-badge { min-width: 22px; min-height: 22px; justify-content: center; border: 1px solid #e2e8f0; }
+
+/* Trình dựng: chế độ vẽ vách, tay nắm giãn, nút xóa vách */
+.nova-layout-canvas--draw { cursor: crosshair; }
+.nova-layout-canvas--draw > :not(.nova-layout-toolbar) { pointer-events: none; }
+.nova-layout-draw { display: flex; align-items: center; gap: var(--nova-space-3); width: 100%; margin-bottom: var(--nova-space-2); padding: var(--nova-space-2) var(--nova-space-3); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-small); background: var(--nova-color-white); color: var(--nova-color-ink); font: inherit; text-align: left; cursor: pointer; }
+.nova-layout-draw span { display: grid; }
+.nova-layout-draw small { color: var(--nova-color-muted); font-size: 12px; }
+.nova-layout-draw svg { width: 18px; height: 18px; }
+.nova-layout-draw--active { border-color: #1d4ed8; background: #eff6ff; box-shadow: 0 0 0 2px rgb(29 78 216 / 25%); }
+.nova-layout-resize { position: absolute; top: 50%; right: -8px; width: 16px; height: 16px; transform: translateY(-50%); border: 3px solid var(--nova-color-primary); border-radius: 50%; background: var(--nova-color-white); box-shadow: 0 1px 4px rgb(15 42 38 / 30%); cursor: ew-resize; z-index: 3; }
+.nova-layout-resize--vertical { top: auto; bottom: -8px; right: 50%; transform: translateX(50%); cursor: ns-resize; }
+.nova-layout-clear { margin-top: var(--nova-space-2); padding: 0; border: 0; background: none; color: var(--nova-color-danger); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.nova-layout-snap > .nova-decor--wall { opacity: 1; }
+/* Thanh công cụ giữ nguyên cỡ chữ khi mặt bằng bị co */
+.nova-layout-toolbar { transform: translate(-50%, calc(-100% - 10px)) scale(var(--inv, 1)); transform-origin: 50% 100%; }
+.nova-layout-toolbar--below { transform: translate(-50%, 10px) scale(var(--inv, 1)); transform-origin: 50% 0; }
+
+/* ---- Sơ đồ v5 (frontend-design): bám mẫu UX/UI, điểm nhấn là bàn ---- */
+/* Màu trạng thái theo mẫu: xanh lá tươi, cam, xanh dương, tím, xám, đỏ */
+.nova-floor-table--available, .nova-floor-dot--available { --tone: #3fae5a; }
+.nova-floor-table--occupied, .nova-floor-dot--occupied { --tone: #f07c1e; }
+.nova-floor-table--billing, .nova-floor-dot--billing { --tone: #2f6fde; }
+.nova-floor-table--reserved, .nova-floor-dot--reserved { --tone: #8b5cf6; }
+.nova-floor-table--cleaning, .nova-floor-dot--cleaning { --tone: #a3aebd; }
+.nova-floor-table--delayed, .nova-floor-dot--delayed { --tone: #e0413a; }
+
+/* Ghế: khối bo tròn đặc màu, ôm sát mặt bàn */
+.nova-floor-chairs--top, .nova-floor-chairs--bottom { left: 16px; right: 16px; height: 13px; }
+.nova-floor-chairs--left, .nova-floor-chairs--right { top: 16px; bottom: 16px; width: 13px; }
+.nova-floor-chairs--top { top: 1px; }
+.nova-floor-chairs--bottom { bottom: 1px; }
+.nova-floor-chairs--left { left: 1px; }
+.nova-floor-chairs--right { right: 1px; }
+.nova-floor-chairs--top i, .nova-floor-chairs--bottom i { width: 24px; height: 13px; }
+.nova-floor-chairs--left i, .nova-floor-chairs--right i { width: 13px; height: 24px; }
+.nova-floor-chairs i {
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 70%, white), color-mix(in srgb, var(--tone) 92%, black));
+  box-shadow: 0 2px 3px rgb(30 58 95 / 22%), inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+
+/* Mặt bàn: bóng sáng góc trên, viền trắng mảnh bên trong, đổ bóng cùng tông */
+.nova-floor-top {
+  inset: 11px;
+  border-radius: 16px;
+  border: 0;
+  background: radial-gradient(120% 120% at 28% 18%, color-mix(in srgb, var(--tone) 50%, white) 0%, var(--tone) 55%, color-mix(in srgb, var(--tone) 85%, black) 100%);
+  box-shadow: 0 8px 14px -4px color-mix(in srgb, var(--tone) 55%, transparent), inset 0 0 0 2px rgb(255 255 255 / 38%), inset 0 -3px 0 rgb(0 0 0 / 10%);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 22%);
+}
+.nova-floor-top strong { font-size: 17px; font-weight: 800; letter-spacing: 0.3px; }
+.nova-floor-top small { font-size: 11px; font-weight: 600; }
+.nova-floor-top .nova-floor-detail { background: rgb(0 0 0 / 16%); font-weight: 800; letter-spacing: 0.3px; }
+.nova-floor-table--cleaning .nova-floor-top { background: radial-gradient(120% 120% at 28% 18%, #dfe4eb 0%, #a3aebd 55%, #8995a6 100%); }
+
+/* Bàn 6–8 chỗ: hai đầu bo tròn như bàn dài trong mẫu */
+.nova-floor-table--long .nova-floor-top { border-radius: 999px; }
+
+/* Huy hiệu số khách / món sẵn sàng: nút tròn trắng ở góc như mẫu */
+.nova-floor-badge { top: -4px; min-width: 24px; min-height: 24px; padding: 0 6px; border: 0; color: #1e3a5f; box-shadow: 0 2px 6px rgb(30 58 95 / 25%); }
+.nova-floor-badge--guests { right: -2px; }
+.nova-floor-badge--ready { left: -2px; background: #8b5cf6; color: #fff; }
+
+/* Quầy bar: ghế cao co theo bề ngang (cả ô mẫu nhỏ trong bộ kit) */
+.nova-decor-stools i { width: auto; flex: 0 1 18px; height: 70%; max-height: 14px; min-width: 6px; }
+.nova-decor--bar.nova-decor--vertical .nova-decor-stools i { width: 70%; max-width: 14px; height: auto; flex: 0 1 18px; min-height: 6px; }
+.nova-layout-decor-swatch small { display: none; }
+
+/* Bàn đang chọn trong trình dựng: vòng sáng xanh dương thay khung vuông */
+.nova-layout-table--selected { outline: 0; border-radius: 18px; box-shadow: 0 0 0 3px #f8fbff, 0 0 0 6px #2f6fde; }
+.nova-layout-decor--selected { outline-color: #2f6fde; }
+.nova-layout-snap { border-color: #2f6fde; background: rgb(47 111 222 / 8%); }
+.nova-layout-resize { border-color: #2f6fde; }
+.nova-decor--bar { align-items: stretch; }
+
+/* Bàn đè nhau (dữ liệu cũ) */
+.nova-layout-table--overlap { border-radius: 18px; box-shadow: 0 0 0 3px #f8fbff, 0 0 0 6px var(--nova-color-danger); z-index: 2; }
+.nova-layout-overlap { display: flex; align-items: center; justify-content: space-between; gap: var(--nova-space-3); margin-bottom: var(--nova-space-3); padding: var(--nova-space-2) var(--nova-space-3); border: 1px solid var(--nova-color-danger); border-radius: var(--nova-radius-small); background: var(--nova-color-danger-soft); color: var(--nova-color-danger); font-weight: 700; }
+.nova-layout-overlap button { min-height: 36px; padding: 0 var(--nova-space-3); border: 0; border-radius: var(--nova-radius-pill); background: var(--nova-color-danger); color: #fff; font: inherit; cursor: pointer; }
+
+/* Tách bill: chọn số bill, kéo món giữa các khung */
+.nova-split-count { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nova-space-2); }
+.nova-split-count span { font-weight: 700; margin-right: 4px; }
+.nova-split-count button { min-height: 40px; padding: 0 var(--nova-space-4); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-pill); background: var(--nova-color-white); color: var(--nova-color-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.nova-split-count .nova-split-count--active { border-color: var(--nova-color-primary); background: var(--nova-color-primary); color: var(--nova-color-white); }
+.nova-split-hint { margin: var(--nova-space-3) 0; color: var(--nova-color-muted); font-size: 14px; }
+.nova-split-board { display: grid; gap: var(--nova-space-3); overflow-x: auto; padding-bottom: 4px; }
+.nova-split-bill { display: grid; grid-template-rows: auto 1fr auto; min-height: 260px; border: 2px solid var(--nova-color-border); border-radius: var(--nova-radius); background: var(--nova-color-canvas); transition: border-color 120ms ease, background 120ms ease; }
+.nova-split-bill header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: var(--nova-space-2) var(--nova-space-3); border-bottom: 1px solid var(--nova-color-border); }
+.nova-split-bill header small { color: var(--nova-color-muted); font-size: 12px; }
+.nova-split-bill footer { padding: var(--nova-space-2) var(--nova-space-3); border-top: 1px solid var(--nova-color-border); font-weight: 800; text-align: right; }
+.nova-split-bill--over { border-color: var(--nova-color-primary); border-style: dashed; background: var(--nova-color-soft); }
+.nova-split-bill--empty { border-style: dashed; }
+.nova-split-chips { display: flex; flex-direction: column; gap: 6px; padding: var(--nova-space-2); }
+.nova-split-chips p { margin: auto; color: var(--nova-color-muted); font-size: 13px; }
+.nova-split-chip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 8px 10px; border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-small); background: var(--nova-color-white); color: var(--nova-color-ink); font: inherit; text-align: left; cursor: grab; user-select: none; box-shadow: 0 1px 2px rgb(15 42 38 / 8%); }
+.nova-split-chip span { font-weight: 600; }
+.nova-split-chip small { grid-column: 1 / -1; color: var(--nova-color-muted); font-size: 11px; }
+.nova-split-chip--whole { border-style: dashed; }
+.nova-split-chip--dragging { opacity: 0.4; }
+.nova-split-chip:focus-visible { outline: 3px solid var(--nova-color-primary); outline-offset: 2px; }
+.nova-split-ghost { position: fixed; z-index: 100; transform: translate(-50%, -50%); padding: 8px 12px; border-radius: var(--nova-radius-small); background: var(--nova-color-ink); color: #fff; font-weight: 700; pointer-events: none; box-shadow: 0 8px 20px rgb(15 42 38 / 30%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .nova-split-bill { transition: none; } }
+.nova-form-dialog--wide:has(.nova-split-count) { width: min(1040px, calc(100vw - 32px)); }
+.nova-split-board { user-select: none; }
+
+/* ---- Sơ đồ v6: bàn tròn, sofa, ghế quầy; khu có tên; đổi cỡ phòng; hoàn tác ---- */
+/* Bàn tròn: mặt tròn, ghế xếp đều quanh mép (vị trí theo cỡ khung nhờ container query) */
+.nova-floor-table--round { container-type: size; }
+.nova-floor-table--round .nova-floor-top { inset: 15px; border-radius: 50%; }
+.nova-floor-ring { position: absolute; inset: 0; }
+.nova-floor-ring i {
+  position: absolute; left: 50%; top: 50%; width: 22px; height: 12px; border-radius: 6px;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-50cqmin + 7px));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 70%, white), color-mix(in srgb, var(--tone) 92%, black));
+  box-shadow: 0 2px 3px rgb(30 58 95 / 22%);
+}
+/* Bàn sofa: băng ghế dài bọc nệm mỗi bên */
+.nova-floor-bench { position: absolute; border-radius: 8px; background: linear-gradient(#7c5a46, #5b4033); box-shadow: inset 0 2px 0 rgb(255 255 255 / 18%), 0 2px 3px rgb(30 58 95 / 25%); }
+.nova-floor-bench--top, .nova-floor-bench--bottom { left: 8px; right: 8px; height: 12px; }
+.nova-floor-bench--top { top: 0; }
+.nova-floor-bench--bottom { bottom: 0; }
+.nova-floor-bench--left, .nova-floor-bench--right { top: 8px; bottom: 8px; width: 12px; }
+.nova-floor-bench--left { left: 0; }
+.nova-floor-bench--right { right: 0; }
+.nova-floor-table--booth .nova-floor-top { inset: 13px 10px; border-radius: 10px; }
+.nova-floor-table--booth.nova-floor-table--rotated .nova-floor-top { inset: 10px 13px; }
+/* Ghế quầy bar: một chỗ, mặt ghế tròn nhỏ */
+.nova-floor-table--stool .nova-floor-top { inset: 5px; border-radius: 50%; }
+.nova-floor-table--stool .nova-floor-top strong { font-size: 11px; }
+.nova-floor-table--stool .nova-floor-badge { top: -8px; min-width: 18px; min-height: 18px; font-size: 10px; }
+
+/* Khu có tên: nền nhạt viền đứt, nhãn tên + sức chứa góc trên trái (như "VIP AREA · Capacity" trong mẫu) */
+.nova-zone { position: absolute; inset: 3px; border: 2px dashed #9fb3cc; border-radius: 10px; background: rgb(47 111 222 / 4%); pointer-events: none; }
+.nova-zone-label { position: absolute; top: 6px; left: 8px; display: grid; line-height: 1.2; }
+.nova-zone-label strong { color: #1d4ed8; font-size: 13px; font-weight: 800; letter-spacing: 0.3px; }
+.nova-zone-label small { color: #64748b; font-size: 11px; }
+.nova-map-zone { z-index: 0; pointer-events: none; }
+.nova-layout-zone { position: absolute; z-index: 0; pointer-events: none; }
+.nova-layout-zone-grip { position: absolute; top: 4px; left: 4px; width: min(160px, calc(100% - 8px)); height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: grab; pointer-events: auto; touch-action: none; }
+.nova-layout-zone-grip:hover, .nova-layout-zone-grip:focus-visible { background: rgb(47 111 222 / 10%); outline: none; }
+.nova-layout-zone--selected .nova-zone { border-color: #2f6fde; border-style: solid; background: rgb(47 111 222 / 8%); }
+.nova-layout-canvas--draw .nova-layout-zone-grip { pointer-events: none; }
+.nova-layout-resize { pointer-events: auto; }
+.nova-layout-resize--corner { top: auto; right: -8px; bottom: -8px; transform: none; cursor: nwse-resize; }
+.nova-layout-snap--zone { border-radius: 10px; }
+.nova-layout-snap-size { padding: 2px 8px; border-radius: 999px; background: #2f6fde; color: #fff; font-size: 12px; font-weight: 700; }
+
+/* Đổi cỡ phòng: tay nắm ở góc dưới phải, khung xem trước cỡ mới */
+.nova-layout-sizer { position: relative; }
+.nova-layout-room-handle { position: absolute; right: -14px; bottom: -14px; z-index: 6; width: 22px; height: 22px; border: 3px solid #2f6fde; border-radius: 6px; background: #fff; box-shadow: 0 2px 6px rgb(30 58 95 / 30%); cursor: nwse-resize; transform: scale(var(--inv, 1)); }
+.nova-layout-room-handle::after { content: ""; position: absolute; inset: 4px; border-right: 2px solid #2f6fde; border-bottom: 2px solid #2f6fde; }
+.nova-layout-room-preview { position: absolute; left: 0; top: 0; z-index: 7; border: 3px dashed #2f6fde; border-radius: 4px; background: rgb(47 111 222 / 6%); pointer-events: none; }
+.nova-layout-room-preview span { position: absolute; right: 8px; bottom: 8px; padding: 4px 10px; border-radius: 999px; background: #2f6fde; color: #fff; font-size: 14px; font-weight: 800; }
+.nova-layout-scroll { padding: 16px 20px 20px 12px; }
+
+/* Hoàn tác và thanh tóm tắt */
+div.nova-layout-summary { align-items: center; }
+.nova-layout-undo { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 36px; max-width: 320px; padding: 0 var(--nova-space-3); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-pill); background: var(--nova-color-white); color: var(--nova-color-ink); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.nova-layout-undo:disabled { color: var(--nova-color-muted); cursor: default; opacity: 0.6; }
+.nova-layout-undo svg { flex: none; width: 16px; height: 16px; }
+
+/* Bộ bàn mẫu gom theo kiểu; bàn mẫu thu nhỏ bằng transform để ghế giữ đúng tỉ lệ */
+.nova-layout-kit-group { margin-bottom: var(--nova-space-3); }
+.nova-layout-kit-group h3 { margin: 0 0 6px; color: var(--nova-color-muted); font-size: 12px; font-weight: 700; }
+.nova-layout-kit { align-items: center; }
+.nova-layout-kit-item { position: relative; overflow: visible; }
+.nova-layout-kit-scale { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; }
+/* Nhãn khu nằm trên viền, luôn nổi trên bàn để không bị bàn ở góc che */
+.nova-layout-zone, .nova-map-zone { z-index: auto; }
+.nova-zone { z-index: auto; }
+.nova-zone-label { top: -12px; left: 10px; z-index: 2; padding: 2px 10px; border: 1px solid #c7d4e5; border-radius: 999px; background: #f8fbff; grid-auto-flow: column; align-items: baseline; gap: 6px; box-shadow: 0 1px 3px rgb(30 58 95 / 12%); white-space: nowrap; }
+.nova-layout-zone-grip { top: -14px; left: 8px; height: 28px; z-index: 3; }

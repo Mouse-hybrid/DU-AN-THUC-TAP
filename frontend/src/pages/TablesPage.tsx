@@ -8,8 +8,8 @@ import type { OpenSessionRequest, OpenSessionResponse, TableDashboardItem } from
 import { consumeFlash, type FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
-import { FLOOR_CELL, FLOOR_COLS, FLOOR_LEGEND, FLOOR_ROWS, floorSizeOf } from "../components/floor";
-import { FloorDecor, FloorTable } from "../components/FloorTable";
+import { FLOOR_CELL, FLOOR_COLS, FLOOR_LEGEND, FLOOR_ROWS, floorSizeOf, tablesInZone } from "../components/floor";
+import { FloorDecor, FloorTable, FloorZone } from "../components/FloorTable";
 import { FormDialog } from "../components/FormDialog";
 import { QuantityStepper } from "../components/QuantityStepper";
 import { useFitScale } from "../components/useFitScale";
@@ -32,7 +32,7 @@ type PickAction = "transfer" | "merge" | "split";
 
 const PICK_ACTIONS: { action: PickAction; label: string; hint: string }[] = [
   { action: "transfer", label: "Chuyển bàn", hint: "Chọn bàn đang phục vụ cần chuyển" },
-  { action: "merge", label: "Gộp bàn", hint: "Chọn bàn chính để gộp bàn khác vào" },
+  { action: "merge", label: "Gộp bàn", hint: "Khách ngồi ghép nhiều bàn: gộp về một đơn, một bill" },
   { action: "split", label: "Tách bill", hint: "Chọn bàn đang phục vụ cần tách bill" },
 ];
 const VIEW_KEY = "nova.tables.view";
@@ -146,7 +146,6 @@ export function TablesPage() {
   const [openError, setOpenError] = useState("");
   const [pickAction, setPickAction] = useState<PickAction | null>(null);
   const [quickGuests, setQuickGuests] = useState(2);
-  const [fitRef, mapScale] = useFitScale(FLOOR_COLS * FLOOR_CELL);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
   const [stale, setStale] = useState(false);
@@ -255,6 +254,9 @@ export function TablesPage() {
   // Sơ đồ: chọn khu bằng tab; khu đã chọn bị ẩn hoặc chưa chọn thì lấy khu đầu tiên.
   const sortedAreas = useMemo(() => [...areas].sort((a, b) => a.sort_order - b.sort_order), [areas]);
   const mapArea = sortedAreas.find((area) => area.id === mapAreaId) ?? sortedAreas[0];
+  const mapCols = mapArea?.cols ?? FLOOR_COLS;
+  const mapRows = mapArea?.rows ?? FLOOR_ROWS;
+  const [fitRef, mapScale] = useFitScale(mapCols * FLOOR_CELL);
   const statusMatches = useCallback(
     (table: TableDashboardItem) => filter === "ALL" || (filter === "READY_ITEMS" ? table.ready_items > 0 : table.status === filter),
     [filter],
@@ -314,7 +316,7 @@ export function TablesPage() {
   }
 
   function mapTable(table: TableDashboardItem, placed: boolean) {
-    const { w, h } = floorSizeOf(table.seats, table.rotated);
+    const { w, h } = floorSizeOf(table.seats, table.rotated, table.shape);
     const size = { width: w * FLOOR_CELL, height: h * FLOOR_CELL };
     const style: CSSProperties = placed
       ? { ...size, left: (table.pos_x ?? 0) * FLOOR_CELL, top: (table.pos_y ?? 0) * FLOOR_CELL }
@@ -332,7 +334,7 @@ export function TablesPage() {
         aria-label={`Bàn ${table.code}, ${table.seats} chỗ, ${getStatusMeta(table.status).label}${table.ready_items > 0 ? `, ${table.ready_items} món sẵn sàng` : ""}, ${action}`}
         title={`${table.code} · ${getStatusMeta(table.status).label} · ${action}`}
       >
-        <FloorTable seats={table.seats} code={table.code} rotated={table.rotated} table={table} />
+        <FloorTable seats={table.seats} code={table.code} rotated={table.rotated} shape={table.shape} table={table} />
       </button>
     );
   }
@@ -500,13 +502,13 @@ export function TablesPage() {
             <div>
             {mapArea ? (
               <div className="nova-layout-scroll" ref={fitRef}>
-                <div style={{ width: FLOOR_COLS * FLOOR_CELL * mapScale, height: FLOOR_ROWS * FLOOR_CELL * mapScale }}>
+                <div style={{ width: mapCols * FLOOR_CELL * mapScale, height: mapRows * FLOOR_CELL * mapScale }}>
                 <div
                   className="nova-layout-canvas nova-map-canvas"
-                  style={{ width: FLOOR_COLS * FLOOR_CELL, height: FLOOR_ROWS * FLOOR_CELL, "--cell": `${FLOOR_CELL}px`, transform: `scale(${mapScale})`, transformOrigin: "0 0" } as CSSProperties}
+                  style={{ width: mapCols * FLOOR_CELL, height: mapRows * FLOOR_CELL, "--cell": `${FLOOR_CELL}px`, transform: `scale(${mapScale})`, transformOrigin: "0 0" } as CSSProperties}
                   aria-label={`Mặt bằng ${mapArea.name}`}
                 >
-                  {(mapArea.decor ?? []).map((decor, index) => (
+                  {(mapArea.decor ?? []).map((decor, index) => decor.kind === "ZONE" ? null : (
                     <span
                       key={`${decor.kind}-${decor.x}-${decor.y}-${index}`}
                       className="nova-map-decor"
@@ -515,6 +517,18 @@ export function TablesPage() {
                       <FloorDecor shape={decor} />
                     </span>
                   ))}
+                  {(mapArea.decor ?? []).filter((decor) => decor.kind === "ZONE").map((zone, index) => {
+                    const inside = tablesInZone(tables, mapArea.id, zone);
+                    return (
+                      <span
+                        key={`zone-${zone.x}-${zone.y}-${index}`}
+                        className="nova-map-decor nova-map-zone"
+                        style={{ left: zone.x * FLOOR_CELL, top: zone.y * FLOOR_CELL, width: zone.w * FLOOR_CELL, height: zone.h * FLOOR_CELL }}
+                      >
+                        <FloorZone label={zone.label ?? "Khu"} tables={inside.length} seats={inside.reduce((sum, table) => sum + table.seats, 0)} />
+                      </span>
+                    );
+                  })}
                   {mapPlaced.map((table) => mapTable(table, true))}
                   {mapPlaced.length === 0 ? (
                     <p className="nova-map-empty">Khu này chưa có bàn nào được xếp trên mặt bằng. Quản lý vào Quản trị › Sơ đồ nhà hàng để kéo bàn vào.</p>

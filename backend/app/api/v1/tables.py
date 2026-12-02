@@ -231,6 +231,7 @@ def table_dashboard(
                 pos_x=table.pos_x,
                 pos_y=table.pos_y,
                 rotated=table.rotated,
+                shape=table.shape,
                 current_session_id=current_session.id if current_session else None,
                 guest_count=current_session.guest_count if current_session else None,
                 opened_at=current_session.opened_at if current_session else None,
@@ -307,10 +308,33 @@ def _check_area(session: Session, area_id: uuid.UUID, outlet_id: uuid.UUID) -> N
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Khu đang bị ẩn")
 
 
-def footprint(seats: int, rotated: bool = False) -> tuple[int, int]:
+# Số ghế cho phép theo kiểu bàn; khớp TABLE_KINDS ở frontend/src/components/floor.ts.
+SHAPE_SEATS = {
+    "RECT": {2, 4, 6, 8, 10, 12},
+    "ROUND": {2, 4, 6, 8, 10, 12},
+    "BOOTH": {2, 4, 6},
+    "STOOL": {1},
+}
+
+
+def footprint(seats: int, rotated: bool = False, shape: str = "RECT") -> tuple[int, int]:
     """Số ô bàn chiếm trên lưới (rộng, cao); khớp floorSizeOf ở frontend/src/components/floor.ts."""
-    w, h = (4, 2) if seats >= 6 else (2, 2)
+    if shape == "STOOL":
+        return (1, 1)
+    if shape == "ROUND":  # bàn tròn không xoay
+        side = 2 if seats <= 4 else 3 if seats <= 8 else 4
+        return (side, side)
+    w, h = (2 if seats <= 4 else 4 if seats <= 8 else 6), 2
     return (h, w) if rotated else (w, h)
+
+
+def _check_shape_seats(shape: str, seats: int) -> None:
+    if seats not in SHAPE_SEATS[shape]:
+        allowed = ", ".join(str(n) for n in sorted(SHAPE_SEATS[shape]))
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Kiểu bàn này chỉ có {allowed} chỗ",
+        )
 
 
 def _ensure_spot_free(
@@ -322,10 +346,11 @@ def _ensure_spot_free(
     y: int,
     seats: int,
     rotated: bool = False,
+    shape: str = "RECT",
     exclude_id: uuid.UUID | None = None,
 ) -> None:
     """Hai bàn cùng khu không được đè lên nhau trên mặt bằng."""
-    w, h = footprint(seats, rotated)
+    w, h = footprint(seats, rotated, shape)
     stmt = select(RestaurantTable).where(
         RestaurantTable.outlet_id == outlet_id,
         RestaurantTable.area_id == area_id,
@@ -336,7 +361,7 @@ def _ensure_spot_free(
     if exclude_id is not None:
         stmt = stmt.where(RestaurantTable.id != exclude_id)
     for other in session.scalars(stmt):
-        ow, oh = footprint(other.seats, other.rotated)
+        ow, oh = footprint(other.seats, other.rotated, other.shape)
         overlap_x = x < other.pos_x + ow and other.pos_x < x + w
         if overlap_x and y < other.pos_y + oh and other.pos_y < y + h:
             raise HTTPException(
@@ -368,6 +393,7 @@ def create_table(
         return TableOut.model_validate_json(existing.response_body)
 
     _check_area(session, payload.area_id, current.outlet_id)
+    _check_shape_seats(payload.shape, payload.seats)
     _ensure_spot_free(
         session,
         outlet_id=current.outlet_id,
@@ -376,6 +402,7 @@ def create_table(
         y=payload.pos_y,
         seats=payload.seats,
         rotated=payload.rotated,
+        shape=payload.shape,
     )
     code = payload.code
     if code is None:
@@ -400,6 +427,7 @@ def create_table(
         pos_x=payload.pos_x,
         pos_y=payload.pos_y,
         rotated=payload.rotated,
+        shape=payload.shape,
     )
     session.add(table)
     try:
@@ -421,6 +449,7 @@ def create_table(
             "pos_x": payload.pos_x,
             "pos_y": payload.pos_y,
             "rotated": payload.rotated,
+            "shape": payload.shape,
         },
     )
     session.refresh(table)
@@ -466,7 +495,7 @@ def update_table(
     if "code" in diff:
         _ensure_code_free(session, diff["code"], current.outlet_id, exclude_id=table.id)
     if table.status != "AVAILABLE":
-        locked = {"code", "seats"} & diff.keys()
+        locked = {"code", "seats", "shape"} & diff.keys()
         # Chỉ bàn chưa từng đặt lên mặt bằng mới được xếp chỗ lần đầu khi đang dùng; miễn theo
         # từng trường thì gỡ tầng lúc bàn trống rồi gán tầng khác lúc có khách sẽ lọt (review Q6).
         placed = table.pos_x is not None or table.pos_y is not None
@@ -474,12 +503,16 @@ def update_table(
         if deactivate or locked or moved:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
-                detail="Bàn đang được dùng, không đổi vị trí, tầng, số ghế, mã hoặc xóa được",
+                detail=(
+                    "Bàn đang được dùng, không đổi vị trí, tầng, số ghế, kiểu bàn, mã hoặc xóa được"
+                ),
             )
     if deactivate and _merged_tables(session, table.id):
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Bàn đang được dùng, không xóa được")
-    if not deactivate and {"area_id", "pos_x", "pos_y", "seats", "rotated"} & diff.keys():
-        fields = ("area_id", "pos_x", "pos_y", "seats", "rotated")
+    if not deactivate and {"seats", "shape"} & diff.keys():
+        _check_shape_seats(diff.get("shape", table.shape), diff.get("seats", table.seats))
+    if not deactivate and {"area_id", "pos_x", "pos_y", "seats", "rotated", "shape"} & diff.keys():
+        fields = ("area_id", "pos_x", "pos_y", "seats", "rotated", "shape")
         after = {f: diff.get(f, getattr(table, f)) for f in fields}
         if None not in (after["area_id"], after["pos_x"], after["pos_y"]):
             _ensure_spot_free(
@@ -490,6 +523,7 @@ def update_table(
                 y=after["pos_y"],
                 seats=after["seats"],
                 rotated=after["rotated"],
+                shape=after["shape"],
                 exclude_id=table.id,
             )
 

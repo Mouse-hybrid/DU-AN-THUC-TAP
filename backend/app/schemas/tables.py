@@ -37,6 +37,10 @@ class TableSessionOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+TableShape = Literal["RECT", "ROUND", "BOOTH", "STOOL"]
+TableSeats = Literal[1, 2, 4, 6, 8, 10, 12]
+
+
 class TableOut(BaseModel):
     id: uuid.UUID
     code: str
@@ -48,6 +52,7 @@ class TableOut(BaseModel):
     pos_x: int | None = None  # ô lưới trên mặt bằng; null = chưa xếp chỗ
     pos_y: int | None = None
     rotated: bool = False  # xoay dọc
+    shape: str = "RECT"
 
     model_config = {"from_attributes": True}
 
@@ -56,11 +61,12 @@ class TableCreate(BaseModel):
     """Thêm bàn vào mặt bằng. `code` bỏ trống = server tự đặt B{n}."""
 
     code: str | None = Field(default=None, min_length=1, max_length=50)
-    seats: Literal[2, 4, 6, 8]
+    seats: TableSeats
     area_id: uuid.UUID
     pos_x: int = Field(ge=0, le=1000)
     pos_y: int = Field(ge=0, le=1000)
     rotated: bool = False
+    shape: TableShape = "RECT"
 
 
 class TableUpdate(BaseModel):
@@ -69,10 +75,11 @@ class TableUpdate(BaseModel):
 
     area_id: uuid.UUID | None = None
     code: str | None = Field(default=None, min_length=1, max_length=50)
-    seats: Literal[2, 4, 6, 8] | None = None
+    seats: TableSeats | None = None
     pos_x: int | None = Field(default=None, ge=0, le=1000)
     pos_y: int | None = Field(default=None, ge=0, le=1000)
     rotated: bool | None = None
+    shape: TableShape | None = None
     is_active: Literal[False] | None = None
 
 
@@ -115,6 +122,7 @@ class TableDashboardItem(BaseModel):
     pos_x: int | None = None
     pos_y: int | None = None
     rotated: bool = False
+    shape: str = "RECT"
     current_session_id: uuid.UUID | None = None
     guest_count: int | None = None
     opened_at: datetime | None = None

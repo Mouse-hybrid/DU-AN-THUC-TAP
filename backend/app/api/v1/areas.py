@@ -2,7 +2,8 @@
 
 GET   /api/v1/areas       — danh sách khu kèm số bàn theo trạng thái (mọi role đã đăng nhập).
 POST  /api/v1/areas       — thêm khu.
-PATCH /api/v1/areas/{id}  — đổi tên, thứ tự, vật trang trí (`decor`);
+PATCH /api/v1/areas/{id}  — đổi tên, thứ tự, vật trang trí và khu có tên (`decor`),
+                            cỡ mặt bằng (`cols`, `rows`);
                             ẩn khu bằng `is_active: false`.
 
 Không có API xóa, giống nhóm món. Khu còn bàn thì không ẩn được: chuyển bàn đi trước
@@ -19,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.api.v1.tables import footprint
 from app.core.audit import write_audit_log
 from app.core.deps import (
     CurrentStaff,
@@ -36,9 +38,7 @@ from app.schemas.areas import AreaCreate, AreaOut, AreaUpdate
 router = APIRouter(prefix="/areas", tags=["areas"])
 
 
-def _status_counts(
-    session: Session, outlet_id: uuid.UUID
-) -> dict[uuid.UUID, dict[str, int]]:
+def _status_counts(session: Session, outlet_id: uuid.UUID) -> dict[uuid.UUID, dict[str, int]]:
     rows = session.execute(
         select(RestaurantTable.area_id, RestaurantTable.status, func.count())
         .where(
@@ -64,7 +64,36 @@ def _area_out(area: TableArea, counts: dict[str, int] | None = None) -> AreaOut:
         table_count=sum(counts.values()),
         status_counts=counts,
         decor=json.loads(area.decor) if area.decor else [],
+        cols=area.cols,
+        rows=area.rows,
     )
+
+
+def _ensure_fits(
+    session: Session, area: TableArea, cols: int, rows: int, decor: list[dict]
+) -> None:
+    """Thu nhỏ mặt bằng không được cắt mất bàn hay vật trang trí đang đặt ở mép."""
+    tables = session.scalars(
+        select(RestaurantTable).where(
+            RestaurantTable.area_id == area.id,
+            RestaurantTable.is_active.is_(True),
+            RestaurantTable.pos_x.is_not(None),
+            RestaurantTable.pos_y.is_not(None),
+        )
+    )
+    for table in tables:
+        w, h = footprint(table.seats, table.rotated, table.shape)
+        if table.pos_x + w > cols or table.pos_y + h > rows:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                detail=f"Mặt bằng nhỏ hơn chỗ bàn {table.code} đang đứng, hãy dời bàn trước",
+            )
+    for item in decor:
+        if item["x"] + item["w"] > cols or item["y"] + item["h"] > rows:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                detail="Mặt bằng nhỏ hơn chỗ một vật trang trí đang đặt, hãy dời vật đó trước",
+            )
 
 
 def _ensure_area_name_free(
@@ -168,6 +197,12 @@ def update_area(
         raise HTTPException(
             status.HTTP_409_CONFLICT,
             detail="Khu vẫn còn bàn, hãy chuyển bàn sang khu khác trước khi ẩn",
+        )
+
+    if {"cols", "rows", "decor"} & changes.keys():
+        decor = changes["decor"] if "decor" in changes else json.loads(area.decor or "[]")
+        _ensure_fits(
+            session, area, changes.get("cols", area.cols), changes.get("rows", area.rows), decor
         )
 
     for field, value in changes.items():
