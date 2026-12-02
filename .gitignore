@@ -9,3 +9,6 @@ __pycache__/
 Claude outputs/
 .venv-load/
 backend/loadtest/result*
+
+# graphify (đồ thị tri thức chạy cục bộ, không commit)
+graphify-out/
