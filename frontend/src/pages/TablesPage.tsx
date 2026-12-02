@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError, getErrorMessage } from "../api/client";
@@ -12,6 +11,7 @@ import { Icon } from "../components/Icon";
 import { PermissionGuard } from "../components/PermissionGuard";
 import { StateCard } from "../components/StateCard";
 import { StatusBadge } from "../components/StatusBadge";
+import { TableFigure } from "../components/TableFigure";
 import { Toast } from "../components/Toast";
 import { getStatusMeta } from "../components/status";
 import { formatOpenDuration } from "../utils/format";
@@ -38,18 +38,6 @@ function toneOf(status: string): TableTone {
   if (status === "BILLING") return "billing";
   if (status === "CLEANING") return "cleaning";
   return "neutral";
-}
-
-function TableFigure({ seats }: { seats: number }) {
-  const perSide = Math.max(1, Math.min(4, Math.ceil(seats / 2)));
-  const chairs = Array.from({ length: perSide }, (_, index) => <i key={index} />);
-  return (
-    <span className="nova-table-figure" style={{ "--per-side": perSide } as CSSProperties} aria-hidden="true">
-      <span className="nova-table-chairs">{chairs}</span>
-      <span className="nova-table-top" />
-      <span className="nova-table-chairs">{chairs}</span>
-    </span>
-  );
 }
 
 function TableCard({ table, mergedInto, cleaning, onSelect, onMarkClean }: TableCardProps) {
@@ -110,7 +98,7 @@ const TABLE_STATS: { tone: TableTone; label: string }[] = [
   { tone: "cleaning", label: "Đang dọn" },
 ];
 
-const TABLE_EVENTS = new Set(["TABLE_SESSION_OPENED", "TABLE_STATUS_CHANGED", "ORDER_UPDATED"]);
+const TABLE_EVENTS = new Set(["TABLE_SESSION_OPENED", "TABLE_STATUS_CHANGED", "TABLE_LAYOUT_CHANGED", "ORDER_UPDATED"]);
 
 function markCleanErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {

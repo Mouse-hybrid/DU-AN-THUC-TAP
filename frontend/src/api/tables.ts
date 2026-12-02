@@ -1,4 +1,4 @@
-import type { paths } from "./schema";
+import type { components, paths } from "./schema";
 import { apiRequest } from "./client";
 
 export type TableListResponse = paths["/api/v1/tables"]["get"]["responses"][200]["content"]["application/json"];
@@ -43,6 +43,22 @@ export function mergeTables(tableId: string, tableIds: string[], idempotencyKey:
   return apiRequest<TableMergeResponse, { table_ids: string[] }>(`/tables/${encodeURIComponent(tableId)}/merge`, {
     method: "POST",
     body: { table_ids: tableIds },
+    idempotencyKey,
+  });
+}
+
+export type TableOut = components["schemas"]["TableOut"];
+export type TableCreate = components["schemas"]["TableCreate"];
+export type TableUpdate = components["schemas"]["TableUpdate"];
+
+export function createTable(body: TableCreate, idempotencyKey: string): Promise<TableOut> {
+  return apiRequest<TableOut, TableCreate>("/tables", { method: "POST", body, idempotencyKey });
+}
+
+export function updateTable(tableId: string, body: TableUpdate, idempotencyKey: string): Promise<TableOut> {
+  return apiRequest<TableOut, TableUpdate>(`/tables/${encodeURIComponent(tableId)}`, {
+    method: "PATCH",
+    body,
     idempotencyKey,
   });
 }

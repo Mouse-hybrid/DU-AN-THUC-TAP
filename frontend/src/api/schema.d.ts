@@ -129,7 +129,12 @@ export interface paths {
          */
         get: operations["table_dashboard_api_v1_tables_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Table
+         * @description Thêm bàn mới (AVAILABLE) vào một khu, tại ô lưới `pos_x`, `pos_y`. Không gửi `code` thì
+         *     server đặt B{n} với n nhỏ nhất chưa dùng (kể cả mã của bàn đã xóa mềm).
+         */
+        post: operations["create_table_api_v1_tables_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -155,11 +160,12 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Assign Table Area
-         * @description Gán bàn vào khu, hoặc bỏ ra khỏi khu với `area_id: null`. Không đụng trạng thái
-         *     bàn nên đổi được cả khi bàn đang có khách.
+         * Update Table
+         * @description Sửa bàn: khu (`area_id: null` = bỏ ra khỏi khu), mã, số ghế, vị trí; `is_active: false` =
+         *     xóa mềm. Dựng layout xong mới vận hành nên bàn không còn AVAILABLE thì không đổi được mã, số
+         *     ghế, vị trí, khu (trừ lần xếp chỗ đầu tiên cho trường còn trống) và không xóa được.
          */
-        patch: operations["assign_table_area_api_v1_tables__table_id__patch"];
+        patch: operations["update_table_api_v1_tables__table_id__patch"];
         trace?: never;
     };
     "/api/v1/tables/{table_id}/transfer": {
@@ -3849,12 +3855,26 @@ export interface components {
             role?: ("CASHIER" | "WAITER" | "KITCHEN" | "SUPERVISOR") | null;
         };
         /**
-         * TableAreaAssign
-         * @description `area_id` bắt buộc gửi; null = bỏ bàn ra khỏi khu.
+         * TableCreate
+         * @description Thêm bàn vào mặt bằng. `code` bỏ trống = server tự đặt B{n}.
          */
-        TableAreaAssign: {
-            /** Area Id */
-            area_id: string | null;
+        TableCreate: {
+            /** Code */
+            code?: string | null;
+            /**
+             * Seats
+             * @enum {integer}
+             */
+            seats: 2 | 4 | 6 | 8;
+            /**
+             * Area Id
+             * Format: uuid
+             */
+            area_id: string;
+            /** Pos X */
+            pos_x: number;
+            /** Pos Y */
+            pos_y: number;
         };
         /**
          * TableDashboardItem
@@ -3878,6 +3898,10 @@ export interface components {
             area_name?: string | null;
             /** Merged Into Table Id */
             merged_into_table_id?: string | null;
+            /** Pos X */
+            pos_x?: number | null;
+            /** Pos Y */
+            pos_y?: number | null;
             /** Current Session Id */
             current_session_id?: string | null;
             /** Guest Count */
@@ -3912,6 +3936,10 @@ export interface components {
             area_name?: string | null;
             /** Merged Into Table Id */
             merged_into_table_id?: string | null;
+            /** Pos X */
+            pos_x?: number | null;
+            /** Pos Y */
+            pos_y?: number | null;
             current_session?: components["schemas"]["TableSessionOut"] | null;
             /**
              * Orders
@@ -3959,6 +3987,10 @@ export interface components {
             area_name?: string | null;
             /** Merged Into Table Id */
             merged_into_table_id?: string | null;
+            /** Pos X */
+            pos_x?: number | null;
+            /** Pos Y */
+            pos_y?: number | null;
         };
         /** TableSessionOut */
         TableSessionOut: {
@@ -4001,6 +4033,25 @@ export interface components {
             target_table_id: string;
             /** Capacity Override Reason */
             capacity_override_reason?: string | null;
+        };
+        /**
+         * TableUpdate
+         * @description Sửa bàn, chỉ gồm các trường được gửi. `area_id: null` = bỏ bàn ra khỏi khu; các trường
+         *     khác không được null. `is_active: false` = xóa mềm.
+         */
+        TableUpdate: {
+            /** Area Id */
+            area_id?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Seats */
+            seats?: (2 | 4 | 6 | 8) | null;
+            /** Pos X */
+            pos_x?: number | null;
+            /** Pos Y */
+            pos_y?: number | null;
+            /** Is Active */
+            is_active?: false | null;
         };
         /** TokenResponse */
         TokenResponse: {
@@ -4296,6 +4347,41 @@ export interface operations {
             };
         };
     };
+    create_table_api_v1_tables_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TableCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     table_detail_api_v1_tables__table_id__get: {
         parameters: {
             query?: never;
@@ -4327,7 +4413,7 @@ export interface operations {
             };
         };
     };
-    assign_table_area_api_v1_tables__table_id__patch: {
+    update_table_api_v1_tables__table_id__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -4338,7 +4424,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TableAreaAssign"];
+                "application/json": components["schemas"]["TableUpdate"];
             };
         };
         responses: {

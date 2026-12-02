@@ -3,6 +3,7 @@ import { getAuth, getHomePath } from "./auth/storage";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { PermissionsSync } from "./components/PermissionsSync";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AdminLayoutPage } from "./pages/AdminLayoutPage";
 import { AdminMenuItemPage } from "./pages/AdminMenuItemPage";
 import { AdminAuditLogPage } from "./pages/AdminAuditLogPage";
 import { AdminMenuPage } from "./pages/AdminMenuPage";
@@ -100,6 +101,10 @@ export default function App() {
         <Route
           path="/admin/members"
           element={<ProtectedRoute area="admin" permission="LOYALTY_MANAGE"><AdminMembersPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/layout"
+          element={<ProtectedRoute area="admin" permission="TABLE_LAYOUT_MANAGE"><AdminLayoutPage /></ProtectedRoute>}
         />
         <Route
           path="/admin/settings"

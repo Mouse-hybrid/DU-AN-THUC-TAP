@@ -39,7 +39,11 @@ def _status_counts(
 ) -> dict[uuid.UUID, dict[str, int]]:
     rows = session.execute(
         select(RestaurantTable.area_id, RestaurantTable.status, func.count())
-        .where(RestaurantTable.outlet_id == outlet_id, RestaurantTable.area_id.is_not(None))
+        .where(
+            RestaurantTable.outlet_id == outlet_id,
+            RestaurantTable.area_id.is_not(None),
+            RestaurantTable.is_active.is_(True),
+        )
         .group_by(RestaurantTable.area_id, RestaurantTable.status)
     ).all()
     counts: dict[uuid.UUID, dict[str, int]] = defaultdict(dict)
