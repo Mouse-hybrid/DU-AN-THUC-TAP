@@ -59,7 +59,10 @@ def get_current_staff(
             status.HTTP_401_UNAUTHORIZED, detail="Phiên đăng nhập đã hết hiệu lực"
         )
 
-    return CurrentStaff(id=staff.id, outlet_id=staff.outlet_id, role=staff.role)
+    # Trả kết nối DB ngay: request còn chờ luồng chạy bước sau, giữ kết nối thì kẹt pool (02/12).
+    current = CurrentStaff(id=staff.id, outlet_id=staff.outlet_id, role=staff.role)
+    session.rollback()  # sau khi đọc xong: rollback làm hết hạn staff
+    return current
 
 
 def require_permission(permission: Permission):
@@ -76,6 +79,7 @@ def require_permission(permission: Permission):
                 status.HTTP_403_FORBIDDEN,
                 detail=f"Role '{current.role}' không có quyền thực hiện thao tác này",
             )
+        session.rollback()  # trả kết nối DB, xem get_current_staff
         return current
 
     return _dependency
