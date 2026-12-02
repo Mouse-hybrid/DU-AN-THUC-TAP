@@ -81,6 +81,9 @@ erDiagram
         str status
         uuid area_id FK
         uuid merged_into_table_id FK
+        int pos_x
+        int pos_y
+        bool is_active
         datetime created_at
         datetime updated_at
     }

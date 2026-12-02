@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -44,14 +45,32 @@ class TableOut(BaseModel):
     area_id: uuid.UUID | None = None
     area_name: str | None = None
     merged_into_table_id: uuid.UUID | None = None  # bàn đang gộp vào bàn nào (status MERGED)
+    pos_x: int | None = None  # ô lưới trên mặt bằng; null = chưa xếp chỗ
+    pos_y: int | None = None
 
     model_config = {"from_attributes": True}
 
 
-class TableAreaAssign(BaseModel):
-    """`area_id` bắt buộc gửi; null = bỏ bàn ra khỏi khu."""
+class TableCreate(BaseModel):
+    """Thêm bàn vào mặt bằng. `code` bỏ trống = server tự đặt B{n}."""
 
-    area_id: uuid.UUID | None
+    code: str | None = Field(default=None, min_length=1, max_length=50)
+    seats: Literal[2, 4, 6, 8]
+    area_id: uuid.UUID
+    pos_x: int = Field(ge=0, le=1000)
+    pos_y: int = Field(ge=0, le=1000)
+
+
+class TableUpdate(BaseModel):
+    """Sửa bàn, chỉ gồm các trường được gửi. `area_id: null` = bỏ bàn ra khỏi khu; các trường
+    khác không được null. `is_active: false` = xóa mềm."""
+
+    area_id: uuid.UUID | None = None
+    code: str | None = Field(default=None, min_length=1, max_length=50)
+    seats: Literal[2, 4, 6, 8] | None = None
+    pos_x: int | None = Field(default=None, ge=0, le=1000)
+    pos_y: int | None = Field(default=None, ge=0, le=1000)
+    is_active: Literal[False] | None = None
 
 
 class TableTransferRequest(BaseModel):
@@ -90,6 +109,8 @@ class TableDashboardItem(BaseModel):
     area_id: uuid.UUID | None = None
     area_name: str | None = None
     merged_into_table_id: uuid.UUID | None = None
+    pos_x: int | None = None
+    pos_y: int | None = None
     current_session_id: uuid.UUID | None = None
     guest_count: int | None = None
     opened_at: datetime | None = None

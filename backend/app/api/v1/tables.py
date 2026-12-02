@@ -2,7 +2,8 @@
 
 GET  /api/v1/tables?area_id=                     — dashboard: mọi bàn của outlet + phiên đang mở.
 GET  /api/v1/tables/{table_id}                   — chi tiết bàn: phiên đang mở + các order kèm món.
-PATCH /api/v1/tables/{table_id}                  — gán bàn vào tầng/khu (xem areas.py).
+POST /api/v1/tables                              — thêm bàn vào mặt bằng (specs/008).
+PATCH /api/v1/tables/{table_id}                  — sửa bàn: tầng/khu, mã, số ghế, vị trí; xóa mềm.
 POST /api/v1/tables/{table_id}/transfer          — chuyển khách sang bàn khác.
 POST /api/v1/tables/{table_id}/merge             — gộp bàn khác vào bàn này: một phiên, một đơn.
 POST /api/v1/tables/{table_id}/mark-clean        — CLEANING -> AVAILABLE (xác nhận đã dọn xong).
@@ -26,6 +27,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.v1.orders import _snapshot_order, build_order_detail
@@ -56,7 +58,7 @@ from app.db.models import (
 from app.schemas.tables import (
     CancelSessionRequest,
     OpenSessionRequest,
-    TableAreaAssign,
+    TableCreate,
     TableDashboardItem,
     TableDetailOut,
     TableMergeOut,
@@ -65,6 +67,7 @@ from app.schemas.tables import (
     TableSessionOut,
     TableTransferOut,
     TableTransferRequest,
+    TableUpdate,
     UpdateSessionRequest,
 )
 
@@ -77,7 +80,9 @@ def _lock_table(session: Session, table_id: uuid.UUID) -> RestaurantTable | None
     """Khóa dòng bàn tới hết transaction: 2 lần mở cùng 1 bàn đồng thời (khác
     Idempotency-Key) không được tạo 2 phiên — request sau thấy bàn đã OCCUPIED -> 409."""
     return session.execute(
-        select(RestaurantTable).where(RestaurantTable.id == table_id).with_for_update()
+        select(RestaurantTable)
+        .where(RestaurantTable.id == table_id, RestaurantTable.is_active.is_(True))
+        .with_for_update()
     ).scalar_one_or_none()
 
 
@@ -180,6 +185,7 @@ def table_dashboard(
         select(RestaurantTable)
         .options(selectinload(RestaurantTable.area))
         .where(RestaurantTable.outlet_id == current.outlet_id)
+        .where(RestaurantTable.is_active.is_(True))
     )
     if area_id is not None:
         stmt = stmt.where(RestaurantTable.area_id == area_id)
@@ -222,6 +228,8 @@ def table_dashboard(
                 area_id=table.area_id,
                 area_name=table.area_name,
                 merged_into_table_id=table.merged_into_table_id,
+                pos_x=table.pos_x,
+                pos_y=table.pos_y,
                 current_session_id=current_session.id if current_session else None,
                 guest_count=current_session.guest_count if current_session else None,
                 opened_at=current_session.opened_at if current_session else None,
@@ -277,27 +285,156 @@ def table_detail(
     )
 
 
-@router.patch("/{table_id}", response_model=TableOut)
-def assign_table_area(
-    table_id: uuid.UUID,
-    payload: TableAreaAssign,
+def _ensure_code_free(
+    session: Session, code: str, outlet_id: uuid.UUID, exclude_id: uuid.UUID | None = None
+) -> None:
+    """Mã bàn của bàn đã xóa mềm vẫn bị giữ (ràng buộc unique), nên cũng báo trùng."""
+    stmt = select(RestaurantTable.id).where(
+        RestaurantTable.outlet_id == outlet_id, RestaurantTable.code == code
+    )
+    if exclude_id is not None:
+        stmt = stmt.where(RestaurantTable.id != exclude_id)
+    if session.execute(stmt).first() is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=f"Bàn '{code}' đã tồn tại")
+
+
+def _check_area(session: Session, area_id: uuid.UUID, outlet_id: uuid.UUID) -> None:
+    area = session.get(TableArea, area_id)
+    if area is None or area.outlet_id != outlet_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Không tìm thấy khu")
+    if not area.is_active:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Khu đang bị ẩn")
+
+
+def _publish_layout_changed(outlet_id: uuid.UUID, table_id: uuid.UUID) -> None:
+    manager.publish(outlet_id, "tables", "TABLE_LAYOUT_CHANGED", {"table_id": str(table_id)})
+
+
+@router.post("", response_model=TableOut, status_code=status.HTTP_201_CREATED)
+def create_table(
+    payload: TableCreate,
+    idempotency_key: str = Depends(require_idempotency_key),
     current: CurrentStaff = Depends(require_permission(Permission.TABLE_LAYOUT_MANAGE)),
     session: Session = Depends(get_session),
 ) -> TableOut:
-    """Gán bàn vào khu, hoặc bỏ ra khỏi khu với `area_id: null`. Không đụng trạng thái
-    bàn nên đổi được cả khi bàn đang có khách."""
-    table = session.get(RestaurantTable, table_id)
+    """Thêm bàn mới (AVAILABLE) vào một khu, tại ô lưới `pos_x`, `pos_y`. Không gửi `code` thì
+    server đặt B{n} với n nhỏ nhất chưa dùng (kể cả mã của bàn đã xóa mềm)."""
+    endpoint = "POST /api/v1/tables"
+    request_hash = hash_request_body(payload.model_dump(mode="json"))
+    existing = get_idempotent_response(
+        session, key=idempotency_key, endpoint=endpoint, request_hash=request_hash
+    )
+    if existing is not None:
+        if existing.response_status != status.HTTP_201_CREATED:
+            raise HTTPException(existing.response_status, detail=existing.response_body)
+        return TableOut.model_validate_json(existing.response_body)
+
+    _check_area(session, payload.area_id, current.outlet_id)
+    code = payload.code
+    if code is None:
+        used = set(
+            session.scalars(
+                select(RestaurantTable.code).where(RestaurantTable.outlet_id == current.outlet_id)
+            )
+        )
+        n = 1
+        while f"B{n}" in used:
+            n += 1
+        code = f"B{n}"
+    else:
+        _ensure_code_free(session, code, current.outlet_id)
+
+    table = RestaurantTable(
+        outlet_id=current.outlet_id,
+        code=code,
+        seats=payload.seats,
+        status="AVAILABLE",
+        area_id=payload.area_id,
+        pos_x=payload.pos_x,
+        pos_y=payload.pos_y,
+    )
+    session.add(table)
+    try:
+        session.flush()
+    except IntegrityError:  # hai admin cùng tự đặt mã một lúc
+        session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Mã bàn vừa bị trùng, hãy thử lại")
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="TABLE_CREATED",
+        entity_type="table",
+        entity_id=table.id,
+        payload={
+            "code": code,
+            "seats": payload.seats,
+            "area_id": payload.area_id,
+            "pos_x": payload.pos_x,
+            "pos_y": payload.pos_y,
+        },
+    )
+    session.refresh(table)
+    result = TableOut.model_validate(table)
+    session.add(
+        IdempotencyKey(
+            key=idempotency_key,
+            endpoint=endpoint,
+            request_hash=request_hash,
+            response_status=status.HTTP_201_CREATED,
+            response_body=result.model_dump_json(),
+        )
+    )
+    session.commit()
+    _publish_layout_changed(current.outlet_id, table.id)
+    return result
+
+
+@router.patch("/{table_id}", response_model=TableOut)
+def update_table(
+    table_id: uuid.UUID,
+    payload: TableUpdate,
+    current: CurrentStaff = Depends(require_permission(Permission.TABLE_LAYOUT_MANAGE)),
+    session: Session = Depends(get_session),
+) -> TableOut:
+    """Sửa bàn: khu (`area_id: null` = bỏ ra khỏi khu), mã, số ghế, vị trí; `is_active: false` =
+    xóa mềm. Dựng layout xong mới vận hành nên bàn không còn AVAILABLE thì không đổi được mã, số
+    ghế, vị trí, khu (trừ lần xếp chỗ đầu tiên cho trường còn trống) và không xóa được."""
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes or any(v is None for k, v in changes.items() if k != "area_id"):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Cần ít nhất 1 trường; chỉ area_id được null",
+        )
+    table = _lock_table(session, table_id)
     if table is None or table.outlet_id != current.outlet_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Không tìm thấy bàn")
 
-    if payload.area_id is not None:
-        area = session.get(TableArea, payload.area_id)
-        if area is None or area.outlet_id != current.outlet_id:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Không tìm thấy khu")
-        if not area.is_active:
-            raise HTTPException(status.HTTP_409_CONFLICT, detail="Khu đang bị ẩn")
+    if changes.get("area_id") is not None:
+        _check_area(session, changes["area_id"], current.outlet_id)
+    deactivate = changes.pop("is_active", None) is False
+    diff = {f: v for f, v in changes.items() if getattr(table, f) != v}
+    if "code" in diff:
+        _ensure_code_free(session, diff["code"], current.outlet_id, exclude_id=table.id)
+    if table.status != "AVAILABLE":
+        locked = {"code", "seats"} & diff.keys()
+        # Chỉ bàn chưa từng đặt lên mặt bằng mới được xếp chỗ lần đầu khi đang dùng; miễn theo
+        # từng trường thì gỡ tầng lúc bàn trống rồi gán tầng khác lúc có khách sẽ lọt (review Q6).
+        placed = table.pos_x is not None or table.pos_y is not None
+        moved = {"area_id", "pos_x", "pos_y"} & diff.keys() if placed else set()
+        if deactivate or locked or moved:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                detail="Bàn đang được dùng, không đổi vị trí, tầng, số ghế, mã hoặc xóa được",
+            )
+    if deactivate and _merged_tables(session, table.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Bàn đang được dùng, không xóa được")
 
-    if table.area_id != payload.area_id:
+    if not diff and not deactivate:
+        return TableOut.model_validate(table)
+
+    before = {f: getattr(table, f) for f in diff}
+    if "area_id" in diff:
         write_audit_log(
             session,
             outlet_id=current.outlet_id,
@@ -305,11 +442,39 @@ def assign_table_area(
             action="TABLE_AREA_CHANGED",
             entity_type="table",
             entity_id=table.id,
-            payload={"from": table.area_id, "to": payload.area_id},
+            payload={"from": before["area_id"], "to": diff["area_id"]},
         )
-        table.area_id = payload.area_id
+    other = {f: {"before": before[f], "after": v} for f, v in diff.items() if f != "area_id"}
+    if other:
+        write_audit_log(
+            session,
+            outlet_id=current.outlet_id,
+            staff_id=current.id,
+            action="TABLE_UPDATED",
+            entity_type="table",
+            entity_id=table.id,
+            payload=other,
+        )
+    if deactivate:
+        write_audit_log(
+            session,
+            outlet_id=current.outlet_id,
+            staff_id=current.id,
+            action="TABLE_DEACTIVATED",
+            entity_type="table",
+            entity_id=table.id,
+            payload={"code": table.code},
+        )
+        table.is_active = False
+    for field, value in diff.items():
+        setattr(table, field, value)
+    try:
         session.commit()
-        session.refresh(table)
+    except IntegrityError:  # đổi mã trùng với bàn vừa được tạo ở máy khác
+        session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Mã bàn vừa bị trùng, hãy thử lại")
+    session.refresh(table)
+    _publish_layout_changed(current.outlet_id, table.id)
     return TableOut.model_validate(table)
 
 

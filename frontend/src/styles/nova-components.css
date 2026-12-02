@@ -3150,3 +3150,22 @@ button.nova-table-stat { font: inherit; text-align: left; cursor: pointer; }
 .nova-sound-toggle { border: 1px solid var(--nova-line, #d7e4e1); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: #10231F; }
 .nova-sound-toggle[aria-pressed="false"] { color: #5b706c; }
 @media (min-width: 901px) { .nova-table-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* Bộ dựng layout nhà hàng (admin) */
+.nova-layout-tabs { display: flex; flex-wrap: wrap; gap: var(--nova-space-2); margin-bottom: var(--nova-space-4); }
+.nova-layout-tab { border: 1px solid var(--nova-color-border); background: var(--nova-color-white); color: var(--nova-color-ink); border-radius: var(--nova-radius-pill); padding: var(--nova-space-2) var(--nova-space-4); font: inherit; font-weight: 700; cursor: pointer; }
+.nova-layout-tab--active { background: var(--nova-color-primary); border-color: var(--nova-color-primary); color: var(--nova-color-white); }
+.nova-layout-tab--add { border-style: dashed; color: var(--nova-color-primary-deep); }
+.nova-layout-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--nova-space-4); align-items: start; }
+.nova-layout-scroll { overflow: auto; border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius); background: var(--nova-color-white); }
+.nova-layout-canvas { position: relative; background-image: linear-gradient(var(--nova-color-border) 1px, transparent 1px), linear-gradient(90deg, var(--nova-color-border) 1px, transparent 1px); background-size: var(--cell) var(--cell); }
+.nova-layout-side { display: grid; gap: var(--nova-space-4); }
+.nova-layout-side h2 { font-size: 16px; margin: 0 0 var(--nova-space-2); }
+.nova-layout-kit, .nova-layout-tray { display: flex; flex-wrap: wrap; gap: var(--nova-space-2); }
+.nova-layout-kit-item, .nova-layout-table { --tone: #22c55e; display: grid; place-items: center; align-content: center; border: 2px solid var(--tone); border-radius: var(--nova-radius-small); background: var(--nova-color-white); color: var(--nova-color-ink); font: inherit; cursor: grab; user-select: none; padding: 0; }
+.nova-layout-table--busy { --tone: #f59e0b; opacity: 0.6; cursor: not-allowed; }
+.nova-layout-table--placed { position: absolute; }
+.nova-layout-table small { color: var(--nova-color-muted); }
+.nova-layout-trash { position: fixed; left: 50%; bottom: var(--nova-space-5); transform: translateX(-50%); padding: var(--nova-space-4) var(--nova-space-6); border: 2px dashed var(--nova-color-danger); border-radius: var(--nova-radius); background: var(--nova-color-danger-soft); color: var(--nova-color-danger); font-weight: 700; z-index: 40; }
+.nova-layout-ghost { position: fixed; z-index: 50; pointer-events: none; display: grid; place-items: center; min-width: 48px; min-height: 32px; padding: 0 var(--nova-space-3); border: 2px solid var(--nova-color-primary); border-radius: var(--nova-radius-small); background: var(--nova-color-soft); color: var(--nova-color-ink); font-weight: 700; opacity: 0.85; }
+@media (max-width: 900px) { .nova-layout-workspace { grid-template-columns: minmax(0, 1fr); } }
