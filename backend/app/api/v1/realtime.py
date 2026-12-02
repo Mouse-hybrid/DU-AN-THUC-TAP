@@ -38,7 +38,10 @@ def _get_ws_staff(
         return None
     if staff is None or not staff.is_active or not is_token_current(payload, staff.token_version):
         return None
-    return CurrentStaff(id=staff.id, outlet_id=staff.outlet_id, role=staff.role)
+    # WebSocket mở hàng giờ: không trả kết nối thì mỗi màn bếp/bàn chiếm 1 kết nối pool.
+    current = CurrentStaff(id=staff.id, outlet_id=staff.outlet_id, role=staff.role)
+    session.rollback()
+    return current
 
 
 @router.websocket("/ws")

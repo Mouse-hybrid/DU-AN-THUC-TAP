@@ -189,9 +189,11 @@ def approval_gate(action: str, entity_param: str):
             entity_id = uuid.UUID(str(request.path_params[entity_param]))
         except (KeyError, ValueError):
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Không tìm thấy")
-        return check_approval(
+        approval = check_approval(
             session, current, x_approval_token, action=action, entity_id=entity_id
         )
+        session.rollback()  # trả kết nối DB, xem deps.get_current_staff; grant đọc lại khi dùng
+        return approval
 
     return _dependency
 
