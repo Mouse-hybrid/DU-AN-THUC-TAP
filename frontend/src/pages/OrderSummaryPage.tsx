@@ -20,7 +20,7 @@ import { Icon } from "../components/Icon";
 import { OrderLineItem } from "../components/OrderLineItem";
 import { OrderSummary } from "../components/OrderSummary";
 import { PaymentPanel } from "../components/PaymentPanel";
-import { SplitBillDialog } from "../components/SplitBillDialog";
+import { SplitBillDialog, type SplitLines } from "../components/SplitBillDialog";
 import { RewardsPanel } from "../components/RewardsPanel";
 import { StateCard } from "../components/StateCard";
 import { StatusBadge } from "../components/StatusBadge";
@@ -142,15 +142,27 @@ export function OrderSummaryPage() {
     }
   }
 
-  async function submitSplit(items: { order_item_id: string; quantity: number }[]): Promise<string | null> {
+  /** Tách lần lượt từng bill mới khỏi hóa đơn hiện tại (API tách mỗi lần ra một hóa đơn). */
+  async function submitSplit(bills: SplitLines[]): Promise<string | null> {
     if (!order) return null;
+    let done = 0;
     try {
-      const result = await splitOrder(order.id, items, createIdempotencyKey());
+      for (const items of bills) {
+        await splitOrder(order.id, items, createIdempotencyKey());
+        done += 1;
+      }
       setSplitOpen(false);
-      await loadData(true, result.new_order.id);
-      setToast({ message: "Đã tách bill. Đang xem hóa đơn mới.", type: "success" });
+      await loadData(true, order.id);
+      setToast({ message: `Đã tách thành ${bills.length + 1} bill.`, type: "success" });
       return null;
     } catch (splitError) {
+      if (done > 0) {
+        // Đã tách được một phần: đóng hộp thoại, tải lại để thấy đúng các hóa đơn hiện có.
+        setSplitOpen(false);
+        await loadData(true, order.id);
+        setToast({ message: `Mới tách được ${done}/${bills.length} bill mới: ${moveErrorMessage(splitError, "split")}`, type: "error" });
+        return null;
+      }
       if (splitError instanceof ApiError && (splitError.status === 409 || splitError.status === 404)) void loadData(true, order.id);
       return moveErrorMessage(splitError, "split");
     }

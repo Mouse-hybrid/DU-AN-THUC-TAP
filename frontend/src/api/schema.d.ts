@@ -2051,6 +2051,16 @@ export interface components {
              * @default []
              */
             decor: components["schemas"]["DecorItem"][];
+            /**
+             * Cols
+             * @default 20
+             */
+            cols: number;
+            /**
+             * Rows
+             * @default 12
+             */
+            rows: number;
         };
         /** AreaUpdate */
         AreaUpdate: {
@@ -2062,6 +2072,10 @@ export interface components {
             is_active?: boolean | null;
             /** Decor */
             decor?: components["schemas"]["DecorItem"][] | null;
+            /** Cols */
+            cols?: number | null;
+            /** Rows */
+            rows?: number | null;
         };
         /**
          * AttachCustomerRequest
@@ -2237,7 +2251,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "WALL" | "DOOR" | "PLANT" | "BAR";
+            kind: "WALL" | "DOOR" | "PLANT" | "BAR" | "ZONE";
             /** X */
             x: number;
             /** Y */
@@ -2246,6 +2260,8 @@ export interface components {
             w: number;
             /** H */
             h: number;
+            /** Label */
+            label?: string | null;
         };
         /** EInvoiceOut */
         EInvoiceOut: {
@@ -3946,7 +3962,7 @@ export interface components {
              * Seats
              * @enum {integer}
              */
-            seats: 2 | 4 | 6 | 8;
+            seats: 1 | 2 | 4 | 6 | 8 | 10 | 12;
             /**
              * Area Id
              * Format: uuid
@@ -3961,6 +3977,12 @@ export interface components {
              * @default false
              */
             rotated: boolean;
+            /**
+             * Shape
+             * @default RECT
+             * @enum {string}
+             */
+            shape: "RECT" | "ROUND" | "BOOTH" | "STOOL";
         };
         /**
          * TableDashboardItem
@@ -3993,6 +4015,11 @@ export interface components {
              * @default false
              */
             rotated: boolean;
+            /**
+             * Shape
+             * @default RECT
+             */
+            shape: string;
             /** Current Session Id */
             current_session_id?: string | null;
             /** Guest Count */
@@ -4036,6 +4063,11 @@ export interface components {
              * @default false
              */
             rotated: boolean;
+            /**
+             * Shape
+             * @default RECT
+             */
+            shape: string;
             current_session?: components["schemas"]["TableSessionOut"] | null;
             /**
              * Orders
@@ -4092,6 +4124,11 @@ export interface components {
              * @default false
              */
             rotated: boolean;
+            /**
+             * Shape
+             * @default RECT
+             */
+            shape: string;
         };
         /** TableSessionOut */
         TableSessionOut: {
@@ -4146,13 +4183,15 @@ export interface components {
             /** Code */
             code?: string | null;
             /** Seats */
-            seats?: (2 | 4 | 6 | 8) | null;
+            seats?: (1 | 2 | 4 | 6 | 8 | 10 | 12) | null;
             /** Pos X */
             pos_x?: number | null;
             /** Pos Y */
             pos_y?: number | null;
             /** Rotated */
             rotated?: boolean | null;
+            /** Shape */
+            shape?: ("RECT" | "ROUND" | "BOOTH" | "STOOL") | null;
             /** Is Active */
             is_active?: false | null;
         };

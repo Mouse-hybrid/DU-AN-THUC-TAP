@@ -1,13 +1,49 @@
 import type { components } from "../api/schema";
 
-// Mặt bằng là lưới FLOOR_COLS x FLOOR_ROWS ô; pos_x/pos_y lưu theo ô (góc trên trái của bàn).
+// Mặt bằng là lưới cols x rows ô (mỗi tầng một cỡ); pos_x/pos_y lưu theo ô (góc trên trái của bàn).
 export const FLOOR_CELL = 48;
-export const FLOOR_COLS = 20;
+export const FLOOR_COLS = 20; // cỡ mặc định khi tầng chưa có cỡ riêng
 export const FLOOR_ROWS = 12;
+/** Cỡ mặt bằng cho phép; khớp AREA_MIN/MAX_* ở backend/app/schemas/areas.py. */
+export const FLOOR_LIMITS = { minCols: 8, maxCols: 40, minRows: 6, maxRows: 30 };
+
+export type TableShape = "RECT" | "ROUND" | "BOOTH" | "STOOL";
+
+export const SHAPE_LABEL: Record<TableShape, string> = {
+  RECT: "Bàn vuông / chữ nhật",
+  ROUND: "Bàn tròn",
+  BOOTH: "Bàn sofa",
+  STOOL: "Ghế quầy bar",
+};
+
+/** Số chỗ cho phép theo kiểu bàn; khớp SHAPE_SEATS ở backend/app/api/v1/tables.py. */
+export const SHAPE_SEATS: Record<TableShape, number[]> = {
+  RECT: [2, 4, 6, 8, 10, 12],
+  ROUND: [2, 4, 6, 8, 10, 12],
+  BOOTH: [2, 4, 6],
+  STOOL: [1],
+};
+
+/** Bàn mẫu trong bộ kit, gom theo kiểu. */
+export const TABLE_KIT: { shape: TableShape; seats: number[] }[] = [
+  { shape: "RECT", seats: [2, 4, 6, 8, 10] },
+  { shape: "ROUND", seats: [4, 6, 10] },
+  { shape: "BOOTH", seats: [4, 6] },
+  { shape: "STOOL", seats: [1] },
+];
+
+export function asShape(value: string | undefined | null): TableShape {
+  return value === "ROUND" || value === "BOOTH" || value === "STOOL" ? value : "RECT";
+}
 
 /** Số ô bàn chiếm (rộng, cao); xoay dọc thì đổi chiều. Khớp tables.footprint ở backend. */
-export function floorSizeOf(seats: number, rotated = false): { w: number; h: number } {
-  const size = seats >= 6 ? { w: 4, h: 2 } : { w: 2, h: 2 };
+export function floorSizeOf(seats: number, rotated = false, shape: string = "RECT"): { w: number; h: number } {
+  if (shape === "STOOL") return { w: 1, h: 1 };
+  if (shape === "ROUND") {
+    const side = seats <= 4 ? 2 : seats <= 8 ? 3 : 4;
+    return { w: side, h: side };
+  }
+  const size = { w: seats <= 4 ? 2 : seats <= 8 ? 4 : 6, h: 2 };
   return rotated ? { w: size.h, h: size.w } : size;
 }
 
@@ -35,10 +71,8 @@ export const FLOOR_LEGEND: { tone: FloorTone; label: string }[] = [
 export type DecorItem = components["schemas"]["DecorItem"];
 export type DecorShape = Omit<DecorItem, "x" | "y">;
 
-/** Bộ vật trang trí kéo vào mặt bằng; kích thước tính theo ô lưới. */
+/** Bộ vật trang trí kéo vào mặt bằng; kích thước tính theo ô lưới. Vách và khu thì vẽ bằng một lần kéo. */
 export const DECOR_KIT: { key: string; label: string; shape: DecorShape }[] = [
-  { key: "wall-h", label: "Tường ngang", shape: { kind: "WALL", w: 4, h: 1 } },
-  { key: "wall-v", label: "Tường dọc", shape: { kind: "WALL", w: 1, h: 4 } },
   { key: "door", label: "Cửa ra vào", shape: { kind: "DOOR", w: 2, h: 1 } },
   { key: "plant", label: "Cây xanh", shape: { kind: "PLANT", w: 1, h: 1 } },
   { key: "bar", label: "Quầy bar", shape: { kind: "BAR", w: 6, h: 1 } },
@@ -49,6 +83,7 @@ export const DECOR_LABEL: Record<DecorItem["kind"], string> = {
   DOOR: "Cửa",
   PLANT: "Cây xanh",
   BAR: "Quầy bar",
+  ZONE: "Khu",
 };
 
 interface PlacedTable {
@@ -59,6 +94,7 @@ interface PlacedTable {
   pos_x?: number | null;
   pos_y?: number | null;
   rotated?: boolean;
+  shape?: string;
 }
 
 /** Bàn (khác excludeId) đang chiếm một ô trong vùng (x, y, w, h) của khu; khớp kiểm tra 409 ở backend. */
@@ -70,8 +106,36 @@ export function tableOverlapping<T extends PlacedTable>(
 ): T | undefined {
   return tables.find((other) => {
     if (other.id === excludeId || other.area_id !== areaId || other.pos_x == null || other.pos_y == null) return false;
-    const size = floorSizeOf(other.seats, other.rotated);
+    const size = floorSizeOf(other.seats, other.rotated, other.shape);
     return rect.x < other.pos_x + size.w && other.pos_x < rect.x + rect.w
       && rect.y < other.pos_y + size.h && other.pos_y < rect.y + rect.h;
   });
+}
+
+/** Bàn có tâm nằm trong khu `zone`: dùng tính sức chứa của khu. */
+export function tablesInZone<T extends PlacedTable>(tables: T[], areaId: string, zone: { x: number; y: number; w: number; h: number }): T[] {
+  return tables.filter((table) => {
+    if (table.area_id !== areaId || table.pos_x == null || table.pos_y == null) return false;
+    const size = floorSizeOf(table.seats, table.rotated, table.shape);
+    const cx = table.pos_x + size.w / 2;
+    const cy = table.pos_y + size.h / 2;
+    return cx > zone.x && cx < zone.x + zone.w && cy > zone.y && cy < zone.y + zone.h;
+  });
+}
+
+/** Ô xa nhất mà bàn và vật trang trí đang chiếm: mặt bằng không được thu nhỏ hơn cỡ này. */
+export function contentExtent<T extends PlacedTable>(tables: T[], areaId: string, decor: DecorItem[]): { cols: number; rows: number } {
+  let cols = 0;
+  let rows = 0;
+  for (const table of tables) {
+    if (table.area_id !== areaId || table.pos_x == null || table.pos_y == null) continue;
+    const size = floorSizeOf(table.seats, table.rotated, table.shape);
+    cols = Math.max(cols, table.pos_x + size.w);
+    rows = Math.max(rows, table.pos_y + size.h);
+  }
+  for (const item of decor) {
+    cols = Math.max(cols, item.x + item.w);
+    rows = Math.max(rows, item.y + item.h);
+  }
+  return { cols, rows };
 }

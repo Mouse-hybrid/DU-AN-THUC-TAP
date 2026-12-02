@@ -47,9 +47,9 @@ def test_area_decor_roundtrip_and_validation(client, seed):
     ]
     resp = client.patch(url, json={"decor": decor}, headers=sup)
     assert resp.status_code == 200, resp.text
-    assert resp.json()["decor"] == decor
+    assert resp.json()["decor"] == [{**item, "label": None} for item in decor]
     listed = {a["id"]: a for a in client.get("/api/v1/areas", headers=sup).json()}
-    assert listed[area["id"]]["decor"] == decor
+    assert listed[area["id"]]["decor"] == [{**item, "label": None} for item in decor]
 
     assert (
         client.patch(

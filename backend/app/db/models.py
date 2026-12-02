@@ -194,6 +194,9 @@ class TableArea(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     # Vật trang trí trên mặt bằng (tường, cửa, cây, quầy bar): JSON list, xem schemas/areas.py.
     decor: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Cỡ mặt bằng theo ô lưới (ngang x dọc).
+    cols: Mapped[int] = mapped_column(Integer, nullable=False, default=20)
+    rows: Mapped[int] = mapped_column(Integer, nullable=False, default=12)
 
 
 # ---------------------------------------------------------------------------
@@ -223,6 +226,8 @@ class RestaurantTable(Base):
     pos_y: Mapped[int | None] = mapped_column(Integer, nullable=True)  # NULL = chưa xếp chỗ
     # Xoay dọc: bàn chiếm ô theo chiều đứng (đổi rộng/cao), xem tables.footprint.
     rotated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Kiểu bàn: RECT (vuông/chữ nhật), ROUND (tròn), BOOTH (sofa), STOOL (ghế quầy 1 chỗ).
+    shape: Mapped[str] = mapped_column(String(10), nullable=False, default="RECT")
     # False = đã xóa mềm
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -737,9 +742,7 @@ class Payment(Base):
     provider_paid_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
-    last_checked_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -805,6 +808,7 @@ class Staff(Base):
     @property
     def has_pin(self) -> bool:
         return self.pin_hash is not None
+
     # Tăng khi đổi mật khẩu/khóa/đổi role để thu hồi mọi JWT đã cấp.
     token_version: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"

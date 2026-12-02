@@ -73,6 +73,8 @@ erDiagram
         int sort_order
         bool is_active
         str decor
+        int cols
+        int rows
     }
     "restaurant_table" {
         uuid id PK
@@ -85,6 +87,7 @@ erDiagram
         int pos_x
         int pos_y
         bool rotated
+        str shape
         bool is_active
         datetime created_at
         datetime updated_at

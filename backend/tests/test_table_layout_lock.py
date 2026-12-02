@@ -110,12 +110,12 @@ def test_patch_rejects_out_of_range_values(client, seed, db_session_factory, bad
     assert client.patch(f"/api/v1/tables/{table['id']}", json=bad, headers=sup).status_code == 422
 
 
-@pytest.mark.parametrize("seats", [2, 4, 6, 8])
+@pytest.mark.parametrize("seats", [2, 4, 6, 8, 10, 12])
 def test_create_accepts_allowed_seats_only(client, seed, db_session_factory, seats):
     sup = login(client, "supervisor_test")
     area = _create_area(client, sup)
     assert _create_table(client, sup, area["id"], seats=seats).status_code == 201
-    for bad in (0, 1, 3, 10):
+    for bad in (0, 1, 3, 14):  # bàn chữ nhật không có 1 chỗ (chỉ ghế quầy STOOL)
         assert _create_table(client, sup, area["id"], seats=bad).status_code == 422
 
 

@@ -151,6 +151,8 @@ Không ai được tự đổi role, tự khóa hay tự đặt lại mật kh�
 
 **Sơ đồ (02/12):** hai bàn cùng khu không được đè lên nhau trên lưới (bàn 2–4 người chiếm 2×2 ô, 6–8 người 4×2 ô): `POST /tables` và `PATCH /tables/{id}` (đổi vị trí, khu hoặc số ghế) trả 409 `Vị trí này đè lên bàn X`. `PATCH /areas/{id}` nhận `decor` (tối đa 200 vật `{kind: WALL|DOOR|PLANT|BAR, x, y, w, h}`, gửi `[]` để xóa); `GET /areas` trả `decor`. Bàn có `rotated` (xoay dọc: đổi rộng/cao trên lưới), nhận ở `POST /tables`, `PATCH /tables/{id}`; bàn đang có khách không xoay được (409).
 
+**Sơ đồ, cỡ và kiểu bàn (02/12, migration `0024_layout_size_shape`):** mỗi tầng có `cols` × `rows` ô (mặc định 20 × 12, cho phép 8–40 × 6–30), đổi bằng `PATCH /areas/{id}`; thu nhỏ mà cắt mất bàn hoặc vật trang trí đang đặt thì 409. Bàn có `shape`: `RECT` (2–12 chỗ, chiếm 2×2, 4×2 hoặc 6×2 ô), `ROUND` (2–12 chỗ, 2×2 / 3×3 / 4×4 ô, không xoay), `BOOTH` sofa (2–6 chỗ), `STOOL` ghế quầy (1 chỗ, 1×1 ô); sai số chỗ theo kiểu thì 422; bàn đang có khách không đổi kiểu được. `decor` có thêm `ZONE` (khu có tên, `label` tối đa 40 ký tự) để chia khu trong một tầng.
+
 `GET /api/v1/tables` có thêm bộ lọc `?area_id=`; bàn trả về có `area_id`, `area_name` và xếp theo số trong mã (B2 trước B10). Bàn trả về có thêm `pos_x`, `pos_y` (ô lưới, null = chưa xếp chỗ); bàn đã xóa mềm không có trong danh sách và số đếm của `GET /areas`. Bàn chỉ xóa mềm, không xóa cứng.
 
 ### A10. QR Ordering (từ 04/11)
