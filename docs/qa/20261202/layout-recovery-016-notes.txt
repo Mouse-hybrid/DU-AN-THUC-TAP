@@ -1,0 +1,21 @@
+QA-LAY-016 — VERIFIED EXECUTION / 02 DEC 2026
+Application81a2849f822c887fc0863de17b37ffb5bdcecc64; producer050710c568e43b7aef714e0980d0dfc6f8e77881
+Run QA_REC_20261202130811692, 02/12/2026 20:08:11 VN
+CI https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/46888192849 (attempt1)
+Draft QA PR https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/pull/143 (stacked on PR141; unmerged).
+
+Conclusion: Failed against current QA-LAY-016 workbook expectation of server reconciliation before retry.
+Before-send branch Passed: two browser-aborted PATCHes did not reach server; error shown, position(2,2) unchanged; reload and user retry succeeded to(3,2).
+After-commit branch: server committed(3,3) with HTTP200; first response was lost. Browser attempted a second PATCH before initiating/completing its next table/list GET. The test aborted that retry to observe error recovery without another server write.
+Timeline: attempt11 -> commit12 -> response abort13 -> retry14 -> abort15 -> browser read start16 -> completion17. Runner GETs are excluded from browser reconciliation.
+Immediate UI style snapshot was left144px/top96px=(3,2), while server was(3,3). Later browser GET/refresh and explicit reload reconciled(3,3). This does NOT establish that stale UI persists until manual reload. No duplicate table, session/order/payment mutation or unrelated-layout change was observed.
+Cleanup: owned table+area inactive; cleanup_pass=true; build_stable=true; no runner error in conclusion run.
+
+The original GitHub artifact ZIP digest is7204eb72fb1ce0343aed057ad15547b65d0dad158a07bd27b0aa23c8f306ea26. Raw RECOVERY.json/GATE.json and four PNGs are unchanged. PNG structures, CRC and SHA256 rechecked; all four visually reviewed. Screenshots mask unrelated controls; masks partially cover the error toast. Full error text was asserted in browser and recorded in RECOVERY.json; images alone are not proof of the complete toast text.
+The only gate errors are case result, after_commit branch, browser reconciliation before retry. CI intentionally remains non-green for this failed business expectation.
+
+invalid_runner_run1/ contains original evidence from46887657315 for provenance only. Its raw FAILED is INVALID_FOR_PRODUCT_CONCLUSION: runner initially took coordinates from GET detail, which omits layout coordinates. GET tables list and UI actually showed successful retry. Corrected with a RED->GREEN regression;46/46 local/CI policy+cleanup tests passed. First run cleanup and stable SHA verified before creating the second run's fixture.
+No application code changed, no merge/deploy from this QA work, and Passed004/005/013/014 were not rerun.
+
+Next: retain Failed and have client recovery implementation or accepted Expected reconciled before retesting016. QA-LAY-009/010 have no new execution result in this package.
+
