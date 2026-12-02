@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { KitchenQueueResponse } from "../api/kitchen";
 import { parseApiTimestamp } from "../utils/format";
-import { SLA_LABELS, ticketCode } from "../utils/kds";
+import { SLA_LABELS, cookHint, ticketCode } from "../utils/kds";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { MenuThumb } from "./MenuThumb";
@@ -38,12 +38,18 @@ function waitDuration(entry: KitchenQueueEntry): string {
   return formatMinutes(Math.max(0, Math.floor((Date.now() - startedAt) / 60_000)));
 }
 
+function currentCookHint(entry: KitchenQueueEntry) {
+  return cookHint(entry, Date.now());
+}
+
 export function KdsTicket({ entry, stationName, action, busy, canAct, onAction }: KdsTicketProps) {
   const actionLabel = action === "start" ? "Bắt đầu nấu" : "Món xong";
 
   const waited = waitDuration(entry);
+  const hint = currentCookHint(entry);
+  const batched = (entry.batch_count ?? 1) >= 2;
   return (
-    <article className={`nova-kds-ticket nova-kds-ticket--${entry.sla_status.toLowerCase()}`}>
+    <article className={`nova-kds-ticket nova-kds-ticket--${entry.sla_status.toLowerCase()}${batched ? " nova-kds-ticket--batch" : ""}`}>
       <header className="nova-kds-ticket-header">
         <div className="nova-kds-ticket-id">
           <strong className="nova-kds-table"><span className="nova-visually-hidden">Bàn </span>{entry.table_code}</strong>
@@ -60,9 +66,19 @@ export function KdsTicket({ entry, stationName, action, busy, canAct, onAction }
       </header>
 
       <div className="nova-kds-item">
-        <MenuThumb name={entry.menu_item_name} className="nova-kds-thumb" />
+        <MenuThumb name={entry.menu_item_name} src={entry.image_url} className="nova-kds-thumb" />
         <div className="nova-kds-item-copy">
           <h2>{entry.quantity}× {entry.menu_item_name}</h2>
+          <p className="nova-kds-prep">
+            ≈ {entry.prep_minutes ?? 10}p
+            {hint ? <span className={`nova-kds-cook nova-kds-cook--${hint.now ? "now" : "later"}`}>{hint.label}</span> : null}
+          </p>
+          {batched ? (
+            <p className="nova-kds-batch">
+              Gom {entry.batch_quantity ?? entry.quantity} phần · {entry.batch_count} phiếu
+              {entry.batch_tables && entry.batch_tables.length > 0 ? ` · bàn ${entry.batch_tables.join(", ")}` : ""}
+            </p>
+          ) : null}
           {entry.modifiers.length > 0 ? (
             <p className="nova-kds-modifiers">{entry.modifiers.map((modifier) => modifier.option_name).join(", ")}</p>
           ) : null}
@@ -71,30 +87,31 @@ export function KdsTicket({ entry, stationName, action, busy, canAct, onAction }
       </div>
 
       <div className="nova-kds-ticket-footer">
-        <p className="nova-kds-station">Trạm: {stationName}</p>
-        <Link
-          className="nova-kds-detail-link"
-          to={`/kitchen/orders/${encodeURIComponent(entry.order_id)}/items/${encodeURIComponent(entry.order_item_id)}`}
-          aria-label={`Chi tiết ${entry.menu_item_name} bàn ${entry.table_code}`}
-        >
-          Chi tiết
-          <Icon name="chevron-right" />
-        </Link>
+        <div className="nova-kds-footer-meta">
+          <p className="nova-kds-station">Trạm: {stationName}</p>
+          <Link
+            className="nova-kds-detail-link"
+            to={`/kitchen/orders/${encodeURIComponent(entry.order_id)}/items/${encodeURIComponent(entry.order_item_id)}`}
+            aria-label={`Chi tiết ${entry.menu_item_name} bàn ${entry.table_code}`}
+          >
+            Chi tiết
+            <Icon name="chevron-right" />
+          </Link>
+        </div>
+        {action && canAct ? (
+          <Button
+            variant="primary"
+            type="button"
+            className="nova-kds-action"
+            accessibleLabel={`${actionLabel} ${entry.menu_item_name} bàn ${entry.table_code}`}
+            busy={busy}
+            busyLabel="Đang cập nhật…"
+            onClick={() => onAction(entry)}
+          >
+            {actionLabel}
+          </Button>
+        ) : null}
       </div>
-
-      {action && canAct ? (
-        <Button
-          variant="primary"
-          type="button"
-          className="nova-kds-action"
-          accessibleLabel={`${actionLabel} ${entry.menu_item_name} bàn ${entry.table_code}`}
-          busy={busy}
-          busyLabel="Đang cập nhật…"
-          onClick={() => onAction(entry)}
-        >
-          {actionLabel}
-        </Button>
-      ) : null}
     </article>
   );
 }

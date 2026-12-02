@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import uuid
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 # Ảnh món hiện trên trang QR công khai: chỉ nhận https:// hoặc đường dẫn cùng site
 # ("/menu-images/..."), không có khoảng trắng hay ký tự đóng thuộc tính HTML.
 IMAGE_URL_PATTERN = r"^(https://|/)[^\s\"'<>]*$"
+
+# Thứ tự ra món: khai vị/đồ uống ra trước, món chính ra cùng lúc, tráng miệng ra sau món chính.
+MenuCourse = Literal["STARTER", "MAIN", "DESSERT"]
 
 
 class MenuItemOut(BaseModel):
@@ -21,6 +25,8 @@ class MenuItemOut(BaseModel):
     category_id: uuid.UUID | None
     image_url: str | None = None
     description: str | None = None
+    prep_minutes: int = 10
+    course: str = "MAIN"
     has_modifiers: bool = False  # true thì POS gọi GET /menu/{id}/modifiers để hiện tùy chọn
 
     model_config = {"from_attributes": True}
@@ -34,12 +40,14 @@ class MenuItemCreate(BaseModel):
     is_available: bool = True
     image_url: str | None = Field(default=None, max_length=500, pattern=IMAGE_URL_PATTERN)
     description: str | None = Field(default=None, max_length=1000)
+    prep_minutes: int = Field(default=10, ge=1, le=240)
+    course: MenuCourse = "MAIN"
 
 
 class MenuItemUpdate(BaseModel):
     """PATCH: chỉ field nào gửi lên mới được đổi. `station_id: null` /
-    `category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; không gửi field =
-    giữ nguyên."""
+    `category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; `prep_minutes`
+    (phút, 1..240) và `course` không được null; không gửi field = giữ nguyên."""
 
     name: str | None = Field(default=None, min_length=1, max_length=255)
     price: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
@@ -48,6 +56,8 @@ class MenuItemUpdate(BaseModel):
     is_available: bool | None = None
     image_url: str | None = Field(default=None, max_length=500, pattern=IMAGE_URL_PATTERN)
     description: str | None = Field(default=None, max_length=1000)
+    prep_minutes: int | None = Field(default=None, ge=1, le=240)
+    course: MenuCourse | None = None
 
 
 class MenuCategoryOut(BaseModel):

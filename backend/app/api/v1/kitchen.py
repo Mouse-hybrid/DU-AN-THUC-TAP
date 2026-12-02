@@ -11,7 +11,8 @@ POST /api/v1/kitchen/stations — tạo trạm (MENU_WRITE, Idempotency-Key). Ba
 PATCH /api/v1/kitchen/stations/{station_id} — đổi tên, bật/tắt trạm (MENU_WRITE).
 GET /api/v1/kitchen/expeditor — màn điều phối: món đang làm gom theo bàn (specs/006).
 
-Hàng đợi xếp theo ưu tiên món (RUSH > VIP > ALLERGY > NORMAL) rồi món vào trước đứng trước.
+Hàng đợi xếp theo ưu tiên món (RUSH > VIP > ALLERGY > NORMAL); cùng mức thì món xếp theo giờ nên
+bắt đầu nấu (app/core/kitchen.plan_cooking, theo thời gian chế biến của món), rồi món vào trước.
 
 SLA theo BRD BR-KDS-SLA-001..003: timer bắt đầu khi món vào PREPARING (queue
 IN_PROGRESS, started_at), dừng khi READY; giờ server là nguồn chuẩn (edge case
@@ -44,7 +45,7 @@ from app.core.deps import (
     require_idempotency_key,
     require_permission,
 )
-from app.core.kitchen import priority_rank
+from app.core.kitchen import CookTicket, plan_cooking, priority_rank
 from app.core.permissions import Permission
 from app.core.rbac import role_has
 from app.db.base import get_session
@@ -136,6 +137,10 @@ def kitchen_queue(
         statuses = KITCHEN_QUEUE_STATUS
     else:
         statuses = _ACTIVE_QUEUE_STATUSES
+    # Gợi ý nấu cần cả phiếu IN_PROGRESS cùng đơn, nên tab "Món mới" truy vấn rộng rồi lọc lại sau.
+    query_statuses = (
+        _ACTIVE_QUEUE_STATUSES if not item_status and queue_status in (None, "QUEUED") else statuses
+    )
 
     stmt = (
         select(KitchenQueue, OrderItem, MenuItem, Order, RestaurantTable)
@@ -145,11 +150,10 @@ def kitchen_queue(
         .join(TableSession, Order.table_session_id == TableSession.id)
         .join(RestaurantTable, TableSession.table_id == RestaurantTable.id)
         .where(RestaurantTable.outlet_id == current.outlet_id)
-        .where(KitchenQueue.status.in_(statuses))
+        .where(KitchenQueue.status.in_(query_statuses))
         .order_by(KitchenQueue.queued_at)
     )
-    if station_id is not None:
-        stmt = stmt.where(KitchenQueue.station_id == station_id)
+    # Lọc trạm sau khi tính gợi ý: tráng miệng (trạm bánh ngọt) cần biết món chính ở trạm khác.
     if item_status:
         stmt = stmt.where(OrderItem.status.in_(item_status))
 
@@ -162,9 +166,33 @@ def kitchen_queue(
             latest[row[1].id] = row  # rows đã sắp theo queued_at tăng dần
         rows = [row for row in rows if latest[row[1].id] is row]
 
+    plans = plan_cooking(
+        CookTicket(
+            id=q.id,
+            order_id=o.id,
+            station_id=q.station_id,
+            menu_item_id=mi.id,
+            status=q.status,
+            quantity=oi.quantity,
+            prep_minutes=mi.prep_minutes,
+            queued_at=_aware(q.queued_at),
+            started_at=_aware(q.started_at),
+            table_code=t.code,
+            course=mi.course,
+        )
+        for q, oi, mi, o, t in rows
+        if q.status in _ACTIVE_QUEUE_STATUSES
+    )
+    rows = [
+        row
+        for row in rows
+        if row[0].status in statuses and (station_id is None or row[0].station_id == station_id)
+    ]
+
     now = datetime.now(timezone.utc)
     entries: list[KitchenQueueEntryOut] = []
     for queue_entry, order_item, menu_item, order, table in rows:
+        plan = plans.get(queue_entry.id)
         elapsed, sla_status = compute_sla(queue_entry.status, queue_entry.started_at, now)
         if delayed_only and sla_status not in _DELAYED_SLA_STATUSES:
             continue
@@ -175,6 +203,7 @@ def kitchen_queue(
                 order_item_id=order_item.id,
                 table_code=table.code,
                 menu_item_name=menu_item.name,
+                image_url=menu_item.image_url,
                 quantity=order_item.quantity,
                 note=order_item.note,
                 modifiers=[OrderItemModifierOut.model_validate(m) for m in order_item.modifiers],
@@ -187,10 +216,21 @@ def kitchen_queue(
                 done_at=queue_entry.done_at,
                 elapsed_minutes=elapsed,
                 sla_status=sla_status,
+                prep_minutes=menu_item.prep_minutes,
+                suggested_start_at=plan.suggested_start_at if plan else None,
+                batch_count=plan.batch_count if plan else 1,
+                batch_quantity=plan.batch_quantity if plan else None,
+                batch_tables=list(plan.batch_tables) if plan else [],
             )
         )
-    # Ưu tiên trước, rồi món vào trước (specs/006 FR-005). sort ổn định nên cùng mức giữ thứ tự.
-    entries.sort(key=lambda e: (priority_rank(e.priority), e.queued_at))
+    # Ưu tiên trước, rồi giờ nên bắt đầu nấu, rồi món vào trước (specs/006 FR-005).
+    entries.sort(
+        key=lambda e: (
+            priority_rank(e.priority),
+            _aware(e.suggested_start_at or e.queued_at),
+            _aware(e.queued_at),
+        )
+    )
     return entries
 
 

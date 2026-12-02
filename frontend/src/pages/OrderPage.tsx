@@ -27,6 +27,7 @@ import { QrPendingBanner } from "../components/QrPendingBanner";
 import { ModifierDialog } from "../components/ModifierDialog";
 import { Toast } from "../components/Toast";
 import { orderErrorMessage } from "../utils/errorMessages";
+import { foldText } from "../utils/format";
 import { createIdempotencyKey } from "../utils/idempotency";
 import { addMenuItemToOrder, resolveTableOrder } from "../utils/orderComposer";
 import { isClosedOrderStatus } from "../utils/orders";
@@ -45,6 +46,7 @@ export function OrderPage() {
   const [categories, setCategories] = useState<MenuCategoryListResponse>([]);
   const [menuItems, setMenuItems] = useState<MenuListResponse>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const [pageState, setPageState] = useState<"loading" | "ready" | "error">("loading");
   const [menuState, setMenuState] = useState<"loading" | "ready" | "error">("loading");
   const [pageError, setPageError] = useState("");
@@ -103,11 +105,11 @@ export function OrderPage() {
     }
   }, [tableId, setClosedOnlyMode, setMultipleOpenOrders, setPageError, setPageState, setRefreshing, setStale, setTable, setOrder]);
 
-  const loadMenu = useCallback(async (categoryId: string | null) => {
+  const loadMenu = useCallback(async () => {
     if (!hasLoadedMenu.current) setMenuState("loading");
     setMenuError("");
     try {
-      const items = await listMenu({ available_only: false, category_id: categoryId });
+      const items = await listMenu({ available_only: false });
       setMenuItems(items);
       hasLoadedMenu.current = true;
       setMenuStale(false);
@@ -132,8 +134,18 @@ export function OrderPage() {
   }, [loadPage]);
 
   useEffect(() => {
-    void loadMenu(selectedCategory);
-  }, [loadMenu, selectedCategory]);
+    void loadMenu();
+  }, [loadMenu]);
+
+  // Món của nhóm đã ẩn (menu cũ) không hiện trên màn gọi món; lọc nhóm và tìm kiếm phía client.
+  const visibleItems = useMemo(() => {
+    const activeIds = new Set(categories.map((category) => category.id));
+    const needle = foldText(query);
+    return menuItems.filter((item) =>
+      (activeIds.size === 0 || !item.category_id || activeIds.has(item.category_id))
+      && (selectedCategory === null || item.category_id === selectedCategory)
+      && (!needle || foldText(item.name).includes(needle)));
+  }, [categories, menuItems, query, selectedCategory]);
 
   const editableItems = useMemo(
     () => new Set(order?.items.filter((item) => item.status === "CREATED").map((item) => item.id) ?? []),
@@ -298,24 +310,38 @@ export function OrderPage() {
                 <div className="nova-section-heading">
                   <div><h2 id="nova-menu-title">Thực đơn</h2><p>Chọn món để thêm vào đơn.</p></div>
                 </div>
+                <div className="nova-menu-body">
                 <MenuCategoryTabs
                   categories={categories}
                   selectedId={selectedCategory}
                   disabled={menuState === "loading"}
                   onChange={setSelectedCategory}
                 />
+                <div className="nova-menu-content">
+                <input
+                  className="nova-menu-search"
+                  type="search"
+                  aria-label="Tìm món trong thực đơn"
+                  placeholder="Tìm món…"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
                 {menuState === "ready" && menuStale ? (
                   <section className="nova-stale-notice" role="alert">
                     <div><strong>Thực đơn có thể đã cũ</strong><p>{menuError}</p></div>
-                    <Button variant="secondary" type="button" accessibleLabel="Thử tải lại thực đơn" onClick={() => void loadMenu(selectedCategory)}>Thử lại</Button>
+                    <Button variant="secondary" type="button" accessibleLabel="Thử tải lại thực đơn" onClick={() => void loadMenu()}>Thử lại</Button>
                   </section>
                 ) : null}
                 {menuState === "loading" ? <StateCard kind="loading" title="Đang tải thực đơn" message="Vui lòng chờ trong giây lát." /> : null}
-                {menuState === "error" ? <StateCard kind="error" title="Không thể tải thực đơn" message={menuError} onRetry={() => void loadMenu(selectedCategory)} /> : null}
-                {menuState === "ready" && menuItems.length === 0 ? <StateCard kind="empty" title="Chưa có món trong nhóm này" message="Hãy chọn một nhóm món khác." /> : null}
-                {menuState === "ready" && menuItems.length > 0 ? (
+                {menuState === "error" ? <StateCard kind="error" title="Không thể tải thực đơn" message={menuError} onRetry={() => void loadMenu()} /> : null}
+                {menuState === "ready" && visibleItems.length === 0 ? (
+                  query.trim()
+                    ? <StateCard kind="empty" title="Không tìm thấy món" message="Thử từ khóa khác." />
+                    : <StateCard kind="empty" title="Chưa có món trong nhóm này" message="Hãy chọn một nhóm món khác." />
+                ) : null}
+                {menuState === "ready" && visibleItems.length > 0 ? (
                   <div className="nova-menu-grid">
-                    {menuItems.map((item) => (
+                    {visibleItems.map((item) => (
                       <MenuItemCard
                         key={item.id}
                         item={item}
@@ -327,6 +353,8 @@ export function OrderPage() {
                     ))}
                   </div>
                 ) : null}
+                </div>
+                </div>
               </section>
 
               <aside className="nova-order-panel" aria-labelledby="nova-order-title">

@@ -338,6 +338,13 @@ class MenuItem(Base):
     is_available: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     description: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    prep_minutes: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=10, server_default="10"
+    )
+    # Thứ tự ra món: STARTER (khai vị/đồ uống, ra trước) | MAIN | DESSERT (ra sau món chính).
+    course: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="MAIN", server_default="MAIN"
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

@@ -20,6 +20,8 @@ import { adminErrorMessage } from "../utils/errorMessages";
 import { formatVnd } from "../utils/format";
 import { createIdempotencyKey } from "../utils/idempotency";
 
+type MenuCourse = "STARTER" | "MAIN" | "DESSERT";
+
 const MAX_NAME_LENGTH = 255;
 const ITEM_ERRORS = {
   notFound: "Không tìm thấy món, nhóm món hoặc trạm bếp. Có thể dữ liệu đã thay đổi, hãy tải lại trang.",
@@ -62,6 +64,8 @@ export function AdminMenuItemPage() {
   const [categoryId, setCategoryId] = useState("");
   const [stationId, setStationId] = useState("");
   const [isAvailable, setIsAvailable] = useState(true);
+  const [prepMinutes, setPrepMinutes] = useState("10");
+  const [course, setCourse] = useState<MenuCourse>("MAIN");
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState("");
@@ -90,6 +94,8 @@ export function AdminMenuItemPage() {
         setCategoryId(found.category_id ?? "");
         setStationId(found.station_id ?? "");
         setIsAvailable(found.is_available);
+        setPrepMinutes(String(found.prep_minutes ?? 10));
+        setCourse((found.course ?? "MAIN") as MenuCourse);
       }
       setState("ready");
     } catch (error) {
@@ -117,18 +123,21 @@ export function AdminMenuItemPage() {
     ? "Vui lòng nhập tên món."
     : trimmedName.length > MAX_NAME_LENGTH ? `Tên món tối đa ${MAX_NAME_LENGTH} ký tự.` : "";
   const parsedPrice = parsePrice(price);
+  const prepValue = Number(prepMinutes.trim());
+  const prepError = /^\d{1,3}$/.test(prepMinutes.trim()) && prepValue >= 1 && prepValue <= 240
+    ? "" : "Thời gian chế biến từ 1 đến 240 phút.";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(true);
     setAlert("");
-    if (nameError || parsedPrice.error || parsedPrice.normalized === null || submitInFlight.current) return;
+    if (nameError || prepError || parsedPrice.error || parsedPrice.normalized === null || submitInFlight.current) return;
     if (!navigator.onLine) {
       setAlert("Bạn đang ngoại tuyến. Thao tác chưa được gửi.");
       return;
     }
 
-    // Chỉ gửi các field API hỗ trợ: name, price, category_id, station_id, is_available.
+    // Chỉ gửi các field API hỗ trợ: name, price, category_id, station_id, is_available, prep_minutes, course.
     const nextCategory = categoryId || null;
     const nextStation = stationId || null;
     let patch: MenuItemUpdate | null = null;
@@ -139,6 +148,8 @@ export function AdminMenuItemPage() {
       if (nextCategory !== original.category_id) patch.category_id = nextCategory;
       if (nextStation !== original.station_id) patch.station_id = nextStation;
       if (isAvailable !== original.is_available) patch.is_available = isAvailable;
+      if (prepValue !== original.prep_minutes) patch.prep_minutes = prepValue;
+      if (course !== (original.course ?? "MAIN")) patch.course = course;
       if (Object.keys(patch).length === 0) {
         setAlert("Chưa có thay đổi nào để lưu.");
         return;
@@ -154,7 +165,7 @@ export function AdminMenuItemPage() {
         setFlash(`Đã lưu món ${trimmedName}.`, "success");
       } else {
         await createMenuItem(
-          { name: trimmedName, price: parsedPrice.normalized, category_id: nextCategory, station_id: nextStation, is_available: isAvailable },
+          { name: trimmedName, price: parsedPrice.normalized, category_id: nextCategory, station_id: nextStation, is_available: isAvailable, prep_minutes: prepValue, course },
           key,
         );
         setFlash(`Đã thêm món ${trimmedName}.`, "success");
@@ -220,7 +231,7 @@ export function AdminMenuItemPage() {
                 <MenuThumb name={trimmedName || "?"} className="nova-item-photo-tile" />
                 <div>
                   <strong>Ảnh món <span className="nova-api-badge">CHỜ API</span></strong>
-                  <p>Tải ảnh lên, mô tả, thuế VAT và thời gian chế biến sẽ có khi API hỗ trợ. Ảnh hiện tại là ảnh minh họa theo tên món. {UNSUPPORTED_NOTE}</p>
+                  <p>Tải ảnh lên, mô tả và thuế VAT sẽ có khi API hỗ trợ. Ảnh hiện tại là ảnh minh họa theo tên món. {UNSUPPORTED_NOTE}</p>
                 </div>
               </div>
 
@@ -268,8 +279,26 @@ export function AdminMenuItemPage() {
               </div>
 
               <div className="nova-field">
-                <label htmlFor="nova-item-prep">Thời gian chế biến <span className="nova-api-badge">CHỜ API</span></label>
-                <input id="nova-item-prep" disabled placeholder="Phút" />
+                <label htmlFor="nova-item-prep">Thời gian chế biến (phút)</label>
+                <input
+                  id="nova-item-prep"
+                  inputMode="numeric"
+                  value={prepMinutes}
+                  disabled={busy}
+                  placeholder="Phút"
+                  aria-invalid={submitted && Boolean(prepError)}
+                  onChange={(event) => setPrepMinutes(event.target.value)}
+                />
+                {submitted && prepError ? <p className="nova-field-error">{prepError}</p> : null}
+              </div>
+
+              <div className="nova-field nova-item-span">
+                <label htmlFor="nova-item-course">Thứ tự ra món</label>
+                <select id="nova-item-course" value={course} disabled={busy} onChange={(event) => setCourse(event.target.value as MenuCourse)}>
+                  <option value="STARTER">Khai vị, đồ uống — ra trước, bếp làm ngay</option>
+                  <option value="MAIN">Món chính — ra cùng lúc với món chính khác</option>
+                  <option value="DESSERT">Tráng miệng — làm sau khi món chính xong</option>
+                </select>
               </div>
 
               <div className="nova-field nova-item-span">

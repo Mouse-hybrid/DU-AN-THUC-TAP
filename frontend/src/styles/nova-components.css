@@ -587,6 +587,9 @@ a.nova-button {
 .nova-order-panel {
   position: sticky;
   top: var(--nova-space-4);
+  /* Đơn dài hơn màn hình: panel tự cuộn, không thì món cuối bị kẹt ngoài màn khi menu cuộn. */
+  max-height: calc(100vh - 2 * var(--nova-space-4));
+  overflow-y: auto;
 }
 
 .nova-section-heading h2,
@@ -932,12 +935,22 @@ a.nova-button {
 }
 
 @media (max-width: 1100px) {
+  .nova-menu-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nova-menu-body .nova-category-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
   .nova-order-layout {
     grid-template-columns: 1fr;
   }
 
   .nova-order-panel {
     position: static;
+    max-height: none;
   }
 }
 
@@ -1352,6 +1365,44 @@ a.nova-button {
   border-color: var(--nova-color-danger);
 }
 
+.nova-kds-ticket--batch {
+  outline: 3px solid var(--nova-color-accent);
+  outline-offset: 2px;
+}
+
+.nova-kds-prep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-space-2);
+  margin: 0;
+  color: var(--nova-color-muted);
+  font-size: var(--nova-font-size-sm);
+}
+
+.nova-kds-cook {
+  padding: 1px var(--nova-space-2);
+  border-radius: var(--nova-radius-pill);
+  font-weight: 800;
+}
+
+.nova-kds-cook--now {
+  color: var(--nova-color-ink);
+  background: var(--nova-color-accent);
+}
+
+.nova-kds-cook--later {
+  color: var(--nova-color-muted);
+  background: var(--nova-color-canvas);
+}
+
+.nova-kds-batch {
+  margin: 0;
+  color: var(--nova-color-primary-deep);
+  font-size: var(--nova-font-size-sm);
+  font-weight: 750;
+}
+
 .nova-kds-ticket-header {
   align-items: center;
 }
@@ -1459,6 +1510,36 @@ a.nova-button {
   min-height: 48px;
   color: var(--nova-color-ink);
   background: var(--nova-color-accent);
+}
+
+/* Phiếu bếp gọn: ảnh món lớn để nhận ra món trong một liếc, nút thao tác nằm cùng hàng chân phiếu
+   thay vì chiếm cả một dải ngang. Nút vẫn cao 48px cho tay đeo găng bấm trúng. */
+.nova-kds-ticket .nova-kds-thumb {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--nova-radius-small);
+  font-size: var(--nova-font-size-lg);
+}
+
+.nova-kds-ticket .nova-kds-thumb.nova-thumb--photo {
+  object-fit: cover;
+  background: var(--nova-color-soft);
+}
+
+.nova-kds-ticket .nova-kds-item {
+  align-items: flex-start;
+}
+
+.nova-kds-footer-meta {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.nova-kds-ticket .nova-kds-action {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 var(--nova-space-4);
 }
 
 .nova-kds-action:hover:not(:disabled) {
@@ -1977,8 +2058,92 @@ a.nova-button {
   font-size: var(--nova-font-size-md);
 }
 
-.nova-menu-card .nova-button {
-  width: 100%;
+/* Thẻ món là một nút: bấm 1 lần để thêm món */
+button.nova-menu-card {
+  position: relative;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.nova-menu-card:focus-visible {
+  outline: 3px solid var(--nova-color-primary);
+  outline-offset: 2px;
+}
+
+button.nova-menu-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nova-menu-card-media {
+  position: relative;
+  display: block;
+}
+
+.nova-menu-card-price {
+  position: absolute;
+  top: var(--nova-space-2);
+  left: var(--nova-space-2);
+  padding: 2px var(--nova-space-2);
+  border-radius: var(--nova-radius-small);
+  color: var(--nova-color-ink);
+  background: var(--nova-color-white);
+  font-size: var(--nova-font-size-sm);
+  font-weight: 800;
+}
+
+.nova-menu-card-soldout,
+.nova-menu-card-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--nova-radius-small);
+  color: var(--nova-color-white);
+  background: rgb(0 0 0 / 0.45);
+  font-weight: 800;
+}
+
+.nova-menu-card-name {
+  display: block;
+  font-size: var(--nova-font-size-md);
+  font-weight: 750;
+}
+
+.nova-menu-body {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: var(--nova-space-4);
+}
+
+.nova-menu-body .nova-category-tabs {
+  flex-direction: column;
+  align-self: start;
+  overflow-x: visible;
+  margin: 0;
+}
+
+.nova-menu-body .nova-category-tab {
+  text-align: left;
+  border-radius: var(--nova-radius-small);
+  white-space: normal;
+}
+
+.nova-menu-content {
+  display: grid;
+  gap: var(--nova-space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.nova-menu-search {
+  min-height: 44px;
+  padding: 0 var(--nova-space-3);
+  border: 1px solid var(--nova-color-border);
+  border-radius: var(--nova-radius-small);
+  font: inherit;
 }
 
 .nova-button--accent,

@@ -273,7 +273,7 @@ export function QrOrderPage() {
       <ul className="nova-qr-menu" aria-label="Thực đơn">
         {items.map((item) => (
           <li key={item.id} className="nova-qr-item" data-testid="qr-menu-item">
-            <MenuThumb name={item.name} className="nova-qr-thumb" />
+            <MenuThumb name={item.name} src={item.image_url} className="nova-qr-thumb" />
             <div className="nova-qr-item-text"><strong>{item.name}</strong><small>{formatVnd(item.price)}{item.is_available ? "" : " · Hết món"}</small></div>
             <Button variant="primary" type="button" accessibleLabel={`Thêm ${item.name}`} disabled={!item.is_available || locked} onClick={() => onAdd(item)}>Thêm</Button>
           </li>
