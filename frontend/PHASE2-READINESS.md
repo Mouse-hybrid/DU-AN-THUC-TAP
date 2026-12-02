@@ -25,11 +25,22 @@ Tài liệu này liệt kê những gì Pha 2 cần và backend đã có hay ch�
 
 Màn 35 (Chi tiết món, KDS) thuộc Pha 1 và đã làm: `/kitchen/orders/:orderId/items/:itemId`, dùng `GET /orders/{id}`, `GET /kitchen/queue`, `start-cooking`, `mark-ready`, `void`, `refire` (xem `README.md`).
 
-Chưa làm dù đã có API:
+FE cũng đã dùng `POST /orders/{id}/payments` với `method: "VNPAY"` và `POST /payments/{id}/check` cho màn 21 (thanh toán VNPay ở POS, `src/components/PaymentPanel.tsx`).
+
+Chưa làm dù đã có API (đối chiếu `docs/api/openapi.json` ngày 02/12/2026; chi tiết ở `docs/api/api-catalog.md` và `specs/00x-*/contracts/`):
 
 | Màn / tính năng | API đã có | Ghi chú cho FE |
 |---|---|---|
 | Xem phiên bản đơn | `GET /orders/{id}/versions` (SUPERVISOR) | Chưa có thiết kế |
+| 23 Hóa đơn, VAT, hóa đơn điện tử | `GET /orders/{id}/invoice`, `PUT /orders/{id}/vat-request`, `GET /orders/{id}/e-invoice`, `POST /orders/{id}/e-invoice/retry` | `specs/003-vat-hoa-don`. Thuế suất VAT và phí phục vụ mặc định 0 tới khi PO chốt; hóa đơn điện tử đang dùng nhà cung cấp giả lập (stub) |
+| Duyệt bằng PIN Supervisor | `PUT /auth/pin`, `POST /auth/approve` (trả token gửi kèm header `X-Approval-Token`), `POST /staff/{id}/reset-pin`; đăng nhập sai nhiều lần trả `423` | `specs/004-duyet-pin`. Đang tắt trên staging (`APPROVAL_PIN_REQUIRED=false`) |
+| Phiên bản đơn khi sửa đồng thời, sửa số khách, hủy phiên bàn | `expected_version` trong các API sửa đơn (sai thì `409`), header `X-Device-Id`, `PATCH /tables/{id}/session`, `POST /tables/{id}/session/cancel` | `specs/005-ban-va-don` |
+| KDS: ưu tiên món, thu hồi món, điều phối | `priority` khi thêm món, `PATCH /orders/{id}/items/{item_id}/priority`, `POST .../recall`, `GET /kitchen/expeditor` | `specs/006-kds-thu-gon` |
+| 79 Quy tắc điểm thưởng, quản lý ưu đãi | `GET/POST /loyalty-rules`, `GET/POST /rewards`, `PATCH /rewards/{id}` | Màn hội viên (`/admin/members`) đã có, màn quy tắc điểm và ưu đãi chưa có |
+| Điều chỉnh điểm hội viên | `POST /customers/{id}/points/adjust`, `GET /customers/{id}/reward-usage` | |
+| Quản lý khu vực, tùy chọn món ở màn quản trị | `POST /areas`, `PATCH /areas/{id}`, `POST /menu/{id}/modifiers`, `PATCH /menu/modifiers/{id}`, `POST /menu/modifiers/{id}/options`, `PATCH /menu/modifier-options/{id}` | FE mới dùng phần đọc |
+| Mã hội viên trên QR | `POST /public/qr/{token}/member`, `GET /orders/{id}/pending-member` | Khách nhập số điện thoại trên trang QR; FE đã có `getPendingMember` |
+| Báo cáo giám sát | `GET /ops/metrics` (SUPERVISOR) | Chưa có thiết kế |
 
 Lưu ý cho màn 93, 94, 98 (đã làm): đổi mật khẩu, khóa tài khoản, đặt lại mật khẩu hoặc đổi vai trò làm token cũ của người bị tác động trả `401`; `src/api/client.ts` tự gọi `redirectToLogin()` khi gặp `401`. Riêng đổi mật khẩu của chính mình, backend trả token mới và FE lưu lại bằng `saveAuth` nên không bị đăng xuất. Backend chặn quản lý tự đổi vai trò, tự khóa/mở khóa hoặc tự đặt lại mật khẩu (409); FE ẩn các nút này ở dòng của chính mình. Màn 94 đã sửa được quyền (tick từng ô, “Đã sửa”, khôi phục mặc định) và mọi nút/route đã chuyển sang đọc `permissions` từ `GET /auth/me`. Backend chưa có API tạo vai trò mới; role “System Admin” riêng chưa có. Lưu ý: `schema.d.ts` trên main chưa có `PUT /staff/permissions/{permission}`, `POST /staff/permissions/reset` và các trường `default_roles`, `locked_roles`, `customized`, nên FE tạm khai báo type tay.
 
@@ -39,21 +50,17 @@ Nguồn đối chiếu: danh sách endpoint trong `src/api/schema.d.ts` (sinh t�
 
 `/auth/login`, `/auth/me`, `/auth/change-password`, `/staff`, `/staff/{id}`, `/staff/{id}/lock|unlock|reset-password`, `/staff/permissions`, `/tables`, `/tables/{id}`, `/tables/{id}/open-session`, `/tables/{id}/mark-clean`, `/menu`, `/menu/{id}`, `/menu/categories`, `/menu/categories/{id}`, `/orders`, `/orders/{id}`, `/orders/{id}/items`, `/orders/{id}/items/{item_id}`, `/orders/{id}/send-to-kitchen`, `/orders/{id}/request-billing`, `/orders/{id}/pay`, `/orders/{id}/close`, `/orders/{id}/items/{item_id}/void|refire|start-cooking|mark-ready|pickup|served`, `/kitchen/queue`, `/kitchen/stations`, `/audit-logs`, `/orders/{id}/versions`, và WebSocket `/ws`.
 
-Đã có API nhưng chưa có màn: `versions` (xem mục “Đã làm” cho `void`, `refire`, `close`, `audit-logs`, `GET /orders`, `/staff*`, `/auth/me`, `/auth/change-password`).
-
-Các nhóm `areas`, `modifiers`, `rewards`, `qr-session`, `public/qr`, chuyển/gộp bàn, tách đơn và thanh toán v2 đã có API và FE đã làm (xem bảng “Đã làm”). Chưa có API: hóa đơn VAT, VNPay/thanh toán QR, hoàn điểm khi hoàn tiền, mã hội viên trên QR, quản lý khu vực/tùy chọn món/ưu đãi ở màn quản trị.
+Các nhóm `areas`, `modifiers`, `rewards`, `qr-session`, `public/qr`, chuyển/gộp bàn, tách đơn, thanh toán v2 và VNPay ở POS đã có API và FE đã làm (xem bảng “Đã làm”). Hóa đơn VAT, mã hội viên trên QR, quản lý khu vực/tùy chọn món/ưu đãi đã có API nhưng FE chưa làm (bảng “Chưa làm dù đã có API”). Hoàn điểm khi hoàn tiền do backend tự làm trong `POST /payments/{id}/refunds`, FE không cần gọi thêm. Danh sách endpoint ở mục trên là của Pha 1; danh sách đầy đủ xem `docs/api/openapi.json`.
 
 ## Bảng thiếu API
 
 | Màn | Tính năng | API cần có | Hiện trạng backend | Ghi chú cho FE |
 |---|---|---|---|---|
-| 21, 50 | Thanh toán QR | Tạo phiên thanh toán, mã QR/token, trạng thái nhà cung cấp, hạn dùng, làm mới, hủy, webhook | Chưa có | Màn 50 là phía khách quét QR; màn 21 là phía POS |
-| 23 | Hóa đơn VAT / hóa đơn điện tử | Xuất hóa đơn, thông tin người mua, tra cứu trạng thái | Chưa có | Giá trong thiết kế đã gồm VAT 8%, cần kế toán xác nhận |
+| 50 | Khách tự thanh toán trên trang QR | API công khai tạo link VNPay từ trang QR của khách | Chưa có. Phía POS (màn 21) đã có VNPay; khách trên trang QR hiện chỉ gửi yêu cầu thanh toán (`POST /public/qr/{token}/request-bill`) | Chờ PO chốt có cho khách tự trả qua QR không |
 | 25 | Lịch sử đơn: phương thức thanh toán, nhân viên, hoàn tiền, xuất ca | Thêm vào `GET /orders` (hoặc API ca/hoàn tiền) | `GET /orders` dạng danh sách có bộ lọc đã có từ 12/10 và FE đã dùng cho màn 25; chỉ thiếu các trường này (hiện trả mã, bàn, giờ, số món, tiền, trạng thái) | Cột Thanh toán/Nhân viên, chip Hoàn tiền và “Xuất ca” chờ backend |
-| 93 | Nhân viên: ảnh đại diện, số điện thoại, email, ca làm việc, lần đăng nhập gần nhất, xóa nhân viên | Thêm trường vào `StaffDetailOut`; API ca làm việc; API xóa | Chưa có | FE chỉ hiện họ tên, tên đăng nhập, vai trò, trạng thái, ngày tạo; khóa tài khoản thay cho xóa |
-| 94 | Tạo vai trò mới, sửa quyền từng vai trò | `POST/PATCH` vai trò và quyền | Chưa có (`GET /staff/permissions` chỉ đọc, 4 vai trò cố định) | Màn 94 chỉ hiển thị ma trận quyền |
-| 98 | Hồ sơ: sửa họ tên, ảnh đại diện, liên hệ, phiên đăng nhập, xác thực 2 bước | API tự sửa hồ sơ (`PATCH /auth/me`), danh sách phiên, 2FA | Chưa có | FE chỉ có xem thông tin và đổi mật khẩu |
-| 41–54 | Khách quét QR tại bàn | API dành cho khách (thực đơn, giỏ hàng, đặt món, thanh toán QR) | Chưa có API dành cho khách; API hiện tại dùng token nhân viên | Cần backend chốt cách xác thực khách |
+| 93 | Nhân viên: ảnh đại diện, số điện thoại, email, ca làm việc, lần đăng nhập gần nhất, xóa nhân viên | Thêm trường vào `StaffDetailOut`; API ca làm việc; API xóa | Chưa có. `StaffDetailOut` mới thêm `has_pin`, `login_locked_until`, `pin_locked_until` | FE chỉ hiện họ tên, tên đăng nhập, vai trò, trạng thái, ngày tạo; khóa tài khoản thay cho xóa |
+| 94 | Tạo vai trò mới | `POST` vai trò | Chưa có. Sửa quyền từng vai trò đã có (`PUT /staff/permissions/{permission}`, `POST /staff/permissions/reset`), vẫn 4 vai trò cố định | Màn 94 sửa được quyền, chưa thêm được vai trò |
+| 98 | Hồ sơ: sửa họ tên, ảnh đại diện, liên hệ, phiên đăng nhập, xác thực 2 bước | API tự sửa hồ sơ (`PATCH /auth/me`), danh sách phiên, 2FA | Chưa có. Đặt PIN của chính mình đã có (`PUT /auth/pin`) | FE chỉ có xem thông tin và đổi mật khẩu |
 
 ## Màn 79, 80, 81 (CRM)
 
@@ -63,7 +70,7 @@ Các nhóm `areas`, `modifiers`, `rewards`, `qr-session`, `public/qr`, chuyển/
 | 80 | Tra cứu hội viên | Tìm hội viên, xem điểm và lịch sử |
 | 81 | Kiểm tra khuyến mãi | Kiểm tra khuyến mãi áp dụng cho một đơn |
 
-Đã kiểm tra trong Figma ngày 30/10: tên màn và nội dung khớp nhau, không có lệch cần sửa trong thiết kế. Ba màn thuộc Pha 2 (CRM). Backend chưa có API hội viên, điểm thưởng hay khuyến mãi, nên FE **không code** các màn này ở Pha 1.
+Đã kiểm tra trong Figma ngày 30/10: tên màn và nội dung khớp nhau, không có lệch cần sửa trong thiết kế. Ba màn thuộc Pha 2 (CRM). Cập nhật 02/12/2026: backend đã có API cho cả ba màn (`/customers`, `/loyalty-rules`, `/rewards`, `/orders/{id}/eligible-rewards`). FE đã làm màn 80, 81 (xem bảng “Đã làm”); màn 79 chưa làm.
 
 ## Điều kiện để bắt đầu một màn Pha 2
 
