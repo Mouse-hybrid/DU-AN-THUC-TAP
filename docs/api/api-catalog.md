@@ -446,8 +446,8 @@ lại `GET /tables/{id}`; `reason = ITEM_READY` thì nhắc phục vụ ra lấy
 
 | # | Method | Endpoint | Quyền | Dùng cho | Trạng thái |
 |---|---|---|---|---|---|
-| 110 | POST | `/api/v1/kitchen/stations` (cần `Idempotency-Key`) | S (`MENU_WRITE`) | Tạo trạm bếp, body `{"name", "is_active"}`; trùng tên trong outlet trả 409 | ✅ |
-| 111 | PATCH | `/api/v1/kitchen/stations/{station_id}` | S (`MENU_WRITE`) | Đổi tên, bật/tắt trạm (`is_active: false`, không xóa để món và phiếu bếp cũ giữ liên kết) | ✅ |
+| 111 | POST | `/api/v1/kitchen/stations` (cần `Idempotency-Key`) | S (`MENU_WRITE`) | Tạo trạm bếp, body `{"name", "is_active"}`; trùng tên trong outlet trả 409 | ✅ |
+| 112 | PATCH | `/api/v1/kitchen/stations/{station_id}` | S (`MENU_WRITE`) | Đổi tên, bật/tắt trạm (`is_active: false`, không xóa để món và phiếu bếp cũ giữ liên kết) | ✅ |
 
 **Quy tắc:**
 - Món có thêm `image_url` (tối đa 500 ký tự) và `description` (tối đa 1000 ký tự), nhận ở `POST /menu`, `PATCH /menu/{item_id}` (gửi `null` để xóa), trả ở `GET /menu` và `GET /public/qr/{token}/menu`.

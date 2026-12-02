@@ -222,7 +222,7 @@ Mọi API mới tuân theo các quy ước đã dùng:
 
 - `POST/PATCH /kitchen/stations` để quản lý trạm bếp.
 - Thêm `image_url` và `description` cho món. FE đang chờ phần này cho màn 41, 42, 103.
-- Đã làm 02/12 (api-catalog A23, migration `0021`). Ảnh là đường dẫn (`/menu-images/...` hoặc https), chưa có API tải ảnh lên.
+- Đã làm 02/12 (api-catalog A23, migration `0022`). Ảnh là đường dẫn (`/menu-images/...` hoặc https), chưa có API tải ảnh lên.
 
 ### R11. Realtime nhiều tiến trình
 
