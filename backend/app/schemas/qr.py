@@ -47,6 +47,8 @@ class QrMenuItemOut(BaseModel):
     price: Decimal
     category_id: uuid.UUID | None = None
     is_available: bool
+    image_url: str | None = None
+    description: str | None = None
     modifier_groups: list[ModifierGroupOut] = []  # chỉ nhóm đang hiển thị
 
 

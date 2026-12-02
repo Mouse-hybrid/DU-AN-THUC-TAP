@@ -316,6 +316,8 @@ def qr_menu(
                 price=item.price,
                 category_id=item.category_id,
                 is_available=item.is_available,
+                image_url=item.image_url,
+                description=item.description,
                 modifier_groups=[
                     ModifierGroupOut.model_validate(group) for group in item.active_modifier_groups
                 ],

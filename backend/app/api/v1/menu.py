@@ -3,7 +3,7 @@
 GET   /api/v1/menu              — danh sách món (BE-S1-08), mọi role đã login. Lọc
                                   theo ?q= (tên chứa chuỗi), ?category_id=, ?available_only=.
 POST  /api/v1/menu              — tạo món mới (Supervisor, bắt buộc Idempotency-Key).
-PATCH /api/v1/menu/{item_id}    — sửa tên/giá/trạm bếp/nhóm/còn hàng (Supervisor). Giá đơn
+PATCH /api/v1/menu/{item_id}    — sửa tên/giá/trạm bếp/nhóm/còn hàng/ảnh/mô tả (Supervisor). Giá đơn
                                   hàng cũ không đổi vì order_item đã snapshot unit_price.
 
 GET   /api/v1/menu/categories              — danh sách nhóm món (mọi role đã login).
@@ -248,6 +248,8 @@ def create_menu_item(
         name=payload.name,
         price=payload.price,
         is_available=payload.is_available,
+        image_url=payload.image_url,
+        description=payload.description,
     )
     session.add(item)
     session.flush()

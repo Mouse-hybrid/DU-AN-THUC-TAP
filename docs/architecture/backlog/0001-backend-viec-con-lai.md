@@ -65,7 +65,7 @@ Liệt kê phần BRD mà backend chưa làm, thiết kế cho từng phần, v�
 | R7 | KDS theo BRD: nhận món, ưu tiên, thu hồi, Expeditor, trạng thái trạm | 3 | P1 | 3 ngày | Bản thu gọn (spec 006): ưu tiên, thu hồi, điều phối; còn nhận món, trạng thái trạm |
 | R8 | Bàn và đơn: sửa số khách, hủy phiên, bỏ gộp, `expected_version` | 3 | P1 | 1,5 ngày | Đang làm (spec 005); bỏ gộp không làm theo ADR 0004 |
 | R9 | Supervisor duyệt bằng PIN, khóa sau N lần đăng nhập sai | 3 | P1 | 1,5 ngày | Đang làm (spec 004), số đã chốt ở ADR 0004 |
-| R10 | Menu: API trạm bếp, ảnh và mô tả món | 3 | P1 | 1 ngày | Chưa làm |
+| R10 | Menu: API trạm bếp, ảnh và mô tả món | 3 | P1 | 1 ngày | **Xong** (02/12): POST/PATCH trạm, `image_url`, `description`; chưa có API tải ảnh lên |
 | R11 | Realtime nhiều tiến trình (Redis), ngắt WebSocket khi khóa tài khoản | 3 | P1 | 1 ngày | Redis pub/sub + 4 tiến trình (spec 007); còn số đo API gộp, ngắt WebSocket khi khóa |
 | R12 | Stub tích hợp: đồng bộ offline, ERP, hóa đơn điện tử | 3 | P1 | 1,5 ngày | Chưa làm |
 | R13 | Hạ tầng production: domain, HTTPS, rollback, backup, runbook | 4 | P0 | 3 ngày | Chờ domain, server |
@@ -222,6 +222,7 @@ Mọi API mới tuân theo các quy ước đã dùng:
 
 - `POST/PATCH /kitchen/stations` để quản lý trạm bếp.
 - Thêm `image_url` và `description` cho món. FE đang chờ phần này cho màn 41, 42, 103.
+- Đã làm 02/12 (api-catalog A23, migration `0022`). Ảnh là đường dẫn (`/menu-images/...` hoặc https), chưa có API tải ảnh lên.
 
 ### R11. Realtime nhiều tiến trình
 

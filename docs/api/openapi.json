@@ -4490,27 +4490,147 @@
         ],
         "summary": "List Kitchen Stations",
         "operationId": "list_kitchen_stations_api_v1_kitchen_stations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/KitchenStationOut"
                   },
-                  "type": "array",
                   "title": "Response List Kitchen Stations Api V1 Kitchen Stations Get"
                 }
               }
             }
           }
-        },
+        }
+      },
+      "post": {
+        "tags": [
+          "kitchen"
+        ],
+        "summary": "Create Kitchen Station",
+        "operationId": "create_kitchen_station_api_v1_kitchen_stations_post",
         "security": [
           {
             "HTTPBearer": []
           }
-        ]
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitchenStationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenStationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchen/stations/{station_id}": {
+      "patch": {
+        "tags": [
+          "kitchen"
+        ],
+        "summary": "Update Kitchen Station",
+        "operationId": "update_kitchen_station_api_v1_kitchen_stations__station_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Station Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitchenStationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenStationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/kitchen/expeditor": {
@@ -8786,6 +8906,26 @@
         "title": "KitchenQueueEntryOut",
         "description": "1 dòng trên màn hình bếp (KDS): món + bàn + trạng thái hàng đợi."
       },
+      "KitchenStationCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "KitchenStationCreate"
+      },
       "KitchenStationOut": {
         "properties": {
           "id": {
@@ -8809,6 +8949,37 @@
           "is_active"
         ],
         "title": "KitchenStationOut"
+      },
+      "KitchenStationUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "title": "KitchenStationUpdate",
+        "description": "Tắt trạm = `is_active: false` (không xóa, để món và phiếu bếp cũ giữ liên kết)."
       },
       "LoginRequest": {
         "properties": {
@@ -9135,6 +9306,31 @@
             "type": "boolean",
             "title": "Is Available",
             "default": true
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^(https://|/)[^\\s\\\"'<>]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           }
         },
         "type": "object",
@@ -9187,6 +9383,28 @@
               }
             ],
             "title": "Category Id"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "has_modifiers": {
             "type": "boolean",
@@ -9270,11 +9488,36 @@
               }
             ],
             "title": "Is Available"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^(https://|/)[^\\s\\\"'<>]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           }
         },
         "type": "object",
         "title": "MenuItemUpdate",
-        "description": "PATCH: chỉ field nào gửi lên mới được đổi. `station_id: null` /\n`category_id: null` = bỏ gán; không gửi field = giữ nguyên."
+        "description": "PATCH: chỉ field nào gửi lên mới được đổi. `station_id: null` /\n`category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; không gửi field =\ngiữ nguyên."
       },
       "ModifierGroupCreate": {
         "properties": {
@@ -11018,6 +11261,28 @@
           "is_available": {
             "type": "boolean",
             "title": "Is Available"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "modifier_groups": {
             "items": {
