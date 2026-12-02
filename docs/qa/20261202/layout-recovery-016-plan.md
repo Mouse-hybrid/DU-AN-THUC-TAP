@@ -26,6 +26,8 @@ Automatic retries versus completed browser reads; abort after a confirmed server
 
 ## Review decisions and verification
 
+First live run46887657315 completed owned cleanup and stable81a2849 but is INVALID_FOR_PRODUCT_CONCLUSION: GET table detail omits layout coordinates, so the runner's snapshot incorrectly used null coordinates. Original raw report/artifact retained. Browser/list trace showed successful user retry to(3,2). Corrected coordinate snapshots to use GET tables list, keeping detail only for identity/occupancy. Regression reproduced RED then GREEN;46/46 policy/cleanup tests pass. Next run uses a new owned fixture only after the first cleanup was verified.
+
 Independent pre-publication review found material gaps in context-wide guarding, GET start attribution, linked raw traces, ambiguous creation outcomes, error privacy and Blocked classification. Fixed them before live execution. Review regression tests were observed RED then GREEN;45/45 local policy and cleanup tests pass. Runner syntax and workflow structure checked. No product code changed.
 
 The pinned client.ts source makes at most two attempts for network errors. Two injected failed attempts are the version-specific execution prerequisite, not a universal product requirement. A changed no-resend behavior is Blocked for scope reconciliation, never Failed solely for its retry count. First-branch failure blocks the post-commit branch when its independently verified empty(3,2) UI/server prerequisites have not been established. Reports initialize both branches explicitly.

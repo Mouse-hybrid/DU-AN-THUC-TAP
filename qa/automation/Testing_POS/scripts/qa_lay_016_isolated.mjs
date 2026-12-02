@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {cleanupOwned} from './qa_layout_cleanup.mjs';
-import {allowedPositionWrite,reconciledBeforeRetry,definitiveCreateRejection} from './check_qa_lay_016.mjs';
+import {allowedPositionWrite,reconciledBeforeRetry,definitiveCreateRejection,ownedLayoutSnapshot} from './check_qa_lay_016.mjs';
 
 const base='https://staging.novapos.io.vn',pin=process.env.S2_STAGING_PIN,expected=process.env.POS_EXPECTED_COMMIT;
 const allowedBuilds=['81a2849f822c887fc0863de17b37ffb5bdcecc64'];
@@ -32,6 +32,7 @@ async function api(path,method='GET',body,status=200,key){
 const list=()=>api('/api/v1/tables');
 const detail=()=>api('/api/v1/tables/'+table.id);
 async function empty(){const d=await detail();if(d.id!==table.id||d.code!==tableBody.code||d.area_id!==area.id||d.status!=='AVAILABLE'||d.current_session!==null||!Array.isArray(d.orders)||d.orders.length!==0)throw Error('OWNED_FIXTURE_IDENTITY_OR_OCCUPANCY_CHANGED');return d;}
+async function layout(){return ownedLayoutSnapshot(await list(),await empty(),table);}
 async function snapshot(){return{tables:(await list()).filter(t=>t.id!==table?.id).map(shape).sort((a,b)=>a.id.localeCompare(b.id)),areas:(await api('/api/v1/areas')).filter(a=>a.is_active&&a.id!==area?.id).map(a=>({id:a.id,name:a.name,sort_order:a.sort_order,decor:a.decor??[]})).sort((a,b)=>a.id.localeCompare(b.id))};}
 function compare(a,b){if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Unrelated layout snapshot changed; foreign records omitted');}
 const button=()=>page.getByRole('button',{name:'Bàn '+tableBody.code+', 4 chỗ',exact:true});
@@ -82,7 +83,7 @@ try{
   if(phase==='after_commit'&&b.attempts.length===1){
    await empty();a.forwarded=true;save();
    const res=await route.fetch({maxRetries:0,maxRedirects:0,timeout:15000});a.http=res.status();expect(res.status()).toBe(200);
-   const committed=shape(await empty());expect(committed).toEqual({...b.before,pos_x:3,pos_y:3});
+   const committed=await layout();expect(committed).toEqual({...b.before,pos_x:3,pos_y:3});
    b.server_after_fault=committed;event(b,'commit_confirmed',{attempt_seq:a.seq,table:committed});write.http=res.status();save();
   }
   const fault=event(b,a.forwarded?'response_aborted':'request_aborted',{attempt_seq:a.seq,delivered:false});a.abort_seq=fault.seq;save();await route.abort('failed');fault.delivered=true;a.aborted=true;save();
@@ -93,15 +94,15 @@ try{
  phase='login';await page.goto(base+'/login',{waitUntil:'domcontentloaded'});await page.locator('input[name="username"]').fill('qa3_admin');await page.locator('input[name="password"]').fill(pin);
  const login=page.waitForResponse(x=>new URL(x.url()).pathname==='/api/v1/auth/login'&&x.request().method()==='POST');login.catch(()=>{});await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();expect((await login).status()).toBe(200);await expect(page).not.toHaveURL(/\/login(?:[/?#]|$)/);phase='read_only';
  await page.goto(base+'/admin/layout',{waitUntil:'domcontentloaded'});await expect(page.getByRole('heading',{name:'Sơ đồ nhà hàng',exact:true})).toBeVisible();await reload();await uiPosition(2,2);
- stage('BEFORE_SEND_FAILURE');const pre=r.branches.before_send={result:'FAILED',checks:{},before:shape(await empty()),attempts:[],timeline:[]};phase='before_send';readBranch=pre;
- await key('ArrowRight');await waitError(pre);expect(pre.attempts).toHaveLength(2);pre.server_after_fault=shape(await empty());expect(pre.server_after_fault).toEqual(pre.before);pre.checks.server_verified=true;await uiPosition(2,2);await screenshot('before_send_error',true);
+ stage('BEFORE_SEND_FAILURE');const pre=r.branches.before_send={result:'FAILED',checks:{},before:await layout(),attempts:[],timeline:[]};phase='before_send';readBranch=pre;
+ await key('ArrowRight');await waitError(pre);expect(pre.attempts).toHaveLength(2);pre.server_after_fault=await layout();expect(pre.server_after_fault).toEqual(pre.before);pre.checks.server_verified=true;await uiPosition(2,2);await screenshot('before_send_error',true);
  phase='read_only';await reload();await uiPosition(2,2);await noDuplicate();pre.checks.no_duplicate=true;
- stage('BEFORE_SEND_USER_RETRY_AFTER_RECONCILIATION');phase='user_retry';const retry=page.waitForResponse(x=>new URL(x.url()).pathname==='/api/v1/tables/'+table.id&&x.request().method()==='PATCH');retry.catch(()=>{});await key('ArrowRight');expect((await retry).status()).toBe(200);const retryWrite=r.ui_writes.find(w=>w.phase==='user_retry');retryWrite.http=200;event(pre,'user_retry_confirmed',{attempt_seq:retryWrite.seq,http:200});phase='read_only';await uiPosition(3,2);await reload();await uiPosition(3,2);pre.after_recovery=shape(await empty());expect(pre.after_recovery).toEqual({...pre.before,pos_x:3});pre.checks.user_retry_succeeded=true;pre.checks.reloaded_matches_server=true;pre.checks.empty_fixture=true;pre.result='PASSED';await screenshot('before_send_recovered');save();
- stage('AFTER_COMMIT_RESPONSE_LOSS');const post=r.branches.after_commit={result:'FAILED',checks:{},before:shape(await empty()),attempts:[],timeline:[]};phase='after_commit';readBranch=post;
- await key('ArrowDown');await waitError(post);expect(post.attempts).toHaveLength(2);expect(post.attempts[0].http).toBe(200);post.server_after_fault=shape(await empty());expect(post.server_after_fault).toEqual({...post.before,pos_y:3});post.checks.server_verified=true;
+ stage('BEFORE_SEND_USER_RETRY_AFTER_RECONCILIATION');phase='user_retry';const retry=page.waitForResponse(x=>new URL(x.url()).pathname==='/api/v1/tables/'+table.id&&x.request().method()==='PATCH');retry.catch(()=>{});await key('ArrowRight');expect((await retry).status()).toBe(200);const retryWrite=r.ui_writes.find(w=>w.phase==='user_retry');retryWrite.http=200;event(pre,'user_retry_confirmed',{attempt_seq:retryWrite.seq,http:200});phase='read_only';await uiPosition(3,2);await reload();await uiPosition(3,2);pre.after_recovery=await layout();expect(pre.after_recovery).toEqual({...pre.before,pos_x:3});pre.checks.user_retry_succeeded=true;pre.checks.reloaded_matches_server=true;pre.checks.empty_fixture=true;pre.result='PASSED';await screenshot('before_send_recovered');save();
+ stage('AFTER_COMMIT_RESPONSE_LOSS');const post=r.branches.after_commit={result:'FAILED',checks:{},before:await layout(),attempts:[],timeline:[]};phase='after_commit';readBranch=post;
+ await key('ArrowDown');await waitError(post);expect(post.attempts).toHaveLength(2);expect(post.attempts[0].http).toBe(200);post.server_after_fault=await layout();expect(post.server_after_fault).toEqual({...post.before,pos_y:3});post.checks.server_verified=true;
  await Promise.allSettled([...pendingReads]);post.checks.reconciled_before_retry=reconciledBeforeRetry(post.timeline,post.server_after_fault);
  post.ui_after_error={left:await button().evaluate(e=>e.style.left),top:await button().evaluate(e=>e.style.top)};await screenshot('after_commit_error',true);
- phase='read_only';await reload();await uiPosition(3,3);post.after_recovery=shape(await empty());expect(post.after_recovery).toEqual(post.server_after_fault);post.checks.reloaded_matches_server=true;await noDuplicate();post.checks.no_duplicate=true;post.checks.empty_fixture=true;await screenshot('after_commit_recovered');
+ phase='read_only';await reload();await uiPosition(3,3);post.after_recovery=await layout();expect(post.after_recovery).toEqual(post.server_after_fault);post.checks.reloaded_matches_server=true;await noDuplicate();post.checks.no_duplicate=true;post.checks.empty_fixture=true;await screenshot('after_commit_recovered');
  post.result=Object.values(post.checks).every(x=>x===true)?'PASSED':'FAILED';
  if(!post.checks.reconciled_before_retry)post.finding='Browser automatically retried the committed position PATCH before completing a table/list GET; runner verification reads are excluded.';
  compare(await snapshot(),baseline);r.checks.other_layouts_unchanged=true;r.checks.no_session_order_payment=true;r.checks.only_owned_ui_writes=r.blocked_writes.length===0;save();

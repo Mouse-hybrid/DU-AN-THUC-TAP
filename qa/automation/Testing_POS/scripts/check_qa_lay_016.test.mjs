@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {validate,allowedPositionWrite,reconciledBeforeRetry,definitiveCreateRejection} from './check_qa_lay_016.mjs';
+import {validate,allowedPositionWrite,reconciledBeforeRetry,definitiveCreateRejection,ownedLayoutSnapshot} from './check_qa_lay_016.mjs';
 
 const cfg={app:'6d911a145e1f8acf003bd1242360a362a733aa0c',qa:'7c825619b314955709b148038b60f4a756657adb',run:'123',attempt:'1'};
 const table={id:'11111111-1111-4111-8111-111111111111',code:'QR016ab12',area_id:'22222222-2222-4222-8222-222222222222',seats:4,pos_x:2,pos_y:2,rotated:false};
@@ -46,6 +46,12 @@ test('retry without browser read fails, runner reads never substitute',()=>{
 test('unexpected success and server errors require fixture recovery',()=>{
  for(const http of [200,201,202,204,409,500,undefined])assert.equal(definitiveCreateRejection(http),false);
  for(const http of [400,401,403,422])assert.equal(definitiveCreateRejection(http),true);
+});
+test('coordinates come from layout list when detail contract omits them',()=>{
+ const detail={id:table.id,code:table.code,seats:4,area_id:table.area_id,status:'AVAILABLE',current_session:null,orders:[]};
+ assert.deepEqual(ownedLayoutSnapshot([at(3,2)],detail,table),at(3,2));
+ assert.throws(()=>ownedLayoutSnapshot([],detail,table));
+ assert.throws(()=>ownedLayoutSnapshot([at(3,2)],{...detail,status:'OCCUPIED',orders:[{private:'never print'}]},table),/OWNED_LAYOUT/);
 });
 test('Blocked prerequisites stay non-green Blocked in CLI',()=>withReport(({r,dir})=>{
  r.result='BLOCKED';const file=join(dir,'RECOVERY.json');writeFileSync(file,JSON.stringify(r));

@@ -4,6 +4,11 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {inflateSync} from 'node:zlib';
 export function definitiveCreateRejection(http) { return [400,401,403,422].includes(http); }
+export function ownedLayoutSnapshot(rows,detail,expected) {
+ const t=rows.find(t=>t.id===expected.id);
+ if(!t||t.code!==expected.code||t.area_id!==expected.area_id||t.seats!==4||!Number.isInteger(t.pos_x)||!Number.isInteger(t.pos_y)||detail.id!==expected.id||detail.code!==expected.code||detail.area_id!==expected.area_id||detail.status!=='AVAILABLE'||detail.current_session!==null||!Array.isArray(detail.orders)||detail.orders.length!==0)throw Error('OWNED_LAYOUT_IDENTITY_COORDINATES_OR_OCCUPANCY_CHANGED');
+ return {id:t.id,code:t.code,seats:t.seats,area_id:t.area_id,pos_x:t.pos_x,pos_y:t.pos_y,rotated:t.rotated??false};
+}
 function crc(b){let c=0xffffffff;for(const n of b){c^=n;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
 function png(b){
  if(b.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error();let p=8,w,h,ch,ended=false;const data=[];
