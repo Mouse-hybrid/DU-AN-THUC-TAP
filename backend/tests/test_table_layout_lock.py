@@ -93,13 +93,13 @@ def test_rename_to_existing_or_hidden_code_is_409(client, seed, db_session_facto
     sup = login(client, "supervisor_test")
     area = _create_area(client, sup)
     t1 = _create_table(client, sup, area["id"], code="C1").json()
-    t2 = _create_table(client, sup, area["id"], code="C2").json()
+    t2 = _create_table(client, sup, area["id"], code="C2", pos_x=10).json()
     client.patch(f"/api/v1/tables/{t2['id']}", json={"is_active": False}, headers=sup)
     url = f"/api/v1/tables/{t1['id']}"
     assert client.patch(url, json={"code": "C2"}, headers=sup).status_code == 409  # bàn đã ẩn
     assert client.patch(url, json={"code": "T1"}, headers=sup).status_code == 409  # bàn seed
     assert client.patch(url, json={"code": "C1"}, headers=sup).status_code == 200  # chính nó
-    assert _create_table(client, sup, area["id"], code="C2").status_code == 409  # Q8
+    assert _create_table(client, sup, area["id"], code="C2", pos_x=14).status_code == 409  # Q8
 
 
 @pytest.mark.parametrize("bad", [{"pos_x": 1001}, {"pos_y": -1}, {"is_active": True}, {"code": ""}])

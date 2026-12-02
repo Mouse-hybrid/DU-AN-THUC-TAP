@@ -2046,6 +2046,11 @@ export interface components {
             status_counts: {
                 [key: string]: number;
             };
+            /**
+             * Decor
+             * @default []
+             */
+            decor: components["schemas"]["DecorItem"][];
         };
         /** AreaUpdate */
         AreaUpdate: {
@@ -2055,6 +2060,8 @@ export interface components {
             sort_order?: number | null;
             /** Is Active */
             is_active?: boolean | null;
+            /** Decor */
+            decor?: components["schemas"]["DecorItem"][] | null;
         };
         /**
          * AttachCustomerRequest
@@ -2220,6 +2227,25 @@ export interface components {
             date: string;
             /** Count */
             count: number;
+        };
+        /**
+         * DecorItem
+         * @description Một vật trang trí trên lưới mặt bằng (cùng lưới với bàn: pos_x/pos_y theo ô).
+         */
+        DecorItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "WALL" | "DOOR" | "PLANT" | "BAR";
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** W */
+            w: number;
+            /** H */
+            h: number;
         };
         /** EInvoiceOut */
         EInvoiceOut: {
@@ -3930,6 +3956,11 @@ export interface components {
             pos_x: number;
             /** Pos Y */
             pos_y: number;
+            /**
+             * Rotated
+             * @default false
+             */
+            rotated: boolean;
         };
         /**
          * TableDashboardItem
@@ -3957,6 +3988,11 @@ export interface components {
             pos_x?: number | null;
             /** Pos Y */
             pos_y?: number | null;
+            /**
+             * Rotated
+             * @default false
+             */
+            rotated: boolean;
             /** Current Session Id */
             current_session_id?: string | null;
             /** Guest Count */
@@ -3995,6 +4031,11 @@ export interface components {
             pos_x?: number | null;
             /** Pos Y */
             pos_y?: number | null;
+            /**
+             * Rotated
+             * @default false
+             */
+            rotated: boolean;
             current_session?: components["schemas"]["TableSessionOut"] | null;
             /**
              * Orders
@@ -4046,6 +4087,11 @@ export interface components {
             pos_x?: number | null;
             /** Pos Y */
             pos_y?: number | null;
+            /**
+             * Rotated
+             * @default false
+             */
+            rotated: boolean;
         };
         /** TableSessionOut */
         TableSessionOut: {
@@ -4105,6 +4151,8 @@ export interface components {
             pos_x?: number | null;
             /** Pos Y */
             pos_y?: number | null;
+            /** Rotated */
+            rotated?: boolean | null;
             /** Is Active */
             is_active?: false | null;
         };

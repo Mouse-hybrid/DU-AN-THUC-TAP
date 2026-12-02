@@ -192,6 +192,8 @@ class TableArea(Base):
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Vật trang trí trên mặt bằng (tường, cửa, cây, quầy bar): JSON list, xem schemas/areas.py.
+    decor: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 # ---------------------------------------------------------------------------
@@ -219,6 +221,8 @@ class RestaurantTable(Base):
     )  # khi status=MERGED, trỏ tới bàn được gộp vào
     pos_x: Mapped[int | None] = mapped_column(Integer, nullable=True)  # ô lưới trên mặt bằng
     pos_y: Mapped[int | None] = mapped_column(Integer, nullable=True)  # NULL = chưa xếp chỗ
+    # Xoay dọc: bàn chiếm ô theo chiều đứng (đổi rộng/cao), xem tables.footprint.
+    rotated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     # False = đã xóa mềm
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -47,6 +47,7 @@ class TableOut(BaseModel):
     merged_into_table_id: uuid.UUID | None = None  # bàn đang gộp vào bàn nào (status MERGED)
     pos_x: int | None = None  # ô lưới trên mặt bằng; null = chưa xếp chỗ
     pos_y: int | None = None
+    rotated: bool = False  # xoay dọc
 
     model_config = {"from_attributes": True}
 
@@ -59,6 +60,7 @@ class TableCreate(BaseModel):
     area_id: uuid.UUID
     pos_x: int = Field(ge=0, le=1000)
     pos_y: int = Field(ge=0, le=1000)
+    rotated: bool = False
 
 
 class TableUpdate(BaseModel):
@@ -70,6 +72,7 @@ class TableUpdate(BaseModel):
     seats: Literal[2, 4, 6, 8] | None = None
     pos_x: int | None = Field(default=None, ge=0, le=1000)
     pos_y: int | None = Field(default=None, ge=0, le=1000)
+    rotated: bool | None = None
     is_active: Literal[False] | None = None
 
 
@@ -111,6 +114,7 @@ class TableDashboardItem(BaseModel):
     merged_into_table_id: uuid.UUID | None = None
     pos_x: int | None = None
     pos_y: int | None = None
+    rotated: bool = False
     current_session_id: uuid.UUID | None = None
     guest_count: int | None = None
     opened_at: datetime | None = None

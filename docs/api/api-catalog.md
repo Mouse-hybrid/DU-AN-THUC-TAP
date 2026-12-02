@@ -149,6 +149,8 @@ Không ai được tự đổi role, tự khóa hay tự đặt lại mật kh�
 | 49 | PATCH | `/api/v1/tables/{id}` | S (`TABLE_LAYOUT_MANAGE`) | Sửa bàn, chỉ gửi trường cần đổi: `area_id` (`null` = bỏ ra khỏi khu), `code`, `seats` (2, 4, 6, 8), `pos_x`, `pos_y` (0-1000), `is_active: false` (xóa mềm). Body `{}` hoặc trường khác `area_id` bằng null: 422. Bàn không `AVAILABLE` không đổi mã, số ghế, vị trí, khu (trừ lần xếp chỗ đầu) và không xóa được: 409. Bàn đã ẩn: 404 | ✅ |
 | 110 | POST | `/api/v1/tables` (cần `Idempotency-Key`) | S (`TABLE_LAYOUT_MANAGE`) | Thêm bàn: `{"code"?, "seats", "area_id", "pos_x", "pos_y"}`; bỏ `code` thì server đặt `B{n}` nhỏ nhất chưa dùng. Mã trùng (kể cả bàn đã ẩn) hoặc khu bị ẩn 409; khu outlet khác 404; trả 201 `TableOut` | ✅ |
 
+**Sơ đồ (02/12):** hai bàn cùng khu không được đè lên nhau trên lưới (bàn 2–4 người chiếm 2×2 ô, 6–8 người 4×2 ô): `POST /tables` và `PATCH /tables/{id}` (đổi vị trí, khu hoặc số ghế) trả 409 `Vị trí này đè lên bàn X`. `PATCH /areas/{id}` nhận `decor` (tối đa 200 vật `{kind: WALL|DOOR|PLANT|BAR, x, y, w, h}`, gửi `[]` để xóa); `GET /areas` trả `decor`. Bàn có `rotated` (xoay dọc: đổi rộng/cao trên lưới), nhận ở `POST /tables`, `PATCH /tables/{id}`; bàn đang có khách không xoay được (409).
+
 `GET /api/v1/tables` có thêm bộ lọc `?area_id=`; bàn trả về có `area_id`, `area_name` và xếp theo số trong mã (B2 trước B10). Bàn trả về có thêm `pos_x`, `pos_y` (ô lưới, null = chưa xếp chỗ); bàn đã xóa mềm không có trong danh sách và số đếm của `GET /areas`. Bàn chỉ xóa mềm, không xóa cứng.
 
 ### A10. QR Ordering (từ 04/11)

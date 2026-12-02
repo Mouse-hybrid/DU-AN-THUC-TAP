@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ApiError, getErrorMessage } from "../api/client";
 import { pickupItem, serveItem, type OrderItemDetail } from "../api/orders";
 import { getTable, mergeTables, transferTable, type TableDetailResponse } from "../api/tables";
@@ -51,7 +51,12 @@ export function TableDetailPage() {
   const navigate = useNavigate();
   const { can } = usePermissions();
   const [qrOpen, setQrOpen] = useState(false);
-  const [moveMode, setMoveMode] = useState<"transfer" | "merge" | null>(null);
+  const [searchParams] = useSearchParams();
+  // Thao tác nhanh trên sơ đồ bàn mở thẳng hộp thoại chuyển/gộp (?action=transfer|merge).
+  const [moveMode, setMoveMode] = useState<"transfer" | "merge" | null>(() => {
+    const action = searchParams.get("action");
+    return action === "transfer" || action === "merge" ? action : null;
+  });
   const [table, setTable] = useState<TableDetailResponse | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");

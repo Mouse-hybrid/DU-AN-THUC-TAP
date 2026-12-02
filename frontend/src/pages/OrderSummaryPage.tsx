@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ApiError, getErrorMessage } from "../api/client";
 import {
   closeOrder,
@@ -66,7 +66,8 @@ export function OrderSummaryPage() {
   const [confirmation, setConfirmation] = useState<Confirmation>(null);
   const [mutation, setMutation] = useState<Confirmation>(null);
   const [paid, setPaid] = useState(false);
-  const [splitOpen, setSplitOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [splitOpen, setSplitOpen] = useState(() => searchParams.get("action") === "split");
   const [toast, setToast] = useState<FlashMessage | null>(null);
   const hasLoaded = useRef(false);
   const mutationInFlight = useRef(false);

@@ -7663,6 +7663,14 @@
             "type": "object",
             "title": "Status Counts",
             "default": {}
+          },
+          "decor": {
+            "items": {
+              "$ref": "#/components/schemas/DecorItem"
+            },
+            "type": "array",
+            "title": "Decor",
+            "default": []
           }
         },
         "type": "object",
@@ -7713,6 +7721,21 @@
               }
             ],
             "title": "Is Active"
+          },
+          "decor": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DecorItem"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decor"
           }
         },
         "type": "object",
@@ -8153,6 +8176,54 @@
           "count"
         ],
         "title": "DayCount"
+      },
+      "DecorItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WALL",
+              "DOOR",
+              "PLANT",
+              "BAR"
+            ],
+            "title": "Kind"
+          },
+          "x": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Y"
+          },
+          "w": {
+            "type": "integer",
+            "maximum": 40.0,
+            "minimum": 1.0,
+            "title": "W"
+          },
+          "h": {
+            "type": "integer",
+            "maximum": 40.0,
+            "minimum": 1.0,
+            "title": "H"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "x",
+          "y",
+          "w",
+          "h"
+        ],
+        "title": "DecorItem",
+        "description": "Một vật trang trí trên lưới mặt bằng (cùng lưới với bàn: pos_x/pos_y theo ô)."
       },
       "EInvoiceOut": {
         "properties": {
@@ -12459,6 +12530,11 @@
             "maximum": 1000.0,
             "minimum": 0.0,
             "title": "Pos Y"
+          },
+          "rotated": {
+            "type": "boolean",
+            "title": "Rotated",
+            "default": false
           }
         },
         "type": "object",
@@ -12546,6 +12622,11 @@
               }
             ],
             "title": "Pos Y"
+          },
+          "rotated": {
+            "type": "boolean",
+            "title": "Rotated",
+            "default": false
           },
           "current_session_id": {
             "anyOf": [
@@ -12673,6 +12754,11 @@
               }
             ],
             "title": "Pos Y"
+          },
+          "rotated": {
+            "type": "boolean",
+            "title": "Rotated",
+            "default": false
           },
           "current_session": {
             "anyOf": [
@@ -12837,6 +12923,11 @@
               }
             ],
             "title": "Pos Y"
+          },
+          "rotated": {
+            "type": "boolean",
+            "title": "Rotated",
+            "default": false
           }
         },
         "type": "object",
@@ -13002,6 +13093,17 @@
               }
             ],
             "title": "Pos Y"
+          },
+          "rotated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotated"
           },
           "is_active": {
             "anyOf": [
