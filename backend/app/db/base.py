@@ -84,8 +84,16 @@ SessionLocal = (
 )
 
 
-def get_session():
-    """FastAPI dependency: yield 1 DB session/request, luôn đóng sau khi xong."""
+async def get_session():
+    """FastAPI dependency: yield 1 DB session/request, luôn đóng sau khi xong.
+
+    Là async generator để phần đóng session (trả kết nối về pool) chạy ngay trong event loop.
+    Bản sync cũ phải chờ một luồng rảnh trong threadpool mới đóng được: lúc tải cao mọi luồng
+    đang chờ kết nối, còn kết nối thì chờ luồng để được trả, nên kẹt tới QueuePool timeout
+    (test tải 200 người dùng 02/12: 503 "Không thể kết nối cơ sở dữ liệu" và 504).
+    shortcut: close() có thể ROLLBACK một lượt ngắn trên event loop; chậm thì chuyển sang
+    async engine.
+    """
     if SessionLocal is None:
         raise RuntimeError("DATABASE_URL chưa được cấu hình — xem backend/README.md")
     session = SessionLocal()
