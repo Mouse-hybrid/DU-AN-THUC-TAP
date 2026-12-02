@@ -128,6 +128,8 @@ erDiagram
         bool is_available
         str image_url
         str description
+        int prep_minutes
+        str course
         datetime created_at
         datetime updated_at
     }

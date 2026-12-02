@@ -19,11 +19,11 @@ def test_menu_item_image_and_description_reach_pos_and_qr(client, seed):
     item_id = str(seed["menu_item_id"])
     resp = client.patch(
         f"/api/v1/menu/{item_id}",
-        json={"image_url": "/menu-images/pho-bo.jpg", "description": "Nước dùng hầm 12 giờ"},
+        json={"image_url": "/menu-images/mon-thu.jpg", "description": "Nước dùng hầm 12 giờ"},
         headers=headers,
     )
     assert resp.status_code == 200, resp.text
-    assert resp.json()["image_url"] == "/menu-images/pho-bo.jpg"
+    assert resp.json()["image_url"] == "/menu-images/mon-thu.jpg"
 
     pos = {m["id"]: m for m in client.get("/api/v1/menu", headers=headers).json()}
     assert pos[item_id]["description"] == "Nước dùng hầm 12 giờ"
@@ -31,7 +31,7 @@ def test_menu_item_image_and_description_reach_pos_and_qr(client, seed):
     _open_table(client, seed["table_id"], headers)
     token = _issue(client, seed["table_id"], headers)["token"]
     qr_items = {m["id"]: m for m in client.get(f"/api/v1/public/qr/{token}/menu").json()["items"]}
-    assert qr_items[item_id]["image_url"] == "/menu-images/pho-bo.jpg"
+    assert qr_items[item_id]["image_url"] == "/menu-images/mon-thu.jpg"
     assert qr_items[item_id]["description"] == "Nước dùng hầm 12 giờ"
 
     cleared = client.patch(f"/api/v1/menu/{item_id}", json={"image_url": None}, headers=headers)
@@ -42,7 +42,7 @@ def test_menu_item_image_and_description_reach_pos_and_qr(client, seed):
 def test_create_menu_item_with_https_image(client, seed):
     resp = client.post(
         "/api/v1/menu",
-        json={"name": "Bún chả", "price": "55000", "image_url": "https://cdn.example.com/b.jpg"},
+        json={"name": "Bún thịt nướng", "price": "55000", "image_url": "https://cdn.example.com/b.jpg"},
         headers=_sup(client),
     )
     assert resp.status_code == 201, resp.text

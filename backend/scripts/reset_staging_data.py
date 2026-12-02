@@ -138,7 +138,7 @@ def seed_menu_names() -> tuple[set[str], set[str]]:
     """(tên món, tên nhóm món) của menu mẫu — lấy thẳng từ seed_dev_data.py để
     hai script không lệch nhau."""
     seed = _seed_module()
-    items = {name for _order, dishes in seed.SEED_MENU.values() for name, _p, _s in dishes}
+    items = {name for _order, dishes in seed.SEED_MENU.values() for name, *_ in dishes}
     return items, set(seed.SEED_MENU)
 
 

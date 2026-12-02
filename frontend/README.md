@@ -189,7 +189,7 @@ Khác Figma có chủ đích (API chưa hỗ trợ, không giả dữ liệu):
 
 | Trong Figma | Trong code | Lý do |
 |---|---|---|
-| Ảnh món | Ảnh lấy từ Figma trong `public/menu-images/`, ghép theo tên món; món không có ảnh hiện ô chữ cái đầu | API món chưa có `image_url`; khi có thì sửa `src/components/MenuThumb.tsx` |
+| Ảnh món | Ảnh lấy từ `image_url` của món (`MenuThumb`); món không có ảnh hoặc ảnh lỗi hiện ô chữ cái đầu | `public/menu-images/` chỉ còn 2 ảnh trang trí của màn đăng nhập |
 | Khối "Có thể bạn cần" (màn 12) | Không hiển thị | Chưa có API gợi ý |
 | Nhập từ Excel, phân trang, "..." (màn 102) | Chưa có | Chưa có API / chưa có thiết kế chi tiết |
 | Mã món, VAT, thời gian chế biến, mô tả, giá vốn (màn 103) | Trường khóa, nhãn "CHỜ API" | API món chỉ có name, price, category_id, station_id, is_available |

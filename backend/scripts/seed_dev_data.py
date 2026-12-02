@@ -4,7 +4,7 @@ trên DB local (SQLite hoặc Postgres, tùy DATABASE_URL).
 
 Tạo đủ 4 tài khoản staff theo đúng 4 role thật trong BRD (Cashier/Waiter/
 Kitchen/Supervisor) để test được ranh giới RBAC, không chỉ 1 tài khoản "admin"
-có toàn quyền; cùng menu mẫu (3 nhóm, 8 món, 2 trạm bếp) và 14 bàn B1–B14 chia 3 khu.
+có toàn quyền; cùng menu mẫu (9 nhóm, 9 trạm bếp, 70 món) và 14 bàn B1–B14 chia 3 khu.
 Kèm 2 khu dữ liệu thử cho QA (outlet riêng, KHÔNG phải chi nhánh thật — dự án là
 1 nhà hàng nhiều tầng): QA 2 (không menu, thử cách ly) và khu thử nghiệm QA 3 (đủ
 menu, chạy trọn luồng có ghi dữ liệu mà không đụng dữ liệu demo).
@@ -33,7 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import select  # noqa: E402
+from sqlalchemy import or_, select  # noqa: E402
 
 from app.core.config import APP_ENV  # noqa: E402
 from app.core.security import hash_password, verify_password  # noqa: E402
@@ -56,40 +56,611 @@ SEED_OUTLET_NAME = "Chi nhánh Demo"
 
 # Menu mẫu dùng chung cho BE/QA/FE (menu soạn sẵn, không có luồng thêm món dần).
 # Sẽ thay bằng bộ Master Menu của QA (DAT-QA-01) khi có file.
-SEED_STATIONS = ("Bếp chính", "Quầy bar")
-# category -> (sort_order, [(tên món, giá, trạm)])
-SEED_MENU: dict[str, tuple[int, list[tuple[str, str, str]]]] = {
-    "Món khai vị": (
+SEED_STATIONS = (
+    "Bếp Á",
+    "Bếp Âu",
+    "Bếp Ấn",
+    "Bếp bánh ngọt",
+    "Bếp lạnh",
+    "Bếp bánh mì",
+    "Quầy đồ uống nhẹ",
+    "Quầy bar",
+    "Quầy rượu vang",
+)
+# category -> (sort_order, [(tên món, giá, trạm, prep_minutes, image_url)])
+# prep_minutes ước lượng theo cách chế biến của từng món, khai tường minh (không dùng mặc định 10).
+SEED_MENU: dict[str, tuple[int, list[tuple[str, str, str, int, str | None]]]] = {
+    "Món Á": (
         1,
-        [("Gỏi cuốn", "35000.00", "Bếp chính"), ("Chả giò", "40000.00", "Bếp chính")],
-    ),
-    "Món chính": (
-        2,
         [
-            ("Phở bò", "45000.00", "Bếp chính"),
-            ("Bún chả", "50000.00", "Bếp chính"),
-            ("Cơm tấm sườn", "55000.00", "Bếp chính"),
+            (
+                "Nem cuốn tôm thịt",
+                "115000.00",
+                "Bếp Á",
+                3,
+                "https://images.unsplash.com/photo-1695712641569-05eee7b37b6d?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Chả giò hải sản",
+                "135000.00",
+                "Bếp Á",
+                8,
+                "https://images.unsplash.com/photo-1679310290259-78d9eaa32700?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Phở bò tái nạm đặc biệt",
+                "185000.00",
+                "Bếp Á",
+                6,
+                "https://images.unsplash.com/photo-1766050586763-723571af4dde?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Bún thịt nướng",
+                "165000.00",
+                "Bếp Á",
+                12,
+                "https://images.unsplash.com/photo-1742893368398-128bded9c656?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cơm sườn nướng mật ong",
+                "175000.00",
+                "Bếp Á",
+                12,
+                "https://images.unsplash.com/photo-1734771146123-b3bfa6e0fdd0?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Gỏi ngó sen tôm thịt",
+                "135000.00",
+                "Bếp Á",
+                3,
+                "https://images.unsplash.com/photo-1749146878349-b6dc0f931d5d?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cá kho tộ",
+                "225000.00",
+                "Bếp Á",
+                25,
+                "https://images.unsplash.com/photo-1786114912412-e74772ebe62a?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Thịt kho trứng",
+                "185000.00",
+                "Bếp Á",
+                25,
+                "https://images.unsplash.com/photo-1733197013172-95597433e89e?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cơm chiên Dương Châu",
+                "165000.00",
+                "Bếp Á",
+                8,
+                "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Dimsum tổng hợp",
+                "175000.00",
+                "Bếp Á",
+                12,
+                "https://images.unsplash.com/photo-1678026582164-24a5460c447a?auto=format&fit=crop&w=480&q=70",
+            ),
         ],
     ),
-    "Đồ uống": (
+    "Món Âu": (
+        2,
+        [
+            (
+                "Súp kem nấm",
+                "145000.00",
+                "Bếp Âu",
+                5,
+                "https://images.unsplash.com/photo-1608376630927-d064ac74866e?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Thăn bò Úc sốt tiêu đen",
+                "695000.00",
+                "Bếp Âu",
+                15,
+                "https://images.unsplash.com/photo-1761582861462-ee72cf21336e?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cá hồi áp chảo sốt bơ chanh",
+                "455000.00",
+                "Bếp Âu",
+                15,
+                "https://images.unsplash.com/photo-1773113634819-8869cc893ea3?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Spaghetti Carbonara",
+                "265000.00",
+                "Bếp Âu",
+                12,
+                "https://images.unsplash.com/photo-1608756687911-aa1599ab3bd9?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Burger bò phô mai",
+                "295000.00",
+                "Bếp Âu",
+                15,
+                "https://images.unsplash.com/photo-1757834787931-ddd70f3379a5?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Sườn cừu nướng thảo mộc",
+                "785000.00",
+                "Bếp Âu",
+                25,
+                "https://images.unsplash.com/photo-1692106914421-e04e1066bd62?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Risotto nấm truffle",
+                "345000.00",
+                "Bếp Âu",
+                20,
+                "https://images.unsplash.com/photo-1680420574628-225def8eea0a?auto=format&fit=crop&w=480&q=70",
+            ),
+        ],
+    ),
+    "Món Ấn": (
         3,
         [
-            ("Trà đá", "5000.00", "Quầy bar"),
-            ("Cà phê sữa đá", "25000.00", "Quầy bar"),
-            ("Nước cam", "30000.00", "Quầy bar"),
+            (
+                "Gà Tikka Masala",
+                "265000.00",
+                "Bếp Ấn",
+                18,
+                "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Gà Tandoori",
+                "285000.00",
+                "Bếp Ấn",
+                25,
+                "https://images.unsplash.com/photo-1705359573325-f2006d5e459f?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cà ri cừu Rogan Josh",
+                "345000.00",
+                "Bếp Ấn",
+                30,
+                "https://images.unsplash.com/photo-1710091691771-96b2e6d17dac?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Đậu lăng Dal Makhani",
+                "175000.00",
+                "Bếp Ấn",
+                12,
+                "https://images.unsplash.com/photo-1789983665266-f1a6ea13b311?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cơm Biryani gà",
+                "255000.00",
+                "Bếp Ấn",
+                20,
+                "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Bánh Naan bơ tỏi",
+                "65000.00",
+                "Bếp Ấn",
+                6,
+                "https://images.unsplash.com/photo-1697155406014-04dc649b0953?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Samosa rau củ",
+                "95000.00",
+                "Bếp Ấn",
+                8,
+                "https://images.unsplash.com/photo-1622715395488-71045e2a4990?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Paneer Butter Masala",
+                "225000.00",
+                "Bếp Ấn",
+                15,
+                "https://images.unsplash.com/photo-1690401767645-595de0e0e5f8?auto=format&fit=crop&w=480&q=70",
+            ),
+        ],
+    ),
+    "Bánh ngọt": (
+        4,
+        [
+            (
+                "Tiramisu",
+                "145000.00",
+                "Bếp bánh ngọt",
+                2,
+                "https://images.unsplash.com/photo-1639744211487-b27e3551b07c?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Bánh sô-cô-la nhân chảy",
+                "165000.00",
+                "Bếp bánh ngọt",
+                15,
+                "https://images.unsplash.com/photo-1617305855058-336d24456869?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Crème brûlée",
+                "135000.00",
+                "Bếp bánh ngọt",
+                3,
+                "https://images.unsplash.com/photo-1676300184943-09b2a08319a3?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cheesecake chanh dây",
+                "145000.00",
+                "Bếp bánh ngọt",
+                2,
+                "https://images.unsplash.com/photo-1524351199678-941a58a3df50?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Tart trái cây",
+                "125000.00",
+                "Bếp bánh ngọt",
+                2,
+                "https://images.unsplash.com/photo-1620980776848-84ac10194945?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Macaron (6 cái)",
+                "185000.00",
+                "Bếp bánh ngọt",
+                1,
+                "https://images.unsplash.com/photo-1634118520179-0c78b72df69a?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Kem vani (2 viên)",
+                "95000.00",
+                "Bếp bánh ngọt",
+                2,
+                "https://images.unsplash.com/photo-1560008581-09826d1de69e?auto=format&fit=crop&w=480&q=70",
+            ),
+        ],
+    ),
+    "Món lạnh": (
+        5,
+        [
+            (
+                "Đĩa thịt nguội tổng hợp",
+                "395000.00",
+                "Bếp lạnh",
+                5,
+                "https://images.unsplash.com/photo-1616631124348-c63521eb484c?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Đĩa phô mai châu Âu",
+                "425000.00",
+                "Bếp lạnh",
+                5,
+                "https://images.unsplash.com/photo-1668094497457-29f4bd775c95?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Salad Caesar gà",
+                "195000.00",
+                "Bếp lạnh",
+                5,
+                "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Salad Niçoise cá ngừ",
+                "225000.00",
+                "Bếp lạnh",
+                6,
+                "https://images.unsplash.com/photo-1604909052743-94e838986d24?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cá hồi xông khói",
+                "285000.00",
+                "Bếp lạnh",
+                4,
+                "https://images.unsplash.com/photo-1784043436597-e4bcc08ec4cc?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Carpaccio bò",
+                "265000.00",
+                "Bếp lạnh",
+                6,
+                "https://images.unsplash.com/photo-1562967915-5ca331d76a50?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Salad bơ tôm",
+                "215000.00",
+                "Bếp lạnh",
+                5,
+                "https://images.unsplash.com/photo-1749146878355-12966d7a83e0?auto=format&fit=crop&w=480&q=70",
+            ),
+        ],
+    ),
+    "Bánh mì các loại": (
+        6,
+        [
+            (
+                "Bánh mì pa-tê thịt nguội",
+                "95000.00",
+                "Bếp bánh mì",
+                4,
+                "https://images.unsplash.com/photo-1600454309261-3dc9b7597637?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Croissant bơ",
+                "65000.00",
+                "Bếp bánh mì",
+                3,
+                "https://images.unsplash.com/photo-1681218079567-35aef7c8e7e4?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Pain au chocolat",
+                "75000.00",
+                "Bếp bánh mì",
+                3,
+                "https://images.unsplash.com/photo-1681218424681-b4f8228ecea9?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Bánh mì bơ tỏi",
+                "75000.00",
+                "Bếp bánh mì",
+                5,
+                "https://images.unsplash.com/photo-1598785244280-7a428600d053?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Baguette kèm bơ",
+                "55000.00",
+                "Bếp bánh mì",
+                2,
+                "https://images.unsplash.com/photo-1768203631307-62bca6d91d82?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Sourdough nướng",
+                "85000.00",
+                "Bếp bánh mì",
+                4,
+                "https://images.unsplash.com/photo-1619095956510-24c12e2c4b9a?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Sandwich Club",
+                "225000.00",
+                "Bếp bánh mì",
+                8,
+                "https://images.unsplash.com/photo-1567234669013-216f3a40e02e?auto=format&fit=crop&w=480&q=70",
+            ),
+        ],
+    ),
+    "Đồ uống nhẹ": (
+        7,
+        [
+            (
+                "Trà đào cam sả",
+                "85000.00",
+                "Quầy đồ uống nhẹ",
+                3,
+                "https://images.unsplash.com/photo-1601390395693-364c0e22031a?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cà phê phin truyền thống",
+                "75000.00",
+                "Quầy đồ uống nhẹ",
+                3,
+                "https://images.unsplash.com/photo-1671014594641-262cc4b9a16d?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Nước ép cam tươi",
+                "95000.00",
+                "Quầy đồ uống nhẹ",
+                3,
+                "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Espresso",
+                "65000.00",
+                "Quầy đồ uống nhẹ",
+                2,
+                "https://images.unsplash.com/photo-1772134141698-c47b78663c55?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Cappuccino",
+                "85000.00",
+                "Quầy đồ uống nhẹ",
+                3,
+                "https://images.unsplash.com/photo-1506372023823-741c83b836fe?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Trà Earl Grey",
+                "75000.00",
+                "Quầy đồ uống nhẹ",
+                3,
+                "https://images.unsplash.com/photo-1563911892317-47551470aed8?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Sinh tố bơ",
+                "95000.00",
+                "Quầy đồ uống nhẹ",
+                4,
+                "https://images.unsplash.com/photo-1630252595285-3bbcb51378d8?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Nước khoáng 500ml",
+                "55000.00",
+                "Quầy đồ uống nhẹ",
+                1,
+                "https://images.unsplash.com/photo-1616118132534-381148898bb4?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Nước ngọt có gas",
+                "45000.00",
+                "Quầy đồ uống nhẹ",
+                1,
+                "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?auto=format&fit=crop&w=480&q=70",
+            ),
+        ],
+    ),
+    "Đồ uống có cồn": (
+        8,
+        [
+            (
+                "Bia tươi (ly 330ml)",
+                "85000.00",
+                "Quầy bar",
+                1,
+                "https://images.unsplash.com/photo-1777558578003-e65755409d8e?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Bia chai nhập khẩu",
+                "95000.00",
+                "Quầy bar",
+                1,
+                "https://images.unsplash.com/photo-1436076863939-06870fe779c2?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Mojito",
+                "195000.00",
+                "Quầy bar",
+                4,
+                "https://images.unsplash.com/photo-1653542772393-71ffa417b1c4?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Margarita",
+                "205000.00",
+                "Quầy bar",
+                4,
+                "https://images.unsplash.com/photo-1763544161321-26b8ac2f8d69?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Negroni",
+                "225000.00",
+                "Quầy bar",
+                3,
+                "https://images.unsplash.com/photo-1640703935509-3df3b3dfe150?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Old Fashioned",
+                "235000.00",
+                "Quầy bar",
+                4,
+                "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Gin tonic",
+                "195000.00",
+                "Quầy bar",
+                2,
+                "https://images.unsplash.com/photo-1675370734208-120b43d3c7ac?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Whisky (ly 40ml)",
+                "245000.00",
+                "Quầy bar",
+                1,
+                "https://images.unsplash.com/photo-1649640547107-6bf197e3a30f?auto=format&fit=crop&w=480&q=70",
+            ),
+        ],
+    ),
+    "Rượu vang": (
+        9,
+        [
+            (
+                "Vang đỏ Cabernet Sauvignon (ly)",
+                "225000.00",
+                "Quầy rượu vang",
+                1,
+                "https://images.unsplash.com/photo-1610458034932-dc165f29499e?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Vang đỏ Merlot (chai)",
+                "1350000.00",
+                "Quầy rượu vang",
+                2,
+                "https://images.unsplash.com/photo-1610631787813-9eeb1a2386cc?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Vang trắng Chardonnay (ly)",
+                "215000.00",
+                "Quầy rượu vang",
+                1,
+                "https://images.unsplash.com/photo-1585553616435-2dc0a54e271d?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Vang trắng Sauvignon Blanc (chai)",
+                "1250000.00",
+                "Quầy rượu vang",
+                2,
+                "https://images.unsplash.com/photo-1611571940159-425a28706d6f?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Vang hồng Rosé (ly)",
+                "205000.00",
+                "Quầy rượu vang",
+                1,
+                "https://images.unsplash.com/photo-1771583102699-f79a6c6d08c8?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Vang nổ Prosecco (ly)",
+                "245000.00",
+                "Quầy rượu vang",
+                1,
+                "https://images.unsplash.com/photo-1669067166033-75781a8e6376?auto=format&fit=crop&w=480&q=70",
+            ),
+            (
+                "Champagne (chai)",
+                "3200000.00",
+                "Quầy rượu vang",
+                2,
+                "https://images.unsplash.com/photo-1580657274234-7339717f4541?auto=format&fit=crop&w=480&q=70",
+            ),
         ],
     ),
 }
+# Menu cũ (8 món, 3 nhóm, trạm Bếp chính) đã bỏ: seed chỉ ẩn đi một lần, không xóa vì đơn và hóa
+# đơn cũ còn tham chiếu (xem _ensure_menu_and_tables).
+LEGACY_ITEMS = (
+    "Gỏi cuốn",
+    "Chả giò",
+    "Phở bò",
+    "Bún chả",
+    "Cơm tấm sườn",
+    "Trà đá",
+    "Cà phê sữa đá",
+    "Nước cam",
+)
+LEGACY_CATEGORIES = ("Món khai vị", "Món chính", "Đồ uống")
+
+# Thứ tự ra món (menu_item.course): khai vị/đồ uống ra trước, tráng miệng ra sau món chính.
+CATEGORY_COURSE = {
+    "Bánh ngọt": "DESSERT",
+    "Món lạnh": "STARTER",
+    "Bánh mì các loại": "STARTER",
+    "Đồ uống nhẹ": "STARTER",
+    "Đồ uống có cồn": "STARTER",
+    "Rượu vang": "STARTER",
+}
+STARTER_DISHES = {
+    "Nem cuốn tôm thịt",
+    "Chả giò hải sản",
+    "Gỏi ngó sen tôm thịt",
+    "Dimsum tổng hợp",
+    "Súp kem nấm",
+    "Samosa rau củ",
+}
+MAIN_DISHES = {"Bánh mì pa-tê thịt nguội", "Sandwich Club"}  # bánh mì ăn như bữa chính
+
+
+def seed_course(category_name: str, item_name: str) -> str:
+    if item_name in STARTER_DISHES:
+        return "STARTER"
+    if item_name in MAIN_DISHES:
+        return "MAIN"
+    return CATEGORY_COURSE.get(category_name, "MAIN")
+RETIRED_STATIONS = ("Bếp chính",)
 # món -> [(nhóm, min_select, max_select, [(tùy chọn, giá cộng thêm)])]. Bản demo chỉ dùng
 # nhóm tùy ý: nhóm bắt buộc sẽ làm luồng gọi món hiện tại (chưa gửi tùy chọn) nhận 422.
 SEED_MODIFIERS: dict[str, list[tuple[str, int, int, list[tuple[str, str]]]]] = {
-    "Phở bò": [("Thêm topping", 0, 2, [("Thêm trứng", "5000.00"), ("Thêm thịt", "15000.00")])],
-    "Cà phê sữa đá": [("Độ ngọt", 0, 1, [("Ít đường", "0.00"), ("Không đường", "0.00")])],
+    "Phở bò tái nạm đặc biệt": [
+        ("Thêm topping", 0, 2, [("Thêm trứng", "5000.00"), ("Thêm thịt", "15000.00")])
+    ],
+    "Cà phê phin truyền thống": [
+        ("Độ ngọt", 0, 1, [("Ít đường", "0.00"), ("Không đường", "0.00")])
+    ],
 }
 # Riêng khu QA 3 có thêm nhóm bắt buộc để test thiếu tùy chọn.
 QA3_MODIFIERS: dict[str, list[tuple[str, int, int, list[tuple[str, str]]]]] = {
     **SEED_MODIFIERS,
-    "Trà đá": [("Size", 1, 1, [("Vừa", "0.00"), ("Lớn", "3000.00")])],
+    "Trà đào cam sả": [("Size", 1, 1, [("Vừa", "0.00"), ("Lớn", "3000.00")])],
 }
 # 10.000đ = 1 điểm, 1 điểm = 100đ, đổi tối đa 50% đơn, điểm hết hạn sau 12 tháng.
 SEED_LOYALTY_RULE = {
@@ -167,7 +738,7 @@ QA3_OUTLET_STAFF: dict[str, tuple[str, str]] = {
     "qa3_waiter": ("WAITER", "Waiter QA khu thử nghiệm"),
     "qa3_kitchen": ("KITCHEN", "Kitchen QA khu thử nghiệm"),
 }
-QA3_SOLD_OUT_ITEM = "Nước cam"
+QA3_SOLD_OUT_ITEM = "Nước ép cam tươi"
 # CHỈ dùng khi APP_ENV=development (máy local). Môi trường khác bắt buộc env SEED_PASSWORD.
 DEV_SEED_PASSWORD = "password123"
 # Độ dài tối thiểu ngoài development. Tên hằng cố ý không chứa chữ "password":
@@ -281,7 +852,7 @@ def _ensure_menu_and_tables(session, outlet, tables, label: str = "") -> None:
             session.flush()
             print(f"+ menu_category {category_name}: {category.id}")
 
-        for item_name, price, station_name in items:
+        for item_name, price, station_name, prep_minutes, image_url in items:
             menu_item = session.execute(
                 select(MenuItem).where(MenuItem.outlet_id == outlet.id, MenuItem.name == item_name)
             ).scalar_one_or_none()
@@ -292,13 +863,68 @@ def _ensure_menu_and_tables(session, outlet, tables, label: str = "") -> None:
                     category_id=category.id,
                     name=item_name,
                     price=price,
+                    prep_minutes=prep_minutes,
+                    image_url=image_url,
+                    course=seed_course(category_name, item_name),
                 )
                 session.add(menu_item)
                 session.flush()
                 print(f"+ menu_item {item_name}: {menu_item.id}")
-            elif menu_item.category_id is None:
+            elif menu_item.image_url is None and image_url:
+                # Món seed trước khi có ảnh: điền ảnh còn trống, không ghi đè ảnh đã sửa.
+                menu_item.image_url = image_url
+            if menu_item.category_id is None:
                 # Món seed từ bản cũ (trước khi có nhóm món) -> gán nhóm.
                 menu_item.category_id = category.id
+
+    session.flush()
+    # Menu cũ không còn dùng: ẩn món (hết món), nhóm và trạm, chỉ MỘT LẦN lúc chuyển menu (còn nhóm
+    # cũ đang bật). Không xóa vì đơn/phiếu bếp cũ còn tham chiếu. Sau lần đó seed không đụng lại,
+    # nên Supervisor bật lại món/trạm cũ hay tạo món trùng tên cũ thì giữ nguyên.
+    # shortcut: Supervisor tự bật lại nhóm cũ thì lần seed sau ẩn lại; cần cờ "đã chuyển menu" nếu
+    # có người làm vậy thật.
+    legacy_categories = list(
+        session.execute(
+            select(MenuCategory).where(
+                MenuCategory.outlet_id == outlet.id,
+                MenuCategory.name.in_(LEGACY_CATEGORIES),
+                MenuCategory.is_active.is_(True),
+            )
+        ).scalars()
+    )
+    if not legacy_categories:
+        retired_stations = []
+    else:
+        for old_item in session.execute(
+            select(MenuItem).where(
+                MenuItem.outlet_id == outlet.id,
+                MenuItem.name.in_(LEGACY_ITEMS),
+                or_(
+                    MenuItem.category_id.in_([c.id for c in legacy_categories]),
+                    MenuItem.category_id.is_(None),
+                ),
+                MenuItem.is_available.is_(True),
+            )
+        ).scalars():
+            old_item.is_available = False
+        for category in legacy_categories:
+            category.is_active = False
+        session.flush()
+        retired_stations = session.execute(
+            select(KitchenStation).where(
+                KitchenStation.outlet_id == outlet.id,
+                KitchenStation.name.in_(RETIRED_STATIONS),
+                KitchenStation.is_active.is_(True),
+            )
+        ).scalars()
+    for station in retired_stations:
+        in_use = session.execute(
+            select(MenuItem.id)
+            .where(MenuItem.station_id == station.id, MenuItem.is_available.is_(True))
+            .limit(1)
+        ).first()
+        if in_use is None:
+            station.is_active = False
 
     for code, seats in tables:
         table = session.execute(

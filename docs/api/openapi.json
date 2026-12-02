@@ -8921,6 +8921,17 @@
             "type": "string",
             "title": "Menu Item Name"
           },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
           "quantity": {
             "type": "integer",
             "title": "Quantity"
@@ -9006,6 +9017,47 @@
             "type": "string",
             "title": "Sla Status",
             "default": "NORMAL"
+          },
+          "prep_minutes": {
+            "type": "integer",
+            "title": "Prep Minutes",
+            "default": 10
+          },
+          "suggested_start_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Start At"
+          },
+          "batch_count": {
+            "type": "integer",
+            "title": "Batch Count",
+            "default": 1
+          },
+          "batch_quantity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Quantity"
+          },
+          "batch_tables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Batch Tables",
+            "default": []
           }
         },
         "type": "object",
@@ -9451,6 +9503,23 @@
               }
             ],
             "title": "Description"
+          },
+          "prep_minutes": {
+            "type": "integer",
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Prep Minutes",
+            "default": 10
+          },
+          "course": {
+            "type": "string",
+            "enum": [
+              "STARTER",
+              "MAIN",
+              "DESSERT"
+            ],
+            "title": "Course",
+            "default": "MAIN"
           }
         },
         "type": "object",
@@ -9525,6 +9594,16 @@
               }
             ],
             "title": "Description"
+          },
+          "prep_minutes": {
+            "type": "integer",
+            "title": "Prep Minutes",
+            "default": 10
+          },
+          "course": {
+            "type": "string",
+            "title": "Course",
+            "default": "MAIN"
           },
           "has_modifiers": {
             "type": "boolean",
@@ -9633,11 +9712,40 @@
               }
             ],
             "title": "Description"
+          },
+          "prep_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 240.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prep Minutes"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "STARTER",
+                  "MAIN",
+                  "DESSERT"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course"
           }
         },
         "type": "object",
         "title": "MenuItemUpdate",
-        "description": "PATCH: chỉ field nào gửi lên mới được đổi. `station_id: null` /\n`category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; không gửi field =\ngiữ nguyên."
+        "description": "PATCH: chỉ field nào gửi lên mới được đổi. `station_id: null` /\n`category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; `prep_minutes`\n(phút, 1..240) và `course` không được null; không gửi field = giữ nguyên."
       },
       "ModifierGroupCreate": {
         "properties": {

@@ -2530,6 +2530,8 @@ export interface components {
             table_code: string;
             /** Menu Item Name */
             menu_item_name: string;
+            /** Image Url */
+            image_url?: string | null;
             /** Quantity */
             quantity: number;
             /** Note */
@@ -2569,6 +2571,25 @@ export interface components {
              * @default NORMAL
              */
             sla_status: string;
+            /**
+             * Prep Minutes
+             * @default 10
+             */
+            prep_minutes: number;
+            /** Suggested Start At */
+            suggested_start_at?: string | null;
+            /**
+             * Batch Count
+             * @default 1
+             */
+            batch_count: number;
+            /** Batch Quantity */
+            batch_quantity?: number | null;
+            /**
+             * Batch Tables
+             * @default []
+             */
+            batch_tables: string[];
         };
         /** KitchenStationCreate */
         KitchenStationCreate: {
@@ -2729,6 +2750,17 @@ export interface components {
             image_url?: string | null;
             /** Description */
             description?: string | null;
+            /**
+             * Prep Minutes
+             * @default 10
+             */
+            prep_minutes: number;
+            /**
+             * Course
+             * @default MAIN
+             * @enum {string}
+             */
+            course: "STARTER" | "MAIN" | "DESSERT";
         };
         /** MenuItemOut */
         MenuItemOut: {
@@ -2752,6 +2784,16 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
+             * Prep Minutes
+             * @default 10
+             */
+            prep_minutes: number;
+            /**
+             * Course
+             * @default MAIN
+             */
+            course: string;
+            /**
              * Has Modifiers
              * @default false
              */
@@ -2760,8 +2802,8 @@ export interface components {
         /**
          * MenuItemUpdate
          * @description PATCH: chỉ field nào gửi lên mới được đổi. `station_id: null` /
-         *     `category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; không gửi field =
-         *     giữ nguyên.
+         *     `category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; `prep_minutes`
+         *     (phút, 1..240) và `course` không được null; không gửi field = giữ nguyên.
          */
         MenuItemUpdate: {
             /** Name */
@@ -2778,6 +2820,10 @@ export interface components {
             image_url?: string | null;
             /** Description */
             description?: string | null;
+            /** Prep Minutes */
+            prep_minutes?: number | null;
+            /** Course */
+            course?: ("STARTER" | "MAIN" | "DESSERT") | null;
         };
         /**
          * ModifierGroupCreate

@@ -36,9 +36,8 @@ Menu mẫu (seed) dùng trong test:
 
 | Nhóm | Món | Trạm |
 |---|---|---|
-| Món khai vị | Gỏi cuốn, Chả giò | Bếp chính |
-| Món chính | Phở bò, Bún chả, Cơm tấm sườn | Bếp chính |
-| Đồ uống | Trà đá, Cà phê sữa đá, Nước cam | Quầy bar |
+| Món Á | Nem cuốn tôm thịt, Chả giò hải sản, Phở bò tái nạm đặc biệt, Bún thịt nướng, Cơm sườn nướng mật ong | Bếp Á |
+| Đồ uống nhẹ | Trà đào cam sả, Cà phê phin truyền thống, Nước ép cam tươi | Quầy đồ uống nhẹ |
 
 ## 3. Quy tắc quan trọng khi viết test
 
@@ -88,8 +87,8 @@ Mở bàn thành công → quay về `/tables`, thẻ đổi thành `Bàn B1, Đ
 |---|---|
 | Gọi món | `page.getByRole('link', { name: 'Gọi món cho bàn B1' })` |
 | Tóm tắt đơn | `page.getByRole('link', { name: 'Tóm tắt đơn bàn B1' })` |
-| Lấy món (món Sẵn sàng) | `page.getByRole('button', { name: 'Lấy món Phở bò' })` |
-| Đã mang ra (món Đã lấy) | `page.getByRole('button', { name: 'Đã mang ra Phở bò' })` |
+| Lấy món (món Sẵn sàng) | `page.getByRole('button', { name: 'Lấy món Phở bò tái nạm đặc biệt' })` |
+| Đã mang ra (món Đã lấy) | `page.getByRole('button', { name: 'Đã mang ra Phở bò tái nạm đặc biệt' })` |
 | Làm mới | `page.getByRole('button', { name: 'Làm mới chi tiết bàn' })` |
 
 ### Gọi món (`/tables/:id/order`)
@@ -97,11 +96,11 @@ Mở bàn thành công → quay về `/tables`, thẻ đổi thành `Bàn B1, Đ
 | Phần tử | Selector |
 |---|---|
 | Tab nhóm món | `page.getByRole('tab', { name: 'Tất cả' })`, `'Món chính'`, `'Đồ uống'`… |
-| Thêm món | `page.getByRole('button', { name: 'Thêm Phở bò vào đơn' })` |
-| Dòng món trong đơn | `page.locator('article.nova-order-line', { hasText: 'Phở bò' })` |
+| Thêm món | `page.getByRole('button', { name: 'Thêm Phở bò tái nạm đặc biệt' })` |
+| Dòng món trong đơn | `page.locator('article.nova-order-line', { hasText: 'Phở bò tái nạm đặc biệt' })` |
 | Ghi chú của dòng | `line.getByPlaceholder('Ví dụ: ít cay')` |
-| Lưu ghi chú/số lượng | `page.getByRole('button', { name: 'Cập nhật Phở bò' })` |
-| Xóa món (trước khi gửi) | `page.getByRole('button', { name: 'Xóa Phở bò khỏi đơn' })` |
+| Lưu ghi chú/số lượng | `page.getByRole('button', { name: 'Cập nhật Phở bò tái nạm đặc biệt' })` |
+| Xóa món (trước khi gửi) | `page.getByRole('button', { name: 'Xóa Phở bò tái nạm đặc biệt khỏi đơn' })` |
 | Gửi bếp | `page.getByRole('button', { name: 'Gửi các món mới xuống bếp' })` |
 | Thông báo | `page.getByText('Đã gửi món xuống bếp.')` |
 
@@ -113,8 +112,8 @@ Mở bàn thành công → quay về `/tables`, thẻ đổi thành `Bàn B1, Đ
 |---|---|
 | Tab | `page.getByRole('tab', { name: 'Món mới' })`, `'Đang chế biến'`, `'Sẵn sàng'` |
 | Lọc trạm | `page.getByLabel('Trạm bếp')` |
-| Bắt đầu nấu | `page.getByRole('button', { name: 'Bắt đầu nấu Phở bò bàn B1' })` |
-| Món xong | `page.getByRole('button', { name: 'Món xong Phở bò bàn B1' })` |
+| Bắt đầu nấu | `page.getByRole('button', { name: 'Bắt đầu nấu Phở bò tái nạm đặc biệt bàn B1' })` |
+| Món xong | `page.getByRole('button', { name: 'Món xong Phở bò tái nạm đặc biệt bàn B1' })` |
 | Phiếu bếp | `page.locator('article.nova-kds-ticket', { hasText: 'Bàn B1' })` |
 
 Badge trễ trên phiếu đang nấu: `Đúng tiến độ` (< 8 phút), `Sắp trễ` (8–12), `Trễ` (12–15),
@@ -137,13 +136,13 @@ Badge trễ trên phiếu đang nấu: `Đúng tiến độ` (< 8 phút), `Sắp
 |---|---|---|---|
 | 1 | waiter | Đăng nhập | URL `/tables`; thấy `Bàn B1, Trống` |
 | 2 | waiter | Bấm B1 → Số khách = 2 → Mở bàn | Về `/tables`; thấy `Bàn B1, Đang phục vụ` |
-| 3 | waiter | Bấm B1 → Gọi món → thêm Phở bò, Trà đá → ghi chú Phở bò "ít hành" → Cập nhật | 2 dòng món trong đơn; ô ghi chú Phở bò giữ `ít hành`, nút Cập nhật chuyển về mờ (đã lưu) |
+| 3 | waiter | Bấm B1 → Gọi món → thêm Phở bò tái nạm đặc biệt, Trà đào cam sả → ghi chú Phở bò tái nạm đặc biệt "ít hành" → Cập nhật | 2 dòng món trong đơn; ô ghi chú Phở bò tái nạm đặc biệt giữ `ít hành`, nút Cập nhật chuyển về mờ (đã lưu) |
 | 4 | waiter | Gửi bếp | Thông báo `Đã gửi món xuống bếp.` |
-| 5 | kitchen | Tab Món mới | Phiếu `Bàn B1` có Phở bò, `Ghi chú: ít hành` (≤ 10 giây) |
-| 6 | kitchen | Bắt đầu nấu Phở bò → tab Đang chế biến → Món xong | Phiếu sang tab Sẵn sàng |
-| 7 | waiter | Chi tiết B1 | Thấy nút `Lấy món Phở bò` (≤ 10 giây) → bấm → `Đã mang ra Phở bò` → bấm |
-| 8 | kitchen | Làm Trà đá tương tự bước 6 | Quầy bar; phiếu sang Sẵn sàng |
-| 9 | waiter | Lấy món, Đã mang ra Trà đá | Hai món ở trạng thái `Đã phục vụ` |
+| 5 | kitchen | Tab Món mới | Phiếu `Bàn B1` có Phở bò tái nạm đặc biệt, `Ghi chú: ít hành` (≤ 10 giây) |
+| 6 | kitchen | Bắt đầu nấu Phở bò tái nạm đặc biệt → tab Đang chế biến → Món xong | Phiếu sang tab Sẵn sàng |
+| 7 | waiter | Chi tiết B1 | Thấy nút `Lấy món Phở bò tái nạm đặc biệt` (≤ 10 giây) → bấm → `Đã mang ra Phở bò tái nạm đặc biệt` → bấm |
+| 8 | kitchen | Làm Trà đào cam sả tương tự bước 6 | Quầy đồ uống nhẹ; phiếu sang Sẵn sàng |
+| 9 | waiter | Lấy món, Đã mang ra Trà đào cam sả | Hai món ở trạng thái `Đã phục vụ` |
 | 10 | waiter | Tóm tắt đơn → Yêu cầu thanh toán → xác nhận | **Không** thấy nút `Xác nhận đơn đã thanh toán`; sơ đồ bàn: `Bàn B1, Chờ thanh toán` |
 | 11 | cashier | Đăng nhập → B1 → Tóm tắt đơn → Xác nhận đơn đã thanh toán → xác nhận | Thông báo `Đã thanh toán.` |
 | 12 | waiter | Sơ đồ bàn | `Bàn B1, Đang dọn` → Dọn xong bàn B1 → `Bàn B1, Trống` |
@@ -204,28 +203,28 @@ test.describe.serial('Luồng demo Pha 1 trên bàn B1', () => {
     await waiter.waitForURL(/\/tables\/[^/]+$/);
     const tableUrl = waiter.url(); // dùng lại cho các bước sau
     await waiter.getByRole('link', { name: `Gọi món cho bàn ${TABLE}` }).click();
-    await waiter.getByRole('button', { name: 'Thêm Phở bò vào đơn' }).click();
-    await waiter.getByRole('button', { name: 'Thêm Trà đá vào đơn' }).click();
-    const pho = waiter.locator('article.nova-order-line', { hasText: 'Phở bò' });
+    await waiter.getByRole('button', { name: 'Thêm Phở bò tái nạm đặc biệt' }).click();
+    await waiter.getByRole('button', { name: 'Thêm Trà đào cam sả vào đơn' }).click();
+    const pho = waiter.locator('article.nova-order-line', { hasText: 'Phở bò tái nạm đặc biệt' });
     await pho.getByPlaceholder('Ví dụ: ít cay').fill('ít hành');
-    await waiter.getByRole('button', { name: 'Cập nhật Phở bò' }).click();
+    await waiter.getByRole('button', { name: 'Cập nhật Phở bò tái nạm đặc biệt' }).click();
     // Trước khi gửi bếp, ghi chú nằm trong ô nhập (chưa hiện dạng chữ "Ghi chú: …")
     await expect(pho.getByPlaceholder('Ví dụ: ít cay')).toHaveValue('ít hành');
-    await expect(waiter.getByRole('button', { name: 'Cập nhật Phở bò' })).toBeDisabled();
+    await expect(waiter.getByRole('button', { name: 'Cập nhật Phở bò tái nạm đặc biệt' })).toBeDisabled();
 
     // 4–5. Gửi bếp, bếp thấy món kèm ghi chú
     await waiter.getByRole('button', { name: 'Gửi các món mới xuống bếp' }).click();
     await expect(waiter.getByText('Đã gửi món xuống bếp.')).toBeVisible();
-    const ticket = kitchen.locator('article.nova-kds-ticket', { hasText: `Bàn ${TABLE}` }).filter({ hasText: 'Phở bò' });
+    const ticket = kitchen.locator('article.nova-kds-ticket', { hasText: `Bàn ${TABLE}` }).filter({ hasText: 'Phở bò tái nạm đặc biệt' });
     await expect(ticket).toBeVisible({ timeout: 10_000 });
     await expect(ticket.getByText('ít hành')).toBeVisible();
 
     // 6–9. Bếp nấu, phục vụ lấy và mang ra
     await waiter.goto(tableUrl);
-    await cookAndReady(kitchen, 'Phở bò');
-    await pickupAndServe(waiter, 'Phở bò');
-    await cookAndReady(kitchen, 'Trà đá');
-    await pickupAndServe(waiter, 'Trà đá');
+    await cookAndReady(kitchen, 'Phở bò tái nạm đặc biệt');
+    await pickupAndServe(waiter, 'Phở bò tái nạm đặc biệt');
+    await cookAndReady(kitchen, 'Trà đào cam sả');
+    await pickupAndServe(waiter, 'Trà đào cam sả');
 
     // 10. Yêu cầu thanh toán; phục vụ không được thu tiền
     await waiter.getByRole('link', { name: `Tóm tắt đơn bàn ${TABLE}` }).click();

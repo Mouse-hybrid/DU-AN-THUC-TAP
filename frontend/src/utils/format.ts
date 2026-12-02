@@ -66,3 +66,7 @@ export function startOfDayIso(daysBack: number): string {
   date.setDate(date.getDate() - daysBack);
   return date.toISOString();
 }
+
+export function foldText(value: string): string {
+  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
+}

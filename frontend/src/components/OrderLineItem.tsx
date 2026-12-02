@@ -21,15 +21,14 @@ interface OrderLineItemProps {
 }
 
 export function OrderLineItem({ item, editable, updating = false, removing = false, onUpdate, onRemove, actions }: OrderLineItemProps) {
-  const [quantity, setQuantity] = useState(item.quantity);
   const [note, setNote] = useState(item.note ?? "");
 
+  // Chỉ reset ghi chú khi ghi chú trên server đổi; đổi số lượng không được xóa chữ đang gõ.
   useEffect(() => {
-    setQuantity(item.quantity);
     setNote(item.note ?? "");
-  }, [item.id, item.note, item.quantity]);
+  }, [item.id, item.note]);
 
-  const changed = quantity !== item.quantity || note.trim() !== (item.note ?? "");
+  const changed = note.trim() !== (item.note ?? "");
 
   return (
     <article className={`nova-order-line${item.status === "VOIDED" ? " nova-order-line--voided" : ""}`}>
@@ -54,11 +53,11 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
       {editable ? (
         <>
           <QuantityStepper
-            value={quantity}
+            value={item.quantity}
             min={1}
             label={`số lượng ${item.menu_item_name}`}
             disabled={updating || removing}
-            onChange={setQuantity}
+            onChange={(next) => onUpdate(item, next, item.note ?? null)}
           />
           <label className="nova-order-note">
             <span>Ghi chú</span>
@@ -77,7 +76,7 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
               accessibleLabel={`Cập nhật ${item.menu_item_name}`}
               busy={updating}
               disabled={!changed || removing}
-              onClick={() => onUpdate(item, quantity, note.trim() || null)}
+              onClick={() => onUpdate(item, item.quantity, note.trim() || null)}
             >
               Cập nhật
             </Button>

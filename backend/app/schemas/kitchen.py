@@ -38,6 +38,7 @@ class KitchenQueueEntryOut(BaseModel):
     order_item_id: uuid.UUID
     table_code: str
     menu_item_name: str
+    image_url: str | None = None  # ảnh món, để bếp nhận ra món trong một liếc
     quantity: int
     note: str | None
     modifiers: list[OrderItemModifierOut] = []
@@ -52,6 +53,12 @@ class KitchenQueueEntryOut(BaseModel):
     # nấu (IN_PROGRESS); món chưa bắt đầu nấu -> elapsed_minutes=null, NORMAL.
     elapsed_minutes: float | None = None
     sla_status: str = "NORMAL"  # NORMAL | WARNING | DELAYED | CRITICAL
+    prep_minutes: int = 10
+    # Gợi ý nấu (chỉ phiếu QUEUED; null ở phiếu khác): xem app/core/kitchen.plan_cooking.
+    suggested_start_at: datetime | None = None
+    batch_count: int = 1
+    batch_quantity: int | None = None
+    batch_tables: list[str] = []  # mã bàn trong mẻ gom, để KDS ghi "Gom 3 phần · bàn B1, B4"
 
 
 class ExpeditorItemOut(BaseModel):

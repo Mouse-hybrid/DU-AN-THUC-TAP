@@ -357,7 +357,7 @@ export function AdminMenuPage() {
                           <tr key={item.id}>
                             <td>
                               <div className="nova-admin-item-cell">
-                                <MenuThumb name={item.name} className="nova-menu-row-thumb nova-menu-row-thumb--small" />
+                                <MenuThumb name={item.name} src={item.image_url} className="nova-menu-row-thumb nova-menu-row-thumb--small" />
                                 <div>
                                   <strong>{item.name}</strong>
                                   <p>{item.category_id ? categoryNames.get(item.category_id) ?? "Nhóm không xác định" : "Chưa gán nhóm"}</p>

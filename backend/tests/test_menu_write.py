@@ -72,3 +72,28 @@ def test_patch_menu_item_not_found(client, seed):
     headers = login(client, "supervisor_test")
     resp = client.patch(f"/api/v1/menu/{uuid.uuid4()}", json={"name": "A"}, headers=headers)
     assert resp.status_code == 404
+
+
+def test_prep_minutes_default_create_and_patch(client, seed):
+    sup = login(client, "supervisor_test")
+
+    def create(name, **extra):
+        return client.post(
+            "/api/v1/menu",
+            json={"name": name, "price": "10000", **extra},
+            headers={**sup, "Idempotency-Key": f"prep-{name}"},
+        )
+
+    default = create("Mac dinh")
+    assert default.status_code == 201 and default.json()["prep_minutes"] == 10
+    custom = create("Ba phut", prep_minutes=3)
+    assert custom.json()["prep_minutes"] == 3
+    assert create("Khong", prep_minutes=0).status_code == 422
+    assert create("Qua lon", prep_minutes=241).status_code == 422
+
+    url = f"/api/v1/menu/{custom.json()['id']}"
+    assert client.patch(url, json={"prep_minutes": 25}, headers=sup).json()["prep_minutes"] == 25
+    listed = {m["name"]: m for m in client.get("/api/v1/menu", headers=sup).json()}
+    assert listed["Ba phut"]["prep_minutes"] == 25
+    for bad in (None, 0, 241):
+        assert client.patch(url, json={"prep_minutes": bad}, headers=sup).status_code == 422

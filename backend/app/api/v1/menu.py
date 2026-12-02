@@ -3,8 +3,9 @@
 GET   /api/v1/menu              — danh sách món (BE-S1-08), mọi role đã login. Lọc
                                   theo ?q= (tên chứa chuỗi), ?category_id=, ?available_only=.
 POST  /api/v1/menu              — tạo món mới (Supervisor, bắt buộc Idempotency-Key).
-PATCH /api/v1/menu/{item_id}    — sửa tên/giá/trạm bếp/nhóm/còn hàng/ảnh/mô tả (Supervisor). Giá đơn
-                                  hàng cũ không đổi vì order_item đã snapshot unit_price.
+PATCH /api/v1/menu/{item_id}    — sửa tên/giá/trạm bếp/nhóm/còn hàng/ảnh/mô tả/thời gian chế biến
+                                  (Supervisor). Giá đơn hàng cũ không đổi vì order_item đã
+                                  snapshot unit_price.
 
 GET   /api/v1/menu/categories              — danh sách nhóm món (mọi role đã login).
 POST  /api/v1/menu/categories              — tạo nhóm món (Supervisor, Idempotency-Key).
@@ -250,6 +251,8 @@ def create_menu_item(
         is_available=payload.is_available,
         image_url=payload.image_url,
         description=payload.description,
+        prep_minutes=payload.prep_minutes,
+        course=payload.course,
     )
     session.add(item)
     session.flush()
@@ -261,7 +264,12 @@ def create_menu_item(
         action="MENU_ITEM_CREATED",
         entity_type="menu_item",
         entity_id=item.id,
-        payload={"name": item.name, "price": str(item.price)},
+        payload={
+            "name": item.name,
+            "price": str(item.price),
+            "prep_minutes": item.prep_minutes,
+            "course": item.course,
+        },
     )
 
     result = MenuItemOut.model_validate(item)
@@ -303,6 +311,10 @@ def update_menu_item(
     if changes.get("is_available", True) is None:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY, detail="is_available không được null"
+        )
+    if changes.get("prep_minutes", 1) is None or changes.get("course", "MAIN") is None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, detail="prep_minutes/course không được null"
         )
     if changes.get("station_id") is not None:
         _ensure_station_in_outlet(session, changes["station_id"], current.outlet_id)
