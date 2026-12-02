@@ -1,12 +1,18 @@
+import type { CSSProperties } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ApiError, getErrorMessage } from "../api/client";
+import { ApiError, apiRequest, getErrorMessage } from "../api/client";
 import { listAreas, type Area } from "../api/areas";
 import { listTables, markClean, type TableListResponse } from "../api/tables";
-import type { TableDashboardItem } from "../api/types";
+import type { OpenSessionRequest, OpenSessionResponse, TableDashboardItem } from "../api/types";
 import { consumeFlash, type FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
+import { FLOOR_CELL, FLOOR_COLS, FLOOR_LEGEND, FLOOR_ROWS, floorSizeOf } from "../components/floor";
+import { FloorDecor, FloorTable } from "../components/FloorTable";
+import { FormDialog } from "../components/FormDialog";
+import { QuantityStepper } from "../components/QuantityStepper";
+import { useFitScale } from "../components/useFitScale";
 import { Icon } from "../components/Icon";
 import { PermissionGuard } from "../components/PermissionGuard";
 import { StateCard } from "../components/StateCard";
@@ -21,6 +27,23 @@ import { useRealtime } from "../realtime/useRealtime";
 const TABLE_STATUSES = ["AVAILABLE", "OCCUPIED", "BILLING", "PAID", "CLEANING", "RESERVED", "DELAYED", "MERGED"] as const;
 type TableStatus = (typeof TABLE_STATUSES)[number];
 type StatusFilter = "ALL" | "READY_ITEMS" | TableStatus;
+type ViewMode = "map" | "list";
+type PickAction = "transfer" | "merge" | "split";
+
+const PICK_ACTIONS: { action: PickAction; label: string; hint: string }[] = [
+  { action: "transfer", label: "Chuyển bàn", hint: "Chọn bàn đang phục vụ cần chuyển" },
+  { action: "merge", label: "Gộp bàn", hint: "Chọn bàn chính để gộp bàn khác vào" },
+  { action: "split", label: "Tách bill", hint: "Chọn bàn đang phục vụ cần tách bill" },
+];
+const VIEW_KEY = "nova.tables.view";
+
+function readView(): ViewMode {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "map";
+  } catch {
+    return "map";
+  }
+}
 
 interface TableCardProps {
   table: TableDashboardItem;
@@ -115,6 +138,15 @@ export function TablesPage() {
   const [filter, setFilter] = useState<StatusFilter>("ALL");
   const [areas, setAreas] = useState<Area[]>([]);
   const [areaFilter, setAreaFilter] = useState("ALL");
+  const [view, setView] = useState<ViewMode>(readView);
+  const [mapAreaId, setMapAreaId] = useState("");
+  const [openTarget, setOpenTarget] = useState<TableDashboardItem | null>(null);
+  const [guestCount, setGuestCount] = useState(2);
+  const [openBusy, setOpenBusy] = useState(false);
+  const [openError, setOpenError] = useState("");
+  const [pickAction, setPickAction] = useState<PickAction | null>(null);
+  const [quickGuests, setQuickGuests] = useState(2);
+  const [fitRef, mapScale] = useFitScale(FLOOR_COLS * FLOOR_CELL);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
   const [stale, setStale] = useState(false);
@@ -211,6 +243,100 @@ export function TablesPage() {
 
   const hasAreas = areas.length > 0 || tables.some((table) => table.area_id);
 
+  function changeView(next: ViewMode) {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // Chỉ là ghi nhớ tiện lợi; trình duyệt chặn lưu thì vẫn đổi được trong phiên này.
+    }
+  }
+
+  // Sơ đồ: chọn khu bằng tab; khu đã chọn bị ẩn hoặc chưa chọn thì lấy khu đầu tiên.
+  const sortedAreas = useMemo(() => [...areas].sort((a, b) => a.sort_order - b.sort_order), [areas]);
+  const mapArea = sortedAreas.find((area) => area.id === mapAreaId) ?? sortedAreas[0];
+  const statusMatches = useCallback(
+    (table: TableDashboardItem) => filter === "ALL" || (filter === "READY_ITEMS" ? table.ready_items > 0 : table.status === filter),
+    [filter],
+  );
+  const mapPlaced = tables.filter((table) => table.area_id === mapArea?.id && table.pos_x != null && table.pos_y != null);
+  const mapUnplaced = tables.filter((table) => !mapArea || ((table.area_id === mapArea.id || !table.area_id) && (table.pos_x == null || table.pos_y == null)));
+
+  function startOpen(table: TableDashboardItem, guests: number) {
+    setGuestCount(guests);
+    setOpenError("");
+    setOpenTarget(table);
+  }
+
+  function selectOnMap(table: TableDashboardItem) {
+    if (pickAction) {
+      if (table.status !== "OCCUPIED" && table.status !== "BILLING") {
+        setToast({ message: "Hãy chọn bàn đang phục vụ.", type: "info" });
+        return;
+      }
+      const id = encodeURIComponent(table.id);
+      navigate(pickAction === "split" ? `/tables/${id}/summary?action=split` : `/tables/${id}?action=${pickAction}`);
+      return;
+    }
+    if (table.status === "AVAILABLE") startOpen(table, Math.min(2, table.seats));
+    else if (table.status === "CLEANING") void cleanTable(table);
+    else selectTable(table);
+  }
+
+  /** Mở bàn nhanh: bàn trống nhỏ nhất đủ chỗ, ưu tiên khu đang xem. */
+  function quickOpen() {
+    const free = tables
+      .filter((table) => table.status === "AVAILABLE" && table.seats >= quickGuests)
+      .sort((a, b) => Number(b.area_id === mapArea?.id) - Number(a.area_id === mapArea?.id) || a.seats - b.seats);
+    const best = free[0];
+    if (best) startOpen(best, quickGuests);
+    else setToast({ message: `Không còn bàn trống đủ ${quickGuests} chỗ.`, type: "info" });
+  }
+
+  async function submitOpen(table: TableDashboardItem) {
+    setOpenBusy(true);
+    setOpenError("");
+    try {
+      await apiRequest<OpenSessionResponse, OpenSessionRequest>(`/tables/${encodeURIComponent(table.id)}/open-session`, {
+        method: "POST",
+        body: { guest_count: guestCount },
+        idempotencyKey: createIdempotencyKey(),
+      });
+      setOpenTarget(null);
+      setToast({ message: `Đã mở bàn ${table.code} cho ${guestCount} khách.`, type: "success" });
+      await loadTables(true);
+    } catch (openFailure) {
+      setOpenError(getErrorMessage(openFailure));
+      if (openFailure instanceof ApiError && openFailure.status === 409) void loadTables(true);
+    } finally {
+      setOpenBusy(false);
+    }
+  }
+
+  function mapTable(table: TableDashboardItem, placed: boolean) {
+    const { w, h } = floorSizeOf(table.seats, table.rotated);
+    const size = { width: w * FLOOR_CELL, height: h * FLOOR_CELL };
+    const style: CSSProperties = placed
+      ? { ...size, left: (table.pos_x ?? 0) * FLOOR_CELL, top: (table.pos_y ?? 0) * FLOOR_CELL }
+      : size;
+    const dimmed = !statusMatches(table);
+    const action = table.status === "AVAILABLE" ? "bấm để mở bàn" : table.status === "CLEANING" ? "bấm để báo dọn xong" : "bấm để xem";
+    return (
+      <button
+        key={table.id}
+        type="button"
+        className={`nova-map-table${placed ? " nova-map-table--placed" : ""}${dimmed ? " nova-map-table--dimmed" : ""}`}
+        style={style}
+        disabled={cleaningTableIds.has(table.id)}
+        onClick={() => selectOnMap(table)}
+        aria-label={`Bàn ${table.code}, ${table.seats} chỗ, ${getStatusMeta(table.status).label}${table.ready_items > 0 ? `, ${table.ready_items} món sẵn sàng` : ""}, ${action}`}
+        title={`${table.code} · ${getStatusMeta(table.status).label} · ${action}`}
+      >
+        <FloorTable seats={table.seats} code={table.code} rotated={table.rotated} table={table} />
+      </button>
+    );
+  }
+
   function selectTable(table: TableDashboardItem) {
     if (table.status === "AVAILABLE") {
       navigate(`/tables/${encodeURIComponent(table.id)}/open`);
@@ -269,7 +395,7 @@ export function TablesPage() {
                 {TABLE_STATUSES.map((status) => <option key={status} value={status}>{getStatusMeta(status).label}</option>)}
               </select>
             </div>
-            {hasAreas ? (
+            {hasAreas && view === "list" ? (
               <div className="nova-field nova-field--compact">
                 <label htmlFor="nova-area-filter">Khu vực</label>
                 <select id="nova-area-filter" value={areaFilter} onChange={(event) => setAreaFilter(event.target.value)}>
@@ -279,6 +405,14 @@ export function TablesPage() {
                 </select>
               </div>
             ) : null}
+            <div className="nova-view-toggle" role="group" aria-label="Cách hiển thị">
+              <button type="button" aria-pressed={view === "map"} className={view === "map" ? "nova-view-toggle--active" : ""} onClick={() => changeView("map")}>
+                <Icon name="map-pin" /><span>Sơ đồ</span>
+              </button>
+              <button type="button" aria-pressed={view === "list"} className={view === "list" ? "nova-view-toggle--active" : ""} onClick={() => changeView("list")}>
+                <Icon name="grid-2x2" /><span>Danh sách</span>
+              </button>
+            </div>
             <button className="nova-button nova-button--secondary" type="button" onClick={() => void loadTables(true)} disabled={refreshing}>
               {refreshing ? <span className="nova-spinner" aria-hidden="true" /> : <Icon name="refresh-cw" />}
               <span>{refreshing ? "Đang tải…" : "Làm mới"}</span>
@@ -325,10 +459,107 @@ export function TablesPage() {
             </button>
           </section>
         ) : null}
-        {state === "ready" && visibleTables.length === 0 ? (
+        {state === "ready" && view === "map" && tables.length > 0 ? (
+          <section className="nova-map" aria-label="Sơ đồ bàn theo mặt bằng">
+            {sortedAreas.length > 0 ? (
+              <div className="nova-layout-tabs" role="tablist" aria-label="Khu vực">
+                {sortedAreas.map((area) => (
+                  <button
+                    key={area.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={area.id === mapArea?.id}
+                    className={`nova-layout-tab${area.id === mapArea?.id ? " nova-layout-tab--active" : ""}`}
+                    onClick={() => setMapAreaId(area.id)}
+                  >
+                    {area.name}
+                    <small> · {area.status_counts["AVAILABLE"] ?? 0} trống</small>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {mapArea ? (
+              <p className="nova-layout-summary">
+                <strong>{mapArea.name}</strong>
+                <span>Sức chứa {tables.filter((table) => table.area_id === mapArea.id).reduce((sum, table) => sum + table.seats, 0)} chỗ</span>
+                <span>{tables.filter((table) => table.area_id === mapArea.id && table.status === "AVAILABLE").length}/{tables.filter((table) => table.area_id === mapArea.id).length} bàn trống</span>
+              </p>
+            ) : null}
+            <ul className="nova-floor-legend" aria-label="Chú thích màu">
+              {FLOOR_LEGEND.map((item) => (
+                <li key={item.tone}><i className={`nova-floor-dot nova-floor-dot--${item.tone}`} aria-hidden="true" />{item.label}</li>
+              ))}
+            </ul>
+            {pickAction ? (
+              <div className="nova-map-pick" role="status">
+                <strong>{PICK_ACTIONS.find((entry) => entry.action === pickAction)?.hint}</strong>
+                <button className="nova-button nova-button--secondary" type="button" onClick={() => setPickAction(null)}>Hủy</button>
+              </div>
+            ) : null}
+            <div className="nova-layout-workspace nova-map-workspace">
+            <div>
+            {mapArea ? (
+              <div className="nova-layout-scroll" ref={fitRef}>
+                <div style={{ width: FLOOR_COLS * FLOOR_CELL * mapScale, height: FLOOR_ROWS * FLOOR_CELL * mapScale }}>
+                <div
+                  className="nova-layout-canvas nova-map-canvas"
+                  style={{ width: FLOOR_COLS * FLOOR_CELL, height: FLOOR_ROWS * FLOOR_CELL, "--cell": `${FLOOR_CELL}px`, transform: `scale(${mapScale})`, transformOrigin: "0 0" } as CSSProperties}
+                  aria-label={`Mặt bằng ${mapArea.name}`}
+                >
+                  {(mapArea.decor ?? []).map((decor, index) => (
+                    <span
+                      key={`${decor.kind}-${decor.x}-${decor.y}-${index}`}
+                      className="nova-map-decor"
+                      style={{ left: decor.x * FLOOR_CELL, top: decor.y * FLOOR_CELL, width: decor.w * FLOOR_CELL, height: decor.h * FLOOR_CELL }}
+                    >
+                      <FloorDecor shape={decor} />
+                    </span>
+                  ))}
+                  {mapPlaced.map((table) => mapTable(table, true))}
+                  {mapPlaced.length === 0 ? (
+                    <p className="nova-map-empty">Khu này chưa có bàn nào được xếp trên mặt bằng. Quản lý vào Quản trị › Sơ đồ nhà hàng để kéo bàn vào.</p>
+                  ) : null}
+                </div>
+                </div>
+              </div>
+            ) : null}
+            {mapUnplaced.length > 0 ? (
+              <section className="nova-map-tray" aria-label="Bàn chưa xếp trên mặt bằng">
+                <h2>Chưa xếp trên mặt bằng</h2>
+                <div className="nova-layout-tray">{mapUnplaced.map((table) => mapTable(table, false))}</div>
+              </section>
+            ) : null}
+            </div>
+            <aside className="nova-layout-side" aria-label="Thao tác nhanh">
+              <section className="nova-quick-card">
+                <h2>Mở bàn nhanh</h2>
+                <p className="nova-readonly-note">Tìm bàn trống nhỏ nhất đủ chỗ.</p>
+                <QuantityStepper label="số khách" value={quickGuests} max={20} onChange={setQuickGuests} />
+                <Button variant="primary" type="button" accessibleLabel={`Tìm bàn trống cho ${quickGuests} khách`} onClick={quickOpen}>Tìm bàn cho {quickGuests} khách</Button>
+              </section>
+              <section className="nova-quick-card">
+                <h2>Thao tác bàn</h2>
+                {PICK_ACTIONS.map((entry) => (
+                  <button
+                    key={entry.action}
+                    type="button"
+                    className={`nova-quick-action${pickAction === entry.action ? " nova-quick-action--active" : ""}`}
+                    aria-pressed={pickAction === entry.action}
+                    onClick={() => setPickAction((current) => (current === entry.action ? null : entry.action))}
+                  >
+                    <strong>{entry.label}</strong>
+                    <small>{entry.hint}</small>
+                  </button>
+                ))}
+              </section>
+            </aside>
+            </div>
+          </section>
+        ) : null}
+        {state === "ready" && view === "list" && visibleTables.length === 0 ? (
           <StateCard kind="empty" title="Không có bàn phù hợp" message="Hãy chọn trạng thái khác hoặc tải lại dữ liệu." onRetry={() => void loadTables(true)} />
         ) : null}
-        {state === "ready" && visibleTables.length > 0 ? (
+        {state === "ready" && view === "list" && visibleTables.length > 0 ? (
           <div aria-live="polite">
             {groups.map((group) => {
               const area = areas.find((candidate) => candidate.id === group.id);
@@ -361,6 +592,31 @@ export function TablesPage() {
           </div>
         ) : null}
       </main>
+      {openTarget ? (
+        <FormDialog
+          title={`Mở bàn ${openTarget.code}`}
+          titleId="nova-open-table-title"
+          busy={openBusy}
+          onCancel={() => setOpenTarget(null)}
+          onSubmit={() => void submitOpen(openTarget)}
+          submitLabel="Mở bàn"
+          error={openError}
+        >
+          <dl className="nova-open-summary">
+            <div><dt>Khu</dt><dd>{openTarget.area_name ?? "Chưa gán khu"}</dd></div>
+            <div><dt>Bàn</dt><dd>{openTarget.code}</dd></div>
+            <div><dt>Sức chứa</dt><dd>{openTarget.seats} chỗ</dd></div>
+            <div><dt>Trạng thái</dt><dd>{getStatusMeta(openTarget.status).label}</dd></div>
+          </dl>
+          <div className="nova-field">
+            <span className="nova-field-label">Số khách</span>
+            <QuantityStepper label="số khách" value={guestCount} max={100} disabled={openBusy} onChange={setGuestCount} />
+          </div>
+          {guestCount > openTarget.seats ? (
+            <p className="nova-alert nova-alert--warning">Bàn {openTarget.code} có {openTarget.seats} chỗ. Vẫn mở được; nhớ kê thêm ghế hoặc chọn bàn lớn hơn.</p>
+          ) : null}
+        </FormDialog>
+      ) : null}
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
     </AppShell>
   );

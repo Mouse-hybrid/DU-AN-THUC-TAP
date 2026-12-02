@@ -3169,3 +3169,166 @@ button.nova-table-stat { font: inherit; text-align: left; cursor: pointer; }
 .nova-layout-trash { position: fixed; left: 50%; bottom: var(--nova-space-5); transform: translateX(-50%); padding: var(--nova-space-4) var(--nova-space-6); border: 2px dashed var(--nova-color-danger); border-radius: var(--nova-radius); background: var(--nova-color-danger-soft); color: var(--nova-color-danger); font-weight: 700; z-index: 40; }
 .nova-layout-ghost { position: fixed; z-index: 50; pointer-events: none; display: grid; place-items: center; min-width: 48px; min-height: 32px; padding: 0 var(--nova-space-3); border: 2px solid var(--nova-color-primary); border-radius: var(--nova-radius-small); background: var(--nova-color-soft); color: var(--nova-color-ink); font-weight: 700; opacity: 0.85; }
 @media (max-width: 900px) { .nova-layout-workspace { grid-template-columns: minmax(0, 1fr); } }
+
+/* Bàn trên mặt bằng (FloorTable): màu theo trạng thái, ghế quanh bàn. Dùng ở /tables (Sơ đồ) và /admin/layout. */
+.nova-floor-table { --tone: #16a34a; position: relative; display: block; width: 100%; height: 100%; }
+.nova-floor-table--available { --tone: #16a34a; }
+.nova-floor-table--occupied { --tone: #ea580c; }
+.nova-floor-table--billing { --tone: #2563eb; }
+.nova-floor-table--cleaning { --tone: #94a3b8; }
+.nova-floor-table--reserved { --tone: #7c3aed; }
+.nova-floor-table--delayed { --tone: #dc2626; }
+.nova-floor-table--neutral { --tone: #64748b; }
+.nova-floor-top { position: absolute; inset: 11px; display: grid; place-content: center; justify-items: center; gap: 1px; border-radius: 12px; background: var(--tone); color: #fff; box-shadow: 0 3px 8px rgb(15 42 38 / 18%); line-height: 1.15; overflow: hidden; }
+.nova-floor-top strong { font-size: 15px; }
+.nova-floor-top small { font-size: 11px; color: inherit; opacity: 0.92; }
+.nova-floor-top .nova-floor-detail { font-weight: 700; opacity: 1; }
+.nova-floor-chairs { position: absolute; display: flex; justify-content: space-evenly; }
+.nova-floor-chairs i { display: block; border-radius: 4px; background: var(--tone); opacity: 0.55; }
+.nova-floor-chairs--top, .nova-floor-chairs--bottom { left: 14px; right: 14px; height: 7px; }
+.nova-floor-chairs--top { top: 1px; }
+.nova-floor-chairs--bottom { bottom: 1px; }
+.nova-floor-chairs--top i, .nova-floor-chairs--bottom i { width: 18px; height: 7px; }
+.nova-floor-chairs--left, .nova-floor-chairs--right { top: 14px; bottom: 14px; width: 7px; flex-direction: column; }
+.nova-floor-chairs--left { left: 1px; }
+.nova-floor-chairs--right { right: 1px; }
+.nova-floor-chairs--left i, .nova-floor-chairs--right i { width: 7px; height: 18px; }
+.nova-floor-badge { position: absolute; top: -6px; display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: var(--nova-radius-pill); background: var(--nova-color-white); color: var(--nova-color-ink); font-size: 11px; font-weight: 700; box-shadow: 0 1px 4px rgb(15 42 38 / 25%); }
+.nova-floor-badge svg { width: 12px; height: 12px; }
+.nova-floor-badge--guests { right: -4px; }
+.nova-floor-badge--ready { left: -4px; background: var(--nova-color-accent); color: #fff; }
+.nova-floor-legend { display: flex; flex-wrap: wrap; gap: var(--nova-space-2) var(--nova-space-4); margin: 0 0 var(--nova-space-3); padding: 0; list-style: none; color: var(--nova-color-muted); font-size: 13px; }
+.nova-floor-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.nova-floor-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--tone); }
+.nova-floor-dot--available { --tone: #16a34a; }
+.nova-floor-dot--occupied { --tone: #ea580c; }
+.nova-floor-dot--billing { --tone: #2563eb; }
+.nova-floor-dot--cleaning { --tone: #94a3b8; }
+.nova-floor-dot--reserved { --tone: #7c3aed; }
+.nova-floor-dot--delayed { --tone: #dc2626; }
+
+/* Khung bàn trong trình dựng layout: bỏ viền cũ, chỉ còn hình bàn. */
+.nova-layout-kit-item, .nova-layout-table { display: block; border: 0; background: transparent; }
+.nova-layout-table--busy { opacity: 0.75; }
+.nova-layout-table:focus-visible, .nova-map-table:focus-visible { outline: 3px solid var(--nova-color-primary); outline-offset: 2px; border-radius: 12px; }
+
+/* /tables chế độ Sơ đồ */
+.nova-view-toggle { display: inline-flex; border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-pill); overflow: hidden; background: var(--nova-color-white); }
+.nova-view-toggle button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: var(--nova-space-2) var(--nova-space-3); font: inherit; font-weight: 700; color: var(--nova-color-muted); cursor: pointer; min-height: 40px; }
+.nova-view-toggle .nova-view-toggle--active { background: var(--nova-color-primary); color: var(--nova-color-white); }
+.nova-map-canvas { background-color: #fbfdfc; background-image: radial-gradient(var(--nova-color-border) 1px, transparent 1px); background-size: var(--cell) var(--cell); }
+.nova-map-table { display: block; padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; transition: transform 120ms ease; }
+.nova-map-table:hover { transform: scale(1.04); }
+.nova-map-table--placed { position: absolute; }
+.nova-map-table--dimmed { opacity: 0.25; }
+.nova-map-table:disabled { cursor: progress; opacity: 0.6; }
+.nova-map-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--nova-space-6); color: var(--nova-color-muted); text-align: center; }
+.nova-map-tray { margin-top: var(--nova-space-4); }
+.nova-map-tray h2 { font-size: 16px; margin: 0 0 var(--nova-space-2); }
+.nova-layout-tab small { font-weight: 500; opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) {
+  .nova-map-table { transition: none; }
+  .nova-map-table:hover { transform: none; }
+}
+
+/* Vật trang trí trên mặt bằng (FloorDecor) */
+.nova-decor { display: grid; place-items: center; width: 100%; height: 100%; }
+.nova-decor small { font-size: 11px; font-weight: 700; }
+.nova-decor--wall { background: #475569; border-radius: 3px; box-shadow: inset 0 0 0 2px #334155; transform: scale(1, 0.5); }
+.nova-decor--wall.nova-decor--vertical { transform: scale(0.5, 1); }
+.nova-decor--door { border: 2px solid #a16207; border-bottom: 0; border-radius: 24px 24px 0 0; background: #fef3c7; color: #854d0e; }
+.nova-decor--plant { border-radius: 50%; background: radial-gradient(circle at 35% 35%, #86efac, #16a34a 70%); box-shadow: 0 2px 4px rgb(15 42 38 / 25%); transform: scale(0.8); }
+.nova-decor--bar { border-radius: 10px; background: linear-gradient(#b45309, #92400e); color: #fff; box-shadow: 0 2px 6px rgb(15 42 38 / 25%); }
+.nova-layout-decor, .nova-map-decor { position: absolute; }
+.nova-layout-decor { cursor: grab; user-select: none; z-index: 0; }
+.nova-map-decor { pointer-events: none; }
+.nova-layout-decor-kit { display: grid; justify-items: center; gap: 4px; width: 72px; padding: var(--nova-space-2) 0; border: 1px dashed var(--nova-color-border); border-radius: var(--nova-radius-small); background: var(--nova-color-white); cursor: grab; user-select: none; }
+.nova-layout-decor-kit small { font-size: 11px; color: var(--nova-color-muted); text-align: center; }
+.nova-layout-decor-swatch { display: grid; place-items: center; min-width: 18px; min-height: 18px; }
+
+/* Ô sẽ hít vào khi kéo: xanh là thả được, đỏ là đè lên bàn khác */
+.nova-layout-snap { position: absolute; z-index: 5; display: grid; place-items: center; border: 2px dashed var(--nova-color-primary); border-radius: 12px; background: rgb(0 133 115 / 14%); pointer-events: none; transition: left 60ms linear, top 60ms linear; }
+.nova-layout-snap--blocked { border-color: var(--nova-color-danger); background: rgb(220 38 38 / 14%); }
+.nova-layout-snap span { padding: 2px 8px; border-radius: var(--nova-radius-pill); background: var(--nova-color-danger); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.nova-layout-table--placed { z-index: 1; }
+
+/* /tables: thao tác nhanh, chế độ chọn bàn, hộp thoại mở bàn */
+.nova-quick-card { display: grid; gap: var(--nova-space-2); padding: var(--nova-space-4); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius); background: var(--nova-color-white); }
+.nova-quick-card h2 { font-size: 15px; margin: 0; }
+.nova-quick-card .nova-readonly-note { margin: 0; }
+.nova-quick-action { display: grid; gap: 2px; text-align: left; padding: var(--nova-space-2) var(--nova-space-3); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-small); background: var(--nova-color-white); color: var(--nova-color-ink); font: inherit; cursor: pointer; }
+.nova-quick-action small { color: var(--nova-color-muted); }
+.nova-quick-action--active { border-color: var(--nova-color-primary); background: var(--nova-color-soft); }
+.nova-map-pick { display: flex; align-items: center; justify-content: space-between; gap: var(--nova-space-3); margin-bottom: var(--nova-space-3); padding: var(--nova-space-3) var(--nova-space-4); border: 1px solid var(--nova-color-primary); border-radius: var(--nova-radius); background: var(--nova-color-soft); }
+.nova-map-table--placed { z-index: 1; }
+.nova-open-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--nova-space-3); margin: 0 0 var(--nova-space-4); padding: var(--nova-space-3); border-radius: var(--nova-radius-small); background: var(--nova-color-canvas); }
+.nova-open-summary dt { color: var(--nova-color-muted); font-size: 12px; }
+.nova-open-summary dd { margin: 2px 0 0; font-weight: 800; font-size: 16px; }
+@media (max-width: 600px) { .nova-open-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .nova-layout-snap { transition: none; } }
+.nova-field-label { font-weight: 700; font-size: 14px; color: var(--nova-color-ink); }
+
+/* ---- Sơ đồ v3: bàn, ghế chi tiết hơn; phòng; trình dựng kiểu editor ---- */
+.nova-floor-chairs i { opacity: 1; border-radius: 6px 6px 3px 3px; background: color-mix(in srgb, var(--tone) 30%, white); border: 2px solid color-mix(in srgb, var(--tone) 75%, white); box-sizing: border-box; }
+.nova-floor-chairs--top i { border-radius: 6px 6px 3px 3px; border-top-width: 3px; }
+.nova-floor-chairs--bottom i { border-radius: 3px 3px 6px 6px; border-bottom-width: 3px; }
+.nova-floor-chairs--left i { border-radius: 6px 3px 3px 6px; border-left-width: 3px; }
+.nova-floor-chairs--right i { border-radius: 3px 6px 6px 3px; border-right-width: 3px; }
+.nova-floor-chairs--top i, .nova-floor-chairs--bottom i { width: 20px; height: 10px; }
+.nova-floor-chairs--left i, .nova-floor-chairs--right i { width: 10px; height: 20px; }
+.nova-floor-chairs--top, .nova-floor-chairs--bottom { height: 10px; }
+.nova-floor-chairs--left, .nova-floor-chairs--right { width: 10px; }
+.nova-floor-chairs--top { top: 0; }
+.nova-floor-chairs--bottom { bottom: 0; }
+.nova-floor-chairs--left { left: 0; }
+.nova-floor-chairs--right { right: 0; }
+.nova-floor-top { inset: 12px; border-radius: 14px; background: linear-gradient(155deg, color-mix(in srgb, var(--tone) 78%, white), var(--tone) 70%); border: 2px solid rgb(255 255 255 / 55%); box-shadow: 0 6px 14px color-mix(in srgb, var(--tone) 35%, transparent), inset 0 1px 0 rgb(255 255 255 / 35%); }
+.nova-floor-top strong { font-size: 16px; letter-spacing: 0.2px; }
+.nova-floor-top .nova-floor-detail { margin-top: 2px; padding: 0 7px; border-radius: 999px; background: rgb(255 255 255 / 24%); font-size: 11px; }
+.nova-floor-table--rotated .nova-floor-top { padding: 0 2px; }
+.nova-floor-table--cleaning .nova-floor-top { background: repeating-linear-gradient(135deg, #a8b4c4 0 8px, #9aa6b6 8px 16px); }
+
+/* Mặt bằng như một căn phòng: sàn sáng, viền tường, lưới chấm nhẹ */
+.nova-floor-room { background-color: #fbfaf6; background-image: radial-gradient(rgb(15 42 38 / 14%) 1px, transparent 1.2px); background-size: var(--cell) var(--cell); background-position: calc(var(--cell) / 2) calc(var(--cell) / 2); border-radius: 14px; box-shadow: inset 0 0 0 4px #d6dde3; }
+.nova-map-canvas { background-color: #fbfaf6; background-image: radial-gradient(rgb(15 42 38 / 12%) 1px, transparent 1.2px); background-position: calc(var(--cell) / 2) calc(var(--cell) / 2); border-radius: 14px; box-shadow: inset 0 0 0 4px #d6dde3; }
+.nova-layout-scroll { border: 0; background: transparent; padding: 2px; }
+
+/* Trình dựng: chọn, thanh công cụ nổi, khóa, phím tắt */
+.nova-layout-table, .nova-layout-kit-item, .nova-layout-decor-kit { touch-action: none; }
+.nova-layout-table--selected { outline: 3px solid var(--nova-color-primary); outline-offset: 2px; border-radius: 16px; z-index: 3; }
+.nova-layout-decor--selected { outline: 3px solid var(--nova-color-primary); outline-offset: 2px; border-radius: 6px; z-index: 2; }
+.nova-layout-table--busy { opacity: 0.85; cursor: not-allowed; }
+.nova-layout-lock { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--nova-color-white); color: var(--nova-color-ink); box-shadow: 0 1px 4px rgb(15 42 38 / 30%); }
+.nova-layout-lock svg { width: 12px; height: 12px; }
+.nova-layout-toolbar { position: absolute; z-index: 6; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--nova-color-ink); box-shadow: 0 8px 24px rgb(15 42 38 / 30%); transform: translate(-50%, calc(-100% - 10px)); white-space: nowrap; }
+.nova-layout-toolbar--below { transform: translate(-50%, 10px); }
+.nova-layout-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.nova-layout-tool:hover, .nova-layout-tool:focus-visible { background: rgb(255 255 255 / 14%); }
+.nova-layout-tool--danger { color: #fecaca; }
+.nova-layout-tool svg { width: 16px; height: 16px; }
+.nova-layout-tool-note { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; color: #fff; font-size: 13px; font-weight: 700; }
+.nova-layout-tool-note svg { width: 14px; height: 14px; }
+.nova-layout-snap { border-width: 2px; background: rgb(0 133 115 / 10%); }
+.nova-layout-snap > .nova-floor-table, .nova-layout-snap > .nova-decor { opacity: 0.7; }
+.nova-layout-snap-note { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); padding: 2px 8px; border-radius: 999px; background: var(--nova-color-danger); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.nova-layout-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--nova-space-3); margin: 0 0 var(--nova-space-2); color: var(--nova-color-muted); }
+.nova-layout-summary strong { color: var(--nova-color-ink); font-size: 16px; }
+.nova-layout-shortcuts { margin: var(--nova-space-2) 0 0; color: var(--nova-color-muted); font-size: 13px; line-height: 1.9; }
+.nova-layout-shortcuts kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid var(--nova-color-border); border-bottom-width: 2px; border-radius: 5px; background: var(--nova-color-white); color: var(--nova-color-ink); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.6; text-align: center; }
+.nova-layout-side h2 small { display: block; color: var(--nova-color-muted); font-size: 12px; font-weight: 500; }
+.nova-layout-kit-item { cursor: pointer; padding: 0; transition: transform 120ms ease; }
+.nova-layout-kit-item:hover, .nova-layout-decor-kit:hover { transform: translateY(-2px); }
+.nova-layout-decor-kit { font: inherit; color: inherit; cursor: pointer; transition: transform 120ms ease; }
+.nova-seat-picker { display: flex; flex-wrap: wrap; gap: var(--nova-space-2); }
+.nova-seat-picker button { min-height: 40px; padding: 0 var(--nova-space-3); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-pill); background: var(--nova-color-white); color: var(--nova-color-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.nova-seat-picker .nova-seat-picker--active { border-color: var(--nova-color-primary); background: var(--nova-color-primary); color: var(--nova-color-white); }
+.nova-layout-trash { display: inline-flex; align-items: center; gap: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .nova-layout-kit-item, .nova-layout-decor-kit { transition: none; }
+  .nova-layout-kit-item:hover, .nova-layout-decor-kit:hover { transform: none; }
+}
+/* /tables: màn hẹp thì sơ đồ chiếm hết bề ngang, thao tác nhanh xuống dưới thành 2 cột */
+@media (max-width: 1280px) {
+  .nova-map-workspace { grid-template-columns: minmax(0, 1fr); }
+  .nova-map-workspace > .nova-layout-side { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}

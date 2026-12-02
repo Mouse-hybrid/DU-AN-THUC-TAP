@@ -1,5 +1,5 @@
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, getErrorMessage } from "../api/client";
 import { createArea, listAreas, updateArea, type Area } from "../api/areas";
 import { createTable, listTables, updateTable, type TableListResponse, type TableUpdate } from "../api/tables";
@@ -8,48 +8,100 @@ import { consumeFlash, type FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { FormDialog } from "../components/FormDialog";
+import { Icon } from "../components/Icon";
 import { StateCard } from "../components/StateCard";
-import { TableFigure } from "../components/TableFigure";
+import {
+  DECOR_KIT,
+  DECOR_LABEL,
+  FLOOR_CELL as CELL,
+  FLOOR_COLS as COLS,
+  FLOOR_ROWS as ROWS,
+  floorSizeOf as sizeOf,
+  tableOverlapping,
+  type DecorItem,
+  type DecorShape,
+} from "../components/floor";
+import { FloorDecor, FloorTable } from "../components/FloorTable";
 import { Toast } from "../components/Toast";
+import { useFitScale } from "../components/useFitScale";
 import { createIdempotencyKey } from "../utils/idempotency";
 import { useRealtime } from "../realtime/useRealtime";
 
-// Mặt bằng là lưới COLS x ROWS ô; pos_x/pos_y lưu theo ô (góc trên trái của bàn).
-const CELL = 48;
-const COLS = 20;
-const ROWS = 12;
 const DRAG_THRESHOLD = 5;
 const KIT_SEATS = [2, 4, 6, 8] as const;
 const LAYOUT_EVENTS = new Set(["TABLE_LAYOUT_CHANGED", "TABLE_STATUS_CHANGED", "TABLE_SESSION_OPENED"]);
-const LOCKED_HINT = "Bàn đang được dùng, không di chuyển, sửa hay xóa được.";
-
-function sizeOf(seats: number): { w: number; h: number } {
-  return seats >= 6 ? { w: 4, h: 2 } : { w: 2, h: 2 };
-}
+const LOCKED_HINT = "Bàn đang có khách nên bị khóa: không di chuyển, xoay, sửa hay xóa được.";
 
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
 const isLocked = (table: TableDashboardItem) => table.status !== "AVAILABLE";
+const tableSize = (table: TableDashboardItem) => sizeOf(table.seats, table.rotated);
 
 type DragItem =
   | { kind: "table"; table: TableDashboardItem }
   | { kind: "kit"; seats: number }
+  | { kind: "decor-kit"; shape: DecorShape }
+  | { kind: "decor"; index: number; decor: DecorItem }
   | { kind: "area"; area: Area };
+
+type Selection = { type: "table"; id: string } | { type: "decor"; index: number };
+
+interface Size {
+  w: number;
+  h: number;
+}
+
+/** Số ô vật đang kéo chiếm trên lưới, đã tính lượt xoay (phím R) trong lúc kéo; tầng không có kích thước. */
+function itemSize(item: DragItem, flip: boolean): Size | null {
+  let size: Size | null = null;
+  if (item.kind === "table") size = tableSize(item.table);
+  if (item.kind === "kit") size = sizeOf(item.seats);
+  if (item.kind === "decor-kit") size = { w: item.shape.w, h: item.shape.h };
+  if (item.kind === "decor") size = { w: item.decor.w, h: item.decor.h };
+  return size && flip ? { w: size.h, h: size.w } : size;
+}
+
+interface Snap extends Size {
+  x: number;
+  y: number;
+  /** Lý do không thả được (đè lên bàn khác); null = thả được. */
+  blocked: string | null;
+  preview: { type: "table"; seats: number; code: string } | { type: "decor"; kind: DecorItem["kind"] };
+}
+
+/** Nút trên thanh công cụ nổi. */
+function ToolButton({ icon, label, shortcut, onClick, danger = false }: {
+  icon: string;
+  label: string;
+  shortcut: string;
+  onClick: () => void;
+  danger?: boolean;
+}) {
+  return (
+    <button type="button" className={danger ? "nova-layout-tool nova-layout-tool--danger" : "nova-layout-tool"} onClick={onClick} title={`${label} (${shortcut})`}>
+      <Icon name={icon} />
+      <span>{label}</span>
+    </button>
+  );
+}
 
 interface DragState {
   item: DragItem;
   pointerId: number;
   startX: number;
   startY: number;
-  offX: number;
-  offY: number;
+  lastX: number;
+  lastY: number;
+  /** Chỗ con trỏ nắm vật, tính theo tỉ lệ 0..1 của bề rộng/cao vật (đúng cả khi mặt bằng bị co). */
+  fx: number;
+  fy: number;
   active: boolean;
+  /** Đã bấm R trong lúc kéo: đổi chiều vật đang kéo. */
+  flip: boolean;
 }
 
-interface Ghost {
+interface Ghost extends Size {
   x: number;
   y: number;
-  width: number;
-  height: number;
   label: string;
 }
 
@@ -74,6 +126,9 @@ export function AdminLayoutPage() {
   const [nameText, setNameText] = useState("");
   const [dragKind, setDragKind] = useState<DragItem["kind"] | null>(null);
   const [ghost, setGhost] = useState<Ghost | null>(null);
+  const [snap, setSnap] = useState<Snap | null>(null);
+  const [selected, setSelected] = useState<Selection | null>(null);
+  const [fitRef, scale] = useFitScale(COLS * CELL);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClick = useRef(false);
@@ -119,17 +174,27 @@ export function AdminLayoutPage() {
   useRealtime({ channel: "tables", filter: (event) => LAYOUT_EVENTS.has(event.type), onRefresh: refreshWhenIdle });
 
   const area = areas.find((candidate) => candidate.id === areaId) ?? areas[0];
-  const placed = useMemo(
-    () => tables.filter((table) => area && table.area_id === area.id && table.pos_x != null && table.pos_y != null),
-    [area, tables],
-  );
-  const unplaced = useMemo(
-    () => tables.filter((table) => table.pos_x == null || table.pos_y == null || !table.area_id),
-    [tables],
-  );
+  const decorList: DecorItem[] = area?.decor ?? [];
+  const placed = tables.filter((table) => area && table.area_id === area.id && table.pos_x != null && table.pos_y != null);
+  const unplaced = tables.filter((table) => table.pos_x == null || table.pos_y == null || !table.area_id);
+  const selectedTable = selected?.type === "table" ? placed.find((table) => table.id === selected.id) : undefined;
+  const selectedDecor = selected?.type === "decor" ? decorList[selected.index] : undefined;
+  const seatCount = placed.reduce((sum, table) => sum + table.seats, 0);
 
   function settle() {
     if (pending.current === 0 && !dragRef.current?.active && deferredRefresh.current) refreshWhenIdle();
+  }
+
+  function clashOf(rect: Size & { x: number; y: number }, excludeId?: string) {
+    return area ? tableOverlapping(tables, area.id, rect, excludeId) : undefined;
+  }
+
+  /** Ô trống đầu tiên vừa vật có kích thước `size`, quét từ gần (near) ra; null = mặt bằng đã kín. */
+  function freeSpot(size: Size, near?: { x: number; y: number }, excludeId?: string) {
+    const spots: { x: number; y: number }[] = [];
+    for (let y = 0; y <= ROWS - size.h; y += 1) for (let x = 0; x <= COLS - size.w; x += 1) spots.push({ x, y });
+    if (near) spots.sort((a, b) => Math.hypot(a.x - near.x, a.y - near.y) - Math.hypot(b.x - near.x, b.y - near.y));
+    return spots.find((spot) => !clashOf({ ...spot, ...size }, excludeId)) ?? null;
   }
 
   /** Lưu ngay một thay đổi của bàn; giao diện đổi trước, lỗi thì trả bàn về chỗ cũ. Trả về lỗi (nếu có). */
@@ -152,12 +217,16 @@ export function AdminLayoutPage() {
     }
   }
 
-  async function addTable(seats: number, x: number, y: number) {
+  async function addTable(seats: number, x: number, y: number, rotated = false) {
     if (!area) return;
     pending.current += 1;
     try {
-      const created = await createTable({ seats: seats as 2 | 4 | 6 | 8, area_id: area.id, pos_x: x, pos_y: y }, createIdempotencyKey());
+      const created = await createTable(
+        { seats: seats as 2 | 4 | 6 | 8, area_id: area.id, pos_x: x, pos_y: y, rotated },
+        createIdempotencyKey(),
+      );
       setTables((current) => [...current, { ...created, ready_items: 0 }]);
+      setSelected({ type: "table", id: created.id });
     } catch (createError) {
       setToast({ message: getErrorMessage(createError), type: "error" });
       deferredRefresh.current = true;
@@ -167,14 +236,148 @@ export function AdminLayoutPage() {
     }
   }
 
-  function cellOf(drag: DragState, x: number, y: number, seats: number) {
+  async function saveDecor(next: DecorItem[]) {
+    if (!area) return;
+    const target = area;
+    setAreas((current) => current.map((candidate) => (candidate.id === target.id ? { ...candidate, decor: next } : candidate)));
+    pending.current += 1;
+    try {
+      await updateArea(target.id, { decor: next }, createIdempotencyKey());
+    } catch (decorError) {
+      setAreas((current) => current.map((candidate) => (candidate.id === target.id ? target : candidate)));
+      setToast({ message: getErrorMessage(decorError), type: "error" });
+    } finally {
+      pending.current -= 1;
+      settle();
+    }
+  }
+
+  // ---- thao tác trên vật đang chọn (thanh công cụ nổi và phím tắt dùng chung) ----
+
+  function guardLocked(table: TableDashboardItem) {
+    if (!isLocked(table)) return false;
+    setToast({ message: LOCKED_HINT, type: "info" });
+    return true;
+  }
+
+  function moveTableTo(table: TableDashboardItem, x: number, y: number, rotated = table.rotated) {
+    const size = sizeOf(table.seats, rotated);
+    const target = { x: clamp(x, COLS - size.w), y: clamp(y, ROWS - size.h) };
+    const clash = clashOf({ ...target, ...size }, table.id);
+    if (clash) {
+      setToast({ message: `Vị trí này đè lên bàn ${clash.code}`, type: "error" });
+      return;
+    }
+    if (target.x === table.pos_x && target.y === table.pos_y && rotated === table.rotated) return;
+    void applyUpdate(table, { pos_x: target.x, pos_y: target.y, ...(rotated !== table.rotated ? { rotated } : {}) });
+  }
+
+  function rotateTable(table: TableDashboardItem) {
+    if (guardLocked(table)) return;
+    moveTableTo(table, table.pos_x ?? 0, table.pos_y ?? 0, !table.rotated);
+  }
+
+  function duplicateTable(table: TableDashboardItem) {
+    const spot = freeSpot(tableSize(table), { x: (table.pos_x ?? 0) + tableSize(table).w, y: table.pos_y ?? 0 });
+    if (!spot) setToast({ message: "Mặt bằng đã kín, không còn chỗ cho bàn mới.", type: "info" });
+    else void addTable(table.seats, spot.x, spot.y, table.rotated);
+  }
+
+  function askDeleteTable(table: TableDashboardItem) {
+    if (guardLocked(table)) return;
+    setDialogError("");
+    setDialog({ type: "delete-table", table });
+  }
+
+  function rotateDecor(index: number) {
+    const decor = decorList[index];
+    if (!decor) return;
+    const next = { ...decor, w: decor.h, h: decor.w };
+    void saveDecor(decorList.map((item, at) => (at === index ? { ...next, x: clamp(next.x, COLS - next.w), y: clamp(next.y, ROWS - next.h) } : item)));
+  }
+
+  function removeDecor(index: number) {
+    setSelected(null);
+    void saveDecor(decorList.filter((_, at) => at !== index));
+  }
+
+  /** Bấm vào bàn mẫu: tự đặt vào ô trống đầu tiên, không cần kéo. */
+  function quickAdd(seats: number) {
+    const spot = freeSpot(sizeOf(seats));
+    if (!spot) setToast({ message: "Mặt bằng đã kín, không còn chỗ cho bàn mới.", type: "info" });
+    else void addTable(seats, spot.x, spot.y);
+  }
+
+  function quickAddDecor(shape: DecorShape) {
+    const spot = freeSpot(shape) ?? { x: 0, y: 0 };
+    setSelected({ type: "decor", index: decorList.length });
+    void saveDecor([...decorList, { ...shape, ...spot }]);
+  }
+
+  /** Bàn chưa xếp chỗ: bấm là đặt vào ô trống đầu tiên của tầng đang xem. */
+  function placeUnplaced(table: TableDashboardItem) {
+    if (suppressClick.current || !area) return;
+    const size = tableSize(table);
+    const spot = freeSpot(size);
+    if (!spot) {
+      setToast({ message: "Mặt bằng đã kín, không còn chỗ.", type: "info" });
+      return;
+    }
+    setSelected({ type: "table", id: table.id });
+    void applyUpdate(table, { area_id: area.id, pos_x: spot.x, pos_y: spot.y });
+  }
+
+  // ---- kéo thả ----
+
+  function cellOf(drag: DragState, x: number, y: number, size: Size) {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return null;
-    const { w, h } = sizeOf(seats);
+    // Xoay trong lúc kéo: giữ tâm vật dưới con trỏ.
+    const unit = CELL * (rect.width / (COLS * CELL)); // cỡ một ô trên màn hình sau khi co
+    const fx = drag.flip ? drag.fy : drag.fx;
+    const fy = drag.flip ? drag.fx : drag.fy;
     return {
-      x: clamp(Math.round((x - drag.offX - rect.left) / CELL), COLS - w),
-      y: clamp(Math.round((y - drag.offY - rect.top) / CELL), ROWS - h),
+      x: clamp(Math.round((x - fx * size.w * unit - rect.left) / unit), COLS - size.w),
+      y: clamp(Math.round((y - fy * size.h * unit - rect.top) / unit), ROWS - size.h),
     };
+  }
+
+  /** Ô sẽ hít vào khi thả tại (x, y) trên mặt bằng, kèm lý do không thả được nếu đè lên bàn khác. */
+  function snapAt(drag: DragState, x: number, y: number): Snap | null {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    const size = itemSize(drag.item, drag.flip);
+    if (!rect || !size || !area || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
+    const cell = cellOf(drag, x, y, size);
+    if (!cell) return null;
+    const isTable = drag.item.kind === "table" || drag.item.kind === "kit";
+    const clash = isTable ? clashOf({ ...cell, ...size }, drag.item.kind === "table" ? drag.item.table.id : undefined) : undefined;
+    const { item } = drag;
+    const preview: Snap["preview"] = item.kind === "table"
+      ? { type: "table", seats: item.table.seats, code: item.table.code }
+      : item.kind === "kit"
+        ? { type: "table", seats: item.seats, code: "Mới" }
+        : { type: "decor", kind: item.kind === "decor" ? item.decor.kind : item.kind === "decor-kit" ? item.shape.kind : "WALL" };
+    return { ...cell, ...size, blocked: clash ? `Đè lên bàn ${clash.code}` : null, preview };
+  }
+
+  function updateDragVisual(drag: DragState) {
+    const nextSnap = snapAt(drag, drag.lastX, drag.lastY);
+    setSnap(nextSnap);
+    const size = itemSize(drag.item, drag.flip);
+    const label = drag.item.kind === "table" ? drag.item.table.code
+      : drag.item.kind === "kit" ? `Bàn ${drag.item.seats}`
+        : drag.item.kind === "area" ? drag.item.area.name
+          : DECOR_LABEL[drag.item.kind === "decor" ? drag.item.decor.kind : drag.item.shape.kind];
+    // Trên mặt bằng thì khung hít đã là bản xem trước; chỉ hiện bóng kéo khi ra ngoài mặt bằng.
+    const w = size ? size.w * CELL * scale : 0;
+    const h = size ? size.h * CELL * scale : 0;
+    setGhost(nextSnap ? null : {
+      x: drag.lastX - (drag.flip ? drag.fy : drag.fx) * w,
+      y: drag.lastY - (drag.flip ? drag.fx : drag.fy) * h,
+      w,
+      h,
+      label,
+    });
   }
 
   function handleDrop(drag: DragState, x: number, y: number) {
@@ -182,27 +385,41 @@ export function AdminLayoutPage() {
     if (!zone) return; // thả ra ngoài mọi vùng: giữ nguyên chỗ cũ, không gọi API
     const { item } = drag;
     if (zone === "trash") {
-      setDialogError("");
-      if (item.kind === "table") setDialog({ type: "delete-table", table: item.table });
-      if (item.kind === "area") setDialog({ type: "delete-area", area: item.area });
+      if (item.kind === "table") askDeleteTable(item.table);
+      if (item.kind === "area") { setDialogError(""); setDialog({ type: "delete-area", area: item.area }); }
+      if (item.kind === "decor") removeDecor(item.index);
       return;
     }
     if (item.kind === "area") return;
     if (zone === "canvas" && area) {
-      const seats = item.kind === "kit" ? item.seats : item.table.seats;
-      const cell = cellOf(drag, x, y, seats);
-      if (!cell) return;
-      if (item.kind === "kit") {
-        void addTable(seats, cell.x, cell.y);
-      } else if (item.table.area_id !== area.id || item.table.pos_x !== cell.x || item.table.pos_y !== cell.y) {
-        void applyUpdate(item.table, { area_id: area.id, pos_x: cell.x, pos_y: cell.y });
+      const target = snapAt(drag, x, y);
+      if (!target) return;
+      if (target.blocked) {
+        setToast({ message: `Không thả được: ${target.blocked.toLowerCase()}`, type: "error" });
+        return;
+      }
+      const cell = { x: target.x, y: target.y };
+      if (item.kind === "decor-kit") {
+        setSelected({ type: "decor", index: decorList.length });
+        void saveDecor([...decorList, { kind: item.shape.kind, w: target.w, h: target.h, ...cell }]);
+      } else if (item.kind === "decor") {
+        setSelected({ type: "decor", index: item.index });
+        void saveDecor(decorList.map((decor, index) => (index === item.index ? { ...decor, w: target.w, h: target.h, ...cell } : decor)));
+      } else if (item.kind === "kit") {
+        void addTable(item.seats, cell.x, cell.y, drag.flip);
+      } else {
+        setSelected({ type: "table", id: item.table.id });
+        const rotated = drag.flip ? !item.table.rotated : item.table.rotated;
+        if (item.table.area_id !== area.id || item.table.pos_x !== cell.x || item.table.pos_y !== cell.y || rotated !== item.table.rotated) {
+          void applyUpdate(item.table, { area_id: area.id, pos_x: cell.x, pos_y: cell.y, ...(rotated !== item.table.rotated ? { rotated } : {}) });
+        }
       }
       return;
     }
     if (zone.startsWith("area:") && item.kind === "table") {
       const target = zone.slice("area:".length);
       if (target === item.table.area_id) return;
-      const { w, h } = sizeOf(item.table.seats);
+      const { w, h } = tableSize(item.table);
       void applyUpdate(item.table, {
         area_id: target,
         pos_x: clamp(item.table.pos_x ?? 0, COLS - w),
@@ -211,44 +428,37 @@ export function AdminLayoutPage() {
     }
   }
 
-  function dragProps(item: DragItem, label: string, grab?: "center") {
+  function dragProps(item: DragItem, grab?: "center") {
     return {
       style: { touchAction: "none" } as CSSProperties,
       onPointerDown(event: ReactPointerEvent<HTMLElement>) {
         if (event.button !== 0 || dragRef.current) return;
         if (item.kind === "table" && isLocked(item.table)) return;
         const rect = event.currentTarget.getBoundingClientRect();
-        const seats = item.kind === "kit" ? item.seats : item.kind === "table" ? item.table.seats : 0;
-        const size = sizeOf(seats);
         event.currentTarget.setPointerCapture(event.pointerId);
         dragRef.current = {
           item,
           pointerId: event.pointerId,
           startX: event.clientX,
           startY: event.clientY,
-          offX: grab === "center" ? (size.w * CELL) / 2 : event.clientX - rect.left,
-          offY: grab === "center" ? (size.h * CELL) / 2 : event.clientY - rect.top,
+          lastX: event.clientX,
+          lastY: event.clientY,
+          fx: grab === "center" || !rect.width ? 0.5 : (event.clientX - rect.left) / rect.width,
+          fy: grab === "center" || !rect.height ? 0.5 : (event.clientY - rect.top) / rect.height,
           active: false,
+          flip: false,
         };
       },
       onPointerMove(event: ReactPointerEvent<HTMLElement>) {
         const drag = dragRef.current;
         if (!drag || drag.pointerId !== event.pointerId) return;
+        drag.lastX = event.clientX;
+        drag.lastY = event.clientY;
         if (!drag.active && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > DRAG_THRESHOLD) {
           drag.active = true;
           setDragKind(item.kind);
         }
-        if (drag.active) {
-          const seats = item.kind === "kit" ? item.seats : item.kind === "table" ? item.table.seats : 0;
-          const size = item.kind === "area" ? null : sizeOf(seats);
-          setGhost({
-            x: event.clientX - drag.offX,
-            y: event.clientY - drag.offY,
-            width: size ? size.w * CELL : 0,
-            height: size ? size.h * CELL : 0,
-            label,
-          });
-        }
+        if (drag.active) updateDragVisual(drag);
       },
       onPointerUp(event: ReactPointerEvent<HTMLElement>) {
         const drag = dragRef.current;
@@ -270,15 +480,12 @@ export function AdminLayoutPage() {
     dragRef.current = null;
     setDragKind(null);
     setGhost(null);
+    setSnap(null);
     settle();
   }
 
   function openTable(table: TableDashboardItem) {
-    if (suppressClick.current) return;
-    if (isLocked(table)) {
-      setToast({ message: LOCKED_HINT, type: "info" });
-      return;
-    }
+    if (guardLocked(table)) return;
     setCodeText(table.code);
     setSeatsText(String(table.seats));
     setDialogError("");
@@ -289,26 +496,6 @@ export function AdminLayoutPage() {
     setNameText(target?.name ?? "");
     setDialogError("");
     setDialog({ type: "area", area: target });
-  }
-
-  function onTableKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, table: TableDashboardItem) {
-    if (event.key === "Delete") {
-      event.preventDefault();
-      if (isLocked(table)) setToast({ message: LOCKED_HINT, type: "info" });
-      else { setDialogError(""); setDialog({ type: "delete-table", table }); }
-      return;
-    }
-    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-    if (!step || table.pos_x == null || table.pos_y == null) return;
-    event.preventDefault();
-    if (isLocked(table)) {
-      setToast({ message: LOCKED_HINT, type: "info" });
-      return;
-    }
-    const { w, h } = sizeOf(table.seats);
-    const x = clamp(table.pos_x + (step[0] ?? 0), COLS - w);
-    const y = clamp(table.pos_y + (step[1] ?? 0), ROWS - h);
-    if (x !== table.pos_x || y !== table.pos_y) void applyUpdate(table, { pos_x: x, pos_y: y });
   }
 
   async function run(action: () => Promise<void>) {
@@ -358,6 +545,7 @@ export function AdminLayoutPage() {
   const confirmDeleteTable = (table: TableDashboardItem) => run(async () => {
     await updateTable(table.id, { is_active: false }, createIdempotencyKey());
     setTables((current) => current.filter((candidate) => candidate.id !== table.id));
+    setSelected(null);
   });
 
   const confirmDeleteArea = (target: Area) => run(async () => {
@@ -366,33 +554,114 @@ export function AdminLayoutPage() {
     await load();
   });
 
-  const tableDialogTitle = "Sửa bàn";
-  const canvasStyle = { width: COLS * CELL, height: ROWS * CELL, "--cell": `${CELL}px` } as CSSProperties;
+  // Phím tắt khi đã chọn một vật (không chạy khi đang mở hộp thoại hoặc gõ vào ô nhập).
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const drag = dragRef.current;
+      if (drag?.active && event.key.toLowerCase() === "r") {
+        event.preventDefault();
+        drag.flip = !drag.flip;
+        updateDragVisual(drag);
+        return;
+      }
+      if (dialog || !selected) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "SELECT" || target.tagName === "TEXTAREA")) return;
+      const step = event.shiftKey ? 2 : 1;
+      const arrows: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      const key = event.key.toLowerCase();
+      if (event.key === "Escape") {
+        setSelected(null);
+        return;
+      }
+      if (selectedTable) {
+        const delta = arrows[event.key];
+        if (delta) {
+          event.preventDefault();
+          if (!guardLocked(selectedTable)) moveTableTo(selectedTable, (selectedTable.pos_x ?? 0) + delta[0], (selectedTable.pos_y ?? 0) + delta[1]);
+        } else if (key === "r") {
+          event.preventDefault();
+          rotateTable(selectedTable);
+        } else if (key === "d" && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          duplicateTable(selectedTable);
+        } else if (event.key === "Delete" || event.key === "Backspace") {
+          event.preventDefault();
+          askDeleteTable(selectedTable);
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          openTable(selectedTable);
+        }
+      } else if (selected.type === "decor" && selectedDecor) {
+        const delta = arrows[event.key];
+        if (delta) {
+          event.preventDefault();
+          const x = clamp(selectedDecor.x + delta[0], COLS - selectedDecor.w);
+          const y = clamp(selectedDecor.y + delta[1], ROWS - selectedDecor.h);
+          void saveDecor(decorList.map((item, at) => (at === selected.index ? { ...item, x, y } : item)));
+        } else if (key === "r") {
+          event.preventDefault();
+          rotateDecor(selected.index);
+        } else if (event.key === "Delete" || event.key === "Backspace") {
+          event.preventDefault();
+          removeDecor(selected.index);
+        }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const canvasStyle = { width: COLS * CELL, height: ROWS * CELL, "--cell": `${CELL}px`, transform: `scale(${scale})`, transformOrigin: "0 0" } as CSSProperties;
 
   function tableButton(table: TableDashboardItem, positioned: boolean) {
-    const { w, h } = sizeOf(table.seats);
+    const { w, h } = tableSize(table);
     const locked = isLocked(table);
+    const isSelected = selected?.type === "table" && selected.id === table.id;
     const style: CSSProperties = positioned
       ? { left: (table.pos_x ?? 0) * CELL, top: (table.pos_y ?? 0) * CELL, width: w * CELL, height: h * CELL }
       : { width: w * CELL, height: h * CELL };
-    const drag = dragProps({ kind: "table", table }, table.code);
+    const drag = dragProps({ kind: "table", table });
     return (
       <button
         key={table.id}
         type="button"
-        className={`nova-layout-table nova-layout-table--${locked ? "busy" : "free"}${positioned ? " nova-layout-table--placed" : ""}`}
+        className={`nova-layout-table nova-layout-table--${locked ? "busy" : "free"}${positioned ? " nova-layout-table--placed" : ""}${isSelected ? " nova-layout-table--selected" : ""}`}
         {...drag}
         style={{ ...drag.style, ...style }}
-        aria-label={`Bàn ${table.code}, ${table.seats} chỗ`}
-        aria-disabled={locked || undefined}
-        title={locked ? LOCKED_HINT : "Kéo để di chuyển, bấm để sửa, phím mũi tên để dời, Delete để xóa"}
-        onClick={() => openTable(table)}
-        onKeyDown={(event) => onTableKeyDown(event, table)}
+        aria-label={`Bàn ${table.code}, ${table.seats} chỗ${table.rotated ? ", xoay dọc" : ""}${locked ? ", đang có khách" : ""}`}
+        aria-pressed={isSelected}
+        title={locked ? LOCKED_HINT : positioned ? "Bấm để chọn, kéo để dời, bấm đúp để sửa" : "Bấm để xếp vào chỗ trống, hoặc kéo vào mặt bằng"}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (suppressClick.current) return;
+          if (positioned) setSelected({ type: "table", id: table.id });
+          else placeUnplaced(table);
+        }}
+        onDoubleClick={() => openTable(table)}
       >
-        <TableFigure seats={table.seats} />
-        <strong>{table.code}</strong>
-        {locked ? <small>Đang dùng</small> : null}
+        <FloorTable seats={table.seats} code={table.code} rotated={table.rotated} table={table} />
+        {locked ? <span className="nova-layout-lock"><Icon name="lock" /></span> : null}
       </button>
+    );
+  }
+
+  /** Thanh công cụ nổi ngay trên vật đang chọn. */
+  function toolbarFor(rect: { x: number; y: number; w: number; h: number }, children: ReactNode) {
+    // Sát mép trên thì hiện bên dưới vật; giữ thanh trong mặt bằng để không bị cắt ở mép trái/phải.
+    const below = rect.y < 2;
+    const center = Math.min(Math.max(rect.x * CELL + (rect.w * CELL) / 2, 180), COLS * CELL - 180);
+    return (
+      <div
+        className={`nova-layout-toolbar${below ? " nova-layout-toolbar--below" : ""}`}
+        style={{ left: center, top: (below ? rect.y + rect.h : rect.y) * CELL }}
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={(event) => event.stopPropagation()}
+        role="toolbar"
+        aria-label="Thao tác với vật đang chọn"
+      >
+        {children}
+      </div>
     );
   }
 
@@ -403,7 +672,7 @@ export function AdminLayoutPage() {
           <div className="nova-page-heading">
             <p className="nova-eyebrow">Quản trị · Sơ đồ nhà hàng</p>
             <h1>Sơ đồ nhà hàng</h1>
-            <p>Kéo bàn từ bộ mẫu vào mặt bằng. Thay đổi được lưu ngay. Bàn đang có khách không di chuyển được.</p>
+            <p>Bấm bàn mẫu để thêm, kéo để dời, bấm vào bàn để xoay, nhân bản hay xóa. Mọi thay đổi được lưu ngay.</p>
           </div>
         </div>
 
@@ -414,7 +683,7 @@ export function AdminLayoutPage() {
           <>
             <div className="nova-layout-tabs" role="tablist" aria-label="Tầng và phòng">
               {areas.map((candidate) => {
-                const drag = dragProps({ kind: "area", area: candidate }, candidate.name);
+                const drag = dragProps({ kind: "area", area: candidate });
                 const active = candidate.id === area?.id;
                 return (
                   <button
@@ -425,9 +694,10 @@ export function AdminLayoutPage() {
                     className={`nova-layout-tab${active ? " nova-layout-tab--active" : ""}`}
                     data-drop={`area:${candidate.id}`}
                     {...drag}
-                    title={active ? "Bấm để đổi tên, kéo vào thùng rác để ẩn" : undefined}
+                    title={active ? "Bấm để đổi tên, kéo vào thùng rác để ẩn" : "Bấm để mở; thả bàn vào đây để chuyển bàn sang tầng này"}
                     onClick={() => {
                       if (suppressClick.current) return;
+                      setSelected(null);
                       if (active) openArea(candidate);
                       else setAreaId(candidate.id);
                     }}
@@ -440,41 +710,147 @@ export function AdminLayoutPage() {
             </div>
 
             <div className="nova-layout-workspace">
-              <div className="nova-layout-scroll">
+              <div>
                 {area ? (
-                  <div className="nova-layout-canvas" ref={canvasRef} data-drop="canvas" style={canvasStyle} aria-label={`Mặt bằng ${area.name}`}>
-                    {placed.map((table) => tableButton(table, true))}
-                  </div>
-                ) : (
-                  <p className="nova-readonly-note">Chưa có tầng nào. Bấm &quot;+ Tầng&quot; để tạo tầng hoặc phòng đầu tiên.</p>
-                )}
+                  <p className="nova-layout-summary">
+                    <strong>{area.name}</strong>
+                    <span>{placed.length} bàn · {seatCount} chỗ ngồi</span>
+                    {unplaced.length > 0 ? <span>{unplaced.length} bàn chưa xếp chỗ</span> : null}
+                  </p>
+                ) : null}
+                <div className="nova-layout-scroll" ref={fitRef}>
+                  {area ? (
+                    <div style={{ width: COLS * CELL * scale, height: ROWS * CELL * scale }}>
+                    <div
+                      className="nova-layout-canvas nova-floor-room"
+                      ref={canvasRef}
+                      data-drop="canvas"
+                      style={canvasStyle}
+                      aria-label={`Mặt bằng ${area.name}`}
+                      onClick={() => setSelected(null)}
+                    >
+                      {decorList.map((decor, index) => {
+                        const drag = dragProps({ kind: "decor", index, decor });
+                        const isSelected = selected?.type === "decor" && selected.index === index;
+                        return (
+                          <div
+                            key={`${decor.kind}-${decor.x}-${decor.y}-${index}`}
+                            className={`nova-layout-decor${isSelected ? " nova-layout-decor--selected" : ""}`}
+                            {...drag}
+                            style={{ ...drag.style, left: decor.x * CELL, top: decor.y * CELL, width: decor.w * CELL, height: decor.h * CELL }}
+                            title={`${DECOR_LABEL[decor.kind]}: bấm để chọn, kéo để dời`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              if (!suppressClick.current) setSelected({ type: "decor", index });
+                            }}
+                          >
+                            <FloorDecor shape={decor} />
+                          </div>
+                        );
+                      })}
+                      {placed.map((table) => tableButton(table, true))}
+                      {snap ? (
+                        <div
+                          className={`nova-layout-snap${snap.blocked ? " nova-layout-snap--blocked" : ""}`}
+                          style={{ left: snap.x * CELL, top: snap.y * CELL, width: snap.w * CELL, height: snap.h * CELL }}
+                          aria-hidden="true"
+                        >
+                          {snap.preview.type === "table" ? (
+                            <FloorTable seats={snap.preview.seats} code={snap.preview.code} rotated={snap.h > snap.w} />
+                          ) : (
+                            <FloorDecor shape={{ kind: snap.preview.kind, w: snap.w, h: snap.h }} />
+                          )}
+                          {snap.blocked ? <span className="nova-layout-snap-note">{snap.blocked}</span> : null}
+                        </div>
+                      ) : null}
+                      {selectedTable && !dragKind ? toolbarFor(
+                        { x: selectedTable.pos_x ?? 0, y: selectedTable.pos_y ?? 0, ...tableSize(selectedTable) },
+                        isLocked(selectedTable) ? (
+                          <span className="nova-layout-tool-note"><Icon name="lock" /> Bàn {selectedTable.code} đang có khách</span>
+                        ) : (
+                          <>
+                            <ToolButton icon="refresh-cw" label={selectedTable.rotated ? "Xoay ngang" : "Xoay dọc"} shortcut="R" onClick={() => rotateTable(selectedTable)} />
+                            <ToolButton icon="plus" label="Nhân bản" shortcut="Ctrl+D" onClick={() => duplicateTable(selectedTable)} />
+                            <ToolButton icon="pencil" label="Sửa" shortcut="Enter" onClick={() => openTable(selectedTable)} />
+                            <ToolButton icon="x" label="Xóa" shortcut="Delete" onClick={() => askDeleteTable(selectedTable)} danger />
+                          </>
+                        ),
+                      ) : null}
+                      {selected?.type === "decor" && selectedDecor && !dragKind ? toolbarFor(
+                        { x: selectedDecor.x, y: selectedDecor.y, w: selectedDecor.w, h: selectedDecor.h },
+                        <>
+                          <ToolButton icon="refresh-cw" label="Xoay" shortcut="R" onClick={() => rotateDecor(selected.index)} />
+                          <ToolButton icon="x" label="Xóa" shortcut="Delete" onClick={() => removeDecor(selected.index)} danger />
+                        </>,
+                      ) : null}
+                    </div>
+                    </div>
+                  ) : (
+                    <p className="nova-readonly-note">Chưa có tầng nào. Bấm &quot;+ Tầng&quot; để tạo tầng hoặc phòng đầu tiên.</p>
+                  )}
+                </div>
+                <p className="nova-layout-shortcuts" aria-label="Phím tắt">
+                  <kbd>R</kbd> xoay (cả khi đang kéo) · <kbd>←↑→↓</kbd> dời 1 ô, giữ <kbd>Shift</kbd> dời 2 ô · <kbd>Ctrl</kbd>+<kbd>D</kbd> nhân bản · <kbd>Enter</kbd> sửa · <kbd>Delete</kbd> xóa · <kbd>Esc</kbd> bỏ chọn
+                </p>
               </div>
 
               <aside className="nova-layout-side">
                 <section aria-label="Bộ bàn mẫu">
-                  <h2>Bàn mẫu</h2>
+                  <h2>Bàn mẫu <small>bấm để thêm hoặc kéo vào</small></h2>
                   <div className="nova-layout-kit">
                     {KIT_SEATS.map((seats) => {
                       const { w, h } = sizeOf(seats);
-                      const drag = dragProps({ kind: "kit", seats }, `${seats}`, "center");
+                      const drag = dragProps({ kind: "kit", seats }, "center");
                       return (
-                        <div key={seats} className="nova-layout-kit-item" {...drag} style={{ ...drag.style, width: w * CELL, height: h * CELL }}>
-                          <TableFigure seats={seats} />
-                          <strong>Bàn {seats} người</strong>
-                        </div>
+                        <button
+                          key={seats}
+                          type="button"
+                          className="nova-layout-kit-item"
+                          {...drag}
+                          style={{ ...drag.style, width: w * CELL * 0.75, height: h * CELL * 0.75 }}
+                          aria-label={`Thêm bàn ${seats} người`}
+                          title={`Bàn ${seats} người: bấm để thêm vào chỗ trống, hoặc kéo vào vị trí muốn đặt`}
+                          onClick={() => { if (!suppressClick.current) quickAdd(seats); }}
+                        >
+                          <FloorTable seats={seats} code={`Bàn ${seats}`} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+                <section aria-label="Trang trí mặt bằng">
+                  <h2>Trang trí</h2>
+                  <div className="nova-layout-kit nova-layout-kit--decor">
+                    {DECOR_KIT.map((entry) => {
+                      const drag = dragProps({ kind: "decor-kit", shape: entry.shape }, "center");
+                      return (
+                        <button
+                          key={entry.key}
+                          type="button"
+                          className="nova-layout-decor-kit"
+                          {...drag}
+                          aria-label={`Thêm ${entry.label.toLowerCase()}`}
+                          title={`${entry.label}: bấm để thêm, hoặc kéo vào mặt bằng`}
+                          onClick={() => { if (!suppressClick.current) quickAddDecor(entry.shape); }}
+                        >
+                          <span className="nova-layout-decor-swatch" style={{ width: Math.min(entry.shape.w, 3) * 18, height: Math.min(entry.shape.h, 3) * 18 }}>
+                            <FloorDecor shape={entry.shape} />
+                          </span>
+                          <small>{entry.label}</small>
+                        </button>
                       );
                     })}
                   </div>
                 </section>
                 <section aria-label="Bàn chưa xếp chỗ">
-                  <h2>Chưa xếp chỗ</h2>
+                  <h2>Chưa xếp chỗ <small>bấm để xếp tự động</small></h2>
                   {unplaced.length === 0 ? <p className="nova-readonly-note">Mọi bàn đã có chỗ.</p> : null}
                   <div className="nova-layout-tray">{unplaced.map((table) => tableButton(table, false))}</div>
                 </section>
               </aside>
             </div>
-            {dragKind === "table" || dragKind === "area" ? (
-              <div className="nova-layout-trash" data-drop="trash">Thả vào đây để xóa</div>
+            {dragKind === "table" || dragKind === "area" || dragKind === "decor" ? (
+              <div className="nova-layout-trash" data-drop="trash"><Icon name="x" /> Thả vào đây để xóa</div>
             ) : null}
           </>
         ) : null}
@@ -483,7 +859,7 @@ export function AdminLayoutPage() {
       {ghost ? (
         <div
           className="nova-layout-ghost"
-          style={{ left: ghost.x, top: ghost.y, ...(ghost.width ? { width: ghost.width, height: ghost.height } : {}) }}
+          style={{ left: ghost.x, top: ghost.y, ...(ghost.w ? { width: ghost.w, height: ghost.h } : {}) }}
           aria-hidden="true"
         >
           {ghost.label}
@@ -492,7 +868,7 @@ export function AdminLayoutPage() {
 
       {dialog?.type === "table" ? (
         <FormDialog
-          title={tableDialogTitle}
+          title={`Sửa bàn ${dialog.table.code}`}
           titleId="nova-layout-table-title"
           busy={busy}
           onCancel={() => setDialog(null)}
@@ -506,10 +882,21 @@ export function AdminLayoutPage() {
             <input id="nova-layout-code" value={codeText} maxLength={50} onChange={(event) => setCodeText(event.target.value)} />
           </div>
           <div className="nova-field">
-            <label htmlFor="nova-layout-seats">Số chỗ ngồi</label>
-            <select id="nova-layout-seats" value={seatsText} onChange={(event) => setSeatsText(event.target.value)}>
-              {KIT_SEATS.map((seats) => <option key={seats} value={seats}>{seats} người</option>)}
-            </select>
+            <span className="nova-field-label">Số chỗ ngồi</span>
+            <div className="nova-seat-picker" role="radiogroup" aria-label="Số chỗ ngồi">
+              {KIT_SEATS.map((seats) => (
+                <button
+                  key={seats}
+                  type="button"
+                  role="radio"
+                  aria-checked={seatsText === String(seats)}
+                  className={seatsText === String(seats) ? "nova-seat-picker--active" : ""}
+                  onClick={() => setSeatsText(String(seats))}
+                >
+                  {seats} người
+                </button>
+              ))}
+            </div>
           </div>
         </FormDialog>
       ) : null}

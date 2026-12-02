@@ -230,6 +230,7 @@ def table_dashboard(
                 merged_into_table_id=table.merged_into_table_id,
                 pos_x=table.pos_x,
                 pos_y=table.pos_y,
+                rotated=table.rotated,
                 current_session_id=current_session.id if current_session else None,
                 guest_count=current_session.guest_count if current_session else None,
                 opened_at=current_session.opened_at if current_session else None,
@@ -306,6 +307,43 @@ def _check_area(session: Session, area_id: uuid.UUID, outlet_id: uuid.UUID) -> N
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Khu đang bị ẩn")
 
 
+def footprint(seats: int, rotated: bool = False) -> tuple[int, int]:
+    """Số ô bàn chiếm trên lưới (rộng, cao); khớp floorSizeOf ở frontend/src/components/floor.ts."""
+    w, h = (4, 2) if seats >= 6 else (2, 2)
+    return (h, w) if rotated else (w, h)
+
+
+def _ensure_spot_free(
+    session: Session,
+    *,
+    outlet_id: uuid.UUID,
+    area_id: uuid.UUID,
+    x: int,
+    y: int,
+    seats: int,
+    rotated: bool = False,
+    exclude_id: uuid.UUID | None = None,
+) -> None:
+    """Hai bàn cùng khu không được đè lên nhau trên mặt bằng."""
+    w, h = footprint(seats, rotated)
+    stmt = select(RestaurantTable).where(
+        RestaurantTable.outlet_id == outlet_id,
+        RestaurantTable.area_id == area_id,
+        RestaurantTable.is_active.is_(True),
+        RestaurantTable.pos_x.is_not(None),
+        RestaurantTable.pos_y.is_not(None),
+    )
+    if exclude_id is not None:
+        stmt = stmt.where(RestaurantTable.id != exclude_id)
+    for other in session.scalars(stmt):
+        ow, oh = footprint(other.seats, other.rotated)
+        overlap_x = x < other.pos_x + ow and other.pos_x < x + w
+        if overlap_x and y < other.pos_y + oh and other.pos_y < y + h:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, detail=f"Vị trí này đè lên bàn {other.code}"
+            )
+
+
 def _publish_layout_changed(outlet_id: uuid.UUID, table_id: uuid.UUID) -> None:
     manager.publish(outlet_id, "tables", "TABLE_LAYOUT_CHANGED", {"table_id": str(table_id)})
 
@@ -330,6 +368,15 @@ def create_table(
         return TableOut.model_validate_json(existing.response_body)
 
     _check_area(session, payload.area_id, current.outlet_id)
+    _ensure_spot_free(
+        session,
+        outlet_id=current.outlet_id,
+        area_id=payload.area_id,
+        x=payload.pos_x,
+        y=payload.pos_y,
+        seats=payload.seats,
+        rotated=payload.rotated,
+    )
     code = payload.code
     if code is None:
         used = set(
@@ -352,6 +399,7 @@ def create_table(
         area_id=payload.area_id,
         pos_x=payload.pos_x,
         pos_y=payload.pos_y,
+        rotated=payload.rotated,
     )
     session.add(table)
     try:
@@ -372,6 +420,7 @@ def create_table(
             "area_id": payload.area_id,
             "pos_x": payload.pos_x,
             "pos_y": payload.pos_y,
+            "rotated": payload.rotated,
         },
     )
     session.refresh(table)
@@ -421,7 +470,7 @@ def update_table(
         # Chỉ bàn chưa từng đặt lên mặt bằng mới được xếp chỗ lần đầu khi đang dùng; miễn theo
         # từng trường thì gỡ tầng lúc bàn trống rồi gán tầng khác lúc có khách sẽ lọt (review Q6).
         placed = table.pos_x is not None or table.pos_y is not None
-        moved = {"area_id", "pos_x", "pos_y"} & diff.keys() if placed else set()
+        moved = {"area_id", "pos_x", "pos_y", "rotated"} & diff.keys() if placed else set()
         if deactivate or locked or moved:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
@@ -429,6 +478,20 @@ def update_table(
             )
     if deactivate and _merged_tables(session, table.id):
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Bàn đang được dùng, không xóa được")
+    if not deactivate and {"area_id", "pos_x", "pos_y", "seats", "rotated"} & diff.keys():
+        fields = ("area_id", "pos_x", "pos_y", "seats", "rotated")
+        after = {f: diff.get(f, getattr(table, f)) for f in fields}
+        if None not in (after["area_id"], after["pos_x"], after["pos_y"]):
+            _ensure_spot_free(
+                session,
+                outlet_id=current.outlet_id,
+                area_id=after["area_id"],
+                x=after["pos_x"],
+                y=after["pos_y"],
+                seats=after["seats"],
+                rotated=after["rotated"],
+                exclude_id=table.id,
+            )
 
     if not diff and not deactivate:
         return TableOut.model_validate(table)

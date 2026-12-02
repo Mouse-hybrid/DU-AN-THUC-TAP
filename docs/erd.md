@@ -72,6 +72,7 @@ erDiagram
         str name
         int sort_order
         bool is_active
+        str decor
     }
     "restaurant_table" {
         uuid id PK
@@ -83,6 +84,7 @@ erDiagram
         uuid merged_into_table_id FK
         int pos_x
         int pos_y
+        bool rotated
         bool is_active
         datetime created_at
         datetime updated_at

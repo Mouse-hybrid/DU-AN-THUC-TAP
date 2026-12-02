@@ -74,7 +74,7 @@ def test_create_table_rejects_bad_input(client, seed, db_session_factory):
     sup = login(client, "supervisor_test")
     area = _create_area(client, sup)
     assert _create_table(client, sup, area["id"], code="X1").status_code == 201
-    assert _create_table(client, sup, area["id"], code="X1").status_code == 409
+    assert _create_table(client, sup, area["id"], code="X1", pos_x=10).status_code == 409
     assert _create_table(client, sup, str(uuid.uuid4())).status_code == 404
     assert _create_table(client, sup, area["id"], seats=3).status_code == 422
     assert _create_table(client, sup, area["id"], pos_x=-1).status_code == 422

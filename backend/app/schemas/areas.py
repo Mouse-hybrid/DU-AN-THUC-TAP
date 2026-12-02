@@ -3,8 +3,19 @@
 from __future__ import annotations
 
 import uuid
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+
+class DecorItem(BaseModel):
+    """Một vật trang trí trên lưới mặt bằng (cùng lưới với bàn: pos_x/pos_y theo ô)."""
+
+    kind: Literal["WALL", "DOOR", "PLANT", "BAR"]
+    x: int = Field(ge=0, le=1000)
+    y: int = Field(ge=0, le=1000)
+    w: int = Field(ge=1, le=40)
+    h: int = Field(ge=1, le=40)
 
 
 class AreaOut(BaseModel):
@@ -16,6 +27,7 @@ class AreaOut(BaseModel):
     is_active: bool
     table_count: int = 0
     status_counts: dict[str, int] = {}
+    decor: list[DecorItem] = []
 
 
 class AreaCreate(BaseModel):
@@ -27,3 +39,4 @@ class AreaUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     sort_order: int | None = Field(default=None, ge=0, le=10000)
     is_active: bool | None = None
+    decor: list[DecorItem] | None = Field(default=None, max_length=200)  # gửi [] để xóa hết

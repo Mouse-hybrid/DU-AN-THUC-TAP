@@ -2,7 +2,8 @@
 
 GET   /api/v1/areas       — danh sách khu kèm số bàn theo trạng thái (mọi role đã đăng nhập).
 POST  /api/v1/areas       — thêm khu.
-PATCH /api/v1/areas/{id}  — đổi tên, thứ tự; ẩn khu bằng `is_active: false`.
+PATCH /api/v1/areas/{id}  — đổi tên, thứ tự, vật trang trí (`decor`);
+                            ẩn khu bằng `is_active: false`.
 
 Không có API xóa, giống nhóm món. Khu còn bàn thì không ẩn được: chuyển bàn đi trước
 (PATCH /api/v1/tables/{id}), tránh bàn nằm trong một khu không còn hiển thị.
@@ -10,6 +11,7 @@ Không có API xóa, giống nhóm món. Khu còn bàn thì không ẩn được
 
 from __future__ import annotations
 
+import json
 import uuid
 from collections import defaultdict
 
@@ -61,6 +63,7 @@ def _area_out(area: TableArea, counts: dict[str, int] | None = None) -> AreaOut:
         is_active=area.is_active,
         table_count=sum(counts.values()),
         status_counts=counts,
+        decor=json.loads(area.decor) if area.decor else [],
     )
 
 
@@ -168,7 +171,9 @@ def update_area(
         )
 
     for field, value in changes.items():
-        setattr(area, field, value)
+        setattr(area, field, json.dumps(value) if field == "decor" else value)
+    if "decor" in changes:  # audit gọn: số vật thay vì cả danh sách tọa độ
+        changes["decor"] = f"{len(changes['decor'])} vật trang trí"
     write_audit_log(
         session,
         outlet_id=current.outlet_id,
