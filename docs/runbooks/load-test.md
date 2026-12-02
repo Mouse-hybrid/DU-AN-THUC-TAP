@@ -100,6 +100,19 @@ Kết quả chạy thử ngày 09/11 (5 người dùng, 60 giây, SQLite):
 - "thêm món" p95 79 ms, "gửi bếp" p95 100 ms;
 - `verify` báo không ghi trùng.
 
+## Kết quả 02/12/2026 sau các bản sửa kết nối DB (#135, #137, #138)
+
+Chạy 200 người dùng, tăng 1 người/giây, 10 phút, bản `414e68e` (4 tiến trình): 35.625 request, lỗi 0,26%, nhưng **chưa đạt** ngưỡng thời gian ("thêm món" p95 8,4 giây, "gửi bếp" p95 8,7 giây). Đọc theo số người đang chạy:
+
+| Người dùng đồng thời | "Thêm món" p95 | "Gửi bếp" p95 | Đánh giá |
+|---|---|---|---|
+| ≤ 60 | ≤ 0,9 giây | ≤ 1 giây | Đạt |
+| 60–105 | khoảng 1 giây | khoảng 1 giây | Sát ngưỡng |
+| 110–120 | 1,2–1,3 giây | 1,5–2 giây | Vượt ngưỡng "thêm món" |
+| 125–200 | 2–12 giây | 2–12 giây | Không đạt |
+
+Giới hạn hiện tại khoảng **100 người dùng đồng thời** (an toàn khoảng 60), tối đa khoảng 90–100 request/giây. Muốn đạt 200 cần gấp đôi sức xử lý: thêm CPU/tiến trình và tối ưu truy vấn nặng (hàng đợi bếp, sơ đồ bàn).
+
 ## Khóa đồng thời (test trên Postgres của CI)
 
 `tests/test_concurrency_postgres.py` chạy 5 vòng mỗi trường hợp:

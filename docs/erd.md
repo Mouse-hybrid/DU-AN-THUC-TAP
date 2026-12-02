@@ -118,6 +118,8 @@ erDiagram
         str name
         numeric price
         bool is_available
+        str image_url
+        str description
         datetime created_at
         datetime updated_at
     }

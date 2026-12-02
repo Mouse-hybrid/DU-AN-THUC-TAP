@@ -440,6 +440,17 @@ lại `GET /tables/{id}`; `reason = ITEM_READY` thì nhắc phục vụ ra lấy
 - `GET /kitchen/queue` trả thêm `priority`, xếp `RUSH` > `VIP` > `ALLERGY` > `NORMAL`, rồi món vào trước.
 - Chưa làm: bước nhận món `ACCEPTED`, trạng thái trạm, báo trễ lên quản lý.
 
+### A23. Trạm bếp, ảnh và mô tả món (từ 02/12, backlog R10)
+
+| # | Method | Endpoint | Quyền | Dùng cho | Trạng thái |
+|---|---|---|---|---|---|
+| 110 | POST | `/api/v1/kitchen/stations` (cần `Idempotency-Key`) | S (`MENU_WRITE`) | Tạo trạm bếp, body `{"name", "is_active"}`; trùng tên trong outlet trả 409 | ✅ |
+| 111 | PATCH | `/api/v1/kitchen/stations/{station_id}` | S (`MENU_WRITE`) | Đổi tên, bật/tắt trạm (`is_active: false`, không xóa để món và phiếu bếp cũ giữ liên kết) | ✅ |
+
+**Quy tắc:**
+- Món có thêm `image_url` (tối đa 500 ký tự) và `description` (tối đa 1000 ký tự), nhận ở `POST /menu`, `PATCH /menu/{item_id}` (gửi `null` để xóa), trả ở `GET /menu` và `GET /public/qr/{token}/menu`.
+- `image_url` chỉ nhận `https://...` hoặc đường dẫn cùng site bắt đầu bằng `/` (ví dụ `/menu-images/pho-bo.jpg`); `http://`, `javascript:`, `data:` hay có khoảng trắng, dấu nháy đều trả 422. Chưa có API tải ảnh lên.
+
 ## B. API đã có nhưng FE Pha 1 chưa dùng
 
 | API | Vì sao chưa dùng | Sẽ dùng ở đâu / pha nào |
@@ -462,7 +473,7 @@ lại `GET /tables/{id}`; `reason = ITEM_READY` thì nhắc phục vụ ra lấy
 | ~~`GET /api/v1/auth/me`~~ | **Đã có từ 04/11** (xem mục A8) | — |
 | ~~Event WS `ORDER_UPDATED` trên kênh `tables`~~ | **Đã có từ 15/10** (xem bảng event ở mục A) | — |
 | Kiểm tra xung đột version (`expected_version` → 409) | QA hỏi (TC version conflict); SRS chưa rõ có bắt buộc | Chờ QA chỉ mục SRS |
-| CRUD trạm bếp `/api/v1/kitchen/stations` (POST/PATCH) | QA cần 6 trạm; hiện trạm tạo bằng seed | Chờ PO chốt 6 trạm/Expeditor |
+| CRUD trạm bếp `/api/v1/kitchen/stations` (POST/PATCH) | QA cần 6 trạm; hiện trạm tạo bằng seed | **Đã làm 02/12**, xem A23 |
 
 Không phải API nhưng phục vụ Pha 1: script reset dữ liệu staging + tạo dữ liệu mẫu (`backend/scripts/reset_staging_data.py`, chạy từ GitHub Actions → "Reset staging data"), đã có từ 12/10.
 

@@ -7,6 +7,10 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
+# Ảnh món hiện trên trang QR công khai: chỉ nhận https:// hoặc đường dẫn cùng site
+# ("/menu-images/..."), không có khoảng trắng hay ký tự đóng thuộc tính HTML.
+IMAGE_URL_PATTERN = r"^(https://|/)[^\s\"'<>]*$"
+
 
 class MenuItemOut(BaseModel):
     id: uuid.UUID
@@ -15,6 +19,8 @@ class MenuItemOut(BaseModel):
     is_available: bool
     station_id: uuid.UUID | None
     category_id: uuid.UUID | None
+    image_url: str | None = None
+    description: str | None = None
     has_modifiers: bool = False  # true thì POS gọi GET /menu/{id}/modifiers để hiện tùy chọn
 
     model_config = {"from_attributes": True}
@@ -26,17 +32,22 @@ class MenuItemCreate(BaseModel):
     station_id: uuid.UUID | None = None
     category_id: uuid.UUID | None = None
     is_available: bool = True
+    image_url: str | None = Field(default=None, max_length=500, pattern=IMAGE_URL_PATTERN)
+    description: str | None = Field(default=None, max_length=1000)
 
 
 class MenuItemUpdate(BaseModel):
     """PATCH: chỉ field nào gửi lên mới được đổi. `station_id: null` /
-    `category_id: null` = bỏ gán; không gửi field = giữ nguyên."""
+    `category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; không gửi field =
+    giữ nguyên."""
 
     name: str | None = Field(default=None, min_length=1, max_length=255)
     price: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
     station_id: uuid.UUID | None = None
     category_id: uuid.UUID | None = None
     is_available: bool | None = None
+    image_url: str | None = Field(default=None, max_length=500, pattern=IMAGE_URL_PATTERN)
+    description: str | None = Field(default=None, max_length=1000)
 
 
 class MenuCategoryOut(BaseModel):

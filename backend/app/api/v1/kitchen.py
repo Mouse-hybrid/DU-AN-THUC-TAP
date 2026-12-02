@@ -1,4 +1,4 @@
-"""Màn hình bếp (KDS) — chỉ đọc.
+"""Màn hình bếp (KDS) và quản lý trạm bếp.
 
 GET /api/v1/kitchen/queue     — các món đang chờ/đang nấu, cũ nhất lên trước, kèm
                                 sla_status (NORMAL/WARNING/DELAYED/CRITICAL).
@@ -7,6 +7,8 @@ GET /api/v1/kitchen/queue     — các món đang chờ/đang nấu, cũ nhất 
                                 ?item_status=READY -> món bếp đã xong, chờ phục vụ
                                 lấy (screen-34 "ready orders queue").
 GET /api/v1/kitchen/stations  — danh sách trạm bếp của outlet (để gán món vào trạm).
+POST /api/v1/kitchen/stations — tạo trạm (MENU_WRITE, Idempotency-Key). Backlog R10.
+PATCH /api/v1/kitchen/stations/{station_id} — đổi tên, bật/tắt trạm (MENU_WRITE).
 GET /api/v1/kitchen/expeditor — màn điều phối: món đang làm gom theo bàn (specs/006).
 
 Hàng đợi xếp theo ưu tiên món (RUSH > VIP > ALLERGY > NORMAL) rồi món vào trước đứng trước.
@@ -28,12 +30,20 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import write_audit_log
 from app.core.config import (
     KDS_SLA_CRITICAL_MINUTES,
     KDS_SLA_DELAYED_MINUTES,
     KDS_SLA_WARNING_MINUTES,
 )
-from app.core.deps import CurrentStaff, get_current_staff, require_permission
+from app.core.deps import (
+    CurrentStaff,
+    get_current_staff,
+    get_idempotent_response,
+    hash_request_body,
+    require_idempotency_key,
+    require_permission,
+)
 from app.core.kitchen import priority_rank
 from app.core.permissions import Permission
 from app.core.rbac import role_has
@@ -41,6 +51,7 @@ from app.db.base import get_session
 from app.db.models import (
     KITCHEN_QUEUE_STATUS,
     ORDER_ITEM_STATUS,
+    IdempotencyKey,
     KitchenQueue,
     KitchenStation,
     MenuItem,
@@ -53,7 +64,9 @@ from app.schemas.kitchen import (
     ExpeditorItemOut,
     ExpeditorTableOut,
     KitchenQueueEntryOut,
+    KitchenStationCreate,
     KitchenStationOut,
+    KitchenStationUpdate,
 )
 from app.schemas.orders import OrderItemModifierOut
 
@@ -196,6 +209,112 @@ def list_kitchen_stations(
         .all()
     )
     return [KitchenStationOut.model_validate(station) for station in stations]
+
+
+def _ensure_station_name_free(
+    session: Session, name: str, outlet_id: uuid.UUID, exclude_id: uuid.UUID | None = None
+) -> None:
+    stmt = select(KitchenStation.id).where(
+        KitchenStation.outlet_id == outlet_id, KitchenStation.name == name
+    )
+    if exclude_id is not None:
+        stmt = stmt.where(KitchenStation.id != exclude_id)
+    if session.execute(stmt).first() is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=f"Trạm bếp '{name}' đã tồn tại")
+
+
+@router.post(
+    "/stations", response_model=KitchenStationOut, status_code=status.HTTP_201_CREATED
+)
+def create_kitchen_station(
+    payload: KitchenStationCreate,
+    idempotency_key: str = Depends(require_idempotency_key),
+    current: CurrentStaff = Depends(require_permission(Permission.MENU_WRITE)),
+    session: Session = Depends(get_session),
+) -> KitchenStationOut:
+    endpoint = "POST /api/v1/kitchen/stations"
+    request_hash = hash_request_body(payload.model_dump(mode="json"))
+
+    existing = get_idempotent_response(
+        session, key=idempotency_key, endpoint=endpoint, request_hash=request_hash
+    )
+    if existing is not None:
+        if existing.response_status != status.HTTP_201_CREATED:
+            raise HTTPException(existing.response_status, detail=existing.response_body)
+        return KitchenStationOut.model_validate_json(existing.response_body)
+
+    _ensure_station_name_free(session, payload.name, current.outlet_id)
+    station = KitchenStation(
+        outlet_id=current.outlet_id, name=payload.name, is_active=payload.is_active
+    )
+    session.add(station)
+    session.flush()
+
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="KITCHEN_STATION_CREATED",
+        entity_type="kitchen_station",
+        entity_id=station.id,
+        payload={"name": station.name, "is_active": station.is_active},
+    )
+
+    result = KitchenStationOut.model_validate(station)
+    session.add(
+        IdempotencyKey(
+            key=idempotency_key,
+            endpoint=endpoint,
+            request_hash=request_hash,
+            response_status=status.HTTP_201_CREATED,
+            response_body=result.model_dump_json(),
+        )
+    )
+    session.commit()
+    return result
+
+
+@router.patch("/stations/{station_id}", response_model=KitchenStationOut)
+def update_kitchen_station(
+    station_id: uuid.UUID,
+    payload: KitchenStationUpdate,
+    current: CurrentStaff = Depends(require_permission(Permission.MENU_WRITE)),
+    session: Session = Depends(get_session),
+) -> KitchenStationOut:
+    station = session.get(KitchenStation, station_id)
+    if station is None or station.outlet_id != current.outlet_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Không tìm thấy trạm bếp")
+
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Không có field nào để sửa"
+        )
+    if any(value is None for value in changes.values()):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, detail="name/is_active không được null"
+        )
+    if "name" in changes:
+        _ensure_station_name_free(session, changes["name"], current.outlet_id, station.id)
+
+    before = {key: str(getattr(station, key)) for key in changes}
+    for key, value in changes.items():
+        setattr(station, key, value)
+    session.flush()
+
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="KITCHEN_STATION_UPDATED",
+        entity_type="kitchen_station",
+        entity_id=station.id,
+        payload={"before": before, "after": {key: str(value) for key, value in changes.items()}},
+    )
+
+    result = KitchenStationOut.model_validate(station)
+    session.commit()
+    return result
 
 
 _EXPEDITOR_ITEM_STATUSES = ("SENT", "ACCEPTED", "PREPARING", "READY", "REFIRED")

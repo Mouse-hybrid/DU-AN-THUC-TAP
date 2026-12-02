@@ -1171,11 +1171,29 @@ export interface paths {
         /** List Kitchen Stations */
         get: operations["list_kitchen_stations_api_v1_kitchen_stations_get"];
         put?: never;
-        post?: never;
+        /** Create Kitchen Station */
+        post: operations["create_kitchen_station_api_v1_kitchen_stations_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kitchen/stations/{station_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Kitchen Station */
+        patch: operations["update_kitchen_station_api_v1_kitchen_stations__station_id__patch"];
         trace?: never;
     };
     "/api/v1/kitchen/expeditor": {
@@ -2504,6 +2522,16 @@ export interface components {
              */
             sla_status: string;
         };
+        /** KitchenStationCreate */
+        KitchenStationCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+        };
         /** KitchenStationOut */
         KitchenStationOut: {
             /**
@@ -2515,6 +2543,16 @@ export interface components {
             name: string;
             /** Is Active */
             is_active: boolean;
+        };
+        /**
+         * KitchenStationUpdate
+         * @description Tắt trạm = `is_active: false` (không xóa, để món và phiếu bếp cũ giữ liên kết).
+         */
+        KitchenStationUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -2639,6 +2677,10 @@ export interface components {
              * @default true
              */
             is_available: boolean;
+            /** Image Url */
+            image_url?: string | null;
+            /** Description */
+            description?: string | null;
         };
         /** MenuItemOut */
         MenuItemOut: {
@@ -2657,6 +2699,10 @@ export interface components {
             station_id: string | null;
             /** Category Id */
             category_id: string | null;
+            /** Image Url */
+            image_url?: string | null;
+            /** Description */
+            description?: string | null;
             /**
              * Has Modifiers
              * @default false
@@ -2666,7 +2712,8 @@ export interface components {
         /**
          * MenuItemUpdate
          * @description PATCH: chỉ field nào gửi lên mới được đổi. `station_id: null` /
-         *     `category_id: null` = bỏ gán; không gửi field = giữ nguyên.
+         *     `category_id: null` = bỏ gán; `image_url`/`description: null` = xóa; không gửi field =
+         *     giữ nguyên.
          */
         MenuItemUpdate: {
             /** Name */
@@ -2679,6 +2726,10 @@ export interface components {
             category_id?: string | null;
             /** Is Available */
             is_available?: boolean | null;
+            /** Image Url */
+            image_url?: string | null;
+            /** Description */
+            description?: string | null;
         };
         /**
          * ModifierGroupCreate
@@ -3441,6 +3492,10 @@ export interface components {
             category_id?: string | null;
             /** Is Available */
             is_available: boolean;
+            /** Image Url */
+            image_url?: string | null;
+            /** Description */
+            description?: string | null;
             /**
              * Modifier Groups
              * @default []
@@ -6299,6 +6354,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KitchenStationOut"][];
+                };
+            };
+        };
+    };
+    create_kitchen_station_api_v1_kitchen_stations_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenStationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenStationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_kitchen_station_api_v1_kitchen_stations__station_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                station_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenStationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenStationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
