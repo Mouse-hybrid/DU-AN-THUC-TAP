@@ -347,6 +347,69 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "tables"
+        ],
+        "summary": "Create Table",
+        "description": "Thêm bàn mới (AVAILABLE) vào một khu, tại ô lưới `pos_x`, `pos_y`. Không gửi `code` thì\nserver đặt B{n} với n nhỏ nhất chưa dùng (kể cả mã của bàn đã xóa mềm).",
+        "operationId": "create_table_api_v1_tables_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TableCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/tables/{table_id}": {
@@ -401,9 +464,9 @@
         "tags": [
           "tables"
         ],
-        "summary": "Assign Table Area",
-        "description": "Gán bàn vào khu, hoặc bỏ ra khỏi khu với `area_id: null`. Không đụng trạng thái\nbàn nên đổi được cả khi bàn đang có khách.",
-        "operationId": "assign_table_area_api_v1_tables__table_id__patch",
+        "summary": "Update Table",
+        "description": "Sửa bàn: khu (`area_id: null` = bỏ ra khỏi khu), mã, số ghế, vị trí; `is_active: false` =\nxóa mềm. Dựng layout xong mới vận hành nên bàn không còn AVAILABLE thì không đổi được mã, số\nghế, vị trí, khu (trừ lần xếp chỗ đầu tiên cho trường còn trống) và không xóa được.",
+        "operationId": "update_table_api_v1_tables__table_id__patch",
         "security": [
           {
             "HTTPBearer": []
@@ -426,7 +489,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TableAreaAssign"
+                "$ref": "#/components/schemas/TableUpdate"
               }
             }
           }
@@ -12090,27 +12153,58 @@
         "type": "object",
         "title": "StaffUpdate"
       },
-      "TableAreaAssign": {
+      "TableCreate": {
         "properties": {
-          "area_id": {
+          "code": {
             "anyOf": [
               {
                 "type": "string",
-                "format": "uuid"
+                "maxLength": 50,
+                "minLength": 1
               },
               {
                 "type": "null"
               }
             ],
+            "title": "Code"
+          },
+          "seats": {
+            "type": "integer",
+            "enum": [
+              2,
+              4,
+              6,
+              8
+            ],
+            "title": "Seats"
+          },
+          "area_id": {
+            "type": "string",
+            "format": "uuid",
             "title": "Area Id"
+          },
+          "pos_x": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Pos X"
+          },
+          "pos_y": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Pos Y"
           }
         },
         "type": "object",
         "required": [
-          "area_id"
+          "seats",
+          "area_id",
+          "pos_x",
+          "pos_y"
         ],
-        "title": "TableAreaAssign",
-        "description": "`area_id` bắt buộc gửi; null = bỏ bàn ra khỏi khu."
+        "title": "TableCreate",
+        "description": "Thêm bàn vào mặt bằng. `code` bỏ trống = server tự đặt B{n}."
       },
       "TableDashboardItem": {
         "properties": {
@@ -12165,6 +12259,28 @@
               }
             ],
             "title": "Merged Into Table Id"
+          },
+          "pos_x": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos X"
+          },
+          "pos_y": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos Y"
           },
           "current_session_id": {
             "anyOf": [
@@ -12270,6 +12386,28 @@
               }
             ],
             "title": "Merged Into Table Id"
+          },
+          "pos_x": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos X"
+          },
+          "pos_y": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos Y"
           },
           "current_session": {
             "anyOf": [
@@ -12412,6 +12550,28 @@
               }
             ],
             "title": "Merged Into Table Id"
+          },
+          "pos_x": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos X"
+          },
+          "pos_y": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos Y"
           }
         },
         "type": "object",
@@ -12507,6 +12667,93 @@
           "target_table_id"
         ],
         "title": "TableTransferRequest"
+      },
+      "TableUpdate": {
+        "properties": {
+          "area_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Id"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "seats": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  2,
+                  4,
+                  6,
+                  8
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seats"
+          },
+          "pos_x": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos X"
+          },
+          "pos_y": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos Y"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "const": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "title": "TableUpdate",
+        "description": "Sửa bàn, chỉ gồm các trường được gửi. `area_id: null` = bỏ bàn ra khỏi khu; các trường\nkhác không được null. `is_active: false` = xóa mềm."
       },
       "TokenResponse": {
         "properties": {

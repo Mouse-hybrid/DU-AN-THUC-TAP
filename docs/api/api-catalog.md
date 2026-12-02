@@ -146,9 +146,10 @@ Không ai được tự đổi role, tự khóa hay tự đặt lại mật kh�
 | 46 | GET | `/api/v1/areas?active_only=` | mọi role | 03 Tổng quan khu vực: mỗi khu có `table_count`, `status_counts` | ✅ |
 | 47 | POST | `/api/v1/areas` (cần `Idempotency-Key`) | S | Thêm khu, trùng tên trả 409 | ✅ |
 | 48 | PATCH | `/api/v1/areas/{id}` | S | Đổi tên, thứ tự, ẩn khu; khu còn bàn thì không ẩn được (409) | ✅ |
-| 49 | PATCH | `/api/v1/tables/{id}` | S | Gán bàn vào khu, `{"area_id": null}` để bỏ ra | ✅ |
+| 49 | PATCH | `/api/v1/tables/{id}` | S (`TABLE_LAYOUT_MANAGE`) | Sửa bàn, chỉ gửi trường cần đổi: `area_id` (`null` = bỏ ra khỏi khu), `code`, `seats` (2, 4, 6, 8), `pos_x`, `pos_y` (0-1000), `is_active: false` (xóa mềm). Body `{}` hoặc trường khác `area_id` bằng null: 422. Bàn không `AVAILABLE` không đổi mã, số ghế, vị trí, khu (trừ lần xếp chỗ đầu) và không xóa được: 409. Bàn đã ẩn: 404 | ✅ |
+| 110 | POST | `/api/v1/tables` (cần `Idempotency-Key`) | S (`TABLE_LAYOUT_MANAGE`) | Thêm bàn: `{"code"?, "seats", "area_id", "pos_x", "pos_y"}`; bỏ `code` thì server đặt `B{n}` nhỏ nhất chưa dùng. Mã trùng (kể cả bàn đã ẩn) hoặc khu bị ẩn 409; khu outlet khác 404; trả 201 `TableOut` | ✅ |
 
-`GET /api/v1/tables` có thêm bộ lọc `?area_id=`; bàn trả về có `area_id`, `area_name` và xếp theo số trong mã (B2 trước B10). Chưa có API thêm/xóa bàn.
+`GET /api/v1/tables` có thêm bộ lọc `?area_id=`; bàn trả về có `area_id`, `area_name` và xếp theo số trong mã (B2 trước B10). Bàn trả về có thêm `pos_x`, `pos_y` (ô lưới, null = chưa xếp chỗ); bàn đã xóa mềm không có trong danh sách và số đếm của `GET /areas`. Bàn chỉ xóa mềm, không xóa cứng.
 
 ### A10. QR Ordering (từ 04/11)
 
@@ -383,6 +384,7 @@ lại event đã lỡ).
 |---|---|---|---|
 | `tables` | `TABLE_SESSION_OPENED` | `table_id`, `status`, `table_session_id` | Mở bàn |
 | `tables` | `TABLE_STATUS_CHANGED` | `table_id`, `status` | Bàn sang BILLING, CLEANING, AVAILABLE |
+| `tables` | `TABLE_LAYOUT_CHANGED` | `table_id` | Thêm, sửa hoặc xóa mềm bàn trên màn dựng layout |
 | `tables` | `ORDER_UPDATED` (từ 15/10) | `order_id`, `table_id`, `table_session_id`, `status`, `current_version`, `reason`, `item_id` | **Mọi** thao tác ghi vào order. `reason`: `ORDER_CREATED`, `ITEMS_ADDED`, `ITEM_UPDATED`, `ITEM_REMOVED`, `SENT_TO_KITCHEN`, `ITEM_STARTED`, `ITEM_READY`, `ITEM_PICKED_UP`, `ITEM_SERVED`, `ITEM_VOIDED`, `ITEM_REFIRED`, `BILLING_REQUESTED`, `PAYMENT_RECORDED`, `PAYMENT_CANCELLED`, `PAYMENT_REFUNDED`, `ORDER_PAID`, `ORDER_CLOSED`; `item_id` có khi thao tác trên 1 món. Riêng `ITEM_READY` (từ 20/11) kèm `table_code`, `menu_item_name`, `quantity` để màn phục vụ báo ngay |
 | `kitchen` | `KITCHEN_QUEUE_UPDATED` | `order_id`, `items_sent` | Gửi bếp |
 | `kitchen` | `ORDER_ITEM_STATUS_CHANGED` / `ORDER_ITEM_VOIDED` / `ORDER_ITEM_REFIRED` | `order_id`, `item_id`, `status` | Bếp nấu/xong, phục vụ lấy/mang ra, hủy, làm lại |

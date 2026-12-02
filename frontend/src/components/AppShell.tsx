@@ -38,6 +38,7 @@ function navItemsFor(role: string | undefined, can: (code: PermissionCode) => bo
   }
   if (can("LOYALTY_MANAGE")) items.push({ to: "/admin/members", prefix: "/admin/members", label: "Hội viên", icon: "user-round" });
   if (can("AUDIT_READ")) items.push({ to: "/admin/audit-logs", prefix: "/admin/audit-logs", label: "Nhật ký", icon: "scroll-text" });
+  if (can("TABLE_LAYOUT_MANAGE")) items.push({ to: "/admin/layout", prefix: "/admin/layout", label: "Sơ đồ nhà hàng", icon: "grid-2x2" });
   if (can("OUTLET_SETTINGS")) items.push({ to: "/admin/settings", prefix: "/admin/settings", label: "Cài đặt", icon: "key-round" });
   return items;
 }
