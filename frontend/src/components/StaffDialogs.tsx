@@ -4,6 +4,7 @@ import { validateFullName, validateNewPassword, validateUsername } from "../util
 import { ROLE_ORDER, roleLabel } from "../utils/roleLabels";
 import { Button } from "./Button";
 import { PasswordField } from "./PasswordField";
+import { useDialogFocus } from "./useDialogFocus";
 
 /** Trả về câu lỗi để hiện trong hộp thoại, hoặc null khi thành công (trang tự đóng hộp thoại). */
 type SubmitResult = Promise<string | null>;
@@ -22,6 +23,7 @@ interface DialogFrameProps {
 }
 
 function DialogFrame({ title, titleId, busy, onCancel, onSubmit, submitLabel, submitDisabled = false, submitVariant = "primary", children, error }: DialogFrameProps) {
+  const dialogRef = useDialogFocus<HTMLFormElement>();
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !busy) onCancel();
@@ -37,7 +39,7 @@ function DialogFrame({ title, titleId, busy, onCancel, onSubmit, submitLabel, su
 
   return (
     <div className="nova-dialog-backdrop" role="presentation">
-      <form className="nova-confirm-dialog nova-form-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onSubmit={submit} noValidate>
+      <form ref={dialogRef} tabIndex={-1} className="nova-confirm-dialog nova-form-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onSubmit={submit} noValidate>
         <h2 id={titleId}>{title}</h2>
         <div className="nova-form-dialog-body">{children}</div>
         {error ? <div className="nova-alert" role="alert">{error}</div> : null}
