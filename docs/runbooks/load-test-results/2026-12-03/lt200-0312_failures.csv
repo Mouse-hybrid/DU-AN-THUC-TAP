@@ -1,0 +1,17 @@
+Method,Name,Error,Occurrences
+POST,bếp bắt đầu nấu,CatchResponseError('0: '),2
+POST,mở bàn,"CatchResponseError('503: {""detail"":""Không thể kết nối cơ sở dữ liệu, vui lòng thử lại sau""}')",1
+POST,mang ra bàn,"CatchResponseError('409: {""detail"":""Món đang ở trạng thái \'SENT\', phải ở PICKED_UP mới served được""}')",2
+POST,bếp báo xong,"CatchResponseError('503: {""detail"":""Không thể kết nối cơ sở dữ liệu, vui lòng thử lại sau""}')",2
+POST,mở bàn,"CatchResponseError('409: {""detail"":""Bàn đang ở trạng thái \'BILLING\', không thể mở phiên mới""}')",13
+POST,phục vụ lấy món,"CatchResponseError('503: {""detail"":""Không thể kết nối cơ sở dữ liệu, vui lòng thử lại sau""}')",2
+POST,thu tiền,"CatchResponseError('503: {""detail"":""Không thể kết nối cơ sở dữ liệu, vui lòng thử lại sau""}')",1
+POST,mang ra bàn,"CatchResponseError('409: {""detail"":""Món đang ở trạng thái \'READY\', phải ở PICKED_UP mới served được""}')",2
+POST,dọn bàn,"CatchResponseError('409: {""detail"":""Bàn đang ở trạng thái \'AVAILABLE\', phải ở CLEANING mới xác nhận dọn xong""}')",1
+POST,dọn bàn,"CatchResponseError('409: {""detail"":""Bàn đang ở trạng thái \'BILLING\', phải ở CLEANING mới xác nhận dọn xong""}')",14
+POST,phục vụ lấy món,"CatchResponseError('409: {""detail"":""Món đang ở trạng thái \'PREPARING\', phải ở READY mới pickup được""}')",2
+POST,mang ra bàn,"CatchResponseError('409: {""detail"":""Món đang ở trạng thái \'PREPARING\', phải ở PICKED_UP mới served được""}')",2
+POST,mang ra bàn,"CatchResponseError('503: {""detail"":""Không thể kết nối cơ sở dữ liệu, vui lòng thử lại sau""}')",2
+GET,chi tiết bàn,HTTPError('503 Server Error: Service Unavailable for url: chi tiết bàn'),1
+POST,bếp báo xong,"CatchResponseError('409: {""detail"":""Món đang ở trạng thái \'SENT\', phải ở PREPARING mới mark-ready được""}')",2
+POST,phục vụ lấy món,"CatchResponseError('409: {""detail"":""Món đang ở trạng thái \'SENT\', phải ở READY mới pickup được""}')",2

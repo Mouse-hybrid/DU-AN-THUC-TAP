@@ -113,6 +113,49 @@ Chạy 200 người dùng, tăng 1 người/giây, 10 phút, bản `414e68e` (4 
 
 Giới hạn hiện tại khoảng **100 người dùng đồng thời** (an toàn khoảng 60), tối đa khoảng 90–100 request/giây. Muốn đạt 200 cần gấp đôi sức xử lý: thêm CPU/tiến trình và tối ưu truy vấn nặng (hàng đợi bếp, sơ đồ bàn).
 
+## Kết quả 03/12/2026 (bản `73e9412`, 4 tiến trình)
+
+Chạy từ máy ngoài vào staging. Trước khi chạy: backup DB (nhãn `truoc-load-test`) và `cleanup-yes`. Các bước phía server chạy bằng workflow **Ops staging** (`verify`, `cleanup`, `cleanup-yes`), không cần SSH. File CSV của Locust ở [`load-test-results/2026-12-03/`](load-test-results/2026-12-03/).
+
+**20 người dùng, tăng 5 người/giây, 2 phút: đạt.**
+
+| Chỉ số | Kết quả | Ngưỡng |
+|---|---|---|
+| "Thêm món" p95 | 350 ms (364 request) | 1 giây |
+| "Gửi bếp" p95 | 410 ms (142 request) | 2 giây |
+| Response 5xx | 0 | 0 |
+
+**200 người dùng, tăng 1 người/giây, 10 phút: chưa đạt.**
+- Tổng 34.140 request, lỗi 0,15%.
+- "Thêm món" p95 7,8 giây (2.913 request), "gửi bếp" p95 8,7 giây (1.155 request).
+- 9 lỗi 503, đều là "Không thể kết nối cơ sở dữ liệu": hết kết nối trong pool lúc tải cao nhất.
+- Các lỗi 409 còn lại do luồng giả lập gọi bước sau khi món hoặc bàn chưa đổi trạng thái, không phải lỗi hệ thống.
+
+P95 tổng hợp theo số người dùng đang chạy (lấy từ `lt200-0312_stats_history.csv`):
+
+| Người dùng đồng thời | P95 tổng hợp | Request/giây |
+|---|---|---|
+| < 40 | 0,3–0,6 giây | ≤ 37 |
+| 40–79 | 0,9–1 giây | 56–78 |
+| 80–139 | 1,1–1,6 giây | 75–81 |
+| 140–199 | 2–3,3 giây | 54–64 |
+| 200 | 8–9 giây | khoảng 54 |
+
+Kết luận giống 02/12: chịu được khoảng **80 người dùng đồng thời** với p95 dưới 1 giây, tối đa khoảng 80 request/giây. Muốn đạt 200 cần thêm CPU/tiến trình (kèm kết nối DB) và tối ưu truy vấn nặng.
+
+**Kiểm ghi trùng** (`verify`) sau cả 2 lần chạy: 0 món có hơn 1 phiếu bếp, 0 bàn có hơn 1 phiên đang mở, 0 đơn thu tiền vượt tổng món.
+
+**Dọn dữ liệu** (`cleanup-yes`) sau mỗi lần chạy:
+- Lần 20 người dùng: 147 đơn, 147 phiên bàn, 706 phiếu bếp, 131 thanh toán.
+- Lần 200 người dùng: 1.186 đơn, 1.188 phiên bàn, 5.768 phiếu bếp, 1.005 thanh toán.
+
+## Realtime nhiều tiến trình (03/12/2026, bản `c65e412`)
+
+Workflow **Ops staging**, thao tác `realtime-evidence` (`scripts/realtime_evidence.py`), run [47041691124](https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47041691124).
+- **Đúng một lần:** 12 WebSocket nằm ở 3 tiến trình (pid 8, 10, 11, lấy từ `pong`). Mỗi kết nối nhận mỗi sự kiện gửi qua Redis đúng 1 lần.
+- **Cách ly:** kết nối của outlet khác và của kênh khác không nhận sự kiện không phải của mình.
+- **Redis tắt 20 giây:** `/health` vẫn 200, WebSocket vẫn trả lời ping. Bật lại sau 8 giây là nhận lại sự kiện, không trùng.
+
 ## Khóa đồng thời (test trên Postgres của CI)
 
 `tests/test_concurrency_postgres.py` chạy 5 vòng mỗi trường hợp:
