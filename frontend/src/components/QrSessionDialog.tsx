@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "./useDialogFocus";
 import { ApiError } from "../api/client";
 import { getQrSession, issueQrSession, revokeQrSession, type QrSession } from "../api/qr";
 import { getErrorMessage } from "../api/client";
@@ -46,6 +47,7 @@ export function QrSessionDialog({ tableId, tableCode, onClose }: QrSessionDialog
   }, [tableId]);
 
   useEffect(() => { void load(); }, [load]);
+  const dialogRef = useDialogFocus<HTMLElement>();
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -97,7 +99,7 @@ export function QrSessionDialog({ tableId, tableCode, onClose }: QrSessionDialog
 
   return (
     <div className="nova-dialog-backdrop" role="presentation">
-      <section className="nova-confirm-dialog nova-form-dialog nova-form-dialog--wide" role="dialog" aria-modal="true" aria-labelledby="nova-qr-title">
+      <section ref={dialogRef} tabIndex={-1} className="nova-confirm-dialog nova-form-dialog nova-form-dialog--wide" role="dialog" aria-modal="true" aria-labelledby="nova-qr-title">
         <h2 id="nova-qr-title">Mã QR gọi món · Bàn {tableCode}</h2>
         <div className="nova-form-dialog-body">
           {state === "loading" ? <p className="nova-readonly-note">Đang tải mã QR…</p> : null}
