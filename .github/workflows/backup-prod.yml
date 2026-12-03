@@ -1,0 +1,49 @@
+name: Backup production DB
+# Tu chay moi dem 02:30 gio Viet Nam, hoac bam tay. Chua co ~/secrets/pos-prod/.env.prod
+# (production chua dung) thi bo qua. Giu 30 ban moi nhat o ~/backups/pos-prod.
+# Khoi phuc: docs/runbooks/production.md.
+
+on:
+  schedule:
+    - cron: "30 19 * * *" # 02:30 gio Viet Nam
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Nhan ngan gan vao ten file (chi chu, so, gach ngang)"
+        type: string
+        default: manual
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: [self-hosted, staging]
+    steps:
+      - uses: actions/checkout@v4
+      - name: pg_dump database production
+        env:
+          LABEL: ${{ inputs.label || 'daily' }}
+        run: |
+          set -euo pipefail
+          if [ ! -f ~/secrets/pos-prod/.env.prod ]; then
+            echo "Chua co ~/secrets/pos-prod/.env.prod, production chua dung - bo qua."
+            exit 0
+          fi
+          cp ~/secrets/pos-prod/.env.prod .env.prod
+          label=$(printf '%s' "${LABEL}" | tr -cd 'A-Za-z0-9-' | cut -c1-40)
+          backup_dir="${HOME}/backups/pos-prod"
+          mkdir -p "${backup_dir}"
+          chmod 700 "${backup_dir}"
+          file="${backup_dir}/pos_prod_$(date -u +%Y%m%dT%H%M%SZ)_${label:-daily}.dump"
+          compose=(docker compose --env-file .env.prod -f infra/compose/compose.prod.yml)
+          "${compose[@]}" exec -T db pg_dump -U pos_app -d pos_prod --format=custom > "${file}"
+          chmod 600 "${file}"
+          # Doc lai muc luc: file hong thi job do ngay.
+          "${compose[@]}" exec -T db pg_restore --list < "${file}" > /dev/null
+          echo "Da sao luu: ${file} ($(du -h "${file}" | cut -f1))"
+          ls -1t "${backup_dir}"/pos_prod_*.dump | tail -n +31 | xargs -r rm -f

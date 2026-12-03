@@ -4,8 +4,8 @@ Cập nhật 30/11/2026. Tên miền `novapos.io.vn` (Pavietnam, hạn 30/11/202
 
 | Địa chỉ | Dùng cho | Server | Trạng thái |
 |---|---|---|---|
-| `staging.novapos.io.vn` | Staging, QA, demo | `160.191.47.17` | Đã có bản ghi A; chờ VNNIC cấp phát tên miền |
-| `novapos.io.vn`, `www.novapos.io.vn` | Production (go-live 18/12) | Chưa có | Làm ở Pha 4 (backlog R13) |
+| `staging.novapos.io.vn` | Staging, QA, demo | `160.191.47.17` | HTTPS chạy từ 03/12/2026 |
+| `novapos.io.vn`, `www.novapos.io.vn` | Production (go-live 18/12) | `160.191.47.17` (chung server) | Bản ghi A có từ 03/12; mở production theo `production.md` |
 | `http://160.191.47.17` | Gate QA, script | `160.191.47.17` | Giữ nguyên, vẫn HTTP |
 
 ## Cách hoạt động
