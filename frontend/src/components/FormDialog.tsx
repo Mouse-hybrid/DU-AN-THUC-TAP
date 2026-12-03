@@ -1,5 +1,6 @@
 import { useEffect, type FormEvent, type ReactNode } from "react";
 import { Button } from "./Button";
+import { useDialogFocus } from "./useDialogFocus";
 
 interface FormDialogProps {
   title: string;
@@ -29,6 +30,7 @@ export function FormDialog({
   error = "",
   wide = false,
 }: FormDialogProps) {
+  const dialogRef = useDialogFocus<HTMLFormElement>();
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !busy) onCancel();
@@ -45,6 +47,8 @@ export function FormDialog({
   return (
     <div className="nova-dialog-backdrop" role="presentation">
       <form
+        ref={dialogRef}
+        tabIndex={-1}
         className={`nova-confirm-dialog nova-form-dialog${wide ? " nova-form-dialog--wide" : ""}`}
         role="dialog"
         aria-modal="true"
