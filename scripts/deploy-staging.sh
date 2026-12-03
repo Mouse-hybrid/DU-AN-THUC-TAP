@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
+# -E để trap ERR (quay lại bản cũ) chạy cả khi lỗi nằm trong hàm.
+set -Eeuo pipefail
 
 REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 ENV_FILE="${REPO_DIR}/.env.staging"
@@ -14,6 +15,55 @@ cd "${REPO_DIR}"
 COMPOSE=(docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}")
 
 "${COMPOSE[@]}" config --quiet
+FE_DIST_DIR="${HOME}/pos-staging-frontend"
+FE_PREV_DIR="${HOME}/pos-staging-frontend.prev"
+
+# Nhớ image api đang chạy trước khi build đè tên image, để quay lại được nếu bản mới không lên.
+# Lần deploy đầu (chưa có container api) thì không có gì để quay lại.
+PREV_API_REF=""
+PREV_API_ID=""
+prev_container=$("${COMPOSE[@]}" ps -q api 2>/dev/null || true)
+if [[ -n ${prev_container} ]]; then
+  PREV_API_REF=$(docker inspect --format '{{.Config.Image}}' "${prev_container}")
+  PREV_API_ID=$(docker inspect --format '{{.Image}}' "${prev_container}")
+  echo "Previous api image: ${PREV_API_REF} (${PREV_API_ID:7:12})"
+fi
+
+SWAPPED=0
+BACKUP_FILE=""
+rollback() {
+  trap - ERR
+  echo "Deploy failed after switching to the new version."
+  "${COMPOSE[@]}" logs --tail=100 || true
+  if [[ -z ${PREV_API_ID} ]]; then
+    echo "No previous api image recorded, nothing to roll back to."
+    exit 1
+  fi
+  echo "Rolling back api to ${PREV_API_ID:7:12} and the previous frontend build..."
+  docker tag "${PREV_API_ID}" "${PREV_API_REF}"
+  if [[ -d ${FE_PREV_DIR} ]]; then
+    find "${FE_DIST_DIR}" -mindepth 1 -delete
+    cp -a "${FE_PREV_DIR}/." "${FE_DIST_DIR}/"
+  fi
+  "${COMPOSE[@]}" up -d --no-build || true
+  # reload (không restart): nginx tìm lại IP container api mới; cấu hình lỗi thì giữ cấu hình cũ.
+  "${COMPOSE[@]}" exec -T nginx nginx -s reload || true
+  for _ in {1..30}; do
+    if curl --fail --silent http://127.0.0.1/ready | grep -q '"database":"connected"'; then
+      echo "ROLLED BACK: staging runs the previous version again."
+      break
+    fi
+    sleep 2
+  done
+  # Không tự khôi phục DB: dữ liệu ghi sau lúc backup sẽ mất. Migration thường chỉ thêm cột/bảng
+  # nên bản cũ vẫn chạy được; nếu không, khôi phục tay theo docs/runbooks/db-tools.md mục 5.
+  if [[ -n ${BACKUP_FILE} ]]; then
+    echo "DB was already migrated. Pre-deploy backup: ${BACKUP_FILE}"
+  fi
+  exit 1
+}
+trap '[[ ${SWAPPED} == 1 ]] && rollback' ERR
+
 # Gắn commit đang deploy vào image để GET /version trả đúng bản đang chạy.
 GIT_COMMIT=$(git -C "${REPO_DIR}" rev-parse HEAD)
 BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -22,6 +72,21 @@ export GIT_COMMIT BUILT_AT
 
 echo "Starting db and waiting for its healthcheck before running migrations..."
 "${COMPOSE[@]}" up -d --wait db
+
+# Sao lưu trước migration. Lỗi thì dừng deploy: không migrate khi chưa có bản sao.
+# Để thư mục con riêng để vòng xoay của workflow "Backup staging DB" không xoá nhầm.
+backup_dir="${HOME}/backups/pos-staging/pre-deploy"
+mkdir -p "${backup_dir}"
+chmod 700 "${backup_dir}"
+BACKUP_FILE="${backup_dir}/pos_staging_$(date -u +%Y%m%dT%H%M%SZ)_${GIT_COMMIT:0:7}.dump"
+echo "Backing up staging DB to ${BACKUP_FILE}..."
+"${COMPOSE[@]}" exec -T db pg_dump -U pos_app -d pos_staging --format=custom > "${BACKUP_FILE}"
+chmod 600 "${BACKUP_FILE}"
+# Đọc lại mục lục: file hỏng thì pg_restore báo lỗi và deploy dừng ở đây.
+"${COMPOSE[@]}" exec -T db pg_restore --list < "${BACKUP_FILE}" > /dev/null
+echo "Backup OK ($(du -h "${BACKUP_FILE}" | cut -f1))."
+# Giữ 10 bản trước deploy mới nhất.
+ls -1t "${backup_dir}"/pos_staging_*.dump | tail -n +11 | xargs -r rm -f
 
 echo "Running alembic upgrade head against staging DB..."
 "${COMPOSE[@]}" run --rm api alembic upgrade head
@@ -35,7 +100,6 @@ echo "Seeding sample data (menu, tables, test accounts)..."
 # Frontend (React + Vite trong frontend/): build bằng container Node rồi chép
 # bản build vào thư mục cố định ngoài checkout, nginx mount thư mục này ở "/".
 # Chưa có frontend/package.json thì bỏ qua — nginx tự rơi về backend như cũ.
-FE_DIST_DIR="${HOME}/pos-staging-frontend"
 mkdir -p "${FE_DIST_DIR}"
 if [[ -f "${REPO_DIR}/frontend/package.json" ]]; then
   node_major=24
@@ -66,6 +130,11 @@ if [[ -f "${REPO_DIR}/frontend/package.json" ]]; then
              sleep 5
            done
            exit 1'
+  # Giữ bản FE đang chạy để quay lại được.
+  rm -rf "${FE_PREV_DIR}"
+  cp -a "${FE_DIST_DIR}" "${FE_PREV_DIR}"
+  # Từ đây staging bắt đầu đổi sang bản mới: lỗi nào sau dòng này cũng quay lại bản cũ.
+  SWAPPED=1
   # Thay nội dung nhưng giữ nguyên thư mục để bind mount của nginx vẫn trỏ đúng.
   find "${FE_DIST_DIR}" -mindepth 1 -delete
   cp -a "${REPO_DIR}/frontend/dist/." "${FE_DIST_DIR}/"
@@ -78,6 +147,7 @@ fi
 # runner, để Docker không tự tạo bằng root khi mount.
 mkdir -p "${HOME}/pos-letsencrypt" "${HOME}/pos-acme"
 
+SWAPPED=1
 "${COMPOSE[@]}" up -d
 
 # infra/nginx/staging.conf được bind-mount 1 file: git checkout ghi file mới
@@ -100,5 +170,4 @@ for attempt in {1..30}; do
 done
 
 echo "Staging did not become healthy in time."
-docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" logs --tail=100
-exit 1
+rollback
