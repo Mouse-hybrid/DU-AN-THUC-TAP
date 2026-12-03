@@ -50,6 +50,16 @@ ghi lý do ngắn (vd `truoc-dien-tap`, `truoc-demo`). Job chạy `pg_dump` trê
 bản sao đọc lại được, lưu ở `~/backups/pos-staging/pos_staging_<UTC>_<label>.dump` (quyền 600)
 và giữ 20 bản mới nhất. Nên bấm trước mỗi buổi diễn tập, trước demo và trước khi Reset staging data.
 
+**Tự động khi deploy** (`scripts/deploy-staging.sh`):
+- Trước `alembic upgrade`, script `pg_dump` vào `~/backups/pos-staging/pre-deploy/pos_staging_<UTC>_<sha7>.dump`
+  và giữ 10 bản mới nhất. Backup lỗi thì deploy dừng, không chạy migration.
+- Sau khi đã đổi sang bản mới, nếu một bước bất kỳ lỗi hoặc `/ready` không lên sau 60 giây, script quay
+  api về image trước đó, trả lại bản FE trước đó, reload nginx, rồi để job đỏ. Log ghi `ROLLED BACK`
+  và đường dẫn bản backup.
+- Script **không** tự khôi phục DB, vì dữ liệu ghi sau lúc backup sẽ mất. Migration thường chỉ thêm
+  cột/bảng nên bản cũ vẫn chạy được. Nếu bản cũ lỗi với schema mới, khôi phục tay theo các bước dưới,
+  dùng file trong `pre-deploy/`.
+
 **Khôi phục** (SSH vào server, chỉ khi cần và đã báo nhóm — thao tác này **ghi đè** dữ liệu hiện tại):
 
 ```bash
