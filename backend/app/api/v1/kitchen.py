@@ -29,7 +29,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.audit import write_audit_log
 from app.core.config import (
@@ -152,6 +152,8 @@ def kitchen_queue(
         .where(RestaurantTable.outlet_id == current.outlet_id)
         .where(KitchenQueue.status.in_(query_statuses))
         .order_by(KitchenQueue.queued_at)
+        # Nạp topping của mọi món trong 1 câu SQL, không phải 1 câu/phiếu (tải 200 người 03/12).
+        .options(selectinload(OrderItem.modifiers))
     )
     # Lọc trạm sau khi tính gợi ý: tráng miệng (trạm bánh ngọt) cần biết món chính ở trạm khác.
     if item_status:

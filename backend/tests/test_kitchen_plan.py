@@ -200,6 +200,39 @@ def _queue(client, **params):
     return resp.json()
 
 
+def _queue_query_count(client, db_session_factory):
+    """Số câu SQL của 1 lần GET /kitchen/queue (không tính bước đăng nhập)."""
+    from sqlalchemy import event
+
+    headers = login(client, "kitchen_test")
+    engine = db_session_factory.kw["bind"]
+    statements: list[str] = []
+
+    def count(conn, cursor, statement, *args):
+        statements.append(statement)
+
+    event.listen(engine, "before_cursor_execute", count)
+    try:
+        resp = client.get("/api/v1/kitchen/queue", headers=headers)
+    finally:
+        event.remove(engine, "before_cursor_execute", count)
+    assert resp.status_code == 200, resp.text
+    return len(resp.json()), len(statements)
+
+
+def test_queue_query_count_does_not_grow_with_tickets(client, seed, db_session_factory):
+    # Tải 200 người 03/12: hàng đợi bếp p95 19 giây vì mỗi phiếu nạp topping bằng 1 câu SQL riêng.
+    item = _create_item(client, seed, "Pho 5p", 5)
+    for i in range(2):
+        _send_order(client, _add_table(db_session_factory, seed["outlet_id"], f"N{i}"), [item])
+    few_rows, few_sql = _queue_query_count(client, db_session_factory)
+    for i in range(2, 8):
+        _send_order(client, _add_table(db_session_factory, seed["outlet_id"], f"N{i}"), [item])
+    many_rows, many_sql = _queue_query_count(client, db_session_factory)
+    assert many_rows == few_rows + 6
+    assert many_sql == few_sql
+
+
 def _parse(value):
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
