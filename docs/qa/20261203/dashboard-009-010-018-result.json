@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "run_id": "QA_DASH_FOLLOW_20261203122714686",
+  "run_time_vn": "03/12/2026 19:27",
+  "app_sha_before": "b290f803f63a6251cbf7904e74adfff04b9c08f8",
+  "app_sha_after": "b290f803f63a6251cbf7904e74adfff04b9c08f8",
+  "qa_producer_sha": "f81576dc12f548bddf2bedb0f7086d49ee8f2844",
+  "ci_run_id": "47105673416",
+  "ci_attempt": "1",
+  "result": "PASSED_BRANCH_ONLY",
+  "full_case_status": {
+    "QA-DASH-009": "Pending",
+    "QA-DASH-010": "Pending",
+    "QA-DASH-018": "Pending"
+  },
+  "new_full_passed_cases": [],
+  "new_failed_cases": [],
+  "priority": {
+    "branch_passed": true,
+    "observed": [
+      {
+        "tag": "normal_before_change",
+        "observed_queue": [
+          {
+            "queue_id": "27f19d32-c73a-447b-bc78-239884ead15e",
+            "item_id": "4674a7c3-e817-4d9a-aa78-4d2b21c9f1c8",
+            "priority": "NORMAL",
+            "name": "Pain au chocolat"
+          },
+          {
+            "queue_id": "674ddd79-6ba1-4396-8f9a-57e0e5029768",
+            "item_id": "ef36d524-f4c8-4f35-9233-a89b354d4738",
+            "priority": "NORMAL",
+            "name": "Baguette kèm bơ"
+          }
+        ],
+        "dashboard_ids": [
+          "27f19d32-c73a-447b-bc78-239884ead15e",
+          "674ddd79-6ba1-4396-8f9a-57e0e5029768"
+        ],
+        "ui_order_match": true
+      },
+      {
+        "tag": "rush_after_change",
+        "observed_queue": [
+          {
+            "queue_id": "674ddd79-6ba1-4396-8f9a-57e0e5029768",
+            "item_id": "ef36d524-f4c8-4f35-9233-a89b354d4738",
+            "priority": "RUSH",
+            "name": "Baguette kèm bơ"
+          },
+          {
+            "queue_id": "27f19d32-c73a-447b-bc78-239884ead15e",
+            "item_id": "4674a7c3-e817-4d9a-aa78-4d2b21c9f1c8",
+            "priority": "NORMAL",
+            "name": "Pain au chocolat"
+          }
+        ],
+        "dashboard_ids": [
+          "674ddd79-6ba1-4396-8f9a-57e0e5029768",
+          "27f19d32-c73a-447b-bc78-239884ead15e"
+        ],
+        "ui_order_match": true
+      }
+    ],
+    "navigation": {
+      "target_item_id": "ef36d524-f4c8-4f35-9233-a89b354d4738",
+      "link": "/kitchen",
+      "target_present_with_rush": true,
+      "direct_item_deeplink": false
+    },
+    "visual_limit": "priority_rush_dashboard.png captured loading after Back; UI/API assertions passed before navigation, but this PNG is not label/order evidence and is omitted from delivery."
+  },
+  "recall": {
+    "branch_passed": true,
+    "original_started_at": "2026-12-03T12:27:22.019389Z",
+    "observed": [
+      {
+        "tag": "first_ready",
+        "ticket_id": "674ddd79-6ba1-4396-8f9a-57e0e5029768",
+        "item_id": "ef36d524-f4c8-4f35-9233-a89b354d4738",
+        "item_status": "READY",
+        "active": [],
+        "done_ids": [
+          "674ddd79-6ba1-4396-8f9a-57e0e5029768"
+        ],
+        "done_delta": 1,
+        "in_progress_delta": 0,
+        "ready_line_delta": 1,
+        "ui_api_match": true
+      },
+      {
+        "tag": "after_recall",
+        "ticket_id": "674ddd79-6ba1-4396-8f9a-57e0e5029768",
+        "item_id": "ef36d524-f4c8-4f35-9233-a89b354d4738",
+        "item_status": "PREPARING",
+        "active": [
+          {
+            "id": "674ddd79-6ba1-4396-8f9a-57e0e5029768",
+            "status": "IN_PROGRESS",
+            "started_at": "2026-12-03T12:27:22.019389Z",
+            "done_at": null
+          }
+        ],
+        "done_ids": [],
+        "done_delta": 0,
+        "in_progress_delta": 1,
+        "ready_line_delta": 0,
+        "ui_api_match": true
+      },
+      {
+        "tag": "second_ready_same_ticket",
+        "ticket_id": "674ddd79-6ba1-4396-8f9a-57e0e5029768",
+        "item_id": "ef36d524-f4c8-4f35-9233-a89b354d4738",
+        "item_status": "READY",
+        "active": [],
+        "done_ids": [
+          "674ddd79-6ba1-4396-8f9a-57e0e5029768"
+        ],
+        "done_delta": 1,
+        "in_progress_delta": 0,
+        "ready_line_delta": 1,
+        "ui_api_match": true
+      }
+    ]
+  },
+  "responsive": {
+    "branch_passed": "Passed",
+    "viewports": [
+      "375x812",
+      "768x1024",
+      "1366x768"
+    ],
+    "roles": [
+      "WAITER",
+      "KITCHEN",
+      "CASHIER"
+    ],
+    "role_viewport_combinations": 9,
+    "critical_findings": 0,
+    "horizontal_overflow": {
+      "waiter_375": 0,
+      "waiter_768": 0,
+      "waiter_1366": 0,
+      "kitchen_375": 0,
+      "kitchen_768": 0,
+      "kitchen_1366": 0,
+      "cashier_375": 0,
+      "cashier_768": 0,
+      "cashier_1366": 0
+    },
+    "refresh_trial_passed": true,
+    "scope": "Only actual captured fixture and selected KPI/list/heading fields; no universal a11y audit, no date/shift/midnight acceptance. Cashier data masked in PNGs and redacted in metrics."
+  },
+  "fixture": {
+    "table_id": "72e5d03b-3780-48bb-9fc3-3c51f0dd3b73",
+    "table_code": "QF00bf6b0",
+    "order_id": "27ab0e87-630b-438e-aa07-ab182b860a2d",
+    "target": {
+      "item_id": "ef36d524-f4c8-4f35-9233-a89b354d4738",
+      "ticket_id": "674ddd79-6ba1-4396-8f9a-57e0e5029768",
+      "name": "Baguette kèm bơ"
+    },
+    "other": {
+      "item_id": "4674a7c3-e817-4d9a-aa78-4d2b21c9f1c8",
+      "ticket_id": "27f19d32-c73a-447b-bc78-239884ead15e",
+      "name": "Pain au chocolat"
+    }
+  },
+  "cleanup": [
+    {
+      "table_code": "QF00bf6b0",
+      "ok": true,
+      "attempts": 1
+    },
+    {
+      "table_code": "QF00bf6b1",
+      "ok": true,
+      "attempts": 1
+    },
+    {
+      "resource": "area",
+      "ok": true,
+      "attempts": 1
+    }
+  ],
+  "cleanup_pass": true,
+  "dashboard_restored": true,
+  "foreign_layout_unchanged": true,
+  "foreign_business_state_unchanged": true,
+  "build_stable": true,
+  "skipped": [
+    {
+      "case": "QA-DASH-005",
+      "branch": "BILLING",
+      "reason": "request-billing locks order; void rejects BILLING; positive unpaid bill has no proven cleanup under no-payment constraint"
+    },
+    {
+      "case": "QA-DASH-010",
+      "branch": "refire",
+      "reason": "requires PICKED_UP/SERVED; original DONE ticket survives refire, so baseline completion history cannot be restored by current APIs"
+    },
+    {
+      "case": "QA-DASH-018",
+      "branch": "date/shift/midnight",
+      "reason": "Current dashboard supports today VN, no date/shift filter; no shared server-clock changes"
+    }
+  ],
+  "node_policy_tests": 24,
+  "real_dom_extractor_checks": 4,
+  "artifact_id": 15718651559,
+  "artifact_original_sha256": "d0e784993e7430f7f22326c9d4931e6537a224aa7e714f536976f32b8c907113",
+  "png_hashes_verified_and_decoded": 11,
+  "all_11_pngs_inspected": true,
+  "delivery_excluded_png": [
+    "priority_rush_dashboard.png"
+  ],
+  "private_recovery_included": false,
+  "workbook_modified": false,
+  "txt_created": false,
+  "preserved_results": [
+    "QA-DASH-017 Passed",
+    "QA-KDS-020 Failed",
+    "Historical Layout statuses unchanged"
+  ],
+  "qa_base_note": "fe0bc359 Copilot workflow permissions fix preserved; no app changes"
+}
