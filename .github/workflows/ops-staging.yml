@@ -1,0 +1,81 @@
+name: Ops staging
+# Bam tay: Actions -> Ops staging -> Run workflow, chon thao tac.
+# - verify / cleanup / cleanup-yes: du lieu bai test chiu tai (scripts/loadtest_data.py,
+#   docs/runbooks/load-test.md). Chi dung outlet "Load test", khong dung du lieu QA.
+#   cleanup chi dem so dong se xoa; cleanup-yes xoa that.
+# - realtime-evidence: bang chung realtime R11 (scripts/realtime_evidence.py): moi WebSocket nhan
+#   dung 1 lan giua cac tien trinh, cach ly outlet/kenh, va phuc hoi khi tat Redis 20 giay.
+#   Redis chi dung cho realtime; trong luc tat, man hinh van tu tai lai dinh ky.
+# Khong can mat khau: tai khoan lt_* tao san bang prepare (chay tay tren server).
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Thao tac"
+        type: choice
+        options: [verify, cleanup, cleanup-yes, realtime-evidence]
+        default: verify
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+jobs:
+  ops:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Khoi phuc .env.staging (khong nam trong git, luu ben ngoai checkout)
+        run: cp ~/secrets/pos-staging/.env.staging .env.staging
+      - name: Ban dang chay
+        run: curl -s http://127.0.0.1/version || true
+      - name: Du lieu load test
+        if: inputs.action != 'realtime-evidence'
+        env:
+          ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          compose=(docker compose --env-file .env.staging -f infra/compose/compose.staging.yml)
+          case "${ACTION}" in
+            verify) args=(verify) ;;
+            cleanup) args=(cleanup) ;;
+            cleanup-yes) args=(cleanup --yes) ;;
+          esac
+          "${compose[@]}" exec -T api python scripts/loadtest_data.py "${args[@]}" | tee ops.txt
+      - name: Realtime (tat Redis 20 giay giua chung)
+        if: inputs.action == 'realtime-evidence'
+        run: |
+          set -uo pipefail
+          compose=(docker compose --env-file .env.staging -f infra/compose/compose.staging.yml)
+          "${compose[@]}" exec -T api python scripts/realtime_evidence.py --outage > ops.txt 2>&1 &
+          pid=$!
+          for _ in $(seq 1 60); do grep -q PHASE1_DONE ops.txt && break; sleep 1; done
+          if grep -q PHASE1_DONE ops.txt; then
+            "${compose[@]}" stop redis
+            sleep 20
+            "${compose[@]}" start redis
+          fi
+          wait "${pid}"; code=$?
+          cat ops.txt
+          exit "${code}"
+      - name: Bat lai Redis neu buoc truoc dung giua chung
+        if: always() && inputs.action == 'realtime-evidence'
+        run: |
+          docker compose --env-file .env.staging -f infra/compose/compose.staging.yml up -d redis
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Ops staging: ${{ inputs.action }}"
+            echo
+            echo 'Ung dung:'; curl -s http://127.0.0.1/version || true; echo
+            echo
+            echo '```'
+            cat ops.txt 2>/dev/null || echo '(khong co output)'
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
