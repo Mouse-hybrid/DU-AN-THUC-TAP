@@ -1,0 +1,57 @@
+{
+  "scope": "Five supplemental AUTO scenarios; not an automatic workbook status update",
+  "cases": [
+    {
+      "id": "AUTO-NOTE",
+      "result": "PASSED",
+      "producer": "6c75166c9c251e47da76308e20ff636d8c6ad24b",
+      "run_id": "QA_KDS_20261203015630950_e0603b",
+      "ci_run_id": "47015575144"
+    },
+    {
+      "id": "AUTO-LONG-ORDER",
+      "result": "PASSED",
+      "producer": "6c75166c9c251e47da76308e20ff636d8c6ad24b",
+      "run_id": "QA_KDS_20261203015630950_e0603b",
+      "ci_run_id": "47015575144"
+    },
+    {
+      "id": "AUTO-STARTER-BATCH",
+      "result": "PASSED",
+      "producer": "6c75166c9c251e47da76308e20ff636d8c6ad24b",
+      "run_id": "QA_KDS_20261203015630950_e0603b",
+      "ci_run_id": "47015575144"
+    },
+    {
+      "id": "AUTO-DESSERT",
+      "result": "PASSED",
+      "producer": "0dcae6dfe4044767b365816d1358238c4a52ec7d",
+      "run_id": "QA_KDS_20261203020144097_bf3c5d",
+      "ci_run_id": "47016313459"
+    },
+    {
+      "id": "AUTO-MAIN-17M",
+      "result": "PASSED",
+      "producer": "0dcae6dfe4044767b365816d1358238c4a52ec7d",
+      "run_id": "QA_KDS_20261203020144097_bf3c5d",
+      "ci_run_id": "47016313459"
+    }
+  ],
+  "wait_ms": 1020144.5429890001,
+  "wait_started_at": "2026-12-03T02:01:54.552Z",
+  "wait_finished_at": "2026-12-03T02:18:54.697Z",
+  "natural_refresh": true,
+  "followup_keyboard_fallback_used": false,
+  "followup_pointer_issues": [],
+  "initial_click_failure": "Adjacent KDS article intercepted Start Cooking after initial screenshot/scroll state; retained separately. Followup explicit scrollIntoView and hit-test then real mouse clicks passed; no keyboard fallback and no app change. No persistent mouse failure conclusion. Card text overflow remains visual observation.",
+  "initial_artifact_sha256": "bec2793951daf0239ed409efdb82c85ad6f3a0da6e83a3ae9fa8a2aa37ae77ad",
+  "followup_artifact_sha256": "280cf16a1db11b1839d6bdd40cf9f3ad22b6b357789f726e664013f0739d206d",
+  "application_sha": "96ae374d2e4bf3696e320ccd0d3a5396d124ce04",
+  "initial_ci": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47015575144",
+  "verified_ci": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47016313459",
+  "initial_cleanup_and_stable": true,
+  "verified_cleanup_and_stable": true,
+  "initial_screenshots_inspected": 5,
+  "verified_screenshots_inspected": 4,
+  "verdict": "All five requested functional scenarios verified across two executions; three passed scenarios were not rerun. Existing workbook KDS cases not automatically upgraded; initial pointer/overflow observation retained."
+}
