@@ -128,6 +128,8 @@ class TableDashboardItem(BaseModel):
     opened_at: datetime | None = None
     # Số phần món bếp đã làm xong, đang chờ phục vụ mang ra (món READY của phiên đang mở).
     ready_items: int = 0
+    # Số dòng món đã gọi (trừ món đã hủy) của phiên đang mở; 0 = khách đã ngồi, chưa gọi món.
+    ordered_items: int = 0
 
 
 class TableDetailOut(TableOut):

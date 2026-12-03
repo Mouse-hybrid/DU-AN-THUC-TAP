@@ -1269,6 +1269,8 @@ a.nova-button {
 
 .nova-table-stat--available > strong { color: #15803d; background: #dcfce7; }
 .nova-table-stat--occupied > strong { color: #b45309; background: #fef3c7; }
+/* Bàn đã mở, khách chưa gọi món: nâu, tách khỏi cam "đang phục vụ" (đã kiểm phân biệt màu). */
+.nova-table-stat--seated > strong { color: #92400e; background: #f5e6dc; }
 .nova-table-stat--billing > strong { color: #1d4ed8; background: #dbeafe; }
 .nova-table-stat--cleaning > strong { color: #7e22ce; background: #ede9fe; }
 
@@ -1283,6 +1285,8 @@ a.nova-button {
 
 .nova-table-card--available { --tone: #22c55e; --tone-bg: #f0fdf4; --tone-edge: #86efac; }
 .nova-table-card--occupied { --tone: #f59e0b; --tone-bg: #fffbeb; --tone-edge: #fcd34d; }
+.nova-table-card--seated { --tone: #92400e; --tone-bg: #fbf3ee; --tone-edge: #d6a98a; }
+.nova-table-card--seated .nova-status-badge { color: #92400e; background: #f5e6dc; }
 .nova-table-card--billing { --tone: #3b82f6; --tone-bg: #eff6ff; --tone-edge: #93c5fd; }
 .nova-table-card--cleaning { --tone: #8b5cf6; --tone-bg: #f5f3ff; --tone-edge: #c4b5fd; }
 
@@ -2829,6 +2833,18 @@ button.nova-menu-card:disabled {
   line-height: 1.2;
 }
 
+/* Thẻ tổng quan bấm được (mở màn chi tiết): bỏ gạch chân/màu link mặc định, viền đậm khi rê/focus. */
+a.nova-stat-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.nova-stat-card:hover,
+a.nova-stat-card:focus-visible {
+  border-color: var(--nova-color-primary);
+  outline: none;
+}
+
 .nova-staff-table .nova-audit-user strong {
   display: flex;
   align-items: center;
@@ -3338,7 +3354,7 @@ button.nova-table-stat { font: inherit; text-align: left; cursor: pointer; }
 @keyframes nova-ready-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .nova-sound-toggle { border: 1px solid var(--nova-line, #d7e4e1); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: #10231F; }
 .nova-sound-toggle[aria-pressed="false"] { color: #5b706c; }
-@media (min-width: 901px) { .nova-table-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 901px) { .nova-table-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 /* Bộ dựng layout nhà hàng (admin) */
 .nova-layout-tabs { display: flex; flex-wrap: wrap; gap: var(--nova-space-2); margin-bottom: var(--nova-space-4); }
@@ -3585,6 +3601,7 @@ button.nova-table-stat { font: inherit; text-align: left; cursor: pointer; }
 /* Màu trạng thái theo mẫu: xanh lá tươi, cam, xanh dương, tím, xám, đỏ */
 .nova-floor-table--available, .nova-floor-dot--available { --tone: #3fae5a; }
 .nova-floor-table--occupied, .nova-floor-dot--occupied { --tone: #f07c1e; }
+.nova-floor-table--seated, .nova-floor-dot--seated { --tone: #92400e; }
 .nova-floor-table--billing, .nova-floor-dot--billing { --tone: #2f6fde; }
 .nova-floor-table--reserved, .nova-floor-dot--reserved { --tone: #8b5cf6; }
 .nova-floor-table--cleaning, .nova-floor-dot--cleaning { --tone: #a3aebd; }
@@ -3738,3 +3755,85 @@ div.nova-layout-summary { align-items: center; }
 .nova-zone { z-index: auto; }
 .nova-zone-label { top: -12px; left: 10px; z-index: 2; padding: 2px 10px; border: 1px solid #c7d4e5; border-radius: 999px; background: #f8fbff; grid-auto-flow: column; align-items: baseline; gap: 6px; box-shadow: 0 1px 3px rgb(30 58 95 / 12%); white-space: nowrap; }
 .nova-layout-zone-grip { top: -14px; left: 8px; height: 28px; z-index: 3; }
+
+/* Dashboard theo vai trò: chi tiết, biểu đồ, sơ đồ bàn thu nhỏ (tiền tố nova-dash-) */
+.nova-dash-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--nova-space-3); }
+.nova-dash-kpis .nova-stat-card { padding: var(--nova-space-3) var(--nova-space-4); }
+.nova-dash-kpis .nova-stat-card strong { font-size: var(--nova-font-size-lg); }
+
+.nova-dash-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--nova-space-4); align-items: start; }
+.nova-dash-grid--table-right { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.nova-dash-col { display: grid; gap: var(--nova-space-4); min-width: 0; }
+.nova-dash-card { min-width: 0; padding: var(--nova-space-4); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius); background: var(--nova-color-white); }
+.nova-dash-card h2 { margin: 0 0 var(--nova-space-3); font-size: var(--nova-font-size-md); }
+.nova-dash-note { margin: 0 0 var(--nova-space-3); color: var(--nova-color-muted); font-size: var(--nova-font-size-sm); }
+.nova-dash-empty { margin: 0; padding: var(--nova-space-4); border: 1px dashed var(--nova-color-border); border-radius: var(--nova-radius-small); color: var(--nova-color-muted); text-align: center; }
+.nova-dash-idle { margin: var(--nova-space-3) 0 0; color: var(--nova-color-muted); font-size: var(--nova-font-size-sm); }
+@media (max-width: 900px) {
+  .nova-dash-grid, .nova-dash-grid--table-right { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Sơ đồ bàn thu nhỏ chỉ đọc */
+a.nova-dash-table { color: inherit; text-decoration: none; }
+.nova-dash-badges { position: absolute; left: 50%; bottom: -8px; z-index: 3; display: flex; gap: 4px; transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
+.nova-dash-badge { padding: 1px 7px; border: 1px solid; border-radius: var(--nova-radius-pill); font-size: 11px; font-weight: 700; }
+.nova-dash-badge--ready { border-color: #f2a541; background: var(--nova-color-warning-soft); color: #8a4b08; }
+.nova-dash-badge--bill { border-color: #93c5fd; background: var(--nova-color-info-soft); color: #1d4ed8; }
+.nova-dash-chips { display: flex; flex-wrap: wrap; gap: var(--nova-space-2); align-items: center; margin-top: var(--nova-space-3); }
+.nova-dash-chips .nova-dash-note { margin: 0; }
+.nova-dash-chip { padding: 4px 10px; border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-pill); background: var(--nova-color-white); color: var(--nova-color-ink); font-size: var(--nova-font-size-sm); text-decoration: none; }
+.nova-dash-chip:focus-visible { outline: 3px solid var(--nova-color-primary); outline-offset: 2px; }
+.nova-dash-chip--available { border-color: #86efac; background: #f0fdf4; }
+.nova-dash-chip--occupied { border-color: #fcd34d; background: #fffbeb; }
+.nova-dash-chip--seated { border-color: #d6a98a; background: #fbf3ee; }
+.nova-dash-chip--billing { border-color: #93c5fd; background: #eff6ff; }
+.nova-dash-chip--cleaning { border-color: #c4b5fd; background: #f5f3ff; }
+
+/* Danh sách có ảnh món */
+.nova-dash-list, .nova-dash-dishes, .nova-dash-meters { margin: 0; padding: 0; list-style: none; }
+.nova-dash-list { display: grid; gap: var(--nova-space-2); }
+.nova-dash-row { display: flex; align-items: center; gap: var(--nova-space-3); padding: var(--nova-space-2) var(--nova-space-3); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-small); color: inherit; text-decoration: none; }
+.nova-dash-row:hover, .nova-dash-row:focus-visible { border-color: var(--nova-color-primary); outline: none; }
+.nova-dash-row-main { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.nova-dash-row-main strong { overflow-wrap: anywhere; }
+.nova-dash-row-main small { display: inline-flex; align-items: center; gap: 4px; color: var(--nova-color-muted); font-size: var(--nova-font-size-sm); }
+.nova-dash-row-main small .nova-icon { width: 14px; height: 14px; }
+.nova-dash-row-main small.nova-dash-warn { color: #8a4b08; font-weight: 700; }
+.nova-dash-thumb { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--nova-radius-small); background: var(--nova-color-soft); color: var(--nova-color-primary-deep); font-weight: 800; }
+.nova-dash-thumb--large { width: 100%; height: 88px; font-size: var(--nova-font-size-lg); }
+.nova-dash-table-code { flex: none; min-width: 48px; padding: 6px 10px; border-radius: var(--nova-radius-small); background: var(--nova-color-ink); color: var(--nova-color-white); font-weight: 800; text-align: center; }
+.nova-dash-late { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--nova-color-danger); font-size: var(--nova-font-size-sm); font-weight: 800; white-space: nowrap; }
+.nova-dash-late .nova-icon { width: 16px; height: 16px; }
+.nova-dash-dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--nova-space-3); }
+.nova-dash-dish { display: grid; gap: 4px; height: 100%; padding: var(--nova-space-3); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-small); color: inherit; text-decoration: none; }
+.nova-dash-dish:hover, .nova-dash-dish:focus-visible { border-color: var(--nova-color-primary); outline: none; }
+.nova-dash-dish-qty { color: var(--nova-color-primary-deep); font-size: var(--nova-font-size-lg); font-weight: 800; }
+.nova-dash-dish small { color: var(--nova-color-muted); }
+
+/* Thanh ngang (MeterList) và cột theo giờ (HourColumns): một màu chính, đoạn trễ dùng màu danger */
+.nova-dash-meters { display: grid; gap: var(--nova-space-3); }
+.nova-dash-meter-head { display: flex; justify-content: space-between; gap: var(--nova-space-2); font-size: var(--nova-font-size-sm); }
+.nova-dash-meter-head span { color: var(--nova-color-muted); font-variant-numeric: tabular-nums; }
+.nova-dash-track { height: 10px; margin: 4px 0; overflow: hidden; border-radius: var(--nova-radius-pill); background: var(--nova-color-canvas); }
+.nova-dash-fill { display: flex; height: 100%; border-radius: var(--nova-radius-pill); background: var(--nova-color-primary); overflow: hidden; }
+.nova-dash-fill i { display: block; height: 100%; background: var(--nova-color-danger); }
+.nova-dash-meter-detail { color: var(--nova-color-muted); font-size: var(--nova-font-size-xs); }
+.nova-dash-meter-detail b { color: var(--nova-color-ink); }
+
+.nova-dash-tag { display: inline-block; padding: 2px 8px; border-radius: var(--nova-radius-pill); font-size: var(--nova-font-size-xs); font-weight: 700; }
+.nova-dash-tag--pending { background: var(--nova-color-info-soft); color: #1d4ed8; }
+
+/* Hàng chờ thanh toán: mỗi bàn một dòng, nút Thu tiền đi thẳng tới màn thanh toán. */
+.nova-dash-queue-row { align-items: center; }
+.nova-dash-queue-row .nova-dash-row-main strong { font-size: var(--nova-font-size-lg); font-variant-numeric: tabular-nums; }
+.nova-dash-pay { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--nova-space-4); text-decoration: none; }
+.nova-dash-pay .nova-icon { width: 18px; height: 18px; }
+
+/* Đối soát: số tiền căn phải, dòng tiền mặt trong két nổi bật. */
+.nova-dash-recon { display: grid; gap: 6px; margin: var(--nova-space-4) 0 0; padding-top: var(--nova-space-3); border-top: 1px solid var(--nova-color-border); }
+.nova-dash-recon div { display: flex; justify-content: space-between; gap: var(--nova-space-3); }
+.nova-dash-recon dt { color: var(--nova-color-muted); }
+.nova-dash-recon dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+.nova-dash-recon-cash { padding-top: 6px; border-top: 1px dashed var(--nova-color-border); }
+.nova-dash-recon-cash dt { color: var(--nova-color-ink); font-weight: 700; }
+.nova-dash-recon-cash dd { color: var(--nova-color-primary-deep); font-size: var(--nova-font-size-lg); }

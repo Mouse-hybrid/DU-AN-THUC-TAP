@@ -206,6 +206,7 @@ def table_dashboard(
 
     # Món chờ mang ra theo phiên: một truy vấn gộp cho cả sơ đồ, không hỏi từng bàn.
     ready_by_session: dict[uuid.UUID, int] = {}
+    ordered_by_session: dict[uuid.UUID, int] = {}
     if open_sessions:
         ready_rows = session.execute(
             select(Order.table_session_id, func.coalesce(func.sum(OrderItem.quantity), 0))
@@ -215,6 +216,15 @@ def table_dashboard(
             .group_by(Order.table_session_id)
         ).all()
         ready_by_session = {session_id: int(count) for session_id, count in ready_rows}
+        ordered_by_session = dict(
+            session.execute(
+                select(Order.table_session_id, func.count(OrderItem.id))
+                .join(OrderItem, OrderItem.order_id == Order.id)
+                .where(Order.table_session_id.in_([s.id for s in open_sessions.values()]))
+                .where(OrderItem.status != "VOIDED")
+                .group_by(Order.table_session_id)
+            ).all()
+        )
 
     items: list[TableDashboardItem] = []
     for table in tables:
@@ -236,6 +246,9 @@ def table_dashboard(
                 guest_count=current_session.guest_count if current_session else None,
                 opened_at=current_session.opened_at if current_session else None,
                 ready_items=ready_by_session.get(current_session.id, 0) if current_session else 0,
+                ordered_items=ordered_by_session.get(current_session.id, 0)
+                if current_session
+                else 0,
             )
         )
     return items

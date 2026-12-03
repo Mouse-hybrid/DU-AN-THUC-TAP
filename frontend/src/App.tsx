@@ -11,6 +11,7 @@ import { AdminRolesPage } from "./pages/AdminRolesPage";
 import { AdminSettingsPage } from "./pages/AdminSettingsPage";
 import { AdminMembersPage } from "./pages/AdminMembersPage";
 import { AdminStaffPage } from "./pages/AdminStaffPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { KitchenItemDetailPage } from "./pages/KitchenItemDetailPage";
 import { KitchenPage } from "./pages/KitchenPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -38,6 +39,10 @@ export default function App() {
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/qr/:token" element={<QrOrderPage />} />
+        <Route
+          path="/dashboard"
+          element={<ProtectedRoute area="any"><DashboardPage /></ProtectedRoute>}
+        />
         <Route
           path="/tables"
           element={<ProtectedRoute area="pos"><TablesPage /></ProtectedRoute>}

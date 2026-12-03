@@ -321,7 +321,7 @@ export function AdminLayoutPage() {
         { seats: seats as Seats, shape, area_id: area.id, pos_x: x, pos_y: y, rotated: canRotate(shape) && rotated, ...(code ? { code } : {}) },
         createIdempotencyKey(),
       );
-      setTables((current) => [...current, { ...created, ready_items: 0 }]);
+      setTables((current) => [...current, { ...created, ready_items: 0, ordered_items: 0 }]);
       setSelected({ type: "table", id: created.id });
       if (record) remember({ kind: "created", label: `Thêm bàn ${created.code}`, id: created.id });
     } catch (createError) {
