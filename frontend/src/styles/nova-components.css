@@ -1530,6 +1530,30 @@ a.nova-button {
   align-items: flex-start;
 }
 
+/* Nhãn ưu tiên cạnh mã phiếu: bếp phải thấy món gấp/VIP/dị ứng ngay khi liếc. */
+.nova-kds-priority {
+  padding: 2px var(--nova-space-2);
+  border-radius: var(--nova-radius-pill);
+  color: var(--nova-color-white);
+  background: var(--nova-color-ink);
+  font-size: var(--nova-font-size-xs);
+  font-weight: 800;
+}
+
+.nova-kds-priority--rush {
+  background: var(--nova-color-danger);
+}
+
+.nova-kds-priority--allergy {
+  color: #b45309;
+  background: var(--nova-color-warning-soft);
+}
+
+.nova-kds-eta {
+  color: var(--nova-color-muted);
+  font-weight: 700;
+}
+
 .nova-kds-footer-meta {
   display: grid;
   min-width: 0;
