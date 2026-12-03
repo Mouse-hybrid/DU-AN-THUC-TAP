@@ -17,4 +17,6 @@ Ruling: Full001/007 stay Pending RFI-LDK06;002 uses qty2/pickup/served in Expect
 
 Ruling: Original017 CI artifact includes cashier screenshots of live aggregate amounts. Keep raw ZIP internal; redistributed derivative excludes every cashier image and original ZIP, preserving original SHA provenance. No claim that cashier captures were never uploaded.
 
-Task2: prepared/reviewed;20/20 policy tests and JS/YAML checks passed; awaiting actual staging execution.
+Task2: complete liveCI47101769559, producer15f1cc65580dbce6286558d92a0b28203a6a6434.20/20 helper tests;9 API checkpoints/21 UI comparisons. PASSED_BRANCH_ONLY, cleanup/dashboard restoration/foreign-state preservation/stableb290 true. ZIPacac71c0c67e9405a7e1c7735b02a2b491940bf34ddd43dca3d52b0455899980 verified, five PNGs decoded/hash-checked and inspected. No live receipt-loss fault, ordinary cleanup firstpass succeeded.
+
+Task3: resultJSON/MD prepared; delivery derivative excludes cashier images/rawZIP/private keys; all included file hashes verified. New fullPass only017; preserve Pending branches and prior failures. No deferred minor findings.

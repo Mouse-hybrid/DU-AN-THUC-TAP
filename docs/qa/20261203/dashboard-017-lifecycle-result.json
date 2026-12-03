@@ -1,0 +1,337 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "app_sha": "b290f803f63a6251cbf7904e74adfff04b9c08f8",
+  "new_full_passed_cases": [
+    "QA-DASH-017"
+  ],
+  "new_failed_cases": [],
+  "preserved_failure": "QA-KDS-020 remains Failed from prior run; no retest",
+  "full_case_status": {
+    "QA-DASH-017": "Passed",
+    "QA-DASH-001": "Pending",
+    "QA-DASH-007": "Pending",
+    "QA-DASH-002": "Pending",
+    "QA-DASH-005": "Pending"
+  },
+  "fault017": {
+    "ci_run_id": "47100310059",
+    "ci_attempt": "1",
+    "qa_producer_sha": "fc05d4220020aeae867745ef741754a78e127e5f",
+    "run_id": "QA_DASH017_20261203115418278",
+    "role_phase_checks": 18,
+    "roles": [
+      "WAITER",
+      "KITCHEN",
+      "CASHIER"
+    ],
+    "scope": "Browser-injected slow/empty/500; real offline socket disconnect and unmocked REST resynchronization; no server fault injection",
+    "socket_get_observation": "Real browser socket reconnect and fresh pass-through REST recorded in reconnect phase; strict causal timestamp order not instrumented",
+    "fixture_writes": 0,
+    "business_writes": 0,
+    "cleanup_pass": true,
+    "build_stable": true,
+    "artifact_id": 15714568716,
+    "original_zip_sha256": "d21cdfa9ac39831ec68e5e330c2ea50f470990e562e9ceef7756b25ee3f21d78",
+    "original_png_hashes_verified": 18
+  },
+  "lifecycle": {
+    "ci_run_id": "47101769559",
+    "ci_attempt": "1",
+    "qa_producer_sha": "15f1cc65580dbce6286558d92a0b28203a6a6434",
+    "run_id": "QA_DASH_LIFE_20261203120322418",
+    "result": "PASSED_BRANCH_ONLY",
+    "checkpoints": 9,
+    "ui_comparisons": 21,
+    "fixture": {
+      "tables": [
+        {
+          "id": "db4d37d7-e419-4480-8562-38de73375c2e",
+          "code": "QD3876800",
+          "session_id": "a84dee52-97a9-48b6-b8a2-16e7802d3f46"
+        },
+        {
+          "id": "b1867885-54ef-41ab-b075-b933e43de889",
+          "code": "QD3876801",
+          "session_id": "b6d67d10-1901-495f-a28e-1aa90c9e2032"
+        }
+      ],
+      "order_id": "30abcba7-83a8-4c0b-aba8-a771509f7062",
+      "items": [
+        {
+          "id": "c1dea073-98b1-4323-a0ec-e8d3c4689bd3",
+          "quantity": 1,
+          "station_id": "2a77e075-866c-4fa8-91a5-a505d027554c",
+          "name": "Baguette kèm bơ"
+        },
+        {
+          "id": "de34cebd-d6b7-4c35-82fc-c0feda1eb0e6",
+          "quantity": 3,
+          "station_id": "36913d37-329f-4b43-9346-0bdb3968251a",
+          "name": "Bia chai nhập khẩu"
+        }
+      ],
+      "subtotal": 340000,
+      "total": 340000,
+      "service_charge": "0",
+      "tax_total": "0"
+    },
+    "observed_checks": [
+      {
+        "tag": "one_open_empty",
+        "serving_delta": 1,
+        "seated_delta": 1,
+        "queued": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "in_progress": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done_today_delta": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready_lines": 0,
+        "table_ready_portions": 0,
+        "own_unpaid_total": 0,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      },
+      {
+        "tag": "reload_no_duplicate",
+        "serving_delta": 1,
+        "seated_delta": 1,
+        "queued": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "in_progress": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done_today_delta": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready_lines": 0,
+        "table_ready_portions": 0,
+        "own_unpaid_total": 0,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      },
+      {
+        "tag": "two_open_empty",
+        "serving_delta": 2,
+        "seated_delta": 2,
+        "queued": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "in_progress": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done_today_delta": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready_lines": 0,
+        "table_ready_portions": 0,
+        "own_unpaid_total": 0,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      },
+      {
+        "tag": "created_order_seated_to_ordered",
+        "serving_delta": 2,
+        "seated_delta": 1,
+        "queued": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "in_progress": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done_today_delta": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready_lines": 0,
+        "table_ready_portions": 0,
+        "own_unpaid_total": 340000,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      },
+      {
+        "tag": "sent_two_tickets_four_portions",
+        "serving_delta": 2,
+        "seated_delta": 1,
+        "queued": {
+          "tickets": 2,
+          "quantity": 4
+        },
+        "in_progress": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done_today_delta": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready_lines": 0,
+        "table_ready_portions": 0,
+        "own_unpaid_total": 340000,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      },
+      {
+        "tag": "preparing_qty1_queued_qty3",
+        "serving_delta": 2,
+        "seated_delta": 1,
+        "queued": {
+          "tickets": 1,
+          "quantity": 3
+        },
+        "in_progress": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "done_today_delta": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready_lines": 0,
+        "table_ready_portions": 0,
+        "own_unpaid_total": 340000,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      },
+      {
+        "tag": "preparing_two_tickets_four_portions",
+        "serving_delta": 2,
+        "seated_delta": 1,
+        "queued": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "in_progress": {
+          "tickets": 2,
+          "quantity": 4
+        },
+        "done_today_delta": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready_lines": 0,
+        "table_ready_portions": 0,
+        "own_unpaid_total": 340000,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      },
+      {
+        "tag": "ready_one_line_three_portions",
+        "serving_delta": 2,
+        "seated_delta": 1,
+        "queued": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "in_progress": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "done_today_delta": {
+          "tickets": 1,
+          "quantity": 3
+        },
+        "ready_lines": 1,
+        "table_ready_portions": 3,
+        "own_unpaid_total": 340000,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      },
+      {
+        "tag": "ready_two_lines_four_portions",
+        "serving_delta": 2,
+        "seated_delta": 1,
+        "queued": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "in_progress": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done_today_delta": {
+          "tickets": 2,
+          "quantity": 4
+        },
+        "ready_lines": 2,
+        "table_ready_portions": 4,
+        "own_unpaid_total": 340000,
+        "financial_counters_unchanged": true,
+        "exact_ids_quantities_stations": true
+      }
+    ],
+    "navigation": {
+      "ready_item_id": "de34cebd-d6b7-4c35-82fc-c0feda1eb0e6",
+      "exact_table_id": "db4d37d7-e419-4480-8562-38de73375c2e",
+      "back_preserved_counters": true,
+      "browser_business_writes": 0
+    },
+    "skipped_branches": [
+      {
+        "case": "QA-DASH-002",
+        "branch": "pickup/served",
+        "reason": "No payment-free cleanup for PICKED_UP/SERVED; do not mutate irreversibly"
+      },
+      {
+        "case": "QA-DASH-005",
+        "branch": "BILLING counter/filter",
+        "reason": "Not part of this reversible READY navigation branch"
+      }
+    ],
+    "cleanup": [
+      {
+        "table_code": "QD3876800",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "table_code": "QD3876801",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "resource": "area",
+        "ok": true,
+        "attempts": 1
+      }
+    ],
+    "cleanup_reconciliations": [],
+    "cleanup_pass": true,
+    "build_stable": true,
+    "dashboard_restored": true,
+    "foreign_layout_unchanged": true,
+    "foreign_business_state_unchanged": true,
+    "browser_business_writes": 0,
+    "payment_writes": 0,
+    "shared_menu_config_writes": 0,
+    "artifact_id": 15714339193,
+    "original_zip_sha256": "acac71c0c67e9405a7e1c7735b02a2b491940bf34ddd43dca3d52b0455899980",
+    "png_hashes_verified": 5
+  },
+  "helper_tests_before_credentials": {
+    "fault017": 3,
+    "lifecycle": 20
+  },
+  "delivery_omissions": [
+    "All cashier PNGs and raw original ZIPs excluded; original hashes retained for provenance.",
+    "PRIVATE_RECOVERY.json and credentials excluded."
+  ],
+  "workbook_unchanged": true,
+  "txt_created": false
+}

@@ -1,6 +1,6 @@
 # Dashboard QA next Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Execute QA-DASH-017 and uncovered, reversible dashboard lifecycle branches on pinned QA3 staging.
 
@@ -30,22 +30,22 @@
 
 **Files:** scripts/qa_dashboard_fault017.mjs, scripts/dashboard_qa_contract.mjs, scripts/dashboard_qa_contract.test.mjs, .github/workflows/qa-dashboard-fault017-20261203.yml (scripts under qa/automation/Testing_POS).
 **Interfaces:** pure zeroDashboard(dto) and cards(view,block); runner produces FAULT017.json/GATE.json and PNGs.
-- [ ] Implement isolated nonzero/empty fixtures and tests that preserve view/null blocks and original input.
-- [ ] For WAITER/KITCHEN/CASHIER validate controlled slow loading, empty200, fresh500, cached500, offline, actual socket reconnect/unmocked REST resync and no duplicates.
-- [ ] Guard all browser writes; prove unchanged table state and stable SHA; separate product assertion failure from access/environment errors.
-- [ ] Review before live execution; CI policies must pass before secrets; inspect all gates/hashes and relevant PNGs.
+- [x] Implement isolated nonzero/empty fixtures and tests that preserve view/null blocks and original input.
+- [x] For WAITER/KITCHEN/CASHIER validate controlled slow loading, empty200, fresh500, cached500, offline, actual socket reconnect/unmocked REST resync and no duplicates.
+- [x] Guard all browser writes; prove unchanged table state and stable SHA; separate product assertion failure from access/environment errors.
+- [x] Review before live execution; CI policies must pass before secrets; inspect all gates/hashes and relevant PNGs.
 
 ### Task2: Owned lifecycle branches
 
 **Files:** scripts/qa_dashboard_lifecycle.mjs, .github/workflows/qa-dashboard-lifecycle-20261203.yml.
 **Interfaces:** existing ownedHarness; report EVENING.json/GATE.json, actual API snapshots and PNGs.
-- [ ] Open two owned sessions, reload without double count; verify seated→ordered, quantity1/3 across two stations and exact IDs.
-- [ ] Exercise SENT→PREPARING→READY, station buckets, done_today, ready list, tables portion counts; verify three role UI values through real REST refreshes.
-- [ ] Read-only own READY row navigation and Back; cashier own order subtotal/unpaid delta, no payment writes.
-- [ ] Skip pickup/served due cleanup restriction; retain full001/007/002/005 Pending where policies/branches missing.
-- [ ] Cooperative deadline, owned cleanup, verify financial/dashboard/foreign state restored, stable SHA. Review before live mutation.
+- [x] Open two owned sessions, reload without double count; verify seated→ordered, quantity1/3 across two stations and exact IDs.
+- [x] Exercise SENT→PREPARING→READY, station buckets, done_today, ready list, tables portion counts; verify three role UI values through real REST refreshes.
+- [x] Read-only own READY row navigation and Back; cashier own order subtotal/unpaid delta, no payment writes.
+- [x] Skip pickup/served due cleanup restriction; retain full001/007/002/005 Pending where policies/branches missing.
+- [x] Cooperative deadline, owned cleanup, verify financial/dashboard/foreign state restored, stable SHA. Review before live mutation.
 
 ### Task3: Evidence and handoff
 
-- [ ] Commit reviewable QA-only result docs on existing draftPR154, preserve producer/app/CI/attempt separately.
-- [ ] Verify ZIP/PNG hashes, save evidence without TXT and provide inline TSV with exact IDs/ranges; no workbook modification.
+- [x] Commit reviewable QA-only result docs on existing draftPR154, preserve producer/app/CI/attempt separately.
+- [x] Verify ZIP/PNG hashes, save evidence without TXT and provide inline TSV with exact IDs/ranges; no workbook modification.
