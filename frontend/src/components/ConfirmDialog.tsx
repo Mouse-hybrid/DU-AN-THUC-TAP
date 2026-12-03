@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Button } from "./Button";
 import { useDialogFocus } from "./useDialogFocus";
 
@@ -23,6 +23,14 @@ export function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   const dialogRef = useDialogFocus<HTMLElement>();
+  // Esc = bấm "Hủy", giống FormDialog; đang gửi thì bỏ qua.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !busy) onCancel();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [busy, onCancel]);
   return (
     <div className="nova-dialog-backdrop" role="presentation">
       <section ref={dialogRef} tabIndex={-1} className="nova-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="nova-confirm-title">
