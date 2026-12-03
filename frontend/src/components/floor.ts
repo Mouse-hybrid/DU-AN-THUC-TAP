@@ -1,4 +1,5 @@
 import type { components } from "../api/schema";
+import { getStatusMeta } from "./status";
 
 // Mặt bằng là lưới cols x rows ô (mỗi tầng một cỡ); pos_x/pos_y lưu theo ô (góc trên trái của bàn).
 export const FLOOR_CELL = 48;
@@ -47,10 +48,12 @@ export function floorSizeOf(seats: number, rotated = false, shape: string = "REC
   return rotated ? { w: size.h, h: size.w } : size;
 }
 
-export type FloorTone = "available" | "occupied" | "billing" | "cleaning" | "reserved" | "delayed" | "neutral";
+export type FloorTone = "available" | "seated" | "occupied" | "billing" | "cleaning" | "reserved" | "delayed" | "neutral";
 
-export function floorToneOf(status: string): FloorTone {
+/** `orderedItems` = số món đã gọi của phiên đang mở (GET /tables); 0 thì bàn đã mở nhưng khách chưa gọi món. */
+export function floorToneOf(status: string, orderedItems?: number): FloorTone {
   if (status === "AVAILABLE") return "available";
+  if (status === "OCCUPIED" && orderedItems === 0) return "seated";
   if (status === "OCCUPIED") return "occupied";
   if (status === "BILLING") return "billing";
   if (status === "CLEANING") return "cleaning";
@@ -59,8 +62,14 @@ export function floorToneOf(status: string): FloorTone {
   return "neutral";
 }
 
+/** Nhãn trạng thái bàn cho chữ/aria: bàn đã mở chưa gọi món có nhãn riêng, còn lại theo status. */
+export function tableStateLabel(table: { status: string; ordered_items?: number }): string {
+  return floorToneOf(table.status, table.ordered_items) === "seated" ? "Đã mở, chưa gọi món" : getStatusMeta(table.status).label;
+}
+
 export const FLOOR_LEGEND: { tone: FloorTone; label: string }[] = [
   { tone: "available", label: "Trống" },
+  { tone: "seated", label: "Đã mở, chưa gọi món" },
   { tone: "occupied", label: "Đang phục vụ" },
   { tone: "billing", label: "Chờ thanh toán" },
   { tone: "cleaning", label: "Đang dọn" },

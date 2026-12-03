@@ -32,9 +32,9 @@ interface FloorTableProps {
 
 /** Hình một bàn trên mặt bằng: màu theo trạng thái, ghế quanh bàn, mã, số chỗ, thời gian ngồi. */
 export function FloorTable({ seats, code, rotated = false, shape = "RECT", table }: FloorTableProps) {
-  const tone = table ? floorToneOf(table.status) : "available";
+  const tone = table ? floorToneOf(table.status, table.ordered_items) : "available";
   const detail = table?.opened_at
-    ? formatOpenDuration(table.opened_at)
+    ? `${tone === "seated" ? "Chưa gọi · " : ""}${formatOpenDuration(table.opened_at)}`
     : table && table.status !== "AVAILABLE"
       ? getStatusMeta(table.status).label
       : null;

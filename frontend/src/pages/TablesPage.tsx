@@ -8,7 +8,7 @@ import type { OpenSessionRequest, OpenSessionResponse, TableDashboardItem } from
 import { consumeFlash, type FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
-import { FLOOR_CELL, FLOOR_COLS, FLOOR_LEGEND, FLOOR_ROWS, floorSizeOf, tablesInZone } from "../components/floor";
+import { FLOOR_CELL, FLOOR_COLS, FLOOR_LEGEND, FLOOR_ROWS, floorSizeOf, tableStateLabel, tablesInZone } from "../components/floor";
 import { FloorDecor, FloorTable, FloorZone } from "../components/FloorTable";
 import { FormDialog } from "../components/FormDialog";
 import { QuantityStepper } from "../components/QuantityStepper";
@@ -53,10 +53,11 @@ interface TableCardProps {
   onMarkClean: (table: TableDashboardItem) => void;
 }
 
-type TableTone = "available" | "occupied" | "billing" | "cleaning" | "neutral";
+type TableTone = "available" | "seated" | "occupied" | "billing" | "cleaning" | "neutral";
 
-function toneOf(status: string): TableTone {
+function toneOf(status: string, orderedItems?: number): TableTone {
   if (status === "AVAILABLE") return "available";
+  if (status === "OCCUPIED" && orderedItems === 0) return "seated";
   if (status === "OCCUPIED" || status === "DELAYED") return "occupied";
   if (status === "BILLING") return "billing";
   if (status === "CLEANING") return "cleaning";
@@ -71,16 +72,16 @@ function TableCard({ table, mergedInto, cleaning, onSelect, onMarkClean }: Table
       : "Chưa có phiên phục vụ";
 
   return (
-    <article className={`nova-table-card nova-table-card--${toneOf(table.status)}`}>
+    <article className={`nova-table-card nova-table-card--${toneOf(table.status, table.ordered_items)}`}>
       <button
         className="nova-table-card-select"
         type="button"
         onClick={() => onSelect(table)}
-        aria-label={`Bàn ${table.code}, ${getStatusMeta(table.status).label}${table.ready_items > 0 ? `, ${table.ready_items} món sẵn sàng` : ""}`}
+        aria-label={`Bàn ${table.code}, ${tableStateLabel(table)}${table.ready_items > 0 ? `, ${table.ready_items} món sẵn sàng` : ""}`}
       >
         <span className="nova-table-card-topline">
           <strong className="nova-table-code">{table.code}</strong>
-          <StatusBadge status={table.status} />
+          <StatusBadge status={table.status} label={tableStateLabel(table)} />
         </span>
         {table.ready_items > 0 ? (
           <span className="nova-ready-badge" data-testid="ready-badge">{table.ready_items} món sẵn sàng · ra bếp lấy</span>
@@ -116,6 +117,7 @@ function TableCard({ table, mergedInto, cleaning, onSelect, onMarkClean }: Table
 
 const TABLE_STATS: { tone: TableTone; label: string }[] = [
   { tone: "available", label: "Trống" },
+  { tone: "seated", label: "Chưa gọi món" },
   { tone: "occupied", label: "Đang phục vụ" },
   { tone: "billing", label: "Chờ thanh toán" },
   { tone: "cleaning", label: "Đang dọn" },
@@ -331,8 +333,8 @@ export function TablesPage() {
         style={style}
         disabled={cleaningTableIds.has(table.id)}
         onClick={() => selectOnMap(table)}
-        aria-label={`Bàn ${table.code}, ${table.seats} chỗ, ${getStatusMeta(table.status).label}${table.ready_items > 0 ? `, ${table.ready_items} món sẵn sàng` : ""}, ${action}`}
-        title={`${table.code} · ${getStatusMeta(table.status).label} · ${action}`}
+        aria-label={`Bàn ${table.code}, ${table.seats} chỗ, ${tableStateLabel(table)}${table.ready_items > 0 ? `, ${table.ready_items} món sẵn sàng` : ""}, ${action}`}
+        title={`${table.code} · ${tableStateLabel(table)} · ${action}`}
       >
         <FloorTable seats={table.seats} code={table.code} rotated={table.rotated} shape={table.shape} table={table} />
       </button>
@@ -438,7 +440,7 @@ export function TablesPage() {
             </button>
             {TABLE_STATS.map((stat) => (
               <div key={stat.tone} className={`nova-table-stat nova-table-stat--${stat.tone}`}>
-                <strong aria-hidden="true">{tables.filter((table) => toneOf(table.status) === stat.tone).length}</strong>
+                <strong aria-hidden="true">{tables.filter((table) => toneOf(table.status, table.ordered_items) === stat.tone).length}</strong>
                 <div>
                   <span>{stat.label}</span>
                   <small>trên {tables.length} bàn</small>

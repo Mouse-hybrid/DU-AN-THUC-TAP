@@ -22,9 +22,12 @@ interface NavItem {
 /** Mục điều hướng theo quyền của backend (GET /auth/me). Riêng Bàn và Lịch sử là khu phục vụ nên vẫn ẩn với tài khoản bếp. */
 function navItemsFor(role: string | undefined, can: (code: PermissionCode) => boolean): NavItem[] {
   const items: NavItem[] = [];
+  if (can("SERVE_FOOD") || can("VIEW_KDS") || can("PROCESS_PAYMENT")) {
+    items.push({ to: "/dashboard", prefix: "/dashboard", label: "Tổng quan", icon: "layout-dashboard" });
+  }
   if (role !== "KITCHEN") {
     items.push(
-      { to: "/tables", prefix: "/tables", label: "Bàn", icon: "grid-2x2" },
+      { to: "/tables", prefix: "/tables", label: "Bàn", icon: "armchair" },
       { to: "/history", prefix: "/history", label: "Lịch sử", icon: "history" },
     );
   }
@@ -38,7 +41,7 @@ function navItemsFor(role: string | undefined, can: (code: PermissionCode) => bo
   }
   if (can("LOYALTY_MANAGE")) items.push({ to: "/admin/members", prefix: "/admin/members", label: "Hội viên", icon: "user-round" });
   if (can("AUDIT_READ")) items.push({ to: "/admin/audit-logs", prefix: "/admin/audit-logs", label: "Nhật ký", icon: "scroll-text" });
-  if (can("TABLE_LAYOUT_MANAGE")) items.push({ to: "/admin/layout", prefix: "/admin/layout", label: "Sơ đồ nhà hàng", icon: "grid-2x2" });
+  if (can("TABLE_LAYOUT_MANAGE")) items.push({ to: "/admin/layout", prefix: "/admin/layout", label: "Sơ đồ nhà hàng", icon: "map" });
   if (can("OUTLET_SETTINGS")) items.push({ to: "/admin/settings", prefix: "/admin/settings", label: "Cài đặt", icon: "key-round" });
   return items;
 }
