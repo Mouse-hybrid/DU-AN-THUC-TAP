@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
-import {validate,allowedUiWrite,ownedCreate} from './check_qa_lay_009.mjs';
+import {validate,allowedUiWrite,ownedCreate,ownedRectButtonName} from './check_qa_lay_009.mjs';
 const cfg={app:'96ae374d2e4bf3696e320ccd0d3a5396d124ce04',qa:'634c8d9b4483bd5f8742445c13165af95aede71d',run:'123',attempt:'1'};
 const table={id:'11111111-1111-4111-8111-111111111111',code:'QL009test',area_id:'22222222-2222-4222-8222-222222222222',seats:4,shape:'RECT',rotated:false,pos_x:2,pos_y:2};
 const crc=b=>{let c=0xffffffff;for(const n of b){c^=n;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;};
@@ -41,3 +41,4 @@ test('created ownership must match exact random identity before any reuse',()=>{
 test('rejected Passed input never publishes full testcase Passed',()=>report(({r,dir})=>{r.case_status='Passed';const file=join(dir,'report.json');writeFileSync(file,JSON.stringify(r));const x=spawnSync(process.execPath,[fileURLToPath(new URL('./check_qa_lay_009.mjs',import.meta.url)),file,cfg.app,cfg.run,cfg.qa,cfg.attempt],{encoding:'utf8'});assert.equal(x.status,1);assert.equal(JSON.parse(x.stdout).full_testcase_status,'Pending');}));
 test('rejects missing extreme restore trace',()=>report(({r,dir})=>{delete r.schema_extreme.restore_seq;assert.ok(validate(r,dir,cfg).length>0);}));
 test('rejects wrong restored coordinates in individual probe',()=>report(({r,dir})=>{r.footprints[0].out_x.restored_snapshot.pos_x=5;assert.ok(validate(r,dir,cfg).length>0);}));
+test('owned RECT selector matches PR144 accessible name and excludes other fixtures',()=>{const re=ownedRectButtonName('QL009test');assert.equal(re.test('Bàn vuông / chữ nhật QL009test, 4 chỗ'),true);assert.equal(re.test('Bàn vuông / chữ nhật QL009other, 4 chỗ'),false);assert.equal(re.test('Bàn tròn QL009test, 4 chỗ'),false);});

@@ -26,4 +26,6 @@ Reuse existing cleanupOwned and exact-role/outlet verification. Context-wide bro
 
 ## Review decisions
 
+Initial live CI47007349450 was Blocked by the old accessible-name prefix before any boundary operation; cleanup_pass=true and stable96ae374 verified. PR144 changed RECT labels to "Bàn vuông / chữ nhật CODE,4 chỗ". Selector regression observed RED then GREEN; the corrected runner uses the current exact owned label. This initial run is runner-only evidence, not a product failure.
+
 API acceptance at1000 and one cell beyond visible footprint is an observation of the pinned source contract, not an approved new Expected. Full testcase remains Pending RFI-LDK-03 even when the branch gate succeeds. Client drop checks prove an on-screen owned start, real active drag and release over a non-null neutral element. Node API writes are limited to enumerated fixture paths and exact planned bodies/statuses. All POST create/replay bodies are identity-validated before their IDs can be reused. Every PATCH checks empty ownership immediately before sending; every external-position probe restores independently in finally and records its restore trace/snapshot. Product observations are fixed issue codes separate from unavailable prerequisites. No payload containing real orders/session or raw exception diffs is published.

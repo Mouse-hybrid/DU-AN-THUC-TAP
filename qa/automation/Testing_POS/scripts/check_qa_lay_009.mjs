@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {inflateSync} from 'node:zlib';
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
+export function ownedRectButtonName(code){if(!/^[A-Za-z0-9-]+$/.test(code))throw Error('UNSAFE_FIXTURE_CODE');return new RegExp('^Bàn vuông / chữ nhật '+code+', 4 chỗ$');}
 export function ownedCreate(kind,d,f){
  const ok=uuid(d?.id)&&(kind==='area'?d.name===f.area_name:d.code===f.table_code&&uuid(f.area_id)&&d.area_id===f.area_id&&d.status==='AVAILABLE'&&d.seats===4&&d.shape==='RECT'&&d.rotated===false&&d.pos_x===2&&d.pos_y===2);
  if(!ok)throw Error('OWNED_CREATE_IDENTITY_MISMATCH');return d;

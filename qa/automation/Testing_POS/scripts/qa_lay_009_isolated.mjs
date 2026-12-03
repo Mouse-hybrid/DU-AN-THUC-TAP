@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {cleanupOwned} from './qa_layout_cleanup.mjs';
-import {allowedUiWrite,ownedCreate,expectedApiStatus} from './check_qa_lay_009.mjs';
+import {allowedUiWrite,ownedCreate,expectedApiStatus,ownedRectButtonName} from './check_qa_lay_009.mjs';
 const base='https://staging.novapos.io.vn',expected='96ae374d2e4bf3696e320ccd0d3a5396d124ce04',pin=process.env.S2_STAGING_PIN;
 if(!pin||process.env.POS_EXPECTED_COMMIT!==expected)throw Error('Private QA PIN and reviewed pinned SHA required; no request sent');
 const output=process.argv[2]||'evidence/layout-009/BOUNDARY.json',dir=dirname(output),run='QA_BOUND_'+new Date().toISOString().replace(/\D/g,'');mkdirSync(dir,{recursive:true});
@@ -45,10 +45,10 @@ const list=()=>api('/api/v1/tables');
 async function empty(){const d=await api('/api/v1/tables/'+table.id);if(d.id!==table.id||d.code!==tableBody.code||d.area_id!==area.id||d.status!=='AVAILABLE'||d.current_session!==null||!Array.isArray(d.orders)||d.orders.length)throw Error('OWNED_IDENTITY_OR_OCCUPANCY_CHANGED');return d;}
 async function layout(){await empty();const t=(await list()).find(t=>t.id===table.id);if(!t||t.code!==tableBody.code||t.area_id!==area.id||!Number.isInteger(t.pos_x)||!Number.isInteger(t.pos_y))throw Error('OWNED_LAYOUT_MISSING');return shape(t);}
 async function snapshot(){return{tables:(await list()).filter(t=>t.id!==table?.id).map(shape).sort((a,b)=>a.id.localeCompare(b.id)),areas:(await api('/api/v1/areas')).filter(a=>a.is_active&&a.id!==area?.id).map(a=>({id:a.id,name:a.name,sort_order:a.sort_order,cols:a.cols,rows:a.rows,decor:a.decor??[]})).sort((a,b)=>a.id.localeCompare(b.id))};}
-const button=()=>page.getByRole('button',{name:new RegExp('^Bàn '+tableBody.code+', 4 chỗ')});
+const button=()=>page.getByRole('button',{name:ownedRectButtonName(tableBody.code)});
 async function selectArea(){const tab=page.getByRole('tab',{name:areaBody.name,exact:true});await expect(tab).toBeVisible();if(await tab.getAttribute('aria-selected')!=='true')await tab.click();await expect(tab).toHaveAttribute('aria-selected','true');}
 async function reload(visible=true){await page.reload({waitUntil:'domcontentloaded'});await selectArea();if(visible)await expect(button()).toBeVisible();}
-async function position(x,y){await expect(button()).toHaveCount(1);await expect(button()).toHaveCSS('left',x*48+'px');await expect(button()).toHaveCSS('top',y*48+'px');const s=await layout();if(s.pos_x!==x||s.pos_y!==y)throw Error('UI_API_POSITION_MISMATCH');return s;}
+async function position(x,y){r.checkpoint='OWNED_RECT_BUTTON';save();await expect(button()).toHaveCount(1);r.checkpoint='OWNED_CSS_LEFT';save();await expect(button()).toHaveCSS('left',x*48+'px');r.checkpoint='OWNED_CSS_TOP';save();await expect(button()).toHaveCSS('top',y*48+'px');const s=await layout();if(s.pos_x!==x||s.pos_y!==y)issue('UI_API_POSITION_MISMATCH');return s;}
 async function shot(stage,heading=false){const file=run+'_'+stage+'.png';await (heading?page.getByRole('heading',{name:'Sơ đồ nhà hàng',exact:true}):page.locator('[data-drop="canvas"]')).screenshot({path:join(dir,file)});r.screenshots.push({stage,file,sha256:createHash('sha256').update(readFileSync(join(dir,file))).digest('hex')});save();}
 async function place(x,y){await empty();await api('/api/v1/tables/'+table.id,'PATCH',{pos_x:x,pos_y:y});await reload();return position(x,y);}
 async function restorePosition(){const x=await request('/api/v1/tables/'+table.id,'PATCH',{pos_x:2,pos_y:2});if(x.http!==200)throw Error('OWNED_RESTORE_HTTP_FAILED');const s=await layout();if(s.pos_x!==2||s.pos_y!==2)throw Error('OWNED_RESTORE_POSITION_FAILED');return{restore_seq:x.trace_seq,restored_snapshot:s,restored:true};}
