@@ -3837,3 +3837,39 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-dash-recon-cash { padding-top: 6px; border-top: 1px dashed var(--nova-color-border); }
 .nova-dash-recon-cash dt { color: var(--nova-color-ink); font-weight: 700; }
 .nova-dash-recon-cash dd { color: var(--nova-color-primary-deep); font-size: var(--nova-font-size-lg); }
+
+/* Pha 3: hóa đơn, VAT */
+.nova-invoice-dialog { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; display: grid; gap: 14px; }
+.nova-invoice-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nova-invoice-toolbar h2 { margin: 0; }
+.nova-invoice-print { display: grid; gap: 10px; padding: 14px; border: 1px dashed var(--nova-line, #d7e4e1); border-radius: 12px; background: #fff; }
+.nova-invoice-print header p, .nova-invoice-print p { margin: 2px 0; }
+.nova-invoice-print table { width: 100%; border-collapse: collapse; }
+.nova-invoice-print th, .nova-invoice-print td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--nova-line, #e5eeec); }
+.nova-invoice-print th:not(:first-child), .nova-invoice-print td:not(:first-child) { text-align: right; white-space: nowrap; }
+.nova-invoice-preview { font-weight: 700; color: #b45309; }
+.nova-invoice-totals { display: grid; gap: 4px; margin: 0; }
+.nova-invoice-totals div { display: flex; justify-content: space-between; gap: 12px; }
+.nova-invoice-totals dt, .nova-invoice-totals dd { margin: 0; }
+.nova-invoice-grand { font-weight: 700; font-size: 18px; padding-top: 6px; border-top: 1px solid var(--nova-line, #d7e4e1); }
+.nova-invoice-payments { margin: 0; padding-left: 18px; }
+.nova-invoice-vat { display: grid; gap: 10px; }
+.nova-invoice-vat h3 { margin: 0; font-size: 16px; }
+.nova-invoice-retry { display: grid; gap: 8px; }
+@media print {
+  body * { visibility: hidden; }
+  .nova-invoice-print, .nova-invoice-print * { visibility: visible; }
+  .nova-invoice-print { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+}
+
+/* Pha 3: điều phối KDS */
+.nova-expo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.nova-expo-card { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--nova-line, #d7e4e1); border-radius: 14px; background: #fff; }
+.nova-expo-card--all_ready { border-color: #16a34a; background: #f0fdf4; }
+.nova-expo-card--partial_ready { border-color: #d97706; }
+.nova-expo-card header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nova-expo-count { margin-left: auto; font-weight: 600; }
+.nova-expo-state { margin: 0; font-weight: 600; }
+.nova-expo-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.nova-expo-card li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nova-order-priority select { min-height: 36px; }

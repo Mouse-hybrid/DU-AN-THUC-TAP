@@ -5,6 +5,7 @@ import { listCategories, listMenu, type MenuCategoryListResponse, type MenuListR
 import {
   getOrder,
   removeItem,
+  changeItemPriority,
   sendToKitchen,
   updateItem,
   type OrderDetail,
@@ -224,13 +225,22 @@ export function OrderPage() {
     });
   }
 
+  function changePriority(item: OrderItemDetail, priority: "NORMAL" | "VIP" | "ALLERGY" | "RUSH") {
+    if (!order || (item.priority ?? "NORMAL") === priority) return;
+    void runItemMutation(`priority:${item.id}`, async () => {
+      await changeItemPriority(order.id, item.id, priority, createIdempotencyKey());
+      await loadOrder(order.id);
+      setToast({ message: `Đã đổi ưu tiên ${item.menu_item_name}.`, type: "success" });
+    });
+  }
+
   async function submitToKitchen() {
     if (!order || sendInFlight.current) return;
     sendInFlight.current = true;
     setMutation("send");
     try {
       const key = createIdempotencyKey();
-      await sendToKitchen(order.id, key);
+      await sendToKitchen(order.id, key, order.current_version);
       await loadOrder(order.id);
       setToast({ message: "Đã gửi món xuống bếp.", type: "success" });
     } catch (error) {
@@ -377,6 +387,7 @@ export function OrderPage() {
                         removing={mutation === `remove:${item.id}`}
                         onUpdate={updateOrderLine}
                         onRemove={removeOrderLine}
+                        {...(canWrite && !readOnlyOrder ? { onPriority: changePriority } : {})}
                       />
                     ))}
                   </div>

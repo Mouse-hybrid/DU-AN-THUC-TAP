@@ -35,3 +35,18 @@ export function markReady(orderId: string, itemId: string, idempotencyKey: strin
     { method: "POST", idempotencyKey },
   );
 }
+
+export type ExpeditorTable = paths["/api/v1/kitchen/expeditor"]["get"]["responses"][200]["content"]["application/json"][number];
+
+/** GET /kitchen/expeditor: mỗi bàn còn bao nhiêu món đang làm / đã xong, để gọi phục vụ mang ra cùng lúc. */
+export function listExpeditor(): Promise<ExpeditorTable[]> {
+  return apiRequest<ExpeditorTable[]>("/kitchen/expeditor");
+}
+
+/** POST .../recall: thu hồi món READY chưa ai lấy về lại bếp (quyền KITCHEN_ACTION, bắt buộc lý do). */
+export function recallItem(orderId: string, itemId: string, reason: string, idempotencyKey: string): Promise<unknown> {
+  return apiRequest<unknown, { reason: string }>(
+    `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/recall`,
+    { method: "POST", body: { reason }, idempotencyKey },
+  );
+}

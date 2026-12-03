@@ -32,6 +32,7 @@ function navItemsFor(role: string | undefined, can: (code: PermissionCode) => bo
     );
   }
   if (can("VIEW_KDS")) items.push({ to: "/kitchen", prefix: "/kitchen", label: "Bếp", icon: "chef-hat" });
+  if (can("VIEW_KDS")) items.push({ to: "/kitchen/expeditor", prefix: "/kitchen/expeditor", label: "Điều phối", icon: "check" });
   if (can("MENU_WRITE")) items.push({ to: "/admin/menu/categories", prefix: "/admin/menu", label: "Thực đơn", icon: "utensils" });
   if (can("STAFF_MANAGE")) {
     items.push(
