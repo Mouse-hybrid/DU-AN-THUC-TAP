@@ -67,6 +67,7 @@ class Sock:
         self.name, self.outlet, self.channel, self.token = name, str(outlet), channel, token
         self.probes: list[str] = []
         self.pongs = 0
+        self.pid: int | None = None  # tiến trình uvicorn giữ kết nối (từ pong)
         self.ws = None
 
     async def run(self) -> None:
@@ -79,6 +80,7 @@ class Sock:
                 msg = json.loads(raw)
                 if msg.get("type") == "pong":
                     self.pongs += 1
+                    self.pid = msg.get("pid", self.pid)
                 elif msg.get("type") == "evidence.probe":
                     self.probes.append(msg["data"]["probe"])
 
@@ -129,6 +131,9 @@ async def main(outage: bool) -> int:
     if any(s.ws is None for s in socks):
         print(json.dumps({"error": "không mở được đủ WebSocket"}))
         return 1
+    for s in socks:
+        await s.ws.send("ping")
+    await asyncio.sleep(1)
 
     rc = redis.Redis.from_url(config.REDIS_URL, socket_timeout=1, socket_connect_timeout=1)
     run = uuid.uuid4().hex[:8]
@@ -147,10 +152,16 @@ async def main(outage: bool) -> int:
         return sent[("A" if s.outlet == str(a_out) else "B", s.channel)]
 
     per_sock = {s.name: sorted(s.probes) == sorted(expected(s)) for s in socks}
+    by_pid: dict[str, list[str]] = {}
+    for s in socks:
+        by_pid.setdefault(str(s.pid), []).append(s.name)
     result: dict = {
         "uvicorn_workers": config_workers(),
         "websockets": len(socks),
-        "exactly_once_and_isolated": all(per_sock.values()),
+        # Sự kiện chỉ đi qua Redis: kết nối ở >= 2 tiến trình cùng nhận đúng 1 lần là bằng chứng.
+        "processes_holding_sockets": len(by_pid),
+        "sockets_by_pid": by_pid,
+        "exactly_once_and_isolated": all(per_sock.values()) and len(by_pid) >= 2,
         "failed_sockets": [n for n, ok in per_sock.items() if not ok],
     }
 

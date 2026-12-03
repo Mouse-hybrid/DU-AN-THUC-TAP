@@ -1,7 +1,8 @@
 """Realtime bàn/bếp qua WebSocket (BE-S1-07, ADR 0002; R11 chạy nhiều tiến trình).
 
 Mô hình: client mở `GET /api/v1/ws?token=<JWT>&channel=kitchen|tables`. Server chỉ đẩy sự kiện
-xuống (kênh một chiều); client gửi chuỗi "ping" để giữ kết nối và nhận lại {"type": "pong"}.
+xuống (kênh một chiều); client gửi chuỗi "ping" để giữ kết nối và nhận lại
+{"type": "pong", "pid": <tiến trình uvicorn giữ kết nối>}.
 Mọi kết nối được tách theo (outlet, channel) nên một outlet không bao giờ nhận sự kiện của outlet
 khác.
 
