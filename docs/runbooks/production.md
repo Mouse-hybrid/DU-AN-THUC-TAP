@@ -37,7 +37,8 @@ trong giờ mở cửa, tách nginx cửa ngõ ra compose riêng.
    Workflow xin chứng chỉ cho `novapos.io.vn` và `www.novapos.io.vn`. Từ đây, khi production
    chưa chạy, `https://novapos.io.vn` trả lỗi 502; trước khi có chứng chỉ thì trả 503.
 4. (Nên làm) GitHub → Settings → Environments → tạo `production`, thêm người duyệt.
-5. Actions → **Deploy production** → Run workflow, ô `ref` để `main` hoặc SHA đã chạy ổn trên staging.
+5. Actions → **Deploy production** → Run workflow, ô "Use workflow from" chọn `main` (hoặc một tag
+   phát hành). Nhánh khác bị từ chối.
 6. Kiểm tra: `curl -s https://novapos.io.vn/ready` ra `"environment":"production","database":"connected"`.
 
 Production không có tài khoản nào sau lần deploy đầu. Tạo tài khoản quản lý đầu tiên và nhập menu,
@@ -46,7 +47,8 @@ bàn, trạm bếp thật là bước dữ liệu go-live riêng.
 ## Quay lại bản trước
 
 - Deploy lỗi thì script tự quay lại image và FE trước (giống staging).
-- Muốn chủ động quay lại: Run **Deploy production** với `ref` là SHA cũ.
+- Muốn chủ động quay lại: gắn tag cho bản ổn định trước mỗi lần deploy
+  (`git tag v1.0.0 <sha> && git push origin v1.0.0`), rồi Run **Deploy production** từ tag cũ.
 - Khôi phục DB: bản trước deploy ở `~/backups/pos-prod/pre-deploy`, bản hằng đêm ở
   `~/backups/pos-prod`. Cách khôi phục như `db-tools.md` mục 5, thay `compose.staging.yml` bằng
   `compose.prod.yml`, `.env.staging` bằng `.env.prod`, DB `pos_staging` bằng `pos_prod`.
