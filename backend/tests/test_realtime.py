@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import uuid
 
 import pytest
@@ -85,4 +86,4 @@ def test_ws_ping_pong(client, seed):
     token = login(client, "kitchen_test")["Authorization"].split()[1]
     with client.websocket_connect(f"/api/v1/ws?token={token}&channel=kitchen") as ws:
         ws.send_text("ping")
-        assert ws.receive_json() == {"type": "pong"}
+        assert ws.receive_json() == {"type": "pong", "pid": os.getpid()}

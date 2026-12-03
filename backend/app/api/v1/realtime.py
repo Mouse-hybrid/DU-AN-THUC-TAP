@@ -9,6 +9,7 @@ nhạy cảm; muốn xem chi tiết client gọi lại REST API (có kiểm tra 
 
 from __future__ import annotations
 
+import os
 import uuid
 
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect, status
@@ -59,7 +60,8 @@ async def realtime_socket(
         while True:
             message = await websocket.receive_text()
             if message == "ping":
-                await websocket.send_json({"type": "pong"})
+                # pid: tiến trình uvicorn giữ kết nối này, để kiểm sự kiện tới mọi tiến trình (R11).
+                await websocket.send_json({"type": "pong", "pid": os.getpid()})
     except WebSocketDisconnect:
         pass
     finally:
