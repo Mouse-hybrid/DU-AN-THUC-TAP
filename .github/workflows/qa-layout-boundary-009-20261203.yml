@@ -1,0 +1,90 @@
+name: QA Layout boundaries 009 isolated
+on:
+  push:
+    branches: [qa/layout-boundary-009-20261203]
+    paths:
+      - .github/workflows/qa-layout-boundary-009-20261203.yml
+      - qa/automation/Testing_POS/scripts/qa_lay_009_isolated.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_lay_009.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_lay_009.test.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 15
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-boundary-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Pin reviewed staging build before authentication or fixture writes
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_CHECKOUT/qa/automation/Testing_POS/evidence/layout-009"
+          python3 - <<'PY'
+          import urllib.request,json,os,pathlib
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/layout-009/BOUNDARY.json'
+          p.write_text(json.dumps({'result':'BLOCKED','test_refs':['QA-LAY-009'],'reason':'EXECUTION_NOT_STARTED_PREREQUISITES_REQUIRED','qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID'],'ci_run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'case_status':'Pending','grids':[],'footprints':[],'fixture_writes_attempted':False},indent=2))
+          v=json.load(urllib.request.urlopen('https://staging.novapos.io.vn/version',timeout=15))
+          allowed={'96ae374d2e4bf3696e320ccd0d3a5396d124ce04'}
+          assert v.get('environment')=='staging' and v.get('commit') in allowed,'Unreviewed staging build; no fixture write permitted'
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('POS_EXPECTED_COMMIT='+v['commit']+'\n')
+          print('Pinned application SHA:',v['commit'])
+          PY
+      - name: Prepare browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Install dependencies and test evidence policy without credentials
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-boundary-npm-cache \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              timeout 180 npm ci || exit $?
+              node --test scripts/check_qa_lay_009.test.mjs scripts/check_qa_lay_016.test.mjs scripts/qa_layout_cleanup.test.mjs
+            '
+      - name: Execute only QA-LAY-009 on owned empty fixture
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN" || { echo 'Private QA PIN missing; no login attempted' >&2; exit 1; }
+          container="qa-boundary-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env POS_EXPECTED_COMMIT --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT --env GITHUB_SHA --env CI=true \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              timeout --kill-after=150 360 node scripts/qa_lay_009_isolated.mjs evidence/layout-009/BOUNDARY.json
+            '
+      - name: Require branch evidence, Pending full case, matching provenance and cleanup
+        if: always()
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble \
+            node scripts/check_qa_lay_009.mjs evidence/layout-009/BOUNDARY.json "$POS_EXPECTED_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$GITHUB_RUN_ATTEMPT"
+      - name: Publish provenance
+        if: always()
+        run: |
+          echo '### QA-LAY-009 UI and API boundary branches; full testcase Pending policy' >> "$GITHUB_STEP_SUMMARY"
+          echo "Application: $POS_EXPECTED_COMMIT; QA: $GITHUB_SHA; run: $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+          p="$QA_CHECKOUT/qa/automation/Testing_POS/evidence/layout-009/GATE.json"
+          if [ -f "$p" ]; then cat "$p" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-layout-009-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-009/BOUNDARY.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-009/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-009/*.png
+          if-no-files-found: error
+          retention-days: 14
