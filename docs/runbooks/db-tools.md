@@ -50,6 +50,10 @@ ghi lý do ngắn (vd `truoc-dien-tap`, `truoc-demo`). Job chạy `pg_dump` trê
 bản sao đọc lại được, lưu ở `~/backups/pos-staging/pos_staging_<UTC>_<label>.dump` (quyền 600)
 và giữ 20 bản mới nhất. Nên bấm trước mỗi buổi diễn tập, trước demo và trước khi Reset staging data.
 
+**Tự động hằng đêm:** workflow này tự chạy lúc 02:00 giờ Việt Nam với nhãn `daily`. Bản tự động
+và bản bấm tay dùng chung giới hạn 20 bản, nên một bản bấm tay sẽ bị xoá sau khoảng 20 ngày;
+muốn giữ lâu hơn thì chép nó ra chỗ khác. Job lỗi thì GitHub gửi email cho người sửa lịch chạy gần nhất.
+
 **Tự động khi deploy** (`scripts/deploy-staging.sh`):
 - Trước `alembic upgrade`, script `pg_dump` vào `~/backups/pos-staging/pre-deploy/pos_staging_<UTC>_<sha7>.dump`
   và giữ 10 bản mới nhất. Backup lỗi thì deploy dừng, không chạy migration.
