@@ -204,6 +204,7 @@ erDiagram
         datetime queued_at
         datetime started_at
         datetime done_at
+        int prep_minutes
     }
     "customer" {
         uuid id PK

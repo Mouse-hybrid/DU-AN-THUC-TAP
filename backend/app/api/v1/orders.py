@@ -741,7 +741,12 @@ def enqueue_for_kitchen(
                 detail=f"Món '{menu_item.name}' chưa được gán kitchen_station — không thể gửi bếp",
             )
         session.add(
-            KitchenQueue(order_item_id=item.id, station_id=menu_item.station_id, status="QUEUED")
+            KitchenQueue(
+                order_item_id=item.id,
+                station_id=menu_item.station_id,
+                status="QUEUED",
+                prep_minutes=menu_item.prep_minutes,
+            )
         )
         item.status = "SENT"
 
@@ -1783,7 +1788,12 @@ def refire_order_item(
     item.status = "REFIRED"
     item.priority = "RUSH"  # món làm lại lên đầu màn bếp (BR-KDS-EXC-006, specs/006)
     session.add(
-        KitchenQueue(order_item_id=item.id, station_id=menu_item.station_id, status="QUEUED")
+        KitchenQueue(
+            order_item_id=item.id,
+            station_id=menu_item.station_id,
+            status="QUEUED",
+            prep_minutes=menu_item.prep_minutes,
+        )
     )
     order.current_version += 1
     session.flush()

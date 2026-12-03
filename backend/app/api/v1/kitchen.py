@@ -25,7 +25,7 @@ Các bước đổi trạng thái (start-cooking, mark-ready...) nằm ở order
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
@@ -174,7 +174,7 @@ def kitchen_queue(
             menu_item_id=mi.id,
             status=q.status,
             quantity=oi.quantity,
-            prep_minutes=mi.prep_minutes,
+            prep_minutes=_prep(q, mi),
             queued_at=_aware(q.queued_at),
             started_at=_aware(q.started_at),
             table_code=t.code,
@@ -196,6 +196,15 @@ def kitchen_queue(
         elapsed, sla_status = compute_sla(queue_entry.status, queue_entry.started_at, now)
         if delayed_only and sla_status not in _DELAYED_SLA_STATUSES:
             continue
+        prep = _prep(queue_entry, menu_item)
+        # ETA: phiếu chờ = giờ nên bắt đầu (đã quá giờ thì từ bây giờ) + định mức;
+        # đang nấu = lúc bắt đầu + định mức (quá giờ thì SLA báo trễ).
+        if plan is not None:
+            eta_at = max(plan.suggested_start_at, now) + timedelta(minutes=prep)
+        elif queue_entry.status == "IN_PROGRESS" and queue_entry.started_at is not None:
+            eta_at = _aware(queue_entry.started_at) + timedelta(minutes=prep)
+        else:
+            eta_at = None
         entries.append(
             KitchenQueueEntryOut(
                 id=queue_entry.id,
@@ -216,8 +225,9 @@ def kitchen_queue(
                 done_at=queue_entry.done_at,
                 elapsed_minutes=elapsed,
                 sla_status=sla_status,
-                prep_minutes=menu_item.prep_minutes,
+                prep_minutes=prep,
                 suggested_start_at=plan.suggested_start_at if plan else None,
+                eta_at=eta_at,
                 batch_count=plan.batch_count if plan else 1,
                 batch_quantity=plan.batch_quantity if plan else None,
                 batch_tables=list(plan.batch_tables) if plan else [],
@@ -442,6 +452,11 @@ def kitchen_expeditor(
         )
     )
     return tables
+
+
+def _prep(queue_entry: KitchenQueue, menu_item: MenuItem) -> int:
+    """Định mức đã chụp lúc gửi bếp; phiếu tạo trước khi có snapshot dùng định mức hiện tại."""
+    return queue_entry.prep_minutes or menu_item.prep_minutes
 
 
 def _aware(value: datetime | None) -> datetime | None:
