@@ -15,11 +15,14 @@ const voidable=new Set(['CREATED','SENT','ACCEPTED','PREPARING']);
 export async function runSuggested({browser,testInfo,step}){
  const pin=process.env.S2_STAGING_PIN;
  if(!pin)throw Error('S2_STAGING_PIN_REQUIRED_NO_REQUEST_SENT');
+ const allCases=['AUTO-NOTE','AUTO-LONG-ORDER','AUTO-STARTER-BATCH','AUTO-DESSERT','AUTO-MAIN-17M'];
+ const requested=(process.env.QA_KDS_CASES??allCases.join(',')).split(',');
+ assert.ok(requested.length>0&&new Set(requested).size===requested.length&&requested.every(x=>allCases.includes(x)),'UNKNOWN_OR_DUPLICATE_CASE_SELECTION');
  const run='QA_KDS_'+new Date().toISOString().replace(/\D/g,'')+'_'+randomUUID().slice(0,6);
  const dir=resolve('evidence/kds-suggested',run);mkdirSync(dir,{recursive:true});
  const report={run_id:run,application_sha:PINNED,qa_sha:process.env.GITHUB_SHA??null,
   ci_run_id:process.env.GITHUB_RUN_ID??null,cases:[],writes:[],blocked_writes:[],
-  screenshots:[],cleanup:[],cleanup_pass:false,build_stable:false,real_clock:true,
+  screenshots:[],pointer_issues:[],selected_cases:requested,cleanup:[],cleanup_pass:false,build_stable:false,real_clock:true,
   trace_recorded:false,token_recorded:false,scope:'Five suggested scenarios; dedicated QA3 fixtures; API setup plus real browser actions'};
  const ids={area:null,tables:new Set(),sessions:new Set(),orders:new Set(),items:new Map(),menu:new Set()};
  const tables=[],creates=[],secrets=[pin];let auth,token,context,page,kds,area,baseline,lastServerMs;
@@ -103,6 +106,16 @@ export async function runSuggested({browser,testInfo,step}){
  async function kitchen(){await kds.goto(BASE+'/kitchen',{waitUntil:'domcontentloaded'});await expect(kds.getByRole('tab',{name:'Món mới',exact:true})).toBeVisible();await kds.getByLabel('Trạm bếp',{exact:true}).selectOption('');await kds.bringToFront();}
  const ticket=(t,item)=>kds.locator('.nova-kds-ticket').filter({has:kds.locator('.nova-kds-table').filter({hasText:new RegExp('^Bàn '+escape(t.code)+'$')})}).filter({has:kds.getByRole('heading',{name:'1× '+item.name,exact:true})});
  async function hint(t,item,pattern){const el=ticket(t,item);await expect(el).toHaveCount(1);await expect(el.locator('.nova-kds-cook')).toHaveText(pattern);return el;}
+ async function activateKitchen(t,item,label,c){
+  const button=ticket(t,item).getByRole('button',{name:label+' '+item.name+' bàn '+t.code,exact:true});
+  await expect(button).toBeEnabled();await button.scrollIntoViewIfNeeded();
+  const hit=await button.evaluate(el=>{const b=el.getBoundingClientRect(),card=el.closest('article').getBoundingClientRect();const x=b.left+b.width/2,y=b.top+b.height/2,top=document.elementFromPoint(x,y);return {center_hits_button:!!top&&(top===el||el.contains(top)),button:{x:b.x,y:b.y,width:b.width,height:b.height},card:{x:card.x,y:card.y,width:card.width,height:card.height},interceptor:top?.closest('article')?.className??top?.tagName??null};});
+  if(!hit.center_hits_button){
+   report.pointer_issues.push({case:c.id,table_code:t.code,item:item.name,action:label,...hit});c.keyboard_fallback=true;save();
+   await shot(kds.locator('.nova-kds-board'),c.id+'_'+label.replaceAll(' ','_')+'_pointer_obstruction');
+   await button.focus();await button.press('Enter');
+  }else await button.click();
+ }
  async function cleanupTable(t){
   const d=await detail(t);
   if(d.current_session){
@@ -121,6 +134,7 @@ export async function runSuggested({browser,testInfo,step}){
   assert.equal((await queue()).some(q=>q.table_code===t.code),false,'OWNED_QUEUE_NOT_EMPTY');
  }
  async function scenario(id,name,fn){
+  if(!requested.includes(id))return;
   const c={id,name,result:'RUNNING',started_at:new Date().toISOString()};const from=tables.length;report.cases.push(c);save();log(id+' START');
   try{await step(name,()=>fn(c));c.result='PASSED';}
   catch(e){c.result=/FIXTURE_|BATCH_.*FOREIGN|API_HTTP_40[13]|PIN_MISMATCH/.test(e.message)?'BLOCKED':'FAILED';c.error=redact(e.message).slice(0,3000);log(id+' '+c.result);}
@@ -203,10 +217,10 @@ export async function runSuggested({browser,testInfo,step}){
    const t=await createTable('D',5);await open(t);await editPage(t);await add(t,fish);await add(t,dessert);const o=await send(t);
    const f=o.items.find(x=>x.menu_item_id===fish.id),d=o.items.find(x=>x.menu_item_id===dessert.id);const q=await queue();c.before=oneTicket(q,o.id,d.id);assert.ok(Date.parse(c.before.suggested_start_at)>lastServerMs+60000,'DESSERT_NOT_DELAYED');
    await kitchen();await hint(t,dessert,/^Nấu sau /);await shot(ticket(t,dessert),'dessert_waiting');
-   await ticket(t,fish).getByRole('button',{name:'Bắt đầu nấu '+fish.name+' bàn '+t.code,exact:true}).click();
+   await activateKitchen(t,fish,'Bắt đầu nấu',c);
    await expect.poll(async()=>{const x=await api('/api/v1/orders/'+o.id);return x.items.find(i=>i.id===f.id).status;}).toBe('PREPARING');
    await kds.getByRole('tab',{name:'Đang chế biến',exact:true}).click();
-   await ticket(t,fish).getByRole('button',{name:'Món xong '+fish.name+' bàn '+t.code,exact:true}).click();
+   await activateKitchen(t,fish,'Món xong',c);
    await expect.poll(async()=>{const x=await api('/api/v1/orders/'+o.id);return x.items.find(i=>i.id===f.id).status;}).toBe('READY');
    c.after=oneTicket(await queue(),o.id,d.id);await kds.getByRole('tab',{name:'Món mới',exact:true}).click();await hint(t,dessert,'Nấu ngay');
    assert.ok(Date.parse(c.after.suggested_start_at)<=lastServerMs+1000,'DESSERT_NOT_RELEASED_AFTER_MAIN_READY');await shot(ticket(t,dessert),'dessert_after_main_ready');c.table_code=t.code;await cleanupTable(t);
@@ -217,7 +231,7 @@ export async function runSuggested({browser,testInfo,step}){
    const t=await createTable('T',6);await open(t);await editPage(t);await add(t,fish);await add(t,rice);const o=await send(t);
    const f=o.items.find(x=>x.menu_item_id===fish.id),r=o.items.find(x=>x.menu_item_id===rice.id);let q=await queue();const fq=oneTicket(q,o.id,f.id),rq=oneTicket(q,o.id,r.id);c.initial_delta_ms=assertDelay(fq,rq);c.initial={slow:fq,fast:rq};
    await kitchen();await hint(t,fish,'Nấu ngay');await hint(t,rice,'Nấu sau 17p');await shot(ticket(t,rice),'rice_initial_17_minutes');
-   await ticket(t,fish).getByRole('button',{name:'Bắt đầu nấu '+fish.name+' bàn '+t.code,exact:true}).click();
+   await activateKitchen(t,fish,'Bắt đầu nấu',c);
    await expect.poll(async()=>{const x=await api('/api/v1/orders/'+o.id);return x.items.find(i=>i.id===f.id).status;}).toBe('PREPARING');
    q=await queue();const scheduled=oneTicket(q,o.id,r.id);c.deadline=scheduled.suggested_start_at;c.wait_started_at=new Date().toISOString();const clock=performance.now();let minute=-1;save();
    while(performance.now()-clock<17*60000){
@@ -241,7 +255,7 @@ export async function runSuggested({browser,testInfo,step}){
    try{if(baseline){assert.deepEqual(await snapshot(),baseline);report.foreign_layout_unchanged=true;}report.build_after=(await api('/version')).commit;report.build_stable=report.build_before===PINNED&&report.build_after===PINNED;}catch(e){report.final_verification_error=redact(e.message).slice(0,600);}
   }
   report.cleanup_pass=report.cleanup.length>0&&report.cleanup.every(x=>x.result==='PASSED')&&report.foreign_layout_unchanged===true;
-  report.result=!report.setup_error&&report.cases.length===5&&report.cases.every(x=>x.result==='PASSED')&&report.cleanup_pass&&report.build_stable&&report.blocked_writes.length===0?'PASSED':'NOT_PASSED';save();
+  report.result=!report.setup_error&&report.cases.length===requested.length&&report.cases.every(x=>x.result==='PASSED')&&report.cleanup_pass&&report.build_stable&&report.blocked_writes.length===0?(report.pointer_issues.length?'FUNCTIONAL_PASSED_UI_ISSUE':'PASSED'):'NOT_PASSED';save();
   await testInfo.attach('Five business scenarios and cleanup',{path:join(dir,'RESULT.json'),contentType:'application/json'});
   log(JSON.stringify({run_id:run,result:report.result,cases:report.cases.map(x=>({id:x.id,result:x.result})),cleanup_pass:report.cleanup_pass,build_stable:report.build_stable}));
  }

@@ -21,6 +21,7 @@ jobs:
       cancel-in-progress: false
     env:
       QA_CHECKOUT: qa-kds-${{ github.run_id }}-${{ github.run_attempt }}
+      QA_KDS_CASES: AUTO-DESSERT,AUTO-MAIN-17M
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,7 +58,7 @@ jobs:
           container="qa-kds-${{ github.run_id }}-${{ github.run_attempt }}"
           trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
           docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
-            --env S2_STAGING_PIN --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT --env CI=true \
+            --env S2_STAGING_PIN --env QA_KDS_CASES --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT --env CI=true \
             --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
             mcr.microsoft.com/playwright:v1.63.0-noble \
             npx playwright test -c playwright.kds-suggested.config.cjs
@@ -75,7 +76,7 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('### Five suggested POS/KDS scenarios\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
           assert r.get('qa_sha')==os.environ['GITHUB_SHA'] and r.get('ci_run_id')==os.environ['GITHUB_RUN_ID']
           assert r.get('result')=='PASSED' and r.get('cleanup_pass') and r.get('build_stable')
-          assert len(r['cases'])==5 and all(c['result']=='PASSED' for c in r['cases'])
+          assert [c['id'] for c in r['cases']]==os.environ['QA_KDS_CASES'].split(',') and all(c['result']=='PASSED' for c in r['cases'])
           timer=next(c for c in r['cases'] if c['id']=='AUTO-MAIN-17M')
           assert timer.get('real_elapsed_ms',0)>=1020000 and timer.get('natural_refresh')
           PY

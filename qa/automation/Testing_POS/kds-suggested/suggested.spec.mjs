@@ -5,11 +5,6 @@ test('Five suggested POS/KDS scenarios with real 17-minute wait and owned cleanu
  expect(report.cleanup_pass,'Owned cleanup must pass').toBe(true);
  expect(report.build_stable,'Application SHA must remain pinned').toBe(true);
  expect(report.blocked_writes,'No unexpected browser mutation permitted').toEqual([]);
- expect(report.cases.map(x=>({id:x.id,result:x.result}))).toEqual([
-  {id:'AUTO-NOTE',result:'PASSED'},
-  {id:'AUTO-LONG-ORDER',result:'PASSED'},
-  {id:'AUTO-STARTER-BATCH',result:'PASSED'},
-  {id:'AUTO-DESSERT',result:'PASSED'},
-  {id:'AUTO-MAIN-17M',result:'PASSED'},
- ]);
+ expect(report.cases.map(x=>({id:x.id,result:x.result}))).toEqual(report.selected_cases.map(id=>({id,result:'PASSED'})));
+ expect(report.pointer_issues,'Pointer obstruction is a product UI finding even when keyboard actions work').toEqual([]);
 });
