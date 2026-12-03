@@ -21,8 +21,8 @@ Reuse existing cleanupOwned and exact-role/outlet verification. Context-wide bro
 
 - [x] RED/GREEN Node policy tests: initial23 failures, then review regressions RED/GREEN;85/85 relevant Node policy/cleanup tests pass.
 - [x] Implement runner and branch-scoped staging-serialized workflow using existing private secret only at execution time; syntax and YAML/artifact allowlist validated.
-- [ ] Publish isolated QA branch/draft PR and run once against pinned staging. Independent safety review completed; findings about create identity, API trace, drag activation, DOM observations, restore safety and classification were fixed before publication.
-- [ ] Verify original artifact, all images and cleanup; persist evidence and TSV K12:V12. Keep historical statuses elsewhere.
+- [x] Published isolated draft PR146. Initial47007349450 Blocked by old accessible label before boundary execution; corrected producer464b436 ran47007745116 successfully as PASSED_BRANCH_ONLY on96ae374.86/86 Node policy checks passed in final CI. No full Passed promotion.
+- [x] Original artifact SHA256011746138b4eead1fb76f87d87d6c6e2aa228cebb1e2a3aa070d92acbc1140f9 verified; all4PNG CRC/hash checked and visually reviewed. Cleanup+stableSHA true. Saved QA_LAYOUT_009_20261203.zip and full TSV K12:V12 in QAQC_Copy_Layout_009_20261203.txt. Historical case statuses preserved.
 
 ## Review decisions
 
