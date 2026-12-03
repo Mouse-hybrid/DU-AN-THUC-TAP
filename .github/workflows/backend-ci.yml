@@ -96,6 +96,27 @@ jobs:
           grep -q "listen 443 ssl" /tmp/https.txt
           grep -q "server_name $d" /tmp/https.txt
           echo "nginx OK: chi HTTP khi chua co chung chi, bat HTTPS khi co"
+          # Ten mien production tren nginx staging: chua co chung chi -> 503, co -> chuyen sang
+          # pos-prod-web. nginx phai khoi dong duoc ca khi production chua chay.
+          p=prod.example.test
+          mkdir -p "/tmp/le/live/$p"
+          cp "/tmp/le/live/$d/"*.pem "/tmp/le/live/$p/"
+          # shellcheck disable=SC2086
+          docker run --rm $common -e TLS_DOMAIN=$d -e PROD_TLS_DOMAIN=$p -v /tmp/le-empty:/etc/letsencrypt:ro \
+            nginx:1.27-alpine nginx -T > /tmp/prod-pending.txt
+          grep -q "return 503" /tmp/prod-pending.txt
+          if grep -q "pos-prod-web" /tmp/prod-pending.txt; then exit 1; fi
+          # shellcheck disable=SC2086
+          docker run --rm $common -e TLS_DOMAIN=$d -e PROD_TLS_DOMAIN=$p -v /tmp/le:/etc/letsencrypt:ro \
+            nginx:1.27-alpine nginx -T > /tmp/prod-edge.txt
+          grep -q "server_name $p www.$p" /tmp/prod-edge.txt
+          grep -q "pos-prod-web" /tmp/prod-edge.txt
+          # nginx cua production (compose.prod.yml).
+          docker run --rm --add-host api:127.0.0.1 \
+            -v "$PWD/infra/nginx/prod.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/infra/nginx/snippets:/etc/nginx/snippets:ro" \
+            nginx:1.27-alpine nginx -t
+          echo "nginx OK: ten mien production 503 khi chua co chung chi, chuyen sang production khi co"
       - name: Build image (chi build de xac nhan Dockerfile hop le, khong push)
         uses: docker/build-push-action@v6
         with:

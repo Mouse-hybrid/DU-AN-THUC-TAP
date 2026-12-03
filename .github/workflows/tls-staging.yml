@@ -79,9 +79,41 @@ jobs:
             -v "$HOME/pos-letsencrypt:/etc/letsencrypt" \
             -v "$HOME/pos-acme:/var/www/acme" \
             "$CERTBOT_IMAGE" $args
+      - name: Chung chi cho ten mien production (PROD_TLS_DOMAIN va www)
+        if: steps.domain.outputs.skip != 'true'
+        env:
+          TEST_CERT: ${{ inputs.test_cert }}
+          LE_EMAIL: ${{ inputs.email }}
+        run: |
+          prod=$(grep -E '^PROD_TLS_DOMAIN=' .env.staging | tail -1 | cut -d= -f2- | tr -d '"[:space:]')
+          if [ -z "$prod" ]; then
+            echo "PROD_TLS_DOMAIN trong .env.staging dang trong, bo qua."
+            exit 0
+          fi
+          if ! printf '%s' "$prod" | grep -Eq '^[A-Za-z0-9.-]+$'; then
+            echo "PROD_TLS_DOMAIN khong hop le: $prod" >&2
+            exit 1
+          fi
+          args="certonly --webroot -w /var/www/acme -d $prod -d www.$prod --non-interactive --agree-tos --keep-until-expiring --expand"
+          if [ -n "$LE_EMAIL" ]; then
+            args="$args --email $LE_EMAIL"
+          else
+            args="$args --register-unsafely-without-email"
+          fi
+          if [ "$TEST_CERT" = "true" ]; then
+            args="$args --test-cert --break-my-certs"
+          elif grep -qs "acme-staging" "$HOME/pos-letsencrypt/renewal/$prod.conf"; then
+            args="$args --force-renewal"
+          fi
+          # shellcheck disable=SC2086
+          docker run --rm \
+            -v "$HOME/pos-letsencrypt:/etc/letsencrypt" \
+            -v "$HOME/pos-acme:/var/www/acme" \
+            "$CERTBOT_IMAGE" $args
       - name: Bat HTTPS tren nginx
         if: steps.domain.outputs.skip != 'true'
         run: |
+          docker network inspect pos_edge > /dev/null 2>&1 || docker network create pos_edge
           compose="docker compose --env-file .env.staging -f infra/compose/compose.staging.yml"
           $compose run --rm --no-deps -T nginx nginx -t
           # Tao lai container (khong dung restart): restart giu bien moi truong cu, nen
