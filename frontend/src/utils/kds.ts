@@ -7,6 +7,21 @@ export const SLA_LABELS: Record<string, string> = {
   CRITICAL: "Rất trễ",
 };
 
+/** Nhãn ưu tiên trên phiếu bếp; NORMAL không hiện nhãn. Thứ tự xếp: RUSH > VIP > ALLERGY. */
+export const PRIORITY_LABELS: Record<string, string> = {
+  RUSH: "Gấp",
+  VIP: "VIP",
+  ALLERGY: "Dị ứng",
+};
+
+/** Giờ xong dự kiến (backend tính eta_at = giờ bắt đầu + định mức lúc gửi bếp): "Xong ~12:35". */
+export function etaLabel(etaAt: string | null | undefined): string | null {
+  const ms = parseApiTimestamp(etaAt);
+  if (ms === null) return null;
+  const time = new Date(ms).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  return `Xong ~${time}`;
+}
+
 /** Mã phiếu tạm hiển thị trên phiếu bếp: "B4-1A2B" (backend chưa có mã phiếu riêng). */
 export function ticketCode(tableCode: string, orderId: string): string {
   return `${tableCode}-${orderShortCode(orderId)}`;

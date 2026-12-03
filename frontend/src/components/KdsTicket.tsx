@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { KitchenQueueResponse } from "../api/kitchen";
 import { parseApiTimestamp } from "../utils/format";
-import { SLA_LABELS, cookHint, ticketCode } from "../utils/kds";
+import { PRIORITY_LABELS, SLA_LABELS, cookHint, etaLabel, ticketCode } from "../utils/kds";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { MenuThumb } from "./MenuThumb";
@@ -48,12 +48,19 @@ export function KdsTicket({ entry, stationName, action, busy, canAct, onAction }
   const waited = waitDuration(entry);
   const hint = currentCookHint(entry);
   const batched = (entry.batch_count ?? 1) >= 2;
+  const priority = PRIORITY_LABELS[entry.priority ?? "NORMAL"];
+  const eta = entry.item_status === "READY" ? null : etaLabel(entry.eta_at);
   return (
     <article className={`nova-kds-ticket nova-kds-ticket--${entry.sla_status.toLowerCase()}${batched ? " nova-kds-ticket--batch" : ""}`}>
       <header className="nova-kds-ticket-header">
         <div className="nova-kds-ticket-id">
           <strong className="nova-kds-table"><span className="nova-visually-hidden">Bàn </span>{entry.table_code}</strong>
           <span className="nova-kds-order-code">#{ticketCode(entry.table_code, entry.order_id)}</span>
+          {priority ? (
+            <span className={`nova-kds-priority nova-kds-priority--${(entry.priority ?? "").toLowerCase()}`} data-testid="kds-priority">
+              {priority}
+            </span>
+          ) : null}
         </div>
         <div className="nova-kds-ticket-status">
           <StatusBadge status={entry.sla_status} label={SLA_LABELS[entry.sla_status] ?? entry.sla_status} />
@@ -72,6 +79,7 @@ export function KdsTicket({ entry, stationName, action, busy, canAct, onAction }
           <p className="nova-kds-prep">
             ≈ {entry.prep_minutes ?? 10}p
             {hint ? <span className={`nova-kds-cook nova-kds-cook--${hint.now ? "now" : "later"}`}>{hint.label}</span> : null}
+            {eta ? <span className="nova-kds-eta" data-testid="kds-eta">{eta}</span> : null}
           </p>
           {batched ? (
             <p className="nova-kds-batch">

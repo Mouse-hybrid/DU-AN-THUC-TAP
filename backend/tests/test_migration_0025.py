@@ -39,6 +39,26 @@ def test_upgrade_downgrade_roundtrip():
         assert conn.execute(sa.text("SELECT name FROM menu_item")).scalar() == "cu"
 
 
+_FILE26 = _FILE.with_name("0026_kitchen_queue_prep_snapshot.py")
+_spec26 = importlib.util.spec_from_file_location("mig0026", _FILE26)
+mig26 = importlib.util.module_from_spec(_spec26)
+_spec26.loader.exec_module(mig26)
+
+
+def test_0026_snapshot_column_roundtrip():
+    engine = sa.create_engine("sqlite://", poolclass=sa.pool.StaticPool)
+    with engine.begin() as conn:
+        conn.execute(sa.text("CREATE TABLE kitchen_queue (id INTEGER PRIMARY KEY)"))
+        conn.execute(sa.text("INSERT INTO kitchen_queue (id) VALUES (1)"))
+    for step, expect in ((mig26.upgrade, True), (mig26.downgrade, False)):
+        with engine.begin() as conn:
+            with Operations.context(MigrationContext.configure(conn)):
+                step()
+        cols = {c["name"] for c in sa.inspect(engine).get_columns("kitchen_queue")}
+        assert ("prep_minutes" in cols) is expect
+    assert mig26.down_revision == mig.revision
+
+
 def test_revision_chain():
     assert mig.down_revision == "0024_layout_size_shape"
     assert mig.revision == "0025_menu_item_prep_minutes"

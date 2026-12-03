@@ -246,6 +246,43 @@ def test_menu_course_rejects_null_and_unknown(client, seed):
         assert resp.status_code == 422, (bad, resp.text)
 
 
+def test_prep_snapshot_survives_menu_edit_and_eta(client, seed):
+    """Sửa định mức món sau khi gửi bếp không đổi phiếu đã gửi; ETA = giờ bắt đầu + định mức."""
+    kho = _create_item(client, seed, "Kho 25p", 25)
+    order_id = _send_order(client, seed["table_id"], [kho])
+    resp = client.patch(
+        f"/api/v1/menu/{kho}",
+        json={"prep_minutes": 40},
+        headers={**login(client, "supervisor_test"), **_key()},
+    )
+    assert resp.status_code == 200, resp.text
+    row = _queue(client)[0]
+    assert row["prep_minutes"] == 25
+    # Kho nấu ngay: ETA ≈ bây giờ + 25 phút (giờ gợi ý đã qua vài ms nên tính từ lúc gọi API).
+    eta = _parse(row["eta_at"]) - datetime.now(timezone.utc)
+    assert _min(24) <= eta <= _min(25)
+
+    kitchen = login(client, "kitchen_test")
+    resp = client.post(
+        f"/api/v1/orders/{order_id}/items/{row['order_item_id']}/start-cooking",
+        headers={**kitchen, **_key()},
+    )
+    assert resp.status_code == 200, resp.text
+    cooking = _queue(client, status="IN_PROGRESS")[0]
+    assert _parse(cooking["eta_at"]) - _parse(cooking["started_at"]) == _min(25)
+
+
+def test_eta_waits_for_suggested_start(client, seed):
+    """Món chính nhanh bị lùi: ETA = giờ gợi ý (tương lai) + định mức, trùng giờ xong món lâu."""
+    goi = _create_item(client, seed, "Com 8p", 8)
+    kho = _create_item(client, seed, "Kho 25p", 25)
+    _send_order(client, seed["table_id"], [goi, kho])
+    by_name = {r["menu_item_name"]: r for r in _queue(client)}
+    fast, slow = by_name["Com 8p"], by_name["Kho 25p"]
+    assert _parse(fast["eta_at"]) - _parse(fast["suggested_start_at"]) == _min(8)
+    assert abs(_parse(fast["eta_at"]) - _parse(slow["eta_at"])) <= _min(1)
+
+
 def test_queue_returns_menu_image(client, seed):
     url = "https://images.unsplash.com/photo-1?auto=format&fit=crop&w=480&q=70"
     resp = client.post(

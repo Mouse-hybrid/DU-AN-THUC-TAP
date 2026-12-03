@@ -56,6 +56,9 @@ class KitchenQueueEntryOut(BaseModel):
     prep_minutes: int = 10
     # Gợi ý nấu (chỉ phiếu QUEUED; null ở phiếu khác): xem app/core/kitchen.plan_cooking.
     suggested_start_at: datetime | None = None
+    # Giờ xong dự kiến: phiếu chờ = max(suggested_start_at, bây giờ) + prep_minutes;
+    # đang nấu = started_at + prep_minutes; phiếu khác null. prep_minutes chụp lúc gửi bếp.
+    eta_at: datetime | None = None
     batch_count: int = 1
     batch_quantity: int | None = None
     batch_tables: list[str] = []  # mã bàn trong mẻ gom, để KDS ghi "Gom 3 phần · bàn B1, B4"

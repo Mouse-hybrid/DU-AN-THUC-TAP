@@ -9035,6 +9035,18 @@
             ],
             "title": "Suggested Start At"
           },
+          "eta_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta At"
+          },
           "batch_count": {
             "type": "integer",
             "title": "Batch Count",

@@ -576,6 +576,8 @@ class KitchenQueue(Base):
     queued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Snapshot định mức (menu_item.prep_minutes) lúc gửi bếp; NULL ở phiếu tạo trước 0026.
+    prep_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     order_item: Mapped["OrderItem"] = relationship(back_populates="kitchen_queue_entries")
     station: Mapped["KitchenStation"] = relationship()

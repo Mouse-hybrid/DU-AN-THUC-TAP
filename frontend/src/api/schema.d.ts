@@ -2578,6 +2578,8 @@ export interface components {
             prep_minutes: number;
             /** Suggested Start At */
             suggested_start_at?: string | null;
+            /** Eta At */
+            eta_at?: string | null;
             /**
              * Batch Count
              * @default 1
