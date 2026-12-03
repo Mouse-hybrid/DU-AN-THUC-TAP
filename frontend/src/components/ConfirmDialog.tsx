@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "./Button";
+import { useDialogFocus } from "./useDialogFocus";
 
 interface ConfirmDialogProps {
   title: string;
@@ -21,9 +22,10 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
+  const dialogRef = useDialogFocus<HTMLElement>();
   return (
     <div className="nova-dialog-backdrop" role="presentation">
-      <section className="nova-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="nova-confirm-title">
+      <section ref={dialogRef} tabIndex={-1} className="nova-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="nova-confirm-title">
         <h2 id="nova-confirm-title">{title}</h2>
         <div>{children}</div>
         <div className="nova-confirm-actions">
