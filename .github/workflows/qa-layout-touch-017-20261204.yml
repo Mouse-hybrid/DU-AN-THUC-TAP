@@ -35,7 +35,7 @@ jobs:
           (p/'TOUCH.json').write_text(json.dumps({'case_status':'Blocked','reason':'EXECUTION_NOT_STARTED','qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID']}))
           (p/'GATE.json').write_text(json.dumps({'result':'BLOCKED','case_status':'Blocked','evidence_valid':False,'errors':['EXECUTION_NOT_STARTED'],'fixture_write_attempted':False,'cleanup_pass':False,'cleanup':'NOT_REQUIRED_NO_FIXTURE','build_stable':False,'qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID'],'ci_attempt':os.environ['GITHUB_RUN_ATTEMPT']}))
           v=json.load(urllib.request.urlopen('https://staging.novapos.io.vn/version',timeout=15))
-          assert v['environment']=='staging' and v['commit']=='ab73dddae5285fa9149791bdf7cbb171f49ba736','Unreviewed build; no fixture allowed'
+          assert v['environment']=='staging' and v['commit']=='fe70a35e494923f5b12e17aa5ba283f748d9f4d9','Unreviewed build; no fixture allowed'
           PY
       - name: Prepare reviewed browser image
         run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble

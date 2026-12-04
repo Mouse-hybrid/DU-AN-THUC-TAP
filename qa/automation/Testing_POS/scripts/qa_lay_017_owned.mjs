@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import{randomUUID,createHash}from'node:crypto';import{writeFileSync}from'node:fs';import{join}from'node:path';
 import{createFailureState,stableQueue}from'./check_qa_lay_017.mjs';
-export const BASE='https://staging.novapos.io.vn',APP='ab73dddae5285fa9149791bdf7cbb171f49ba736';
+export const BASE='https://staging.novapos.io.vn',APP='fe70a35e494923f5b12e17aa5ba283f748d9f4d9';
 export async function ownLayout(r,dir,signal){
  const pin=process.env.S2_STAGING_PIN;assert.ok(pin,'QA_SECRET_MISSING');let token,area,table,cleaning=false,cleanupDeadline;
  const keys={area:randomUUID(),table:randomUUID()},attempt={area:false,table:false},rejected={area:false,table:false};
@@ -18,7 +18,7 @@ export async function ownLayout(r,dir,signal){
     (method==='POST'&&path==='/api/v1/areas'&&same(body,bodies.area)&&key===keys.area)||
     (method==='POST'&&path==='/api/v1/tables'&&!!area&&same(body,bodies.table)&&body.area_id===area.id&&key===keys.table)||
     (method==='PATCH'&&cleaning&&same(body,{is_active:false})&&[table&&'/api/v1/tables/'+table.id,area&&'/api/v1/areas/'+area.id].includes(path))||
-    (method==='PATCH'&&!cleaning&&table&&path==='/api/v1/tables/'+table.id&&same(body,{pos_x:2,pos_y:2}));
+    (method==='PATCH'&&!cleaning&&table&&path==='/api/v1/tables/'+table.id&&[same(body,{pos_x:2,pos_y:2}),same(body,{pos_x:4,pos_y:3})].some(Boolean));
    assert.ok(valid,'API_WRITE_DENIED');
   }
   if(cleaning&&Date.now()>=cleanupDeadline)throw Error('CLEANUP_BUDGET_EXHAUSTED');
@@ -63,5 +63,5 @@ export async function ownLayout(r,dir,signal){
   for(const [k,read]of[['foreign',foreign],['dashboard',dashboard],['queue',async()=>stableQueue(await raw('/api/v1/kitchen/queue'))]])try{assert.equal(hash(await read()),hash(baseline[k]));r[k+'_unchanged']=true;}catch{r[k+'_unchanged']=false;}
   try{r.build_after=(await raw('/version')).commit;}catch{}save();
  }
- return{fixture,get table(){return table;},get area(){return area;},raw,position,empty,restore:async()=>{await empty();await raw('/api/v1/tables/'+table.id,'PATCH',{pos_x:2,pos_y:2},randomUUID());},cleanup,save,redact,auth};
+ return{fixture,get table(){return table;},get area(){return area;},raw,position,empty,restore:async(x=2,y=2)=>{await empty();await raw('/api/v1/tables/'+table.id,'PATCH',{pos_x:x,pos_y:y},randomUUID());},cleanup,save,redact,auth};
 }

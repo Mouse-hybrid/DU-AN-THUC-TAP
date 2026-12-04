@@ -1,3 +1,4 @@
+import{readFileSync}from'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';
 const m=await import('./check_qa_lay_017.mjs').catch(()=>({}));
 const f={id:'11111111-1111-4111-8111-111111111111',area_id:'22222222-2222-4222-8222-222222222222'};
@@ -18,3 +19,8 @@ test('a report without screenshots cannot pass a full visual testcase',()=>{cons
 test('release outside planned native endpoint is not a valid drop',()=>assert.equal(m.gestureValid(gesture,{x:100,y:100}),false));
 test('fixed mobile viewport offset preserves the planned native movement delta',()=>{const e=[{...gesture[0],x:30,y:10},{...gesture[1],x:40,y:20},{...gesture[2],x:50,y:30}];assert.equal(m.gestureValid(e,{x:30,y:30},{x:10,y:10}),true);assert.equal(m.gestureValid(e,{x:31,y:40},{x:10,y:10}),false);});
 test('native horizontal motion includes a scrolling ancestor or visual viewport',()=>{assert.equal(typeof m.horizontalDelta,'function');assert.equal(m.horizontalDelta({x:0,pageX:20,visualX:0,ancestors:[{x:0}]},{x:0,pageX:65,visualX:0,ancestors:[{x:0}]}),45);assert.equal(m.horizontalDelta({x:0,pageX:0,visualX:0,ancestors:[{x:0}]},{x:0,pageX:0,visualX:32,ancestors:[{x:0}]}),32);});
+test('DOM client hit points use canvas client rect after visual viewport pan',()=>{assert.equal(typeof m.hitPoints,'function');assert.deepEqual(m.hitPoints({x:28,y:511,width:498,cols:20},{x:127.6,y:585.7,width:49.8,height:49.8},{x:6,y:4}),{start:{x:152.5,y:610.6},end:{x:202.29999999999998,y:635.5}});});
+test('a prior branch cannot be inherited from an incomplete or foreign build',()=>{assert.equal(typeof m.prior375Valid,'function');assert.equal(m.prior375Valid({},'a'.repeat(40)),false);});
+
+const prior=JSON.parse(readFileSync(new URL('./qa_lay_017_prior375.json',import.meta.url)));
+test('inherit only the verified first375 branch with its original identity and cleanup',()=>{assert.equal(m.prior375Valid(prior,'ab73dddae5285fa9149791bdf7cbb171f49ba736'),true);assert.equal(m.prior375Valid({...prior,cleanup_pass:false},prior.app_sha),false);const r=accepted();r.app_sha=r.build_before=r.build_after=prior.app_sha;r.prior375=prior;r.viewports[0]={...r.viewports[0],moves:r.viewports[0].moves.slice(1)};r.ui_writes=r.ui_writes.filter((_,i)=>i!==0);r.screenshots=r.screenshots.filter(s=>s.file!=='touch_375_selected.png');assert.deepEqual(m.gateErrors(r),[]);});
