@@ -10,6 +10,11 @@ const b=await chromium.launch(process.env.QA017_BROWSER_PATH?{executablePath:pro
  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...pts.start,id:1}]});await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...pts.end,id:1}]});await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  assert.ok(await p.evaluate(()=>['pointerdown','pointermove','pointerup'].every(type=>window.events.some(e=>e.type===type&&e.touch&&e.trusted))),'trusted CDP touch input');
  for(const distance of[-65,65]){await client.send('Input.synthesizeScrollGesture',{x:300,y:200,xDistance:distance,gestureSourceType:'touch',speed:250});if(await p.locator('#s').evaluate(e=>e.scrollLeft)>10)break;}
- assert.ok(await p.locator('#s').evaluate(e=>e.scrollLeft)>10,'native horizontal touch scroll');const after=await p.locator('#c').boundingBox();assert.ok(after.x<cb.x-10);const moved=dragPoints({...after,cols:20},await p.locator('button').boundingBox(),{x:4,y:3},{width:375,height:812});assert.ok(moved.end.x<pts.end.x-10,'fresh transformed canvas origin');
+ console.log('SYNTH_SCROLL_DIAGNOSTIC '+JSON.stringify(await p.locator('#s').evaluate(e=>({scrollLeft:e.scrollLeft,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,innerWidth,visualScale:visualViewport.scale,hit:document.elementFromPoint(300,200)?.tagName,events:window.events}))));
+ await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:300,y:200,id:7}]});
+ for(let i=1;i<=12;i++){await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:300-100*i/12,y:200,id:7}]});await p.waitForTimeout(25);}
+ await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(350);
+ console.log('RAW_SCROLL_DIAGNOSTIC '+JSON.stringify(await p.locator('#s').evaluate(e=>({scrollLeft:e.scrollLeft,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}))));
+ assert.ok(await p.locator('#s').evaluate(e=>e.scrollLeft)>10,'raw native horizontal touch scroll');const after=await p.locator('#c').boundingBox();assert.ok(after.x<cb.x-10);const moved=dragPoints({...after,cols:20},await p.locator('button').boundingBox(),{x:4,y:3},{width:375,height:812});assert.ok(moved.end.x<pts.end.x-10,'fresh transformed canvas origin');
  console.log('6/6 native touch, scroll, transformed-origin and readability checks passed');await c.close();
 }finally{await b.close();}
