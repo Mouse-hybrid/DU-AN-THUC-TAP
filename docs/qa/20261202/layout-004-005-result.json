@@ -1,0 +1,43 @@
+{
+  "test_refs": [
+    "QA-LAY-004",
+    "QA-LAY-005"
+  ],
+  "result": "PASSED",
+  "checked_at": "2026-12-02T11:54:34.594Z",
+  "application_sha": "6d911a145e1f8acf003bd1242360a362a733aa0c",
+  "qa_sha": "fdcdc4ccc10ee08916195b84cc0367e185a74055",
+  "ci_url": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/46875752427",
+  "artifact_id": 15598823799,
+  "artifact_sha256": "82afc9d85f9c028ac316d211bdabbd9ebd471bcd1aed215851a781466a6113fc",
+  "cleanup_pass": true,
+  "screenshots": [
+    {
+      "stage": "saved",
+      "file": "QA_LAYOUT_20261202115434593_saved.png",
+      "sha256": "f08ca316771978dd8a9daa70d5cb8fefab86fb2dc39feeb2307a4e1944691c20"
+    },
+    {
+      "stage": "reload",
+      "file": "QA_LAYOUT_20261202115434593_reload.png",
+      "sha256": "f08ca316771978dd8a9daa70d5cb8fefab86fb2dc39feeb2307a4e1944691c20"
+    },
+    {
+      "stage": "second_context",
+      "file": "QA_LAYOUT_20261202115434593_second_context.png",
+      "sha256": "f08ca316771978dd8a9daa70d5cb8fefab86fb2dc39feeb2307a4e1944691c20"
+    },
+    {
+      "stage": "moved",
+      "file": "QA_LAYOUT_20261202115434593_moved.png",
+      "sha256": "093aac85b3a1c52ea7a7f2869ae93ee67f1fc7105addbf8a96fa500f37a00a08"
+    },
+    {
+      "stage": "cleanup",
+      "file": "QA_LAYOUT_20261202115434593_cleanup.png",
+      "sha256": "9aaf0f7576c54922760345168a26fa59760840b2db0fdd61996764689840bf5e"
+    }
+  ],
+  "scope_note": "Two separate Chromium contexts, independent UI login; same QA machine, no second physical device claimed",
+  "ui_observation": "The long generated QA table code wraps outside its 96px table card in captured images; position/identity checks pass. This is an observation for later UI review, not a claimed fix or separate Passed testcase."
+}

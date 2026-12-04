@@ -1,0 +1,91 @@
+name: QA Layout role permissions and outlet isolation
+on:
+  push:
+    branches: [qa/layout-004-005-20261202]
+    paths:
+      - .github/workflows/qa-layout-security-20261202.yml
+      - qa/automation/Testing_POS/scripts/qa_layout_security_isolated.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_layout_security.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_layout_security.test.mjs
+      - qa/automation/Testing_POS/scripts/qa_layout_security_safety.mjs
+      - qa/automation/Testing_POS/scripts/qa_layout_security_safety.test.mjs
+      - qa/automation/Testing_POS/scripts/qa_layout_cleanup.mjs
+      - qa/automation/Testing_POS/scripts/qa_layout_cleanup.test.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 15
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      POS_EXPECTED_COMMIT: 6d911a145e1f8acf003bd1242360a362a733aa0c
+      QA_CHECKOUT: qa-layout-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify pinned staging before any fixture write
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_CHECKOUT/qa/automation/Testing_POS/evidence/layout-security"
+          python3 - <<'PY'
+          import urllib.request,json,os
+          v=json.load(urllib.request.urlopen('https://staging.novapos.io.vn/version',timeout=15))
+          assert v.get('environment')=='staging' and v.get('commit')==os.environ['POS_EXPECTED_COMMIT'], 'Pinned build mismatch'
+          print('Application SHA:',v['commit'])
+          PY
+      - name: Prepare browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Install dependencies and verify gate without credentials
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-layout-npm-cache \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              timeout 180 npm ci || exit $?
+              node --test scripts/check_qa_layout_security.test.mjs scripts/qa_layout_security_safety.test.mjs scripts/check_qa_lay_004_005_report.test.mjs scripts/qa_layout_cleanup.test.mjs scripts/tests/*.test.mjs
+            '
+      - name: Execute isolated layout cases
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN" || { echo 'Private QA PIN missing; no login attempted' >&2; exit 1; }
+          container="qa-layout-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env POS_EXPECTED_COMMIT --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT --env GITHUB_SHA --env CI=true \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              timeout --kill-after=150 360 node scripts/qa_layout_security_isolated.mjs evidence/layout-security/SECURITY.json
+            '
+      - name: Require complete matching evidence and owned cleanup
+        if: always()
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble \
+            node scripts/check_qa_layout_security.mjs evidence/layout-security/SECURITY.json "$POS_EXPECTED_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$GITHUB_RUN_ATTEMPT"
+      - name: Publish provenance
+        if: always()
+        run: |
+          echo '### QA-LAY-013 / QA-LAY-014: role guards and two-way outlet isolation' >> "$GITHUB_STEP_SUMMARY"
+          echo "Application: $POS_EXPECTED_COMMIT; QA: $GITHUB_SHA; run: $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+          p="$QA_CHECKOUT/qa/automation/Testing_POS/evidence/layout-security/GATE.json"
+          if [ -f "$p" ]; then cat "$p" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-layout-security-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-security/SECURITY.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-security/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-security/*.png
+          if-no-files-found: error
+          retention-days: 14
