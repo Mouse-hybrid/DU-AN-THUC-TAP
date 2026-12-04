@@ -102,6 +102,7 @@
 .nova-button {
   padding: 0 var(--nova-space-5);
   border: 1px solid transparent;
+  white-space: nowrap;
 }
 
 .nova-button:hover:not(:disabled),
@@ -1230,10 +1231,13 @@ a.nova-button {
 /* Màn 04 · Sơ đồ bàn (khớp Figma: thẻ thống kê, thẻ bàn màu theo trạng thái, hình bàn) */
 .nova-table-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--nova-space-4);
   margin-bottom: var(--nova-space-4);
 }
+
+@media (min-width: 1500px) { .nova-table-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .nova-table-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .nova-table-stat {
   display: flex;
@@ -1254,6 +1258,11 @@ a.nova-button {
   border-radius: var(--nova-radius-small);
   font-size: var(--nova-font-size-lg);
   font-weight: 800;
+}
+
+.nova-table-stat span,
+.nova-table-stat small {
+  white-space: nowrap;
 }
 
 .nova-table-stat span {
@@ -1716,6 +1725,7 @@ a.nova-button {
   color: var(--nova-color-primary-deep);
   background: var(--nova-color-white);
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1742,7 +1752,8 @@ a.nova-button {
 }
 
 .nova-admin-table-wrap {
-  overflow: hidden;
+  position: relative;
+  overflow-x: auto;
   border: 1px solid var(--nova-color-border);
   border-radius: var(--nova-radius);
   background: var(--nova-color-white);
@@ -2208,7 +2219,7 @@ button.nova-menu-card:disabled {
 /* Màn 19 — Tóm tắt đơn: 2 cột (món | tổng tiền + thao tác) */
 .nova-summary-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.8fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(380px, 1fr);
   gap: var(--nova-space-5);
   align-items: start;
 }
@@ -2238,7 +2249,7 @@ button.nova-menu-card:disabled {
   width: 100%;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .nova-summary-layout {
     grid-template-columns: 1fr;
   }
@@ -3260,6 +3271,7 @@ a.nova-stat-card:focus-visible {
 
 .nova-payment-methods {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--nova-space-2);
   margin: 0;
   padding: 0;
@@ -3328,7 +3340,7 @@ a.nova-stat-card:focus-visible {
 .nova-audit-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .nova-audit-columns h3 { margin: 0 0 8px; font-size: 14px; }
 .nova-audit-bars, .nova-audit-staff { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.nova-audit-bars li { display: grid; grid-template-columns: minmax(70px, 1.2fr) 2fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.nova-audit-bars li { display: grid; grid-template-columns: max-content minmax(40px, 1fr) auto; white-space: nowrap; gap: 8px; align-items: center; font-size: 13px; }
 .nova-audit-bars i { display: block; height: 10px; border-radius: 6px; background: var(--nova-primary, #008573); }
 .nova-audit-bars--warn i { background: var(--nova-accent, #ff8a1f); }
 .nova-audit-staff li { display: flex; justify-content: space-between; font-size: 13px; gap: 8px; }
@@ -3378,9 +3390,8 @@ a.nova-stat-card:focus-visible {
 .nova-vnpay-card-head span { color: #5b706c; font-size: 13px; }
 .nova-vnpay-link { font-weight: 700; color: var(--nova-primary, #008573); word-break: break-all; }
 .nova-vnpay-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.nova-payment-split { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.nova-payment-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .nova-payment-split .nova-field { margin: 0; }
-@media (max-width: 560px) { .nova-payment-split { grid-template-columns: minmax(0, 1fr) auto; } }
 .nova-qr-member { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .nova-settings-card { display: grid; gap: 12px; max-width: 720px; padding: 20px; border: 1px solid var(--nova-line, #d7e4e1); border-radius: 16px; background: #fff; }
 .nova-settings-card h2 { margin: 0; font-size: 18px; }
@@ -3414,7 +3425,6 @@ button.nova-table-stat { font: inherit; text-align: left; cursor: pointer; }
 @keyframes nova-ready-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .nova-sound-toggle { border: 1px solid var(--nova-line, #d7e4e1); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: #10231F; }
 .nova-sound-toggle[aria-pressed="false"] { color: #5b706c; }
-@media (min-width: 901px) { .nova-table-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 /* Bộ dựng layout nhà hàng (admin) */
 .nova-layout-tabs { display: flex; flex-wrap: wrap; gap: var(--nova-space-2); margin-bottom: var(--nova-space-4); }
@@ -3856,8 +3866,8 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-dash-row:hover, .nova-dash-row:focus-visible { border-color: var(--nova-color-primary); outline: none; }
 .nova-dash-row-main { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .nova-dash-row-main strong { overflow-wrap: anywhere; }
-.nova-dash-row-main small { display: inline-flex; align-items: center; gap: 4px; color: var(--nova-color-muted); font-size: var(--nova-font-size-sm); }
-.nova-dash-row-main small .nova-icon { width: 14px; height: 14px; }
+.nova-dash-row-main small { display: block; color: var(--nova-color-muted); font-size: var(--nova-font-size-sm); }
+.nova-dash-row-main small .nova-icon { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
 .nova-dash-row-main small.nova-dash-warn { color: #8a4b08; font-weight: 700; }
 .nova-dash-thumb { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--nova-radius-small); background: var(--nova-color-soft); color: var(--nova-color-primary-deep); font-weight: 800; }
 .nova-dash-thumb--large { width: 100%; height: 88px; font-size: var(--nova-font-size-lg); }
@@ -4030,6 +4040,7 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 
 .nova-cashier-list .nova-section-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--nova-space-2);
@@ -4047,14 +4058,18 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
   }
 }
 
-@media (max-width: 1279px) {
-  .nova-cashier .nova-summary-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* Cột phải của Thu ngân hẹp: luôn xếp 1 cột, tổng tiền + thanh toán lên trước (tránh tràn ngang). */
+.nova-cashier .nova-summary-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
 
-  .nova-cashier .nova-summary-side {
-    order: -1;
-  }
+.nova-cashier .nova-summary-side {
+  position: static;
+  order: -1;
+}
+
+.nova-summary-side > * {
+  min-width: 0;
 }
 
 /* specs/009 T008: nút cần mạng khi đang mất mạng. */
@@ -4193,4 +4208,19 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-text-muted {
   color: var(--nova-color-muted);
   text-decoration: line-through;
+}
+/* Chi tiết bàn: dải thông tin phiên (khu vực, khách, giờ mở, tạm tính, tiến độ món) */
+.nova-table-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 var(--nova-space-4); }
+.nova-table-facts > div { padding: 10px 14px; border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius); background: var(--nova-color-white); }
+.nova-table-facts dt { font-size: 13px; color: #5b706c; white-space: nowrap; }
+.nova-table-facts dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; color: var(--nova-color-primary-deep); white-space: nowrap; }
+@media (max-width: 600px) { .nova-table-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Hóa đơn tạm tính: mã VietQR in kèm */
+.nova-invoice-qr { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--nova-color-border); }
+.nova-invoice-qr p { margin: 0; font-size: 13px; }
+/* Tiêu đề cột và nhãn hành động trong bảng không bẻ dòng; bảng rộng thì cuộn ngang trong khung. */
+.nova-content th,
+.nova-admin-table td strong {
+  white-space: nowrap;
 }

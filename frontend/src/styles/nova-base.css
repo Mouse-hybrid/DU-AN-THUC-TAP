@@ -230,7 +230,7 @@ select:focus-visible {
 .nova-app-shell {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: 188px minmax(0, 1fr);
+  grid-template-columns: 216px minmax(0, 1fr);
 }
 
 .nova-sidebar {
@@ -238,6 +238,9 @@ select:focus-visible {
   top: 0;
   display: flex;
   height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #2f5049 transparent;
   flex-direction: column;
   gap: var(--nova-space-6);
   padding: var(--nova-space-4);
@@ -266,6 +269,7 @@ select:focus-visible {
   border-radius: var(--nova-radius-small);
   color: #b8cbc7;
   font-weight: 700;
+  white-space: nowrap;
   text-decoration: none;
 }
 

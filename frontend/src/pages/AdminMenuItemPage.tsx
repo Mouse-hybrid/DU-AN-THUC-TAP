@@ -301,7 +301,7 @@ export function AdminMenuItemPage() {
               </div>
 
               <div className="nova-field">
-                <label htmlFor="nova-item-prep">Thời gian chế biến (phút)</label>
+                <label htmlFor="nova-item-prep">Chế biến (phút)</label>
                 <input
                   id="nova-item-prep"
                   inputMode="numeric"

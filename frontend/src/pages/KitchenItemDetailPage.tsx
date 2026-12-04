@@ -267,7 +267,7 @@ export function KitchenItemDetailPage() {
 
             <div className="nova-kds-detail-layout">
               <section className="nova-kds-detail-card" aria-labelledby="nova-kds-detail-item-title">
-                <MenuThumb name={item.menu_item_name} className="nova-kds-detail-photo" />
+                <MenuThumb name={item.menu_item_name} src={item.image_url} className="nova-kds-detail-photo" />
                 <div className="nova-kds-detail-title">
                   <h2 id="nova-kds-detail-item-title">{item.menu_item_name} × {item.quantity}</h2>
                   <div className="nova-kds-detail-badges">

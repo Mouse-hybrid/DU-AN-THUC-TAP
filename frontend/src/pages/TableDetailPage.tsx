@@ -19,7 +19,7 @@ import { Toast } from "../components/Toast";
 import { useItemOverrides } from "../components/useItemOverrides";
 import { FormDialog } from "../components/FormDialog";
 import { cancelTableSession, updateTableSession } from "../api/tables";
-import { formatOpenDuration, formatVnd } from "../utils/format";
+import { formatOpenDuration, formatShortDateTime, formatVnd } from "../utils/format";
 import { useRealtime } from "../realtime/useRealtime";
 import { createIdempotencyKey } from "../utils/idempotency";
 import { moveErrorMessage } from "../utils/errorMessages";
@@ -145,6 +145,22 @@ export function TableDetailPage() {
     ) ?? 0,
     [table],
   );
+
+  // Tóm tắt phiên cho phục vụ: tiến độ theo số phần món, tổng tạm tính của các đơn chưa đóng.
+  const sessionStats = useMemo(() => {
+    const progress = { waiting: 0, cooking: 0, ready: 0, served: 0 };
+    let amount = 0;
+    for (const order of table?.orders ?? []) {
+      if (order.status !== "CLOSED") amount += Number(order.total);
+      for (const item of order.items) {
+        if (item.status === "CREATED") progress.waiting += item.quantity;
+        else if (item.status === "READY" || item.status === "PICKED_UP") progress.ready += item.quantity;
+        else if (item.status === "SERVED") progress.served += item.quantity;
+        else if (item.status !== "VOIDED") progress.cooking += item.quantity;
+      }
+    }
+    return { progress, amount };
+  }, [table]);
 
   async function updateItemStatus(orderId: string, item: OrderItemDetail, action: ItemAction) {
     if (mutationInFlight.current.has(item.id)) return;
@@ -317,6 +333,16 @@ export function TableDetailPage() {
             ) : (
               <>
                 {table.status === "BILLING" ? <p className="nova-table-billing-note" role="status">Bàn đang chờ thanh toán</p> : null}
+                <dl className="nova-table-facts" aria-label="Thông tin phiên bàn">
+                  <div><dt>Khu vực</dt><dd>{table.area_name ?? "—"}</dd></div>
+                  <div><dt>Khách / ghế</dt><dd>{table.current_session.guest_count} / {table.seats}</dd></div>
+                  <div><dt>Mở bàn lúc</dt><dd>{formatShortDateTime(table.current_session.opened_at)}</dd></div>
+                  <div><dt>Tạm tính</dt><dd>{formatVnd(String(sessionStats.amount))}</dd></div>
+                  <div><dt>Chưa gửi bếp</dt><dd>{sessionStats.progress.waiting}</dd></div>
+                  <div><dt>Bếp đang làm</dt><dd>{sessionStats.progress.cooking}</dd></div>
+                  <div><dt>Chờ mang ra</dt><dd>{sessionStats.progress.ready}</dd></div>
+                  <div><dt>Đã phục vụ</dt><dd>{sessionStats.progress.served}</dd></div>
+                </dl>
                 <QrPendingBanner orders={table.orders}>
                   <Link className="nova-button nova-button--primary" to={`/tables/${encodeURIComponent(table.id)}/order`}>Xem và xác nhận</Link>
                 </QrPendingBanner>
@@ -333,7 +359,7 @@ export function TableDetailPage() {
                     {table.orders.map((order) => (
                       <section key={order.id} className="nova-table-order-card">
                         <header className="nova-table-order-header">
-                          <div><p className="nova-topbar-label">Đơn {order.id.slice(-4).toUpperCase()}</p><strong>{formatVnd(order.subtotal)}</strong></div>
+                          <div><p className="nova-topbar-label">Đơn {order.id.slice(-4).toUpperCase()} · gọi lúc {formatShortDateTime(order.created_at)}</p><strong>{formatVnd(order.subtotal)}</strong></div>
                           <StatusBadge status={order.status} />
                         </header>
                         {order.items.length === 0 ? <p className="nova-readonly-note">Đơn chưa có món.</p> : null}

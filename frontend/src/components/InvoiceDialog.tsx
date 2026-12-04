@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, getErrorMessage } from "../api/client";
 import { getEInvoice, getInvoice, putVatRequest, retryEInvoice, type EInvoice, type Invoice } from "../api/invoice";
+import { listPayments, type OrderPayments } from "../api/payments";
 import { formatShortDateTime, formatVnd } from "../utils/format";
+import { QrCode } from "./QrCode";
 import { createIdempotencyKey } from "../utils/idempotency";
 import { Button } from "./Button";
 import { useDialogFocus } from "./useDialogFocus";
@@ -46,6 +48,8 @@ export function InvoiceDialog({ orderId, canRetry, onClose }: InvoiceDialogProps
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [retryReason, setRetryReason] = useState("");
+  const [bank, setBank] = useState<OrderPayments["bank_transfer"]>(null);
+  const [vatOpen, setVatOpen] = useState(false);
   const running = useRef(false);
 
   const fillForm = useCallback((value: EInvoice | null) => {
@@ -61,15 +65,19 @@ export function InvoiceDialog({ orderId, canRetry, onClose }: InvoiceDialogProps
   const load = useCallback(async () => {
     setState("loading");
     try {
-      const [loadedInvoice, loadedEInvoice] = await Promise.all([
+      const [loadedInvoice, loadedEInvoice, payments] = await Promise.all([
         getInvoice(orderId),
         getEInvoice(orderId).catch((failure: unknown) => {
           if (failure instanceof ApiError && failure.status === 404) return null;
           throw failure;
         }),
+        // Mã VietQR in kèm hóa đơn tạm tính; không lấy được thì vẫn in hóa đơn bình thường.
+        listPayments(orderId).catch(() => null),
       ]);
       setInvoice(loadedInvoice);
+      setBank(payments?.bank_transfer ?? null);
       fillForm(loadedEInvoice);
+      setVatOpen(loadedEInvoice !== null);
       setState("ready");
     } catch (failure) {
       setError(getErrorMessage(failure));
@@ -203,10 +211,30 @@ export function InvoiceDialog({ orderId, canRetry, onClose }: InvoiceDialogProps
                 </ul>
               ) : null}
               {invoice.customer_phone_masked ? <p>Hội viên: {invoice.customer_phone_masked}</p> : null}
+              {invoice.is_preview && bank ? (
+                <div className="nova-invoice-qr" data-testid="invoice-vietqr">
+                  <QrCode value={bank.qr_payload} size={160} label={`Mã VietQR chuyển khoản ${formatVnd(bank.amount)}`} />
+                  <p>
+                    Quét bằng app ngân hàng để chuyển khoản {formatVnd(bank.amount)}<br />
+                    {bank.account_name} · {bank.account_no}<br />
+                    Nội dung: {bank.purpose}
+                  </p>
+                </div>
+              ) : null}
             </article>
 
+            {!vatOpen ? (
+              <div className="nova-invoice-vat">
+                <p className="nova-readonly-note">Khách không cần hóa đơn công ty thì bỏ qua phần này.</p>
+                <Button variant="secondary" type="button" accessibleLabel="Mở phần xuất hóa đơn VAT cho công ty" onClick={() => setVatOpen(true)}>Khách cần hóa đơn VAT công ty</Button>
+              </div>
+            ) : (
             <form className="nova-invoice-vat" aria-labelledby="nova-vat-title" onSubmit={(event) => void submitVat(event)} noValidate>
               <h3 id="nova-vat-title">Hóa đơn VAT cho công ty</h3>
+              <p className="nova-readonly-note">
+                Dùng khi khách muốn xuất hóa đơn đỏ (hóa đơn GTGT) để công ty khách thanh toán chi phí. Hỏi khách 4 thông tin
+                đúng như giấy đăng ký thuế của công ty họ. Hóa đơn điện tử được gửi về email này sau khi đơn thanh toán xong.
+              </p>
               {einvoice ? (
                 <p className="nova-invoice-status" data-testid="einvoice-status" role="status">
                   <strong>{STATUS_LABEL[einvoice.status] ?? einvoice.status}</strong>
@@ -215,11 +243,11 @@ export function InvoiceDialog({ orderId, canRetry, onClose }: InvoiceDialogProps
                   {einvoice.issued_at ? ` · ${formatShortDateTime(einvoice.issued_at)}` : ""}
                   {einvoice.last_error && (einvoice.status === "RETRYING" || einvoice.status === "FAILED") ? <small> — {einvoice.last_error} (đã thử {einvoice.attempts} lần)</small> : null}
                 </p>
-              ) : <p className="nova-readonly-note">Khách chưa yêu cầu hóa đơn VAT. Nhập thông tin công ty nếu khách cần.</p>}
-              <div className="nova-field"><label htmlFor="nova-vat-tax">Mã số thuế</label><input id="nova-vat-tax" value={taxCode} disabled={busy || issued} onChange={(event) => setTaxCode(event.target.value)} /></div>
-              <div className="nova-field"><label htmlFor="nova-vat-name">Tên công ty</label><input id="nova-vat-name" value={name} maxLength={255} disabled={busy || issued} onChange={(event) => setName(event.target.value)} /></div>
-              <div className="nova-field"><label htmlFor="nova-vat-address">Địa chỉ</label><input id="nova-vat-address" value={address} maxLength={500} disabled={busy || issued} onChange={(event) => setAddress(event.target.value)} /></div>
-              <div className="nova-field"><label htmlFor="nova-vat-email">Email nhận hóa đơn</label><input id="nova-vat-email" type="email" value={email} disabled={busy || issued} onChange={(event) => setEmail(event.target.value)} /></div>
+              ) : null}
+              <div className="nova-field"><label htmlFor="nova-vat-tax">Mã số thuế công ty</label><input id="nova-vat-tax" inputMode="numeric" value={taxCode} disabled={busy || issued} placeholder="10 số, chi nhánh thêm -xxx" onChange={(event) => setTaxCode(event.target.value)} /></div>
+              <div className="nova-field"><label htmlFor="nova-vat-name">Tên công ty (đầy đủ)</label><input id="nova-vat-name" value={name} maxLength={255} disabled={busy || issued} onChange={(event) => setName(event.target.value)} /></div>
+              <div className="nova-field"><label htmlFor="nova-vat-address">Địa chỉ công ty</label><input id="nova-vat-address" value={address} maxLength={500} disabled={busy || issued} onChange={(event) => setAddress(event.target.value)} /></div>
+              <div className="nova-field"><label htmlFor="nova-vat-email">Email nhận hóa đơn điện tử</label><input id="nova-vat-email" type="email" value={email} disabled={busy || issued} onChange={(event) => setEmail(event.target.value)} /></div>
               {formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
               {notice ? <p className="nova-readonly-note" role="status">{notice}</p> : null}
               {issued ? <p className="nova-readonly-note">Hóa đơn đã phát hành nên không sửa được thông tin.</p> : (
@@ -234,6 +262,7 @@ export function InvoiceDialog({ orderId, canRetry, onClose }: InvoiceDialogProps
                 ) : <p className="nova-readonly-note">Chỉ quản lý được gửi lại hóa đơn điện tử bằng tay.</p>
               ) : null}
             </form>
+            )}
           </>
         ) : null}
       </div>
