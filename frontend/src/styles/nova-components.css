@@ -1237,7 +1237,9 @@ a.nova-button {
 }
 
 @media (min-width: 1500px) { .nova-table-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .nova-table-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .nova-table-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .nova-table-stat {
   display: flex;
@@ -1260,9 +1262,12 @@ a.nova-button {
   font-weight: 800;
 }
 
-.nova-table-stat span,
-.nova-table-stat small {
-  white-space: nowrap;
+/* Thẻ đủ rộng thì giữ một dòng; điện thoại (2 cột hẹp) cho xuống dòng thay vì tràn sang thẻ bên. */
+@media (min-width: 701px) {
+  .nova-table-stat span,
+  .nova-table-stat small {
+    white-space: nowrap;
+  }
 }
 
 .nova-table-stat span {
@@ -2187,6 +2192,13 @@ button.nova-menu-card:disabled {
   text-align: left;
   border-radius: var(--nova-radius-small);
   white-space: normal;
+}
+
+/* Điện thoại: nhóm món thành hàng ngang cuộn được, không chiếm cột 168px làm tràn trang. */
+@media (max-width: 700px) {
+  .nova-menu-body { grid-template-columns: minmax(0, 1fr); }
+  .nova-menu-body .nova-category-tabs { flex-direction: row; overflow-x: auto; }
+  .nova-menu-body .nova-category-tab { flex: 0 0 auto; white-space: nowrap; }
 }
 
 .nova-menu-content {
@@ -4223,4 +4235,20 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-content th,
 .nova-admin-table td strong {
   white-space: nowrap;
+}
+
+/* Điện thoại: thanh trên cùng chia 2 hàng (tiêu đề hoặc nút quay lại, rồi các nút), chữ không bị bẻ. */
+@media (max-width: 620px) {
+  .nova-topbar { flex-wrap: wrap; row-gap: var(--nova-space-2); min-height: 0; }
+  .nova-topbar > :first-child:not(.nova-user-actions) { flex: 1 1 100%; }
+  .nova-sound-toggle, .nova-topbar .nova-back-link { white-space: nowrap; }
+  /* Dòng món: nhãn trạng thái xuống dưới tên món thay vì ép tên thành cột hẹp. */
+  .nova-order-line-heading { flex-wrap: wrap; }
+  .nova-order-line-name { flex: 1 1 100%; min-width: 0; }
+  .nova-order-line-name h3 + p { white-space: nowrap; }
+  .nova-order-header-actions > .nova-status-badge { align-self: flex-start; }
+  /* Ô tìm khách: ô số điện thoại một hàng, nút xuống dưới, không ép nhãn thành 2 dòng. */
+  .nova-customer-lookup { grid-template-columns: minmax(0, 1fr); }
+  /* Hộp thoại hóa đơn: nút In / Đóng nằm cùng hàng, không chồng thành cột. */
+  .nova-invoice-toolbar .nova-toolbar-actions { flex-direction: row; }
 }

@@ -172,7 +172,7 @@ export function AdminMembersPage() {
               <div className="nova-stat-card"><p>Tổng hội viên</p><strong>{rows.length}</strong></div>
               <div className="nova-stat-card"><p>Đang hoạt động</p><strong>{activeCount}</strong></div>
               <div className="nova-stat-card"><p>Đã khóa</p><strong>{rows.length - activeCount}</strong></div>
-              <div className="nova-stat-card"><p>Tổng điểm đang có</p><strong>{totalPoints.toLocaleString("vi-VN")}</strong></div>
+              <div className="nova-stat-card"><p>Tổng điểm</p><strong>{totalPoints.toLocaleString("vi-VN")}</strong></div>
             </section>
 
             <form className="nova-history-toolbar" onSubmit={(event) => { event.preventDefault(); void runSearch(); }}>

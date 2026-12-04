@@ -61,7 +61,7 @@ function buildCards(data: DashboardResponse): { to: string; cards: Card[]; empty
         // Cùng cách đếm với màn Bàn: "Bàn có khách" gồm cả bàn đã mở chưa gọi món (màu nâu).
         { label: "Bàn có khách", value: String(w.tables_serving), note: `gồm ${w.tables_seated} bàn chưa gọi món` },
         { label: "Món chờ mang ra", value: String(w.ready_items), note: "dòng món" },
-        { label: "Món QR chờ xác nhận", value: String(w.qr_pending_items), note: "khách tự gọi" },
+        { label: "Món QR chờ duyệt", value: String(w.qr_pending_items), note: "khách tự gọi" },
         { label: "Bàn chờ thanh toán", value: String(w.billing_tables) },
         { label: "Bàn chờ dọn", value: String(w.cleaning_tables) },
       ],
@@ -304,7 +304,7 @@ function WaiterDetail({ data, refreshKey }: { data: WaiterDashboard; refreshKey:
                         <strong>{item.menu_item_name} × {item.quantity}</strong>
                         <small className={warn ? "nova-dash-warn" : ""}>
                           <Icon name="qr-code" />
-                          {waitText(item.waited_minutes)}{warn ? " · khách chờ lâu" : ""}
+                          {waitText(item.waited_minutes)}{warn ? " · khách chờ lâu" : ""}
                         </small>
                       </span>
                       <span className="nova-dash-table-code"><span className="nova-visually-hidden">Bàn </span>{item.table_code}</span>
@@ -328,7 +328,7 @@ function WaiterDetail({ data, refreshKey }: { data: WaiterDashboard; refreshKey:
                         <strong>{item.menu_item_name} × {item.quantity}</strong>
                         <small className={warn ? "nova-dash-warn" : ""}>
                           {warn ? <Icon name="alert-circle" /> : <Icon name="clock" />}
-                          {waitText(item.waited_minutes)}{warn ? " · chờ lâu" : ""}
+                          {waitText(item.waited_minutes)}{warn ? " · chờ lâu" : ""}
                         </small>
                       </span>
                       <span className="nova-dash-table-code"><span className="nova-visually-hidden">Bàn </span>{item.table_code}</span>
@@ -502,7 +502,7 @@ function CashierDetail({ data }: { data: CashierDashboard }) {
                         </small>
                         <small className={warn ? "nova-dash-warn" : ""}>
                           <Icon name={warn ? "alert-circle" : "clock"} />
-                          {waitText(order.waited_minutes)}{warn ? " · khách chờ lâu" : ""}
+                          {waitText(order.waited_minutes)}{warn ? " · khách chờ lâu" : ""}
                         </small>
                       </span>
                       <Link className="nova-button nova-button--primary nova-dash-pay" to={payLink(order.table_id)} aria-label={`Thu tiền bàn ${order.table_code}`}>
