@@ -41,8 +41,18 @@ trong giờ mở cửa, tách nginx cửa ngõ ra compose riêng.
    phát hành). Nhánh khác bị từ chối.
 6. Kiểm tra: `curl -s https://novapos.io.vn/ready` ra `"environment":"production","database":"connected"`.
 
-Production không có tài khoản nào sau lần deploy đầu. Tạo tài khoản quản lý đầu tiên và nhập menu,
-bàn, trạm bếp thật là bước dữ liệu go-live riêng.
+7. Khởi tạo dữ liệu tối thiểu (chạy 1 lần trên SSH; mật khẩu được hỏi khi chạy, không lưu lại):
+   ```bash
+   cd ~/pos-staging-git/actions-runner/_work/DU-AN-THUC-TAP/DU-AN-THUC-TAP
+   cp ~/secrets/pos-prod/.env.prod .env.prod
+   docker compose --env-file .env.prod -f infra/compose/compose.prod.yml run --rm \
+     -e BOOTSTRAP_OUTLET_NAME="Tên nhà hàng" -e BOOTSTRAP_OUTLET_ADDRESS="Địa chỉ" \
+     -e BOOTSTRAP_ADMIN_USERNAME=quanly -e BOOTSTRAP_STATIONS="Bếp nóng,Bếp lạnh,Quầy bar" \
+     api python scripts/bootstrap_prod.py
+   rm .env.prod
+   ```
+   Script tạo nhà hàng, 1 tài khoản quản lý và các trạm bếp; chạy lại không tạo trùng, không đổi
+   mật khẩu. Sau đó quản lý đăng nhập `https://novapos.io.vn`, nhập menu, bàn, nhân viên trên màn quản trị.
 
 ## Quay lại bản trước
 
