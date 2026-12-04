@@ -1,0 +1,91 @@
+name: QA KDS suggested scenarios real 17 minutes
+on:
+  push:
+    branches: [qa/kds-suggested-20261203]
+    paths:
+      - .github/workflows/qa-kds-suggested-20261203.yml
+      - qa/automation/Testing_POS/scripts/qa_kds_suggested.mjs
+      - qa/automation/Testing_POS/scripts/check_kds_suggested.mjs
+      - qa/automation/Testing_POS/scripts/check_kds_suggested.test.mjs
+      - qa/automation/Testing_POS/kds-suggested/**
+      - qa/automation/Testing_POS/playwright.kds-suggested.config.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  suggested:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 32
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-kds-${{ github.run_id }}-${{ github.run_attempt }}
+      QA_KDS_CASES: AUTO-DESSERT,AUTO-MAIN-17M
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Pin reviewed staging before authentication and writes
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import urllib.request,json
+          v=json.load(urllib.request.urlopen('https://staging.novapos.io.vn/version',timeout=15))
+          assert v.get('environment')=='staging' and v.get('commit')=='96ae374d2e4bf3696e320ccd0d3a5396d124ce04','Unreviewed staging build; no fixture writes'
+          print('Reviewed application SHA:',v['commit'])
+          PY
+      - name: Prepare isolated Playwright browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Install and verify owned-write and timing policies without credentials
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-kds-npm-cache \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              timeout 180 npm ci || exit $?
+              node --test scripts/check_kds_suggested.test.mjs || exit $?
+              npx playwright test -c playwright.kds-suggested.config.cjs --list
+            '
+      - name: Execute all five suggested scenarios with 17 real minutes and cleanup
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN" || { echo 'Private QA credential missing; no login attempted'; exit 1; }
+          container="qa-kds-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env QA_KDS_CASES --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT --env CI=true \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble \
+            npx playwright test -c playwright.kds-suggested.config.cjs
+      - name: Require full business results, real elapsed time and cleanup
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os,pathlib,json
+          root=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/kds-suggested'
+          files=list(root.glob('*/RESULT.json'))
+          assert len(files)==1,'Exactly one execution evidence file required'
+          r=json.loads(files[0].read_text())
+          summary={k:r.get(k) for k in ['run_id','result','cleanup_pass','build_stable','foreign_layout_unchanged']}
+          summary['cases']=[{'id':c['id'],'result':c['result']} for c in r['cases']]
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('### Five suggested POS/KDS scenarios\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+          assert r.get('qa_sha')==os.environ['GITHUB_SHA'] and r.get('ci_run_id')==os.environ['GITHUB_RUN_ID']
+          assert r.get('result')=='PASSED' and r.get('cleanup_pass') and r.get('build_stable')
+          assert [c['id'] for c in r['cases']]==os.environ['QA_KDS_CASES'].split(',') and all(c['result']=='PASSED' for c in r['cases'])
+          timer=next(c for c in r['cases'] if c['id']=='AUTO-MAIN-17M')
+          assert timer.get('real_elapsed_ms',0)>=1020000 and timer.get('natural_refresh')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-kds-suggested-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/kds-suggested/
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/playwright-report-kds-suggested/
+          if-no-files-found: error
+          retention-days: 14
