@@ -215,7 +215,7 @@ export function KitchenItemDetailPage() {
   }
 
   const overrideKinds = order && item ? overrideKindsFor(order.status, item.status) : [];
-  const slaLate = entry !== null && entry.status === "IN_PROGRESS" && entry.sla_status !== "NORMAL";
+  const slaLate = entry !== null && entry.sla_status !== "NORMAL";
   const slaLabel = entry
     ? `${SLA_LABELS[entry.sla_status] ?? entry.sla_status}${typeof entry.elapsed_minutes === "number" ? ` ${Math.floor(entry.elapsed_minutes)} phút` : ""}`
     : "";

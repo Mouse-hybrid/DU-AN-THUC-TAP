@@ -19,6 +19,9 @@ class OutletSettingsOut(BaseModel):
     vat_rate: Decimal = Decimal("0")
     prices_include_vat: bool = False
     service_charge_rate: Decimal = Decimal("0")
+    bank_bin: str | None = None
+    bank_account_no: str | None = None
+    bank_account_name: str | None = None
 
 
 class OutletSettingsUpdate(BaseModel):
@@ -29,3 +32,7 @@ class OutletSettingsUpdate(BaseModel):
     vat_rate: Decimal | None = Field(default=None, ge=0, le=20, decimal_places=2)
     prices_include_vat: bool | None = None
     service_charge_rate: Decimal | None = Field(default=None, ge=0, le=30, decimal_places=2)
+    # Tài khoản chuyển khoản VietQR. Gửi chuỗi rỗng để xóa.
+    bank_bin: str | None = Field(default=None, pattern=r"^(\d{6})?$")
+    bank_account_no: str | None = Field(default=None, pattern=r"^[0-9A-Za-z]{0,19}$")
+    bank_account_name: str | None = Field(default=None, max_length=50)

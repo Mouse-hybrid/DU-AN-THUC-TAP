@@ -235,6 +235,13 @@ def test_compute_sla_not_started_is_normal():
     assert compute_sla("QUEUED", None, now) == (None, "NORMAL")
 
 
+def test_compute_sla_queued_counts_from_queued_at():
+    # Món chờ 93 phút chưa ai nấu không được hiện "đúng tiến độ".
+    now = datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)
+    assert compute_sla("QUEUED", None, now, now - timedelta(minutes=93)) == (93.0, "CRITICAL")
+    assert compute_sla("QUEUED", None, now, now - timedelta(minutes=2))[1] == "NORMAL"
+
+
 def test_kitchen_queue_delayed_only(client, seed, db_session_factory):
     _, order_id, _, _, waiter = _open_order_with_item(client, seed, "sla")
     client.post(

@@ -88,6 +88,7 @@ class OrderItemDetailOut(OrderItemOut):
     gọi thêm GET /menu."""
 
     menu_item_name: str
+    image_url: str | None = None
     line_total: Decimal
 
 

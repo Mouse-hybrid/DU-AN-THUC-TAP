@@ -2153,6 +2153,25 @@ export interface components {
             by_day: components["schemas"]["DayCount"][];
         };
         /**
+         * BankTransferOut
+         * @description Mã VietQR cho số còn phải thu. `qr_payload` vẽ thẳng thành mã QR; khách quét bằng app
+         *     ngân hàng là điền sẵn tài khoản, số tiền và nội dung `purpose`.
+         */
+        BankTransferOut: {
+            /** Qr Payload */
+            qr_payload: string;
+            /** Bank Bin */
+            bank_bin: string;
+            /** Account No */
+            account_no: string;
+            /** Account Name */
+            account_name?: string | null;
+            /** Amount */
+            amount: string;
+            /** Purpose */
+            purpose: string;
+        };
+        /**
          * BillingOrderOut
          * @description Một đơn BILLING trong hàng chờ thanh toán. `remaining` = tổng − đã thu; `pending` = tiền
          *     đang giữ chỗ bởi link VNPay còn hạn. `billing_since` = lần audit ORDER_BILLING_REQUESTED mới
@@ -2304,7 +2323,7 @@ export interface components {
              * Method
              * @enum {string}
              */
-            method: "CASH" | "CARD" | "VNPAY";
+            method: "CASH" | "CARD" | "VNPAY" | "BANK_TRANSFER";
             /** Amount */
             amount?: number | string | null;
             /** Cash Received */
@@ -3358,6 +3377,8 @@ export interface components {
             modifiers: components["schemas"]["OrderItemModifierOut"][];
             /** Menu Item Name */
             menu_item_name: string;
+            /** Image Url */
+            image_url?: string | null;
             /** Line Total */
             line_total: string;
         };
@@ -3447,6 +3468,7 @@ export interface components {
             summary: components["schemas"]["PaymentSummaryOut"];
             /** Payments */
             payments: components["schemas"]["PaymentOut"][];
+            bank_transfer?: components["schemas"]["BankTransferOut"] | null;
         };
         /**
          * OrderSummaryOut
@@ -3530,6 +3552,12 @@ export interface components {
              * @default 0
              */
             service_charge_rate: string;
+            /** Bank Bin */
+            bank_bin?: string | null;
+            /** Bank Account No */
+            bank_account_no?: string | null;
+            /** Bank Account Name */
+            bank_account_name?: string | null;
         };
         /**
          * OutletSettingsUpdate
@@ -3545,6 +3573,12 @@ export interface components {
             prices_include_vat?: boolean | null;
             /** Service Charge Rate */
             service_charge_rate?: number | string | null;
+            /** Bank Bin */
+            bank_bin?: string | null;
+            /** Bank Account No */
+            bank_account_no?: string | null;
+            /** Bank Account Name */
+            bank_account_name?: string | null;
         };
         /**
          * PaymentMetricsOut

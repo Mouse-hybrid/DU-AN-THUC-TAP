@@ -14,7 +14,7 @@ const STATUS_LABEL: Record<string, string> = {
   FAILED: "Gửi thất bại, cần gửi lại tay",
 };
 
-const METHOD_LABEL: Record<string, string> = { CASH: "Tiền mặt", CARD: "Thẻ", VNPAY: "VNPay" };
+const METHOD_LABEL: Record<string, string> = { CASH: "Tiền mặt", CARD: "Thẻ", VNPAY: "VNPay", BANK_TRANSFER: "Chuyển khoản" };
 
 const TAX_CODE = /^\d{10}(-\d{3})?$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

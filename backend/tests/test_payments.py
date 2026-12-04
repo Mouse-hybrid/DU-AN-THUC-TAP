@@ -114,6 +114,39 @@ def test_split_payment_cash_then_card_closes_order(client, seed, ctx, db_session
     session.close()
 
 
+def test_bank_transfer_vietqr_for_remaining_then_confirm(client, seed, ctx):
+    order_id = _billing_order(client, seed, ctx)
+    assert _list(client, ctx, order_id)["bank_transfer"] is None  # chưa nhập tài khoản
+
+    resp = client.patch(
+        "/api/v1/outlet/settings",
+        json={
+            "bank_bin": "970436",
+            "bank_account_no": "0123456789",
+            "bank_account_name": " nova pos ",
+        },
+        headers=ctx["supervisor"],
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["bank_account_name"] == "NOVA POS"
+
+    _pay(client, ctx, order_id, method="CASH", amount="50000")
+    bank = _list(client, ctx, order_id)["bank_transfer"]
+    assert _money(bank["amount"]) == Decimal("150000")
+    assert "000697043601100123456789" in bank["qr_payload"]
+    assert "5406150000" in bank["qr_payload"]
+
+    paid = _pay(client, ctx, order_id, method="BANK_TRANSFER", provider_ref="FT123")
+    assert paid.status_code == 201, paid.text
+    assert paid.json()["order_status"] == "PAID"
+    assert _list(client, ctx, order_id)["bank_transfer"] is None
+
+    cleared = client.patch(
+        "/api/v1/outlet/settings", json={"bank_bin": ""}, headers=ctx["supervisor"]
+    )
+    assert cleared.json()["bank_bin"] is None
+
+
 def test_payment_cannot_exceed_remaining(client, seed, ctx):
     order_id = _billing_order(client, seed, ctx)
     resp = _pay(client, ctx, order_id, method="CARD", amount="200001")

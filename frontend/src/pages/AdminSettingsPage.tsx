@@ -35,6 +35,14 @@ const MODES: { value: QrSendMode; title: string; description: string }[] = [
   },
 ];
 
+/** Mã BIN ngân hàng theo NAPAS, dùng trong mã VietQR. */
+const BANKS: [string, string][] = [
+  ["970436", "Vietcombank"], ["970415", "VietinBank"], ["970418", "BIDV"], ["970405", "Agribank"],
+  ["970407", "Techcombank"], ["970422", "MB Bank"], ["970416", "ACB"], ["970432", "VPBank"],
+  ["970423", "TPBank"], ["970403", "Sacombank"], ["970441", "VIB"], ["970437", "HDBank"],
+  ["970443", "SHB"], ["970448", "OCB"], ["970426", "MSB"],
+];
+
 /** Cài đặt vận hành của cửa hàng (quyền OUTLET_SETTINGS, mặc định quản lý). */
 export function AdminSettingsPage() {
   const [settings, setSettings] = useState<OutletSettings | null>(null);
@@ -47,6 +55,11 @@ export function AdminSettingsPage() {
   const [includeVat, setIncludeVat] = useState(false);
   const [taxSaving, setTaxSaving] = useState(false);
   const [taxError, setTaxError] = useState("");
+  const [bankBin, setBankBin] = useState("");
+  const [bankNo, setBankNo] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [bankSaving, setBankSaving] = useState(false);
+  const [bankError, setBankError] = useState("");
 
   const load = useCallback(async () => {
     setState("loading");
@@ -56,6 +69,9 @@ export function AdminSettingsPage() {
       setVatText(rateText(loaded.vat_rate));
       setServiceText(rateText(loaded.service_charge_rate));
       setIncludeVat(loaded.prices_include_vat);
+      setBankBin(loaded.bank_bin ?? "");
+      setBankNo(loaded.bank_account_no ?? "");
+      setBankName(loaded.bank_account_name ?? "");
       setState("ready");
     } catch (loadError) {
       setError(getErrorMessage(loadError));
@@ -88,6 +104,27 @@ export function AdminSettingsPage() {
       setTaxError(getErrorMessage(saveError));
     } finally {
       setTaxSaving(false);
+    }
+  }
+
+  async function saveBank(event: FormEvent) {
+    event.preventDefault();
+    if (bankSaving) return;
+    const no = bankNo.trim();
+    if (no !== "" && (!bankBin || !/^[0-9A-Za-z]{1,19}$/.test(no))) return setBankError("Chọn ngân hàng và nhập số tài khoản (chữ số, tối đa 19 ký tự).");
+    setBankError("");
+    setBankSaving(true);
+    try {
+      const saved = await updateOutletSettings({ bank_bin: no ? bankBin : "", bank_account_no: no, bank_account_name: bankName.trim() }, createIdempotencyKey());
+      setSettings(saved);
+      setBankBin(saved.bank_bin ?? "");
+      setBankNo(saved.bank_account_no ?? "");
+      setBankName(saved.bank_account_name ?? "");
+      setToast({ message: no ? "Đã lưu tài khoản chuyển khoản." : "Đã tắt thanh toán chuyển khoản QR.", type: "success" });
+    } catch (saveError) {
+      setBankError(getErrorMessage(saveError));
+    } finally {
+      setBankSaving(false);
     }
   }
 
@@ -153,6 +190,29 @@ export function AdminSettingsPage() {
             </div>
             {taxError ? <div className="nova-alert" role="alert">{taxError}</div> : null}
             <Button variant="primary" type="submit" accessibleLabel="Lưu thuế và phí phục vụ" busy={taxSaving}>Lưu</Button>
+          </form>
+        ) : null}
+        {state === "ready" && settings ? (
+          <form className="nova-settings-card" aria-labelledby="nova-bank-title" onSubmit={(event) => void saveBank(event)} noValidate>
+            <h2 id="nova-bank-title">Tài khoản nhận chuyển khoản (VietQR)</h2>
+            <p className="nova-readonly-note">Thu ngân hiện mã VietQR đúng số tiền cho khách quét. Để trống số tài khoản để tắt.</p>
+            <div className="nova-field">
+              <label htmlFor="nova-bank-bin">Ngân hàng</label>
+              <select id="nova-bank-bin" value={bankBin} disabled={bankSaving} onChange={(event) => setBankBin(event.target.value)}>
+                <option value="">Chọn ngân hàng</option>
+                {BANKS.map(([bin, name]) => <option key={bin} value={bin}>{name}</option>)}
+              </select>
+            </div>
+            <div className="nova-field">
+              <label htmlFor="nova-bank-no">Số tài khoản</label>
+              <input id="nova-bank-no" inputMode="numeric" value={bankNo} maxLength={19} disabled={bankSaving} onChange={(event) => setBankNo(event.target.value.replace(/\s/g, ""))} />
+            </div>
+            <div className="nova-field">
+              <label htmlFor="nova-bank-name">Tên chủ tài khoản</label>
+              <input id="nova-bank-name" value={bankName} maxLength={50} disabled={bankSaving} onChange={(event) => setBankName(event.target.value)} />
+            </div>
+            {bankError ? <div className="nova-alert" role="alert">{bankError}</div> : null}
+            <Button variant="primary" type="submit" accessibleLabel="Lưu tài khoản chuyển khoản" busy={bankSaving}>Lưu</Button>
           </form>
         ) : null}
       </main>

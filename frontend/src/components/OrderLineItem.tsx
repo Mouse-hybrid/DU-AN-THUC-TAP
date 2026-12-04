@@ -40,7 +40,7 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
     <article className={`nova-order-line${item.status === "VOIDED" ? " nova-order-line--voided" : ""}`}>
       <div className="nova-order-line-heading">
         <div className="nova-order-line-name">
-          <MenuThumb name={item.menu_item_name} className="nova-order-line-thumb" />
+          <MenuThumb name={item.menu_item_name} src={item.image_url} className="nova-order-line-thumb" />
           <div>
             <h3>{item.menu_item_name}</h3>
             <p>{formatVnd(item.unit_price)} / món</p>
