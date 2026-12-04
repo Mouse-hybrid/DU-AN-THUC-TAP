@@ -130,10 +130,14 @@ async function readPayload(response: Response): Promise<unknown> {
   }
 }
 
-async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions<TBody>): Promise<TResponse> {
-  if (!navigator.onLine) throw new ApiError("Đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng.", 0);
+/** Lần cuối đọc được dữ liệu từ máy chủ; khi mất mạng, service worker trả bản lưu từ lúc này. */
+export const LAST_ONLINE_KEY = "nova.lastOnlineAt";
 
+async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions<TBody>): Promise<TResponse> {
   const method = options.method ?? "GET";
+  // GET vẫn chạy khi mất mạng: service worker (vite.config.ts) trả bản lưu gần nhất.
+  if (!navigator.onLine && method !== "GET") throw new ApiError("Đang ngoại tuyến. Thao tác này cần có mạng.", 0);
+
   const needsAuth = options.auth !== false;
   const headers = new Headers({ Accept: "application/json" });
   if (options.body !== undefined) headers.set("Content-Type", "application/json");
@@ -168,6 +172,7 @@ async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions
       if (response.status === 403 && needsAuth && path !== "/auth/me") window.dispatchEvent(new Event(FORBIDDEN_EVENT));
       throw new ApiError(errorMessage(payload, response.status), response.status, serverDetail(payload));
     }
+    if (method === "GET" && navigator.onLine) localStorage.setItem(LAST_ONLINE_KEY, String(Date.now()));
     return payload as TResponse;
   } finally {
     window.clearTimeout(timer);

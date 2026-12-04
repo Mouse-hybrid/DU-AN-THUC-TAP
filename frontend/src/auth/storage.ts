@@ -66,6 +66,8 @@ export function updateStoredFullName(fullName: string): void {
 export function clearAuth(): void {
   localStorage.removeItem(AUTH_KEY);
   localStorage.removeItem(PERMISSIONS_KEY);
+  // Bản lưu API (service worker, vite.config.ts) là dữ liệu của người vừa đăng xuất.
+  if ("caches" in window) void caches.delete("nova-api");
 }
 
 /**
