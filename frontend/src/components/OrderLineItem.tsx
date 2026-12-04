@@ -7,7 +7,6 @@ import { MenuThumb } from "./MenuThumb";
 import { QuantityStepper } from "./QuantityStepper";
 import { StatusBadge } from "./StatusBadge";
 import { PRIORITY_OPTIONS } from "../utils/kds";
-import { notePlaceholder } from "../utils/notePlaceholder";
 
 type OrderItem = components["schemas"]["OrderItemDetailOut"];
 
@@ -86,7 +85,6 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
               value={note}
               maxLength={500}
               disabled={updating || removing}
-              placeholder={notePlaceholder(item.menu_item_name)}
               onChange={(event) => setNote(event.target.value)}
             />
           </label>

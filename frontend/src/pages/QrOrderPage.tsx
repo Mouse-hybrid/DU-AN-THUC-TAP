@@ -19,7 +19,6 @@ import { MenuThumb } from "../components/MenuThumb";
 import { ModifierDialog } from "../components/ModifierDialog";
 import { StatusBadge } from "../components/StatusBadge";
 import { formatVnd } from "../utils/format";
-import { notePlaceholder } from "../utils/notePlaceholder";
 import { createIdempotencyKey } from "../utils/idempotency";
 
 interface CartLine {
@@ -76,6 +75,9 @@ export function QrOrderPage() {
     try { return window.sessionStorage.getItem(confirmKey) === "1"; } catch { return false; }
   });
   const [askTable, setAskTable] = useState(false);
+  // Ô ghi chú dị ứng chỉ mở khi khách cần, để giỏ hàng không dài vô ích.
+  const [noteOpen, setNoteOpen] = useState<Set<string>>(() => new Set());
+  const cartRef = useRef<HTMLElement>(null);
   const [billBusy, setBillBusy] = useState(false);
   const [memberPhone, setMemberPhone] = useState("");
   const [memberBusy, setMemberBusy] = useState(false);
@@ -122,6 +124,11 @@ export function QrOrderPage() {
   );
   const total = cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
+  const countByItem = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const line of cart) counts.set(line.item.id, (counts.get(line.item.id) ?? 0) + line.quantity);
+    return counts;
+  }, [cart]);
   const locked = info?.ordering_locked ?? false;
   // DIRECT: món vào bếp ngay; CONFIRM: chờ nhân viên xác nhận (cài đặt của cửa hàng).
   const direct = (info?.send_mode ?? "DIRECT") === "DIRECT";
@@ -271,23 +278,40 @@ export function QrOrderPage() {
       </nav>
 
       <ul className="nova-qr-menu" aria-label="Thực đơn">
-        {items.map((item) => (
-          <li key={item.id} className="nova-qr-item" data-testid="qr-menu-item">
-            <MenuThumb name={item.name} src={item.image_url} className="nova-qr-thumb" />
-            <div className="nova-qr-item-text"><strong>{item.name}</strong><small>{formatVnd(item.price)}{item.is_available ? "" : " · Hết món"}</small></div>
-            <Button variant="primary" type="button" accessibleLabel={`Thêm ${item.name}`} disabled={!item.is_available || locked} onClick={() => onAdd(item)}>Thêm</Button>
-          </li>
-        ))}
+        {items.map((item) => {
+          const hasOptions = item.modifier_groups.some((group) => group.is_active);
+          const inCart = countByItem.get(item.id) ?? 0;
+          const plainKey = `${item.id}|`;
+          return (
+            <li key={item.id} className={`nova-qr-item${inCart > 0 ? " nova-qr-item--picked" : ""}`} data-testid="qr-menu-item">
+              <MenuThumb name={item.name} src={item.image_url} className="nova-qr-thumb" />
+              <div className="nova-qr-item-text">
+                <strong>{item.name}</strong>
+                <small>{formatVnd(item.price)}{item.is_available ? "" : " · Hết món"}{hasOptions ? " · Có chọn size/topping" : ""}</small>
+                {hasOptions && inCart > 0 ? <small className="nova-qr-picked">Đã chọn {inCart}</small> : null}
+              </div>
+              {!hasOptions && inCart > 0 ? (
+                <div className="nova-split-stepper nova-qr-stepper">
+                  <button type="button" aria-label={`Bớt ${item.name}`} onClick={() => changeQty(plainKey, -1)}>−</button>
+                  <output aria-label={`Số lượng ${item.name} trong giỏ`}>{inCart}</output>
+                  <button type="button" aria-label={`Thêm ${item.name}`} disabled={inCart >= MAX_QTY || locked} onClick={() => changeQty(plainKey, 1)}>+</button>
+                </div>
+              ) : (
+                <Button variant="primary" type="button" accessibleLabel={`Thêm ${item.name}`} disabled={!item.is_available || locked} onClick={() => onAdd(item)}>Thêm</Button>
+              )}
+            </li>
+          );
+        })}
       </ul>
 
-      <section className="nova-qr-cart" aria-label="Giỏ hàng" data-testid="qr-cart">
+      <section ref={cartRef} className="nova-qr-cart" aria-label="Giỏ hàng" data-testid="qr-cart">
         <h2>Giỏ hàng ({count})</h2>
         {cart.length === 0 ? <p className="nova-readonly-note">Chưa chọn món nào.</p> : (
           <ul>
             {cart.map((line) => (
               <li key={line.key} className="nova-qr-line nova-qr-line--cart">
                 <div className="nova-qr-line-main">
-                  <MenuThumb name={line.item.name} className="nova-qr-thumb nova-qr-thumb--small" />
+                  <MenuThumb name={line.item.name} src={line.item.image_url} className="nova-qr-thumb nova-qr-thumb--small" />
                   <div className="nova-qr-item-text">
                     <strong>{line.item.name}</strong>
                     {line.optionLabel ? <small>{line.optionLabel}</small> : null}
@@ -299,10 +323,14 @@ export function QrOrderPage() {
                     <button type="button" aria-label={`Tăng ${line.item.name}`} disabled={line.quantity >= MAX_QTY} onClick={() => changeQty(line.key, 1)}>+</button>
                   </div>
                 </div>
-                <label className="nova-qr-note">
-                  <span>Ghi chú cho bếp</span>
-                  <input type="text" value={line.note} maxLength={MAX_NOTE} placeholder={notePlaceholder(line.item.name, menu.categories.find((cat) => cat.id === line.item.category_id)?.name)} aria-label={`Ghi chú cho ${line.item.name}`} onChange={(event) => changeNote(line.key, event.target.value)} />
-                </label>
+                {noteOpen.has(line.key) || line.note ? (
+                  <label className="nova-qr-note">
+                    <span>Dị ứng hoặc lưu ý cho bếp</span>
+                    <input type="text" value={line.note} maxLength={MAX_NOTE} aria-label={`Dị ứng hoặc lưu ý cho ${line.item.name}`} onChange={(event) => changeNote(line.key, event.target.value)} />
+                  </label>
+                ) : (
+                  <button type="button" className="nova-qr-note-toggle" onClick={() => setNoteOpen((current) => new Set(current).add(line.key))}>+ Báo dị ứng</button>
+                )}
               </li>
             ))}
           </ul>
@@ -349,6 +377,13 @@ export function QrOrderPage() {
         </form>
         {memberMessage ? <p className={memberMessage.type === "ok" ? "nova-qr-ok" : "nova-alert"} role={memberMessage.type === "ok" ? "status" : "alert"}>{memberMessage.text}</p> : null}
       </section>
+
+      {count > 0 ? (
+        <div className="nova-qr-cartbar" data-testid="qr-cartbar">
+          <span><strong>{count} món</strong> · {formatVnd(String(total))}</span>
+          <button type="button" className="nova-button nova-button--primary" onClick={() => cartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>Xem giỏ</button>
+        </div>
+      ) : null}
 
       {askTable ? (
         <ConfirmDialog
