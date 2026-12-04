@@ -4117,3 +4117,70 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-expo-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .nova-expo-card li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .nova-order-priority select { min-height: 36px; }
+
+/* Màn cấu hình: trạm bếp, size/topping, tích điểm và ưu đãi. */
+.nova-cfg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nova-space-3);
+}
+
+.nova-cfg-row > input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.nova-cfg-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-space-2) var(--nova-space-3);
+  min-width: 0;
+}
+
+.nova-cfg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-space-2);
+}
+
+.nova-modifier-admin-group {
+  display: grid;
+  gap: var(--nova-space-2);
+  padding: var(--nova-space-3);
+  border: 1px solid var(--nova-color-border);
+  border-radius: 12px;
+}
+
+.nova-modifier-admin-group--off {
+  opacity: 0.6;
+}
+
+.nova-modifier-admin-form {
+  display: grid;
+  gap: var(--nova-space-3);
+}
+
+.nova-modifier-admin-form h3 {
+  margin: 0;
+  font-size: var(--nova-font-size-md, 1rem);
+}
+
+.nova-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nova-color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.nova-text-muted {
+  color: var(--nova-color-muted);
+  text-decoration: line-through;
+}
