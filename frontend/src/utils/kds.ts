@@ -39,3 +39,11 @@ export function cookHint(
   if (diff <= 0) return { now: true, label: "Nấu ngay" };
   return { now: false, label: `Nấu sau ${Math.ceil(diff / 60000)}p` };
 }
+
+/** Các mức ưu tiên chọn được khi gọi món (NORMAL là mặc định). */
+export const PRIORITY_OPTIONS: { value: "NORMAL" | "VIP" | "ALLERGY" | "RUSH"; label: string }[] = [
+  { value: "NORMAL", label: "Thường" },
+  { value: "VIP", label: "VIP" },
+  { value: "ALLERGY", label: "Dị ứng" },
+  { value: "RUSH", label: "Gấp" },
+];

@@ -19,12 +19,12 @@ import { formatVnd } from "../utils/format";
 import { createIdempotencyKey } from "../utils/idempotency";
 import { Button } from "./Button";
 import { FormDialog } from "./FormDialog";
+import { useApprovalPrompt } from "./useApprovalPrompt";
 
 interface RewardsPanelProps {
   order: OrderDetail;
   canCustomer: boolean;
   canReward: boolean;
-  canOverride: boolean;
   locked: boolean;
   notify: (message: FlashMessage) => void;
   onChanged: () => Promise<void>;
@@ -37,7 +37,8 @@ function normalizePhone(value: string): string {
   return value.replace(/[\s.-]/g, "");
 }
 
-export function RewardsPanel({ order, canCustomer, canReward, canOverride, locked, notify, onChanged }: RewardsPanelProps) {
+export function RewardsPanel({ order, canCustomer, canReward, locked, notify, onChanged }: RewardsPanelProps) {
+  const approval = useApprovalPrompt();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [customerError, setCustomerError] = useState("");
   const [phone, setPhone] = useState("");
@@ -181,7 +182,17 @@ export function RewardsPanel({ order, canCustomer, canReward, canOverride, locke
     }
     if (override) body.override_reason = override;
     void run(`apply:${reward.reward_id}`, "apply", async () => {
-      await applyReward(order.id, body, createIdempotencyKey());
+      const key = createIdempotencyKey();
+      if (override) {
+        // Ngoại lệ ưu đãi: người không có quyền OVERRIDE nhờ quản lý nhập PIN tại máy.
+        const done = await approval.withApproval(
+          { action: "REWARD_OVERRIDE", entityId: order.id, summary: `Áp dụng ngoại lệ ưu đãi ${reward.name}.` },
+          (token) => applyReward(order.id, body, key, token),
+        );
+        if (done === null) return;
+      } else {
+        await applyReward(order.id, body, key);
+      }
       setOverrideFor(null);
       setOverrideReason("");
       await onChanged();
@@ -294,7 +305,7 @@ export function RewardsPanel({ order, canCustomer, canReward, canOverride, locke
           <ul className="nova-reward-list">
             {rewards.map((reward) => {
               const isPoints = reward.reward_type === "POINTS";
-              const overridable = !reward.eligible && canOverride && OVERRIDABLE.has(reward.reason_code ?? "");
+              const overridable = !reward.eligible && OVERRIDABLE.has(reward.reason_code ?? "");
               return (
                 <li key={reward.reward_id} className="nova-reward-row" data-testid="reward-row">
                   <div>
@@ -347,6 +358,7 @@ export function RewardsPanel({ order, canCustomer, canReward, canOverride, locke
           </div>
         </FormDialog>
       ) : null}
+      {approval.dialog}
     </section>
   );
 }
