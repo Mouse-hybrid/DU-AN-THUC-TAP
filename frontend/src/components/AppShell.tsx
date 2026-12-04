@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePermissions, type PermissionCode } from "../auth/permissions";
 import { clearAuth, getAuth, isPosMode, setPosMode } from "../auth/storage";
 import { loadEntries } from "../offline/outbox";
+import { useOnline } from "../offline/useOnline";
 import { initialsOf, roleLabel } from "../utils/roleLabels";
 import { Icon } from "./Icon";
 import { ReadyNotifier, ReadySoundToggle } from "./ReadyNotifier";
@@ -57,6 +58,9 @@ export function AppShell({ children, topbar }: AppShellProps) {
   const [pos, setPos] = useState(() => isPosMode(auth?.staff.role));
   const allItems = navItemsFor(auth?.staff.role, can);
   const navItems = pos ? allItems.filter((item) => POS_PREFIXES.has(item.prefix)) : allItems;
+
+  const online = useOnline();
+  const adminOffline = !online && location.pathname.startsWith("/admin");
 
   function toggleMode() {
     setPosMode(!pos);
@@ -127,7 +131,12 @@ export function AppShell({ children, topbar }: AppShellProps) {
             </button>
           </div>
         </header>
-        {children}
+        {/* Màn quản trị không xếp hàng khi mất mạng: khóa mọi nút/ô nhập một lần thay vì đánh dấu từng nút.
+            Luôn có fieldset để mất/có mạng không dựng lại trang (giữ chữ đang nhập). */}
+        <fieldset className="nova-offline-lock" disabled={adminOffline}>
+          {adminOffline ? <legend className="nova-offline-lock-note">Cần có mạng để thay đổi ở màn quản trị.</legend> : null}
+          {children}
+        </fieldset>
       </div>
       {showReadyNotices ? <ReadyNotifier /> : null}
     </div>

@@ -294,6 +294,7 @@ export function KitchenItemDetailPage() {
                             className="nova-kds-detail-button"
                             accessibleLabel={`Hủy món ${item.menu_item_name}`}
                             disabled={cooking || overrides.busy}
+                            needsNetwork
                             onClick={() => overrides.request("void", order.id, item)}
                           >
                             Hủy món
@@ -306,6 +307,7 @@ export function KitchenItemDetailPage() {
                             className="nova-kds-detail-button"
                             accessibleLabel={`Làm lại món ${item.menu_item_name}`}
                             disabled={cooking || overrides.busy}
+                            needsNetwork
                             onClick={() => overrides.request("refire", order.id, item)}
                           >
                             Làm lại món

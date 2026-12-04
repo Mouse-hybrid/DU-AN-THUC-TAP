@@ -229,8 +229,8 @@ export function TableDetailPage() {
                 ) : null}
                 {table.status === "OCCUPIED" ? (
                   <PermissionGuard permission="TABLE_TRANSFER">
-                    <Button variant="secondary" type="button" accessibleLabel={`Chuyển bàn ${table.code}`} onClick={() => setMoveMode("transfer")}>Chuyển bàn</Button>
-                    <Button variant="secondary" type="button" accessibleLabel={`Gộp bàn vào bàn ${table.code}`} onClick={() => setMoveMode("merge")}>Gộp bàn</Button>
+                    <Button variant="secondary" type="button" accessibleLabel={`Chuyển bàn ${table.code}`} needsNetwork onClick={() => setMoveMode("transfer")}>Chuyển bàn</Button>
+                    <Button variant="secondary" type="button" accessibleLabel={`Gộp bàn vào bàn ${table.code}`} needsNetwork onClick={() => setMoveMode("merge")}>Gộp bàn</Button>
                   </PermissionGuard>
                 ) : null}
                 <Button variant="secondary" type="button" accessibleLabel="Làm mới chi tiết bàn" busy={refreshing} onClick={() => void loadTable(true)}><Icon name="refresh-cw" />Làm mới</Button>
@@ -287,6 +287,7 @@ export function TableDetailPage() {
                                           accessibleLabel={`${item.status === "READY" ? "Lấy món" : "Đã mang ra"} ${item.menu_item_name}`}
                                           busy={busyItemIds.has(item.id)}
                                           disabled={refreshing || overrides.busy}
+                                          needsNetwork
                                           busyLabel="Đang cập nhật…"
                                           onClick={() => void updateItemStatus(order.id, item, item.status === "READY" ? "pickup" : "served")}
                                         >

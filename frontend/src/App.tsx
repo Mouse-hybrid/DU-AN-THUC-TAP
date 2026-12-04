@@ -3,6 +3,7 @@ import { getAuth, getHomePath } from "./auth/storage";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { PermissionsSync } from "./components/PermissionsSync";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { ReloginDialog } from "./components/ReloginDialog";
 import { AdminLayoutPage } from "./pages/AdminLayoutPage";
 import { AdminMenuItemPage } from "./pages/AdminMenuItemPage";
 import { AdminAuditLogPage } from "./pages/AdminAuditLogPage";
@@ -37,6 +38,7 @@ export default function App() {
     <>
       <OfflineBanner />
       <PermissionsSync />
+      <ReloginDialog />
       <Routes>
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/login" element={<LoginPage />} />

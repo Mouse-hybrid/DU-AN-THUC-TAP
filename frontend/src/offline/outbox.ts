@@ -9,7 +9,7 @@
  *   từng màn.
  * Hàng đợi lưu trong localStorage theo tài khoản: người khác đăng nhập không thấy, không gửi hộ.
  */
-import { getAuth } from "../auth/storage";
+import { getAuth, outboxKey } from "../auth/storage";
 import { createIdempotencyKey } from "../utils/idempotency";
 import type { OrderDetail, OrderItemDetail } from "../api/orders";
 import type { OrderPayments, PaymentRecord } from "../api/payments";
@@ -61,7 +61,7 @@ const TMP_RE = /tmp-[0-9a-f-]{36}/g;
 
 function storageKey(kind: "q" | "map"): string | null {
   const staffId = getAuth()?.staff.id;
-  return staffId ? `nova.outbox.${kind}.${staffId}` : null;
+  return staffId ? outboxKey(kind, staffId) : null;
 }
 
 function readJson<T>(key: string | null, fallback: T): T {

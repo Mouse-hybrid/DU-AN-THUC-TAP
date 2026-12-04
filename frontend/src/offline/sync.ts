@@ -83,7 +83,9 @@ export function startOutboxSync(send: Sender): void {
   async function run() {
     // Sự kiện phát ra trong lúc đang gửi (kể cả do chính vòng này lưu) thì bỏ qua; mục mới thêm
     // trong lúc đó vẫn "pending" nên được gửi ở vòng kế tiếp ngay bên dưới.
-    if (running || !navigator.onLine || !getAuth()) return;
+    // Phiên hết hạn: chờ đăng nhập lại (ReloginDialog phát OUTBOX_EVENT khi xong), không gửi để nhận 401.
+    const auth = getAuth();
+    if (running || !navigator.onLine || !auth || auth.expiresAt <= Date.now()) return;
     // Mục "blocked" cũng chạy lại: người dùng có thể vừa gắn nó vào phiên đang có.
     if (!loadEntries().some((entry) => entry.status !== "failed")) return;
     running = true;

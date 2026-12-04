@@ -113,6 +113,7 @@ export function KdsTicket({ entry, stationName, action, busy, canAct, onAction }
             className="nova-kds-action"
             accessibleLabel={`${actionLabel} ${entry.menu_item_name} bàn ${entry.table_code}`}
             busy={busy}
+            needsNetwork
             busyLabel="Đang cập nhật…"
             onClick={() => onAction(entry)}
           >

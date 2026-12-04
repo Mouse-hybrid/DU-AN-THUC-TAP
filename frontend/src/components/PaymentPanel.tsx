@@ -308,9 +308,9 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
           ) : null}
           <p className="nova-field-hint">Khách quét mã bằng điện thoại hoặc mở link. Trả xong, màn này tự cập nhật trong vài giây.</p>
           <div className="nova-vnpay-actions">
-            <Button variant="secondary" type="button" accessibleLabel="Kiểm tra lại kết quả VNPay" busy={busy} disabled={locked} onClick={() => void recheck(waitingLink)}>Kiểm tra lại</Button>
+            <Button variant="secondary" type="button" accessibleLabel="Kiểm tra lại kết quả VNPay" needsNetwork busy={busy} disabled={locked} onClick={() => void recheck(waitingLink)}>Kiểm tra lại</Button>
             {canRecord ? (
-              <Button variant="secondary" type="button" accessibleLabel="Hủy link VNPay" disabled={busy || locked} onClick={() => openDialog("cancel", waitingLink)}>Hủy link</Button>
+              <Button variant="secondary" type="button" accessibleLabel="Hủy link VNPay" needsNetwork disabled={busy || locked} onClick={() => openDialog("cancel", waitingLink)}>Hủy link</Button>
             ) : null}
           </div>
         </div>
@@ -336,10 +336,10 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
                   </p>
                 </div>
                 {payment.status === "SUCCEEDED" && cancelable ? (
-                  <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Hủy lần thanh toán ${formatVnd(payment.amount)}`} disabled={disabled} onClick={() => openDialog("cancel", payment)}>Hủy</Button>
+                  <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Hủy lần thanh toán ${formatVnd(payment.amount)}`} needsNetwork disabled={disabled} onClick={() => openDialog("cancel", payment)}>Hủy</Button>
                 ) : null}
                 {payment.status === "SUCCEEDED" && refundable && left > 0 ? (
-                  <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Hoàn tiền lần thanh toán ${formatVnd(payment.amount)}`} disabled={disabled} onClick={() => openDialog("refund", payment)}>Hoàn tiền</Button>
+                  <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Hoàn tiền lần thanh toán ${formatVnd(payment.amount)}`} needsNetwork disabled={disabled} onClick={() => openDialog("refund", payment)}>Hoàn tiền</Button>
                 ) : null}
               </li>
             );
@@ -404,7 +404,7 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
           </label>
           {method === "CARD" ? <p className="nova-field-hint">Chỉ ghi nhận sau khi máy POS đã quẹt thành công.</p> : null}
           {formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
-          <Button variant="primary" type="submit" accessibleLabel={method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"} busy={busy} disabled={locked}>{method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"}</Button>
+          <Button variant="primary" type="submit" accessibleLabel={method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"} busy={busy} disabled={locked} needsNetwork={method !== "CASH"}>{method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"}</Button>
         </form>
       ) : formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
 

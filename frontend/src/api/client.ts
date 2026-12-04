@@ -1,4 +1,4 @@
-import { getAuth, redirectToLogin } from "../auth/storage";
+import { getAuth, askRelogin, redirectToLogin } from "../auth/storage";
 import { enqueue, fallbackGet, hasQueued, isQueueable, OutboxConflict, overlayGet, resolveTmp, synthGet } from "../offline/outbox";
 import { createIdempotencyKey } from "../utils/idempotency";
 
@@ -169,7 +169,10 @@ async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions
     const response = await fetch(`${API_BASE_URL}${path}`, requestInit);
     const payload = await readPayload(response);
     if (!response.ok) {
-      if (response.status === 401 && needsAuth) redirectToLogin();
+      if (response.status === 401 && needsAuth) {
+        if (askRelogin()) throw new ApiError("Phiên đăng nhập đã hết hạn. Đăng nhập lại để tiếp tục.", 401);
+        redirectToLogin();
+      }
       // Quyền có thể vừa bị quản lý đổi. /auth/me không tự phát để tránh vòng lặp.
       if (response.status === 403 && needsAuth && path !== "/auth/me") window.dispatchEvent(new Event(FORBIDDEN_EVENT));
       throw new ApiError(errorMessage(payload, response.status), response.status, serverDetail(payload));

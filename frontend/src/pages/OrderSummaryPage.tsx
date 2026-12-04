@@ -296,16 +296,16 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
                   ) : null}
                   <div className="nova-summary-actions">
                     {canSplit ? (
-                      <Button variant="secondary" type="button" accessibleLabel="Tách bill" disabled={mutation !== null} onClick={() => setSplitOpen(true)}>Tách bill</Button>
+                      <Button variant="secondary" type="button" accessibleLabel="Tách bill" needsNetwork disabled={mutation !== null} onClick={() => setSplitOpen(true)}>Tách bill</Button>
                     ) : null}
                     {canRequestBilling ? (
                       <Button variant="primary" type="button" accessibleLabel="Yêu cầu thanh toán đơn" disabled={mutation !== null} onClick={() => setConfirmation("billing")}>Yêu cầu thanh toán</Button>
                     ) : null}
                     {canPay ? (
-                      <Button variant="primary" type="button" accessibleLabel="Xác nhận đơn đã thanh toán" disabled={mutation !== null} onClick={() => setConfirmation("pay")}>Xác nhận đã thanh toán</Button>
+                      <Button variant="primary" type="button" accessibleLabel="Xác nhận đơn đã thanh toán" needsNetwork disabled={mutation !== null} onClick={() => setConfirmation("pay")}>Xác nhận đã thanh toán</Button>
                     ) : null}
                     {canClose ? (
-                      <Button variant="secondary" type="button" accessibleLabel="Đóng đơn đã thanh toán" disabled={mutation !== null} onClick={() => setConfirmation("close")}>Đóng đơn</Button>
+                      <Button variant="secondary" type="button" accessibleLabel="Đóng đơn đã thanh toán" needsNetwork disabled={mutation !== null} onClick={() => setConfirmation("close")}>Đóng đơn</Button>
                     ) : null}
                     {paid || order.status === "PAID" || order.status === "CLOSED" ? <Link className="nova-button nova-button--secondary" to="/tables">Về sơ đồ bàn</Link> : null}
                   </div>
