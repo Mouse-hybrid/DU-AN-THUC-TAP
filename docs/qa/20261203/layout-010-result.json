@@ -1,0 +1,88 @@
+{
+  "case_status": "Pending",
+  "gate": "PASSED_TABLE_BRANCH_ONLY",
+  "run_id": "QA_OVER_20261203022005255",
+  "producer": "f0be91398e9dfe61450db2920d7109dd4bbeed14",
+  "ci_run_id": "47017470789",
+  "ci_attempt": "1",
+  "cleanup_pass": true,
+  "build_stable": true,
+  "health": {
+    "status": "ok"
+  },
+  "ready": {
+    "status": "ready",
+    "environment": "staging",
+    "database": "connected"
+  },
+  "api": [
+    {
+      "id": "create_overlap",
+      "http": 409
+    },
+    {
+      "id": "move_overlap",
+      "http": 409
+    },
+    {
+      "id": "edge_touch",
+      "http": 200
+    },
+    {
+      "id": "grow_overlap",
+      "http": 409
+    },
+    {
+      "id": "rotate_overlap",
+      "http": 409
+    }
+  ],
+  "ui": [
+    {
+      "id": "drag_overlap",
+      "http": null,
+      "reconciled_without_reload": null
+    },
+    {
+      "id": "touch_drag",
+      "http": 200,
+      "reconciled_without_reload": null
+    },
+    {
+      "id": "rotate_overlap",
+      "http": null,
+      "reconciled_without_reload": null
+    },
+    {
+      "id": "rotate_free",
+      "http": 200,
+      "reconciled_without_reload": null
+    },
+    {
+      "id": "server_409",
+      "http": 409,
+      "reconciled_without_reload": true
+    }
+  ],
+  "artifact_id": 15678007524,
+  "artifact_sha256": "7d74395b221a9b4764aa85795e1d6cb8aadac29524e14bd680d227da4e4d6258",
+  "full_case_gap": "Independent chair entity/rendered chair/sub-cell 0/1px collision policy unconfirmed",
+  "application_sha": "96ae374d2e4bf3696e320ccd0d3a5396d124ce04",
+  "executed_vn": "03/12/2026 09:20:05",
+  "source_ci": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47017470789",
+  "local_policy_regressions": 107,
+  "ci_policy_regressions": 59,
+  "images_verified_and_inspected": 4,
+  "unchanged_history": {
+    "qa_lay_009": "Pending RFI-LDK-03; existing branches not rerun",
+    "qa_lay_016": "Failed on81a2849; no related retry client change; not rerun"
+  },
+  "readiness": {
+    "deploy_ci": 46932169684,
+    "deploy_job": 143647836938,
+    "migration": "0024->0025_menu_item_prep_minutes",
+    "pr141": "open draft",
+    "pr143": "open draft",
+    "pr146": "open ready for review; body still describes draft"
+  }
+}
