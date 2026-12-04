@@ -63,7 +63,8 @@ export function KdsTicket({ entry, stationName, action, busy, canAct, onAction }
           ) : null}
         </div>
         <div className="nova-kds-ticket-status">
-          <StatusBadge status={entry.sla_status} label={SLA_LABELS[entry.sla_status] ?? entry.sla_status} />
+          {/* API chỉ tính tiến độ cho món đang nấu; món chưa nấu luôn là NORMAL nên không gắn nhãn "Đúng tiến độ". */}
+          {entry.status === "IN_PROGRESS" ? <StatusBadge status={entry.sla_status} label={SLA_LABELS[entry.sla_status] ?? entry.sla_status} /> : null}
           <span className="nova-kds-timer">
             <Icon name="clock" />
             <span className="nova-visually-hidden">{entry.item_status === "READY" ? "Đã chờ lấy " : "Thời gian chờ "}</span>

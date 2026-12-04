@@ -206,10 +206,18 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
   return (
     <Frame
       topbar={
-        <Link className="nova-back-link" to={tableId ? `/tables/${encodeURIComponent(tableId)}` : "/tables"}>
-          <Icon name="chevron-left" />
-          Quay lại chi tiết bàn
-        </Link>
+        <nav className="nova-breadcrumb" aria-label="Quay lại">
+          <Link className="nova-back-link" to="/tables">
+            <Icon name="chevron-left" />
+            Sơ đồ bàn
+          </Link>
+          {tableId ? (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link className="nova-back-link" to={`/tables/${encodeURIComponent(tableId)}`}>Chi tiết bàn</Link>
+            </>
+          ) : null}
+        </nav>
       }
     >
       <Main className={embeddedTableId ? undefined : "nova-content"}>

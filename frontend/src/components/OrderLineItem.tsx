@@ -38,7 +38,7 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
   const changed = note.trim() !== (item.note ?? "");
 
   return (
-    <article className={`nova-order-line${item.status === "VOIDED" ? " nova-order-line--voided" : ""}`}>
+    <article className={`nova-order-line${editable ? "" : " nova-order-line--compact"}${item.status === "VOIDED" ? " nova-order-line--voided" : ""}`}>
       <div className="nova-order-line-heading">
         <div className="nova-order-line-name">
           <MenuThumb name={item.menu_item_name} className="nova-order-line-thumb" />
@@ -50,6 +50,7 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
                 {(item.modifiers ?? []).map((m) => m.option_name).join(", ")}
               </p>
             ) : null}
+            {!editable && item.note ? <p className="nova-order-line-mods">Ghi chú: {item.note}</p> : null}
           </div>
         </div>
         <div className="nova-order-line-badges">
@@ -115,8 +116,7 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
         </>
       ) : (
         <div className="nova-order-line-readonly">
-          <span>Số lượng: <strong>{item.quantity}</strong></span>
-          {item.note ? <span>Ghi chú: {item.note}</span> : null}
+          <span aria-label={`Số lượng ${item.quantity}`}>× <strong>{item.quantity}</strong></span>
         </div>
       )}
       <div className="nova-order-line-footer">

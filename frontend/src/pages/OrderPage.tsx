@@ -252,7 +252,8 @@ export function OrderPage() {
     }
   }
 
-  const hasPendingItems = order?.items.some((item) => item.status === "CREATED") ?? false;
+  const pendingCount = order?.items.filter((item) => item.status === "CREATED").length ?? 0;
+  const hasPendingItems = pendingCount > 0;
 
   return (
     <AppShell
@@ -412,6 +413,32 @@ export function OrderPage() {
                 {!canWrite && !readOnlyOrder ? <p className="nova-readonly-note">Bạn chỉ có quyền xem đơn này.</p> : null}
               </aside>
             </div>
+            {canWrite && !readOnlyOrder && order && hasPendingItems ? (
+              // Màn hẹp: khung đơn nằm dưới cả thực đơn, thanh này giữ nút Gửi bếp trong tầm tay.
+              <div className="nova-order-sendbar">
+                <span>{pendingCount} món chưa gửi bếp</span>
+                <Button
+                  variant="secondary"
+                  type="button"
+                  accessibleLabel="Xem đơn gọi món"
+                  onClick={() => document.querySelector(".nova-order-panel")?.scrollIntoView({ behavior: "smooth" })}
+                >
+                  Xem đơn
+                </Button>
+                <Button
+                  className="nova-button--accent"
+                  variant="primary"
+                  type="button"
+                  accessibleLabel="Gửi các món mới xuống bếp"
+                  busy={mutation === "send"}
+                  busyLabel="Đang gửi bếp…"
+                  disabled={mutation !== null && mutation !== "send"}
+                  onClick={() => void submitToKitchen()}
+                >
+                  Gửi bếp
+                </Button>
+              </div>
+            ) : null}
           </>
         ) : null}
       </main>

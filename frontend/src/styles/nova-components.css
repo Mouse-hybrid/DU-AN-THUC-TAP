@@ -584,6 +584,37 @@ a.nova-button {
   box-shadow: var(--nova-shadow-card);
 }
 
+.nova-order-sendbar {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .nova-order-sendbar {
+    position: sticky;
+    z-index: 30;
+    bottom: var(--nova-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--nova-space-3);
+    margin-top: var(--nova-space-4);
+    padding: var(--nova-space-3) var(--nova-space-4);
+    border: 1px solid var(--nova-color-border);
+    border-radius: var(--nova-radius);
+    background: var(--nova-color-white);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+  }
+
+  .nova-order-sendbar > span {
+    flex: 1;
+    font-weight: 700;
+  }
+
+  /* Chế độ POS: nằm trên thanh tab đáy (76px). */
+  .nova-app-shell--pos .nova-order-sendbar {
+    bottom: 88px;
+  }
+}
+
 .nova-order-panel {
   position: sticky;
   top: var(--nova-space-4);
@@ -680,6 +711,88 @@ a.nova-button {
   padding: var(--nova-space-4);
   border: 1px solid var(--nova-color-border);
   border-radius: var(--nova-radius-small);
+}
+
+.nova-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--nova-space-2);
+  color: var(--nova-color-muted);
+}
+
+/* Dòng món chỉ xem (chi tiết bàn, tóm tắt đơn): một hàng gọn — tên | ×SL | thao tác + thành tiền. */
+.nova-order-line--compact {
+  /* Khung hẹp (vd. tóm tắt đơn có cột thanh toán): tên | SL, hàng dưới là thao tác + tiền. */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--nova-space-4);
+  row-gap: var(--nova-space-2);
+  padding: var(--nova-space-2) var(--nova-space-4);
+}
+
+.nova-order-line--compact .nova-order-line-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nova-space-2) var(--nova-space-3);
+  min-width: 0;
+}
+
+.nova-order-line--compact .nova-order-line-name h3 {
+  font-size: var(--nova-font-size-md, 16px);
+}
+
+.nova-order-line--compact .nova-order-line-name p {
+  margin: 0;
+}
+
+.nova-order-line--compact .nova-order-line-thumb {
+  width: 40px;
+  height: 40px;
+}
+
+.nova-order-line--compact .nova-order-line-readonly {
+  color: var(--nova-color-ink);
+  font-size: var(--nova-font-size-md, 16px);
+  white-space: nowrap;
+}
+
+.nova-order-line--compact .nova-order-priority {
+  grid-column: 1 / -1;
+}
+
+.nova-order-line--compact .nova-order-line-footer {
+  justify-content: flex-end;
+}
+
+.nova-order-line--compact .nova-order-line-footer .nova-button {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: var(--nova-font-size-xs);
+}
+
+.nova-order-line--compact + .nova-order-line--compact {
+  margin-top: calc(-1 * var(--nova-space-1));
+}
+
+.nova-order-line--compact .nova-order-line-footer {
+  grid-column: 1 / -1;
+}
+
+.nova-order-lines {
+  container-type: inline-size;
+}
+
+/* Khung đủ rộng: một hàng; cột SL và cột thao tác + tiền cố định để các dòng thẳng hàng. */
+@container (min-width: 620px) {
+  .nova-order-line--compact {
+    grid-template-columns: minmax(0, 1fr) 3rem 13rem;
+  }
+
+  .nova-order-line--compact .nova-order-line-footer {
+    grid-column: auto;
+  }
 }
 
 .nova-order-line--voided {
@@ -2238,7 +2351,8 @@ button.nova-menu-card:disabled {
   width: 100%;
 }
 
-@media (max-width: 900px) {
+/* 1100px: còn trừ menu trái, dưới mức này cột thanh toán quá hẹp (ô SĐT, nút ưu đãi bị bóp). */
+@media (max-width: 1100px) {
   .nova-summary-layout {
     grid-template-columns: 1fr;
   }
@@ -3404,7 +3518,8 @@ button.nova-table-stat { font: inherit; text-align: left; cursor: pointer; }
 @keyframes nova-ready-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .nova-sound-toggle { border: 1px solid var(--nova-line, #d7e4e1); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: #10231F; }
 .nova-sound-toggle[aria-pressed="false"] { color: #5b706c; }
-@media (min-width: 901px) { .nova-table-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* 6 thẻ một hàng khi đủ rộng; vùng nội dung hẹp (tablet có menu trái) thì xuống hàng, không bóp chữ. */
+@media (min-width: 901px) { .nova-table-stats { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
 
 /* Bộ dựng layout nhà hàng (admin) */
 .nova-layout-tabs { display: flex; flex-wrap: wrap; gap: var(--nova-space-2); margin-bottom: var(--nova-space-4); }

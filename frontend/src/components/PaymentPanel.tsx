@@ -13,7 +13,7 @@ import { ApiError } from "../api/client";
 import { QUEUED_PAYMENT_STATUS } from "../offline/outbox";
 import type { FlashMessage } from "../auth/storage";
 import { paymentErrorMessage } from "../utils/errorMessages";
-import { formatShortDateTime, formatVnd } from "../utils/format";
+import { formatShortDateTime, formatVnd, parseApiTimestamp } from "../utils/format";
 import { createIdempotencyKey } from "../utils/idempotency";
 import { Button } from "./Button";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -82,11 +82,13 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
   const [dialogError, setDialogError] = useState("");
   const inFlight = useRef(false);
   const hasLoaded = useRef(false);
+  const [loadedAt, setLoadedAt] = useState(0);
 
   const load = useCallback(async () => {
     if (!hasLoaded.current) setState("loading");
     try {
       setData(await listPayments(orderId));
+      setLoadedAt(Date.now());
       hasLoaded.current = true;
       setError("");
       setState("ready");
@@ -101,6 +103,8 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
   }, [load, orderStatus, orderTotal]);
 
   const waitingLink = data?.payments.find((payment) => payment.method === "VNPAY" && WAITING.has(payment.status)) ?? null;
+  // Job đối soát VNPay (10 phút/lần) mới đóng link hết hạn; trong lúc chờ thì báo rõ để thu ngân không đợi vô ích.
+  const linkExpired = waitingLink?.expires_at ? (parseApiTimestamp(waitingLink.expires_at) ?? Infinity) < loadedAt : false;
   const waitingId = waitingLink?.id ?? null;
   useEffect(() => {
     if (!waitingId) return undefined;
@@ -108,6 +112,7 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
       if (document.visibilityState !== "visible" || inFlight.current) return;
       void listPayments(orderId).then((next) => {
         setData(next);
+        setLoadedAt(Date.now());
         const still = next.payments.find((payment) => payment.id === waitingId);
         if (still && !WAITING.has(still.status)) {
           notify({ message: still.status === "SUCCEEDED" ? `Khách đã trả ${formatVnd(still.amount)} qua VNPay.` : "Link VNPay đã kết thúc, chưa thu được tiền.", type: still.status === "SUCCEEDED" ? "success" : "error" });
@@ -306,16 +311,18 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
       {waitingLink ? (
         <div className="nova-vnpay-card" data-testid="vnpay-waiting" role="status">
           <div className="nova-vnpay-card-head">
-            <strong>Chờ khách trả qua VNPay · {formatVnd(waitingLink.amount)}</strong>
+            <strong>{linkExpired ? "Link VNPay đã hết hạn" : "Chờ khách trả qua VNPay"} · {formatVnd(waitingLink.amount)}</strong>
             {waitingLink.expires_at ? <span>Hết hạn {formatShortDateTime(waitingLink.expires_at)}</span> : null}
           </div>
-          {waitingLink.payment_url ? (
+          {linkExpired ? (
+            <p className="nova-field-hint">Bấm Kiểm tra lại để hỏi VNPay khách đã trả chưa. Chưa trả thì Hủy link rồi thu cách khác.</p>
+          ) : waitingLink.payment_url ? (
             <>
               <QrCode value={waitingLink.payment_url} size={200} label={`Mã QR thanh toán VNPay ${formatVnd(waitingLink.amount)}`} />
               <a className="nova-vnpay-link" href={waitingLink.payment_url} target="_blank" rel="noopener noreferrer">Mở trang thanh toán VNPay</a>
             </>
           ) : null}
-          <p className="nova-field-hint">Khách quét mã bằng điện thoại hoặc mở link. Trả xong, màn này tự cập nhật trong vài giây.</p>
+          {linkExpired ? null : <p className="nova-field-hint">Khách quét mã bằng điện thoại hoặc mở link. Trả xong, màn này tự cập nhật trong vài giây.</p>}
           <div className="nova-vnpay-actions">
             <Button variant="secondary" type="button" accessibleLabel="Kiểm tra lại kết quả VNPay" needsNetwork busy={busy} disabled={locked} onClick={() => void recheck(waitingLink)}>Kiểm tra lại</Button>
             {canRecord ? (

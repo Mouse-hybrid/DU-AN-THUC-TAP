@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { apiRequest, getErrorMessage } from "../api/client";
 import type { LoginRequest, LoginResponse } from "../api/types";
@@ -33,6 +33,9 @@ export function LoginPage() {
   // Chỉ đổi lời dẫn cho ngữ cảnh bếp (màn 29); form, API và chuyển hướng theo role dùng chung.
   const isKitchen = useSearchParams()[0].get("area") === "kitchen";
   const copy = LOGIN_COPY[isKitchen ? "kitchen" : "pos"];
+  useEffect(() => {
+    document.title = "Đăng nhập · NOVA POS";
+  }, []);
   const existingAuth = getAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

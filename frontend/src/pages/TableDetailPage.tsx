@@ -273,7 +273,7 @@ export function TableDetailPage() {
             <header className="nova-table-detail-header">
               <div className="nova-page-heading">
                 <p className="nova-eyebrow">POS · Chi tiết bàn</p>
-                <div className="nova-table-detail-title"><h1>Bàn {table.code}</h1><StatusBadge status={table.status} /></div>
+                <div className="nova-table-detail-title"><h1>Bàn {table.code}</h1><StatusBadge status={table.status} {...(table.status === "OCCUPIED" && !hasActiveItems ? { label: "Đã mở, chưa gọi món" } : {})} /></div>
                 {table.current_session ? (
                   <p>{table.current_session.guest_count} khách · Đã mở {formatOpenDuration(table.current_session.opened_at)}</p>
                 ) : null}
