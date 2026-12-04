@@ -1356,8 +1356,27 @@ a.nova-button {
 
 /* Màn 30–33 · Phiếu bếp (khớp Figma: huy hiệu bàn tối, đồng hồ, viền theo mức trễ, nút cam 48px) */
 .nova-kds-ticket {
+  /* Cột co theo thẻ: nội dung dài phải xuống dòng, không đẩy tràn sang phiếu bên cạnh (BUG-KDS-020). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--nova-space-3);
   border-width: 2px;
+}
+
+.nova-kds-ticket-header,
+.nova-kds-ticket-id,
+.nova-kds-ticket-status,
+.nova-kds-ticket-footer {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.nova-kds-ticket .nova-kds-item-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nova-kds-ticket .nova-kds-item-copy p {
+  overflow-wrap: anywhere;
 }
 
 .nova-kds-ticket--warning,

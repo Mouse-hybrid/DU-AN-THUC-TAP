@@ -3,11 +3,18 @@
 set -Eeuo pipefail
 
 REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-ENV_FILE="${REPO_DIR}/.env.staging"
-COMPOSE_FILE="${REPO_DIR}/infra/compose/compose.staging.yml"
+# DEPLOY_TARGET=prod: deploy production (compose.prod.yml) trên cùng server, không seed dữ liệu mẫu.
+DEPLOY_TARGET=${DEPLOY_TARGET:-staging}
+case ${DEPLOY_TARGET} in
+  staging) ENV_NAME=staging; DB_NAME=pos_staging ;;
+  prod) ENV_NAME=prod; DB_NAME=pos_prod ;;
+  *) echo "DEPLOY_TARGET must be staging or prod"; exit 1 ;;
+esac
+ENV_FILE="${REPO_DIR}/.env.${ENV_NAME}"
+COMPOSE_FILE="${REPO_DIR}/infra/compose/compose.${ENV_NAME}.yml"
 
 if [[ ! -f ${ENV_FILE} ]]; then
-  echo "Missing ${ENV_FILE}. Copy .env.staging.example and set a strong password."
+  echo "Missing ${ENV_FILE}. Copy .env.${ENV_NAME}.example and set a strong password."
   exit 1
 fi
 
@@ -15,8 +22,20 @@ cd "${REPO_DIR}"
 COMPOSE=(docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}")
 
 "${COMPOSE[@]}" config --quiet
-FE_DIST_DIR="${HOME}/pos-staging-frontend"
-FE_PREV_DIR="${HOME}/pos-staging-frontend.prev"
+FE_DIST_DIR="${HOME}/pos-${ENV_NAME}-frontend"
+FE_PREV_DIR="${HOME}/pos-${ENV_NAME}-frontend.prev"
+
+# Mạng chung giữa nginx staging (giữ cổng 80/443) và nginx production.
+docker network inspect pos_edge > /dev/null 2>&1 || docker network create pos_edge
+
+# Staging có cổng 80 trên máy; production không mở cổng nên hỏi qua nginx của nó.
+ready() {
+  if [[ ${DEPLOY_TARGET} == prod ]]; then
+    "${COMPOSE[@]}" exec -T nginx wget -qO- http://127.0.0.1/ready 2>/dev/null
+  else
+    curl --fail --silent http://127.0.0.1/ready
+  fi
+}
 
 # Nhớ image api đang chạy trước khi build đè tên image, để quay lại được nếu bản mới không lên.
 # Lần deploy đầu (chưa có container api) thì không có gì để quay lại.
@@ -49,8 +68,8 @@ rollback() {
   # reload (không restart): nginx tìm lại IP container api mới; cấu hình lỗi thì giữ cấu hình cũ.
   "${COMPOSE[@]}" exec -T nginx nginx -s reload || true
   for _ in {1..30}; do
-    if curl --fail --silent http://127.0.0.1/ready | grep -q '"database":"connected"'; then
-      echo "ROLLED BACK: staging runs the previous version again."
+    if ready | grep -q '"database":"connected"'; then
+      echo "ROLLED BACK: ${DEPLOY_TARGET} runs the previous version again."
       break
     fi
     sleep 2
@@ -75,27 +94,30 @@ echo "Starting db and waiting for its healthcheck before running migrations..."
 
 # Sao lưu trước migration. Lỗi thì dừng deploy: không migrate khi chưa có bản sao.
 # Để thư mục con riêng để vòng xoay của workflow "Backup staging DB" không xoá nhầm.
-backup_dir="${HOME}/backups/pos-staging/pre-deploy"
+backup_dir="${HOME}/backups/pos-${ENV_NAME}/pre-deploy"
 mkdir -p "${backup_dir}"
 chmod 700 "${backup_dir}"
-BACKUP_FILE="${backup_dir}/pos_staging_$(date -u +%Y%m%dT%H%M%SZ)_${GIT_COMMIT:0:7}.dump"
-echo "Backing up staging DB to ${BACKUP_FILE}..."
-"${COMPOSE[@]}" exec -T db pg_dump -U pos_app -d pos_staging --format=custom > "${BACKUP_FILE}"
+BACKUP_FILE="${backup_dir}/${DB_NAME}_$(date -u +%Y%m%dT%H%M%SZ)_${GIT_COMMIT:0:7}.dump"
+echo "Backing up ${DB_NAME} to ${BACKUP_FILE}..."
+"${COMPOSE[@]}" exec -T db pg_dump -U pos_app -d "${DB_NAME}" --format=custom > "${BACKUP_FILE}"
 chmod 600 "${BACKUP_FILE}"
 # Đọc lại mục lục: file hỏng thì pg_restore báo lỗi và deploy dừng ở đây.
 "${COMPOSE[@]}" exec -T db pg_restore --list < "${BACKUP_FILE}" > /dev/null
 echo "Backup OK ($(du -h "${BACKUP_FILE}" | cut -f1))."
 # Giữ 10 bản trước deploy mới nhất.
-ls -1t "${backup_dir}"/pos_staging_*.dump | tail -n +11 | xargs -r rm -f
+ls -1t "${backup_dir}"/"${DB_NAME}"_*.dump | tail -n +11 | xargs -r rm -f
 
-echo "Running alembic upgrade head against staging DB..."
+echo "Running alembic upgrade head against ${DB_NAME}..."
 "${COMPOSE[@]}" run --rm api alembic upgrade head
 
 # Dữ liệu mẫu cho QA/FE (menu, bàn, 4 tài khoản test). Script idempotent nên
 # chạy mỗi lần deploy được. Không chặn deploy nếu seed lỗi — chỉ cảnh báo.
-echo "Seeding sample data (menu, tables, test accounts)..."
-"${COMPOSE[@]}" run --rm api python scripts/seed_dev_data.py \
-  || echo "WARNING: seed_dev_data.py failed — deploy continues, check output above."
+# Production không bao giờ có dữ liệu mẫu hay tài khoản test.
+if [[ ${DEPLOY_TARGET} == staging ]]; then
+  echo "Seeding sample data (menu, tables, test accounts)..."
+  "${COMPOSE[@]}" run --rm api python scripts/seed_dev_data.py \
+    || echo "WARNING: seed_dev_data.py failed — deploy continues, check output above."
+fi
 
 # Frontend (React + Vite trong frontend/): build bằng container Node rồi chép
 # bản build vào thư mục cố định ngoài checkout, nginx mount thư mục này ở "/".
@@ -116,7 +138,7 @@ if [[ -f "${REPO_DIR}/frontend/package.json" ]]; then
   # dependency — tải lỗi thì npm lặng lẽ bỏ qua (npm/cli#4828), npm ci vẫn "xanh"
   # với thiếu 1 gói và build vỡ "Cannot find native binding" (deploy PR #33:
   # 190 thay vì 191 gói). Thêm vào đó thử lại tối đa 3 lần.
-  npm_cache_dir="${HOME}/.cache/pos-staging-npm"
+  npm_cache_dir="${HOME}/.cache/pos-${ENV_NAME}-npm"
   mkdir -p "${npm_cache_dir}"
   # Chạy bằng uid/gid của runner để node_modules/dist không bị root sở hữu
   # (actions/checkout lần sau phải xóa được).
@@ -147,6 +169,14 @@ fi
 # runner, để Docker không tự tạo bằng root khi mount.
 mkdir -p "${HOME}/pos-letsencrypt" "${HOME}/pos-acme"
 
+# Production đọc cấu hình nginx từ bản chép ngoài checkout (compose.prod.yml), để deploy staging
+# sau đó không đổi cấu hình production đang chạy.
+if [[ ${DEPLOY_TARGET} == prod ]]; then
+  mkdir -p "${HOME}/pos-prod-nginx"
+  rm -rf "${HOME}/pos-prod-nginx/snippets"
+  cp -a "${REPO_DIR}/infra/nginx/prod.conf" "${REPO_DIR}/infra/nginx/snippets" "${HOME}/pos-prod-nginx/"
+fi
+
 SWAPPED=1
 "${COMPOSE[@]}" up -d
 
@@ -159,15 +189,15 @@ echo "Validating and reloading nginx config..."
 "${COMPOSE[@]}" restart nginx
 "${COMPOSE[@]}" ps
 
-echo "Waiting for staging readiness endpoint..."
+echo "Waiting for ${DEPLOY_TARGET} readiness endpoint..."
 for attempt in {1..30}; do
-  response=$(curl --fail --silent http://127.0.0.1/ready) || response=""
+  response=$(ready) || response=""
   if [[ -n ${response} ]] && grep -q '"database":"connected"' <<<"${response}"; then
-    echo "Staging is healthy: http://127.0.0.1/"
+    echo "${DEPLOY_TARGET} is healthy."
     exit 0
   fi
   sleep 2
 done
 
-echo "Staging did not become healthy in time."
+echo "${DEPLOY_TARGET} did not become healthy in time."
 rollback

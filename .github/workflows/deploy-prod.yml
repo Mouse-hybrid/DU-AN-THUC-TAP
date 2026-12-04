@@ -1,0 +1,34 @@
+name: Deploy production
+# Bam tay: Actions -> Deploy production -> Run workflow. O "Use workflow from" chon main hoac
+# mot tag phat hanh (vd v1.0.0); nhanh khac bi tu choi de khong chay code chua merge len production.
+# Chay tren cung server voi staging (docs/runbooks/production.md). Truoc migration tu backup DB,
+# ban moi khong len thi tu quay lai ban cu (scripts/deploy-staging.sh voi DEPLOY_TARGET=prod).
+# Production khong co du lieu mau hay tai khoan test.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cung nhom voi deploy/reset/backup staging: cung 1 runner, 1 checkout, khong chay chong.
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    runs-on: [self-hosted, staging]
+    # Tao environment "production" (Settings -> Environments) va them nguoi duyet neu can
+    # moi lan deploy phai co nguoi bam dong y.
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Khoi phuc .env.prod (khong nam trong git, luu ben ngoai checkout)
+        run: cp ~/secrets/pos-prod/.env.prod .env.prod
+      - name: Deploy
+        env:
+          DEPLOY_TARGET: prod
+        run: bash scripts/deploy-staging.sh
