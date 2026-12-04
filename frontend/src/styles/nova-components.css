@@ -4249,4 +4249,6 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
   .nova-order-header-actions > .nova-status-badge { align-self: flex-start; }
   /* Ô tìm khách: ô số điện thoại một hàng, nút xuống dưới, không ép nhãn thành 2 dòng. */
   .nova-customer-lookup { grid-template-columns: minmax(0, 1fr); }
+  /* Hộp thoại hóa đơn: nút In / Đóng nằm cùng hàng, không chồng thành cột. */
+  .nova-invoice-toolbar .nova-toolbar-actions { flex-direction: row; }
 }
