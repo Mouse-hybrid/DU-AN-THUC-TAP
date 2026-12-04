@@ -1,0 +1,96 @@
+[
+  {
+    "table_session_id": "aecd916b-8aa0-44e5-8df4-0df1d2bb46d4",
+    "table_code": "EX06637e",
+    "state": "PARTIAL_READY",
+    "ready_count": 1,
+    "total": 4,
+    "top_priority": "NORMAL",
+    "oldest_queued_at": "2026-12-04T11:55:48Z",
+    "items": [
+      {
+        "order_id": "d7c34215-97e0-40ed-949e-c472488386df",
+        "order_item_id": "1adfc469-c37d-4e62-91d4-18124080293f",
+        "menu_item_name": "Bánh mì bơ tỏi",
+        "quantity": 1,
+        "status": "PREPARING",
+        "priority": "NORMAL",
+        "note": "QA_EXPO_LIVE_20261204115543700 L0"
+      },
+      {
+        "order_id": "d7c34215-97e0-40ed-949e-c472488386df",
+        "order_item_id": "4fcfa9ad-740e-4250-821e-c9fba9aa1708",
+        "menu_item_name": "Sandwich Club",
+        "quantity": 2,
+        "status": "READY",
+        "priority": "NORMAL",
+        "note": "QA_EXPO_LIVE_20261204115543700 L1"
+      },
+      {
+        "order_id": "d7c34215-97e0-40ed-949e-c472488386df",
+        "order_item_id": "c9cddcb5-b510-471d-b75c-8b458e44af19",
+        "menu_item_name": "Macaron (6 cái)",
+        "quantity": 1,
+        "status": "PREPARING",
+        "priority": "NORMAL",
+        "note": "QA_EXPO_LIVE_20261204115543700 L2"
+      },
+      {
+        "order_id": "d7c34215-97e0-40ed-949e-c472488386df",
+        "order_item_id": "7943030e-05b7-4ee2-b89d-c2648f87a422",
+        "menu_item_name": "Tiramisu",
+        "quantity": 3,
+        "status": "PREPARING",
+        "priority": "NORMAL",
+        "note": "QA_EXPO_LIVE_20261204115543700 L3"
+      }
+    ]
+  },
+  {
+    "table_session_id": "90000000-0000-4000-8000-000000000001",
+    "table_code": "QA-VISUAL-NEIGHBOR",
+    "state": "PARTIAL_READY",
+    "ready_count": 1,
+    "total": 4,
+    "top_priority": "NORMAL",
+    "oldest_queued_at": "2026-12-04T11:55:48Z",
+    "items": [
+      {
+        "order_id": "90000000-0000-4000-8000-000000000002",
+        "order_item_id": "90000000-0000-4000-8000-000000000010",
+        "menu_item_name": "Bánh mì bơ tỏi",
+        "quantity": 1,
+        "status": "PREPARING",
+        "priority": "NORMAL",
+        "note": "QA_EXPO_LIVE_20261204115543700 L0"
+      },
+      {
+        "order_id": "90000000-0000-4000-8000-000000000002",
+        "order_item_id": "90000000-0000-4000-8000-000000000011",
+        "menu_item_name": "Sandwich Club",
+        "quantity": 2,
+        "status": "READY",
+        "priority": "NORMAL",
+        "note": "QA_EXPO_LIVE_20261204115543700 L1"
+      },
+      {
+        "order_id": "90000000-0000-4000-8000-000000000002",
+        "order_item_id": "90000000-0000-4000-8000-000000000012",
+        "menu_item_name": "Macaron (6 cái)",
+        "quantity": 1,
+        "status": "PREPARING",
+        "priority": "NORMAL",
+        "note": "QA_EXPO_LIVE_20261204115543700 L2"
+      },
+      {
+        "order_id": "90000000-0000-4000-8000-000000000002",
+        "order_item_id": "90000000-0000-4000-8000-000000000013",
+        "menu_item_name": "Tiramisu",
+        "quantity": 3,
+        "status": "PREPARING",
+        "priority": "NORMAL",
+        "note": "QA_EXPO_LIVE_20261204115543700 L3"
+      }
+    ]
+  }
+]
