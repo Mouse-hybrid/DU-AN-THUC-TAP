@@ -14,7 +14,9 @@ All browser network mutations are blocked; request-event telemetry also records 
 
 Follow-up review also caught a parseable stale public report suppressing required cleanup; private ledger completion now controls skipping, malformed public collections fall back to ledger cleanup, and evidence stays blocked. Two regression controls cover these cases.
 
-Real-browser localhost worker controls still need their CI result recorded below. The local executable wrapper has no browser binary; no claim of local browser execution. Local transport doubles test runner behavior only. Review/fix verification and CI provenance will be appended after checking their outputs.
+CI47377168896, attempt1, producer2a9c2c68c8c2f8ce5256631776361633603c3c9a: success. Preparation job145195242730 passed all30 Node controls and real Chromium localhost SW controls (activation/control, cached offline GET, distinct fresh worker-origin/page GET after reconnect, blocked page/worker network POST, synthetic-worker POST attempt telemetry). Local server received0 POST. Live job145195641799 was Skipped. Browser control result explicitly records production_acceptance:false. The local executable wrapper has no browser binary; browser checks ran in CI Playwright1.63.0 image, not locally. Local transport doubles test runner behavior only. See paired JSON for provenance and SHA256 source manifest.
+
+[CI preparation passed](https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47377168896) · [DraftPR154](https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/pull/154). No authenticated staging run, no fixture, no product status change. Existing npm lockfile audit notices were observed during install; no dependency/app changes or audit investigation in this preparation scope.
 
 ## Activation
 
