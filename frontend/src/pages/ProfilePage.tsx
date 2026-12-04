@@ -143,7 +143,7 @@ export function ProfilePage() {
                   <ul>{me.permissions.map((permission) => <li key={permission}><code>{permission}</code></li>)}</ul>
                 </details>
               ) : null}
-              <p className="nova-readonly-note">Muốn đổi họ tên hoặc vai trò, hãy nhờ quản lý. Ảnh đại diện, số điện thoại và email chờ backend bổ sung.</p>
+              <p className="nova-readonly-note">Muốn đổi họ tên hoặc vai trò, hãy nhờ quản lý.</p>
             </section>
 
             <form className="nova-profile-card" aria-labelledby="nova-profile-password-title" onSubmit={(event) => void submit(event)} noValidate>
