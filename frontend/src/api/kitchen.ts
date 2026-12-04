@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import type { paths } from "./schema";
+import type { components, paths } from "./schema";
 
 export type KitchenQueueResponse = paths["/api/v1/kitchen/queue"]["get"]["responses"][200]["content"]["application/json"];
 export type KitchenStationResponse = paths["/api/v1/kitchen/stations"]["get"]["responses"][200]["content"]["application/json"];
@@ -49,4 +49,17 @@ export function recallItem(orderId: string, itemId: string, reason: string, idem
     `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/recall`,
     { method: "POST", body: { reason }, idempotencyKey },
   );
+}
+
+type StationCreate = components["schemas"]["KitchenStationCreate"];
+type StationUpdate = components["schemas"]["KitchenStationUpdate"];
+export type KitchenStation = components["schemas"]["KitchenStationOut"];
+
+export function createStation(body: StationCreate, idempotencyKey: string): Promise<KitchenStation> {
+  return apiRequest<KitchenStation, StationCreate>("/kitchen/stations", { method: "POST", body, idempotencyKey });
+}
+
+/** Đổi tên hoặc bật/tắt trạm (không xóa để món và phiếu cũ giữ liên kết). */
+export function updateStation(stationId: string, body: StationUpdate, idempotencyKey: string): Promise<KitchenStation> {
+  return apiRequest<KitchenStation, StationUpdate>(`/kitchen/stations/${encodeURIComponent(stationId)}`, { method: "PATCH", body, idempotencyKey });
 }

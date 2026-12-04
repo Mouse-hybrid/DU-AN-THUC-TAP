@@ -57,3 +57,24 @@ export type ModifierOption = components["schemas"]["ModifierOptionOut"];
 export function listModifiers(itemId: string, activeOnly = true): Promise<ModifierGroup[]> {
   return apiRequest<ModifierGroup[]>(`/menu/${encodeURIComponent(itemId)}/modifiers?active_only=${String(activeOnly)}`);
 }
+
+type ModifierGroupCreate = components["schemas"]["ModifierGroupCreate"];
+type ModifierGroupUpdate = components["schemas"]["ModifierGroupUpdate"];
+type ModifierOptionCreate = components["schemas"]["ModifierOptionCreate"];
+type ModifierOptionUpdate = components["schemas"]["ModifierOptionUpdate"];
+
+export function createModifierGroup(itemId: string, body: ModifierGroupCreate, idempotencyKey: string): Promise<ModifierGroup> {
+  return apiRequest<ModifierGroup, ModifierGroupCreate>(`/menu/${encodeURIComponent(itemId)}/modifiers`, { method: "POST", body, idempotencyKey });
+}
+
+export function updateModifierGroup(groupId: string, body: ModifierGroupUpdate, idempotencyKey: string): Promise<ModifierGroup> {
+  return apiRequest<ModifierGroup, ModifierGroupUpdate>(`/menu/modifiers/${encodeURIComponent(groupId)}`, { method: "PATCH", body, idempotencyKey });
+}
+
+export function addModifierOption(groupId: string, body: ModifierOptionCreate, idempotencyKey: string): Promise<ModifierOption> {
+  return apiRequest<ModifierOption, ModifierOptionCreate>(`/menu/modifiers/${encodeURIComponent(groupId)}/options`, { method: "POST", body, idempotencyKey });
+}
+
+export function updateModifierOption(optionId: string, body: ModifierOptionUpdate, idempotencyKey: string): Promise<ModifierOption> {
+  return apiRequest<ModifierOption, ModifierOptionUpdate>(`/menu/modifier-options/${encodeURIComponent(optionId)}`, { method: "PATCH", body, idempotencyKey });
+}
