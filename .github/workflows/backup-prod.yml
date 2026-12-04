@@ -1,11 +1,11 @@
 name: Backup production DB
-# Tu chay moi dem 02:30 gio Viet Nam, hoac bam tay. Chua co ~/secrets/pos-prod/.env.prod
+# Tu chay moi dem 02:47 gio Viet Nam, hoac bam tay. Chua co ~/secrets/pos-prod/.env.prod
 # (production chua dung) thi bo qua. Giu 30 ban moi nhat o ~/backups/pos-prod.
 # Khoi phuc: docs/runbooks/production.md.
 
 on:
   schedule:
-    - cron: "30 19 * * *" # 02:30 gio Viet Nam
+    - cron: "47 19 * * *" # 02:47 gio Viet Nam
   workflow_dispatch:
     inputs:
       label:

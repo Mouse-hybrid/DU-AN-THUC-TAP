@@ -1,11 +1,11 @@
 name: Backup staging DB
-# Tu chay moi dem 02:00 gio Viet Nam (nhan "daily"), hoac bam tay: Actions -> Backup staging DB -> Run workflow.
+# Tu chay moi dem 02:17 gio Viet Nam (nhan "daily"), hoac bam tay: Actions -> Backup staging DB -> Run workflow.
 # pg_dump database staging ra file co ghi ngay gio tren server (ngoai checkout),
 # kiem tra file doc lai duoc, giu 20 ban moi nhat. Khoi phuc: docs/runbooks/db-tools.md muc 5.
 
 on:
   schedule:
-    - cron: "0 19 * * *" # 02:00 gio Viet Nam
+    - cron: "17 19 * * *" # 02:17 gio Viet Nam
   workflow_dispatch:
     inputs:
       label:
