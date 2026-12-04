@@ -1,0 +1,34 @@
+{
+  "test_ref": "QA-LAY-016",
+  "classification": "FAILED_AGAINST_CURRENT_WORKBOOK_EXPECTED",
+  "run_id": "QA_REC_20261202130811692",
+  "app_sha": "81a2849f822c887fc0863de17b37ffb5bdcecc64",
+  "producer_qa_sha": "050710c568e43b7aef714e0980d0dfc6f8e77881",
+  "ci_run": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/46888192849",
+  "ci_attempt": "1",
+  "branches": {
+    "before_send": "PASSED",
+    "after_commit": "FAILED"
+  },
+  "cleanup_pass": true,
+  "build_stable": true,
+  "finding": "Post-commit browser retry occurred before browser reconciliation GET; temporary UI rollback observed; later read/reload matched server. No duplicate business writes established.",
+  "invalid_initial_run": {
+    "ci_run": 46887657315,
+    "classification": "RUNNER_ERROR_NOT_PRODUCT_CONCLUSION",
+    "cleanup_pass": true
+  },
+  "artifact_sha256": "7204eb72fb1ce0343aed057ad15547b65d0dad158a07bd27b0aa23c8f306ea26",
+  "delivery_zip_sha256": "4f28e045682e783d1203c9e9c6716e6dba7b1934d015c51d0a7b555dc29c9aee",
+  "checks": {
+    "policy_unit_tests": 46,
+    "png_count": 4,
+    "png_hashes_and_structure_verified": true,
+    "pngs_visually_reviewed": true
+  },
+  "limitations": [
+    "Full error text asserted in browser and JSON; privacy mask partially covers toast in PNG.",
+    "No claim of permanent stale UI until manual reload.",
+    "No application fix or full business retest."
+  ]
+}

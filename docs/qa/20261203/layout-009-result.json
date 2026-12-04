@@ -1,0 +1,98 @@
+{
+  "test_ref": "QA-LAY-009",
+  "result": "PARTIAL",
+  "full_testcase_status": "Pending",
+  "reason": "RFI-LDK-03 unresolved: API schema-valid coordinates outside area are accepted while UI constrains by room/footprint",
+  "run_id": "QA_BOUND_20261203005945137",
+  "checked_at": "2026-12-03T00:59:45.137Z",
+  "application_sha": "96ae374d2e4bf3696e320ccd0d3a5396d124ce04",
+  "producer_qa_sha": "464b4361fed6efc6fe8965c87522073a781be032",
+  "ci_run": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47007745116",
+  "ci_attempt": "1",
+  "gate": {
+    "result": "PASSED_BRANCH_ONLY",
+    "full_testcase_status": "Pending",
+    "errors": [],
+    "app_sha": "96ae374d2e4bf3696e320ccd0d3a5396d124ce04",
+    "qa_sha": "464b4361fed6efc6fe8965c87522073a781be032",
+    "ci_run_id": "47007745116",
+    "ci_run_attempt": "1"
+  },
+  "grids": [
+    {
+      "cols": 20,
+      "rows": 12,
+      "max_x": 18,
+      "max_y": 10,
+      "completed": true,
+      "outside": 4,
+      "arrows": 4
+    },
+    {
+      "cols": 23,
+      "rows": 15,
+      "max_x": 21,
+      "max_y": 13,
+      "completed": true,
+      "outside": 4,
+      "arrows": 4
+    }
+  ],
+  "invalid_requests": 4,
+  "footprint_configurations": 5,
+  "schema_extreme": {
+    "restored": true,
+    "http": 200,
+    "trace_seq": 15,
+    "snapshot": {
+      "id": "cf983198-eb57-45a8-a30f-908516e11bb7",
+      "code": "QL009207c26",
+      "seats": 4,
+      "area_id": "7968a4ad-b32b-42ad-8ab0-cc692b35834b",
+      "pos_x": 1000,
+      "pos_y": 1000,
+      "rotated": false,
+      "shape": "RECT"
+    },
+    "dom": {
+      "count": 1,
+      "identity": true,
+      "relative_left": 48000,
+      "relative_top": 48000,
+      "width": 96,
+      "height": 96,
+      "canvas_width": 1104,
+      "canvas_height": 720,
+      "outside_canvas": true
+    },
+    "restore_seq": 16,
+    "restored_snapshot": {
+      "id": "cf983198-eb57-45a8-a30f-908516e11bb7",
+      "code": "QL009207c26",
+      "seats": 4,
+      "area_id": "7968a4ad-b32b-42ad-8ab0-cc692b35834b",
+      "pos_x": 2,
+      "pos_y": 2,
+      "rotated": false,
+      "shape": "RECT"
+    }
+  },
+  "api_write_attempts": 49,
+  "ui_positive_control_writes": 1,
+  "cleanup": {
+    "table_inactive": true,
+    "area_inactive": true,
+    "errors": []
+  },
+  "build_stable": true,
+  "png_count": 4,
+  "policy_unit_checks": 86,
+  "original_artifact_sha256": "011746138b4eead1fb76f87d87d6c6e2aa228cebb1e2a3aa070d92acbc1140f9",
+  "delivery_zip_sha256": "9fd273ec4273ae13a55439618e961c136eb88a6a0fff990d16374da0020acfe7",
+  "initial_run": {
+    "id": 47007349450,
+    "result": "BLOCKED_RUNNER_SELECTOR",
+    "cleanup_pass": true
+  },
+  "other_cases": "No old Passed business case or016 rerun;010 not executed"
+}
