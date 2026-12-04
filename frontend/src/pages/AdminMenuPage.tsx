@@ -98,7 +98,7 @@ function CategoryRow({ category, busy, disabled, onSave, onToggle }: CategoryRow
         {touched && orderError ? <p className="nova-field-error">{orderError}</p> : null}
       </div>
       <StatusBadge status={category.is_active ? "READY" : "UNAVAILABLE"} label={category.is_active ? "Đang bật" : "Đã tắt"} />
-      <div className="nova-admin-cell-actions">
+      <div className="nova-row-actions">
         <Button
           variant="secondary"
           type="button"

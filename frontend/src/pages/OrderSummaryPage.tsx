@@ -61,7 +61,7 @@ interface OrderSummaryPageProps {
   onChanged?: () => void;
 }
 
-function EmbeddedFrame({ children }: { children: ReactNode; topbar?: ReactNode }) {
+function EmbeddedFrame({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
@@ -204,15 +204,14 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
   const canClose = Boolean(order?.status === "PAID" && can("PROCESS_PAYMENT"));
 
   return (
-    <Frame
-      topbar={
-        <Link className="nova-back-link" to={tableId ? `/tables/${encodeURIComponent(tableId)}` : "/tables"}>
-          <Icon name="chevron-left" />
-          Quay lại chi tiết bàn
-        </Link>
-      }
-    >
+    <Frame>
       <Main className={embeddedTableId ? undefined : "nova-content"}>
+        {embeddedTableId ? null : (
+          <Link className="nova-back-link nova-back-link--inline" to={tableId ? `/tables/${encodeURIComponent(tableId)}` : "/tables"}>
+            <Icon name="arrow-left" />
+            Quay lại chi tiết bàn
+          </Link>
+        )}
         {state === "loading" ? <StateCard kind="loading" title="Đang tải tóm tắt đơn" message="Vui lòng chờ trong giây lát." /> : null}
         {state === "error" ? <StateCard kind="error" title="Không thể tải tóm tắt đơn" message={error} onRetry={() => void loadData()} /> : null}
         {state === "ready" && stale ? (
