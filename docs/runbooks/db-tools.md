@@ -50,7 +50,7 @@ ghi lý do ngắn (vd `truoc-dien-tap`, `truoc-demo`). Job chạy `pg_dump` trê
 bản sao đọc lại được, lưu ở `~/backups/pos-staging/pos_staging_<UTC>_<label>.dump` (quyền 600)
 và giữ 20 bản mới nhất. Nên bấm trước mỗi buổi diễn tập, trước demo và trước khi Reset staging data.
 
-**Tự động hằng đêm:** workflow này tự chạy lúc 02:00 giờ Việt Nam với nhãn `daily`. Bản tự động
+**Tự động hằng đêm:** workflow này tự chạy lúc 02:17 giờ Việt Nam (phút lẻ: GitHub hay bỏ lịch đúng đầu giờ) với nhãn `daily`. Bản tự động
 và bản bấm tay dùng chung giới hạn 20 bản, nên một bản bấm tay sẽ bị xoá sau khoảng 20 ngày;
 muốn giữ lâu hơn thì chép nó ra chỗ khác. Job lỗi thì GitHub gửi email cho người sửa lịch chạy gần nhất.
 
