@@ -1,4 +1,5 @@
-import { getAuth, redirectToLogin } from "../auth/storage";
+import { getAuth, askRelogin, redirectToLogin } from "../auth/storage";
+import { enqueue, fallbackGet, hasQueued, isQueueable, OutboxConflict, overlayGet, resolveTmp, synthGet } from "../offline/outbox";
 import { createIdempotencyKey } from "../utils/idempotency";
 
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
@@ -153,10 +154,14 @@ async function readPayload(response: Response): Promise<unknown> {
   }
 }
 
-async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions<TBody>): Promise<TResponse> {
-  if (!navigator.onLine) throw new ApiError("Đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng.", 0);
+/** Lần cuối đọc được dữ liệu từ máy chủ; khi mất mạng, service worker trả bản lưu từ lúc này. */
+export const LAST_ONLINE_KEY = "nova.lastOnlineAt";
 
+async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions<TBody>): Promise<TResponse> {
   const method = options.method ?? "GET";
+  // GET vẫn chạy khi mất mạng: service worker (vite.config.ts) trả bản lưu gần nhất.
+  if (!navigator.onLine && method !== "GET") throw new ApiError("Đang ngoại tuyến. Thao tác này cần có mạng.", 0);
+
   const needsAuth = options.auth !== false;
   const headers = new Headers({ Accept: "application/json" });
   if (options.body !== undefined) headers.set("Content-Type", "application/json");
@@ -191,14 +196,18 @@ async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions
     const response = await fetch(`${API_BASE_URL}${path}`, requestInit);
     const payload = await readPayload(response);
     if (!response.ok) {
-      if (response.status === 401 && needsAuth && !options.keepSessionOn401) redirectToLogin();
       if (response.status === 401 && options.keepSessionOn401) {
         throw new ApiError(serverDetail(payload) ?? "Sai tài khoản hoặc PIN.", 401, serverDetail(payload));
+      }
+      if (response.status === 401 && needsAuth) {
+        if (askRelogin()) throw new ApiError("Phiên đăng nhập đã hết hạn. Đăng nhập lại để tiếp tục.", 401);
+        redirectToLogin();
       }
       // Quyền có thể vừa bị quản lý đổi. /auth/me không tự phát để tránh vòng lặp.
       if (response.status === 403 && needsAuth && path !== "/auth/me") window.dispatchEvent(new Event(FORBIDDEN_EVENT));
       throw new ApiError(errorMessage(payload, response.status), response.status, serverDetail(payload));
     }
+    if (method === "GET" && navigator.onLine) localStorage.setItem(LAST_ONLINE_KEY, String(Date.now()));
     return payload as TResponse;
   } finally {
     window.clearTimeout(timer);
@@ -206,9 +215,64 @@ async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions
   }
 }
 
+/**
+ * Mọi request của màn hình đi qua đây (specs/009):
+ * - GET: chồng các thao tác đang chờ lên dữ liệu; GET tới đơn tạo lúc mất mạng thì dựng từ hàng đợi.
+ * - Thao tác phục vụ cơ bản: mất mạng, đang còn hàng đợi, hoặc gửi lỗi mạng -> xếp hàng, trả kết quả tạm.
+ * - Thao tác khác trỏ tới đơn chưa đồng bộ: báo cần chờ.
+ */
 export async function apiRequest<TResponse, TBody = never>(
   path: string,
   options: RequestOptions<TBody> = {},
+): Promise<TResponse> {
+  const method = options.method ?? "GET";
+  const resolved = resolveTmp(path);
+  if (method === "GET") {
+    if (resolved.unresolved.length) {
+      const local = synthGet(path);
+      if (local === undefined) throw new ApiError("Không tìm thấy dữ liệu đang chờ gửi.", 404);
+      return local as TResponse;
+    }
+    try {
+      return overlayGet(resolved.text, await requestDirect<TResponse, TBody>(resolved.text, options));
+    } catch (error) {
+      const local = error instanceof ApiError && error.status === 0 ? fallbackGet(resolved.text) : undefined;
+      if (local !== undefined) return local as TResponse;
+      throw error;
+    }
+  }
+
+  const queueable = options.auth !== false && isQueueable(method, path, options.body);
+  const bodyHasTmp = resolveTmp(JSON.stringify(options.body ?? null)).unresolved.length > 0;
+  const queue = () => {
+    try {
+      return enqueue(method, path, options.body, options.idempotencyKey ?? createIdempotencyKey()) as TResponse;
+    } catch (error) {
+      if (error instanceof OutboxConflict) throw new ApiError(error.message, 409);
+      throw error;
+    }
+  };
+  if (queueable && (!navigator.onLine || hasQueued() || resolved.unresolved.length || bodyHasTmp)) return queue();
+  if (resolved.unresolved.length || bodyHasTmp) {
+    throw new ApiError("Đơn này còn chờ gửi lên máy chủ. Chờ đồng bộ xong rồi thử lại.", 409);
+  }
+  try {
+    return await requestDirect<TResponse, TBody>(resolved.text, options);
+  } catch (error) {
+    // Có thể server đã nhận: xếp hàng với cùng Idempotency-Key, gửi lại không bị ghi trùng.
+    if (queueable && error instanceof ApiError && error.status === 0 && options.idempotencyKey) return queue();
+    throw error;
+  }
+}
+
+/** Dùng cho bộ gửi hàng đợi (offline/sync.ts): gửi thẳng, không xếp hàng lại. */
+export function sendQueued(method: "POST" | "PATCH" | "DELETE", path: string, body: unknown, idempotencyKey: string): Promise<unknown> {
+  return requestDirect<unknown, unknown>(path, { method, body: body ?? undefined, idempotencyKey });
+}
+
+async function requestDirect<TResponse, TBody>(
+  path: string,
+  options: RequestOptions<TBody>,
 ): Promise<TResponse> {
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {

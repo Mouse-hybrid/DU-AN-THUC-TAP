@@ -253,7 +253,7 @@ export function RewardsPanel({ order, canCustomer, canReward, locked, notify, on
                 <label htmlFor="nova-customer-phone">Số điện thoại khách</label>
                 <input id="nova-customer-phone" inputMode="tel" autoComplete="off" value={phone} disabled={frozen} onChange={(event) => { setPhone(event.target.value); setFormError(""); setFound(null); setNotFound(false); }} placeholder="09xxxxxxxx" />
               </div>
-              <Button variant="secondary" type="submit" accessibleLabel="Tìm khách theo số điện thoại" busy={busy === "lookup"} disabled={frozen || busy !== null || phone.trim() === ""}>Tìm khách</Button>
+              <Button variant="secondary" type="submit" accessibleLabel="Tìm khách theo số điện thoại" needsNetwork busy={busy === "lookup"} disabled={frozen || busy !== null || phone.trim() === ""}>Tìm khách</Button>
             </form>
             </>
           ) : null}
@@ -329,9 +329,9 @@ export function RewardsPanel({ order, canCustomer, canReward, locked, notify, on
                     />
                   ) : null}
                   {reward.eligible ? (
-                    <Button variant="primary" type="button" accessibleLabel={`Áp dụng ${reward.name}`} busy={busy === `apply:${reward.reward_id}`} disabled={frozen || busy !== null} onClick={() => apply(reward)}>Áp dụng</Button>
+                    <Button variant="primary" type="button" accessibleLabel={`Áp dụng ${reward.name}`} needsNetwork busy={busy === `apply:${reward.reward_id}`} disabled={frozen || busy !== null} onClick={() => apply(reward)}>Áp dụng</Button>
                   ) : overridable ? (
-                    <Button variant="secondary" type="button" accessibleLabel={`Áp dụng ngoại lệ ${reward.name}`} disabled={frozen || busy !== null} onClick={() => { setOverrideFor(reward); setOverrideReason(""); setFormError(""); }}>Áp ngoại lệ</Button>
+                    <Button variant="secondary" type="button" accessibleLabel={`Áp dụng ngoại lệ ${reward.name}`} needsNetwork disabled={frozen || busy !== null} onClick={() => { setOverrideFor(reward); setOverrideReason(""); setFormError(""); }}>Áp ngoại lệ</Button>
                   ) : null}
                 </li>
               );

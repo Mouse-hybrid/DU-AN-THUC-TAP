@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePermissions, type PermissionCode } from "../auth/permissions";
-import { clearAuth, getAuth } from "../auth/storage";
+import { clearAuth, getAuth, isPosMode, setPosMode } from "../auth/storage";
+import { loadEntries } from "../offline/outbox";
+import { useOnline } from "../offline/useOnline";
 import { initialsOf, roleLabel } from "../utils/roleLabels";
 import { Icon } from "./Icon";
 import { ReadyNotifier, ReadySoundToggle } from "./ReadyNotifier";
@@ -26,10 +28,9 @@ function navItemsFor(role: string | undefined, can: (code: PermissionCode) => bo
     items.push({ to: "/dashboard", prefix: "/dashboard", label: "Tổng quan", icon: "layout-dashboard" });
   }
   if (role !== "KITCHEN") {
-    items.push(
-      { to: "/tables", prefix: "/tables", label: "Bàn", icon: "armchair" },
-      { to: "/history", prefix: "/history", label: "Lịch sử", icon: "history" },
-    );
+    items.push({ to: "/tables", prefix: "/tables", label: "Bàn", icon: "armchair" });
+    if (can("PROCESS_PAYMENT")) items.push({ to: "/cashier", prefix: "/cashier", label: "Thu ngân", icon: "banknote" });
+    items.push({ to: "/history", prefix: "/history", label: "Lịch sử", icon: "history" });
   }
   if (can("VIEW_KDS")) items.push({ to: "/kitchen", prefix: "/kitchen", label: "Bếp", icon: "chef-hat" });
   if (can("VIEW_KDS")) items.push({ to: "/kitchen/expeditor", prefix: "/kitchen/expeditor", label: "Điều phối", icon: "check" });
@@ -49,12 +50,25 @@ function navItemsFor(role: string | undefined, can: (code: PermissionCode) => bo
   return items;
 }
 
+/** Chế độ POS chỉ giữ các màn làm việc trong ca, hiện thành thanh nút lớn ở dưới. */
+const POS_PREFIXES = new Set(["/dashboard", "/tables", "/cashier", "/kitchen", "/history"]);
+
 export function AppShell({ children, topbar }: AppShellProps) {
   const auth = getAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { can } = usePermissions();
-  const navItems = navItemsFor(auth?.staff.role, can);
+  const [pos, setPos] = useState(() => isPosMode(auth?.staff.role));
+  const allItems = navItemsFor(auth?.staff.role, can);
+  const navItems = pos ? allItems.filter((item) => POS_PREFIXES.has(item.prefix)) : allItems;
+
+  const online = useOnline();
+  const adminOffline = !online && location.pathname.startsWith("/admin");
+
+  function toggleMode() {
+    setPosMode(!pos);
+    setPos(!pos);
+  }
   const onProfile = location.pathname.startsWith("/profile");
   // Prefix dài nhất thắng: /kitchen/expeditor là "Điều phối", không phải "Bếp".
   const activeItem = onProfile
@@ -67,12 +81,14 @@ export function AppShell({ children, topbar }: AppShellProps) {
   const showReadyNotices = can("SERVE_FOOD") && auth?.staff.role !== "KITCHEN" && !location.pathname.startsWith("/kitchen");
 
   function logout() {
+    const waiting = loadEntries().length;
+    if (waiting > 0 && !window.confirm(`Còn ${waiting} thao tác lúc mất mạng chưa gửi. Chúng nằm chờ tới khi bạn đăng nhập lại trên máy này. Vẫn đăng xuất?`)) return;
     clearAuth();
     navigate(location.pathname.startsWith("/kitchen") ? "/login?area=kitchen" : "/login", { replace: true });
   }
 
   return (
-    <div className="nova-app-shell">
+    <div className={`nova-app-shell${pos ? ` nova-app-shell--pos${navItems.length < 2 ? " nova-app-shell--pos-solo" : ""}` : ""}`}>
       <aside className="nova-sidebar" aria-label="Điều hướng chính">
         <Link className="nova-brand-lockup nova-brand-lockup--compact" to={home} aria-label="NOVA POS">
           <span className="nova-brand-mark" aria-hidden="true">N</span>
@@ -102,6 +118,12 @@ export function AppShell({ children, topbar }: AppShellProps) {
           {topbar}
           <div className="nova-user-actions">
             {showReadyNotices ? <ReadySoundToggle /> : null}
+            {auth?.staff.role !== "KITCHEN" ? (
+              <button className="nova-button nova-button--secondary nova-mode-toggle" type="button" onClick={toggleMode}>
+                <Icon name={pos ? "layout-dashboard" : "armchair"} />
+                <span>{pos ? "Giao diện quản lý" : "Chế độ POS"}</span>
+              </button>
+            ) : null}
             <Link
               className={`nova-user-chip${onProfile ? " nova-user-chip--active" : ""}`}
               to="/profile"
@@ -117,7 +139,12 @@ export function AppShell({ children, topbar }: AppShellProps) {
             </button>
           </div>
         </header>
-        {children}
+        {/* Màn quản trị không xếp hàng khi mất mạng: khóa mọi nút/ô nhập một lần thay vì đánh dấu từng nút.
+            Luôn có fieldset để mất/có mạng không dựng lại trang (giữ chữ đang nhập). */}
+        <fieldset className="nova-offline-lock" disabled={adminOffline}>
+          {adminOffline ? <legend className="nova-offline-lock-note">Cần có mạng để thay đổi ở màn quản trị.</legend> : null}
+          {children}
+        </fieldset>
       </div>
       {showReadyNotices ? <ReadyNotifier /> : null}
     </div>

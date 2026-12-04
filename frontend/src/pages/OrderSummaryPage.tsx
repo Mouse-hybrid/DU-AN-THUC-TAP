@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ApiError, getErrorMessage } from "../api/client";
 import {
@@ -55,8 +55,21 @@ function noopItemRemove() {
   // Màn tóm tắt chỉ hiển thị món.
 }
 
-export function OrderSummaryPage() {
-  const { id: tableId } = useParams<{ id: string }>();
+interface OrderSummaryPageProps {
+  /** Màn Thu ngân nhúng trang này vào cột phải: truyền bàn trực tiếp, bỏ khung AppShell. */
+  embeddedTableId?: string;
+  onChanged?: () => void;
+}
+
+function EmbeddedFrame({ children }: { children: ReactNode; topbar?: ReactNode }) {
+  return <>{children}</>;
+}
+
+export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPageProps = {}) {
+  const params = useParams<{ id: string }>();
+  const tableId = embeddedTableId ?? params.id;
+  const Frame = embeddedTableId ? EmbeddedFrame : AppShell;
+  const Main = embeddedTableId ? "div" : "main";
   const { can } = usePermissions();
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [table, setTable] = useState<TableDetailResponse | null>(null);
@@ -109,9 +122,10 @@ export function OrderSummaryPage() {
   }, [tableId]);
 
   useEffect(() => {
-    document.title = "Tóm tắt đơn · NOVA POS";
+    if (!embeddedTableId) document.title = "Tóm tắt đơn · NOVA POS";
+    hasLoaded.current = false;
     void loadData();
-  }, [loadData]);
+  }, [loadData, embeddedTableId]);
 
   async function confirmMutation(kind: Exclude<Confirmation, null>) {
     if (!order || mutationInFlight.current) return;
@@ -132,6 +146,7 @@ export function OrderSummaryPage() {
         setToast({ message: "Đã đóng đơn.", type: "success" });
       }
       setConfirmation(null);
+      onChanged?.();
       await loadData(true, currentOrderId);
     } catch (mutationError) {
       if (mutationError instanceof ApiError && mutationError.status === 409) {
@@ -189,7 +204,7 @@ export function OrderSummaryPage() {
   const canClose = Boolean(order?.status === "PAID" && can("PROCESS_PAYMENT"));
 
   return (
-    <AppShell
+    <Frame
       topbar={
         <Link className="nova-back-link" to={tableId ? `/tables/${encodeURIComponent(tableId)}` : "/tables"}>
           <Icon name="chevron-left" />
@@ -197,7 +212,7 @@ export function OrderSummaryPage() {
         </Link>
       }
     >
-      <main className="nova-content">
+      <Main className={embeddedTableId ? undefined : "nova-content"}>
         {state === "loading" ? <StateCard kind="loading" title="Đang tải tóm tắt đơn" message="Vui lòng chờ trong giây lát." /> : null}
         {state === "error" ? <StateCard kind="error" title="Không thể tải tóm tắt đơn" message={error} onRetry={() => void loadData()} /> : null}
         {state === "ready" && stale ? (
@@ -278,12 +293,12 @@ export function OrderSummaryPage() {
                       canRefund={can("PAYMENT_REFUND")}
                       locked={mutation !== null}
                       notify={setToast}
-                      onChanged={() => loadData(true, order.id)}
+                      onChanged={() => { onChanged?.(); return loadData(true, order.id); }}
                     />
                   ) : null}
                   <div className="nova-summary-actions">
                     {canSplit ? (
-                      <Button variant="secondary" type="button" accessibleLabel="Tách bill" disabled={mutation !== null} onClick={() => setSplitOpen(true)}>Tách bill</Button>
+                      <Button variant="secondary" type="button" accessibleLabel="Tách bill" needsNetwork disabled={mutation !== null} onClick={() => setSplitOpen(true)}>Tách bill</Button>
                     ) : null}
                     {can("PROCESS_PAYMENT") && (order.status === "BILLING" || order.status === "PAID" || order.status === "CLOSED") ? (
                       <Button variant="secondary" type="button" accessibleLabel="Xem hóa đơn và yêu cầu hóa đơn VAT" onClick={() => setInvoiceOpen(true)}>Hóa đơn</Button>
@@ -292,10 +307,10 @@ export function OrderSummaryPage() {
                       <Button variant="primary" type="button" accessibleLabel="Yêu cầu thanh toán đơn" disabled={mutation !== null} onClick={() => setConfirmation("billing")}>Yêu cầu thanh toán</Button>
                     ) : null}
                     {canPay ? (
-                      <Button variant="primary" type="button" accessibleLabel="Chốt đơn đã thu đủ" disabled={mutation !== null} onClick={() => setConfirmation("pay")}>Chốt đơn đã thu đủ</Button>
+                      <Button variant="primary" type="button" accessibleLabel="Chốt đơn đã thu đủ" needsNetwork disabled={mutation !== null} onClick={() => setConfirmation("pay")}>Chốt đơn đã thu đủ</Button>
                     ) : null}
                     {canClose ? (
-                      <Button variant="secondary" type="button" accessibleLabel="Đóng đơn đã thanh toán" disabled={mutation !== null} onClick={() => setConfirmation("close")}>Đóng đơn</Button>
+                      <Button variant="secondary" type="button" accessibleLabel="Đóng đơn đã thanh toán" needsNetwork disabled={mutation !== null} onClick={() => setConfirmation("close")}>Đóng đơn</Button>
                     ) : null}
                     {paid || order.status === "PAID" || order.status === "CLOSED" ? <Link className="nova-button nova-button--secondary" to="/tables">Về sơ đồ bàn</Link> : null}
                   </div>
@@ -305,7 +320,7 @@ export function OrderSummaryPage() {
             )}
           </>
         ) : null}
-      </main>
+      </Main>
 
       {confirmation === "billing" ? (
         <ConfirmDialog title="Yêu cầu thanh toán?" confirmLabel="Yêu cầu thanh toán" busy={mutation === "billing"} onCancel={() => setConfirmation(null)} onConfirm={() => void confirmMutation("billing")}>
@@ -326,6 +341,6 @@ export function OrderSummaryPage() {
       {invoiceOpen && order ? <InvoiceDialog orderId={order.id} canRetry={can("PAYMENT_REFUND")} onClose={() => setInvoiceOpen(false)} /> : null}
       {overrides.dialog}
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
-    </AppShell>
+    </Frame>
   );
 }

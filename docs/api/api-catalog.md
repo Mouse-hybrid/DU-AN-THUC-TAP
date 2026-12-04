@@ -352,7 +352,7 @@ Chưa có: bỏ gộp giữa chừng (tách bàn ra lại).
 
 | # | Method | Endpoint | Quyền | Dùng cho | Trạng thái |
 |---|---|---|---|---|---|
-| 83 | POST | `/api/v1/orders/{id}/payments` (cần `Idempotency-Key`) | S C | 20, 21 Thanh toán: body `{"method": "CASH" \| "CARD", "amount"?, "cash_received"?, "provider_ref"?, "note"?}`; trả `payment`, `order_status`, `summary` | ✅ |
+| 83 | POST | `/api/v1/orders/{id}/payments` (cần `Idempotency-Key`) | S C | 20, 21 Thanh toán: body `{"method": "CASH" \| "CARD", "amount"?, "cash_received"?, "provider_ref"?, "note"?, "expected_total"?}`; trả `payment`, `order_status`, `summary`. `expected_total` khác tổng đơn trên server thì 409 (nêu số chênh), không ghi khoản thu (specs/009) | ✅ |
 | 84 | GET | `/api/v1/orders/{id}/payments` | S C | Danh sách lần thanh toán, kèm `summary` (`total`, `paid`, `refunded`, `remaining`) | ✅ |
 | 85 | POST | `/api/v1/payments/{id}/cancel` (cần `Idempotency-Key`) | S | Hủy lần ghi nhầm khi đơn chưa trả xong: body `{"reason"}` | ✅ |
 | 86 | POST | `/api/v1/payments/{id}/refunds` (cần `Idempotency-Key`) | S, hoặc người có mã duyệt PIN (A20) | 100 Hoàn tiền: body `{"amount"?, "reason"}`, sau khi đơn đã PAID | ✅ |

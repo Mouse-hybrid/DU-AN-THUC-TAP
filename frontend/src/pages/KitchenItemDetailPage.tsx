@@ -319,7 +319,7 @@ export function KitchenItemDetailPage() {
                       <h2 id="nova-kds-recall-title">Bấm xong nhầm?</h2>
                       <p className="nova-kds-detail-hint">Thu hồi để món quay lại đang nấu và màn phục vụ không còn báo sẵn sàng. Chỉ làm được khi chưa ai lấy món.</p>
                     </div>
-                    <Button variant="secondary" type="button" className="nova-kds-detail-button" accessibleLabel={`Thu hồi món ${item.menu_item_name}`} disabled={cooking} onClick={() => { setRecallError(""); setRecallOpen(true); }}>Thu hồi món</Button>
+                    <Button variant="secondary" type="button" className="nova-kds-detail-button" accessibleLabel={`Thu hồi món ${item.menu_item_name}`} needsNetwork disabled={cooking} onClick={() => { setRecallError(""); setRecallOpen(true); }}>Thu hồi món</Button>
                   </section>
                 ) : null}
 
@@ -340,6 +340,7 @@ export function KitchenItemDetailPage() {
                             className="nova-kds-detail-button"
                             accessibleLabel={`Hủy món ${item.menu_item_name}`}
                             disabled={cooking || overrides.busy}
+                            needsNetwork
                             onClick={() => overrides.request("void", order.id, item)}
                           >
                             Hủy món
@@ -352,6 +353,7 @@ export function KitchenItemDetailPage() {
                             className="nova-kds-detail-button"
                             accessibleLabel={`Làm lại món ${item.menu_item_name}`}
                             disabled={cooking || overrides.busy}
+                            needsNetwork
                             onClick={() => overrides.request("refire", order.id, item)}
                           >
                             Làm lại món
@@ -375,6 +377,7 @@ export function KitchenItemDetailPage() {
           onSubmit={() => void submitRecall()}
           submitLabel="Thu hồi"
           error={recallError}
+          needsNetwork
         >
           <div className="nova-field">
             <label htmlFor="nova-recall-reason">Lý do</label>

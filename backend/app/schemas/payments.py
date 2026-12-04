@@ -23,6 +23,9 @@ class CreatePaymentRequest(BaseModel):
     cash_received: Money | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
     provider_ref: str | None = Field(default=None, min_length=1, max_length=100)
     note: str | None = Field(default=None, max_length=500)
+    # Tổng đơn máy thu ngân thấy lúc thu (thu khi mất mạng, gửi sau). Khác tổng thật thì 409,
+    # không ghi khoản thu, để thu ngân tự xử lý phần chênh (specs/009 B1).
+    expected_total: Money | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
 
 
 class CancelPaymentRequest(BaseModel):

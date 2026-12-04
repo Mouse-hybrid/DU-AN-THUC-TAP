@@ -45,13 +45,52 @@ export function getAuth(): StoredAuth | null {
       clearAuth();
       return null;
     }
-    if (parsed.expiresAt <= Date.now()) {
+    if (parsed.expiresAt <= Date.now() || parsed.accessToken === revokedToken) {
+      // Còn thao tác chờ gửi: giữ người đang dùng ở màn hiện tại, hỏi đăng nhập lại đúng tài khoản này.
+      // expiresAt 0 để bộ gửi hàng đợi (offline/sync.ts) dừng tới khi đăng nhập lại.
+      if (askRelogin(parsed as unknown as StoredAuth)) return { ...(parsed as unknown as StoredAuth), expiresAt: 0 };
       clearAuth();
       return null;
     }
     return parsed as unknown as StoredAuth;
   } catch {
     clearAuth();
+    return null;
+  }
+}
+
+/** Khóa hàng đợi mất mạng (offline/outbox.ts) của một nhân viên. */
+export function outboxKey(kind: "q" | "map", staffId: string): string {
+  return `nova.outbox.${kind}.${staffId}`;
+}
+
+export const RELOGIN_EVENT = "nova-relogin";
+let revokedToken: string | null = null;
+
+/**
+ * Phiên hết hạn hoặc bị server từ chối (401) mà nhân viên còn thao tác chờ gửi: báo hộp thoại đăng nhập
+ * lại (ReloginDialog) thay vì đưa về màn đăng nhập, để không mất màn đang dùng. Trả true nếu đã báo.
+ */
+export function askRelogin(auth: StoredAuth | null = readStoredAuth()): boolean {
+  if (!auth) return false;
+  try {
+    const queued: unknown = JSON.parse(localStorage.getItem(outboxKey("q", auth.staff.id)) ?? "[]");
+    if (!Array.isArray(queued) || queued.length === 0) return false;
+  } catch {
+    return false;
+  }
+  // Token bị server từ chối (401 khi chưa hết hạn): nhớ trong bộ nhớ, không ghi lại token vào localStorage.
+  revokedToken = auth.accessToken;
+  // getAuth chạy cả trong lúc render: báo sau, để hộp thoại không cập nhật state giữa lúc component khác render.
+  window.setTimeout(() => window.dispatchEvent(new Event(RELOGIN_EVENT)), 0);
+  return true;
+}
+
+function readStoredAuth(): StoredAuth | null {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(AUTH_KEY) ?? "null");
+    return isRecord(parsed) && isRecord(parsed.staff) && typeof parsed.staff.id === "string" ? (parsed as unknown as StoredAuth) : null;
+  } catch {
     return null;
   }
 }
@@ -66,6 +105,8 @@ export function updateStoredFullName(fullName: string): void {
 export function clearAuth(): void {
   localStorage.removeItem(AUTH_KEY);
   localStorage.removeItem(PERMISSIONS_KEY);
+  // Bản lưu API (service worker, vite.config.ts) là dữ liệu của người vừa đăng xuất.
+  if ("caches" in window) void caches.delete("nova-api");
 }
 
 /**
@@ -99,8 +140,21 @@ export function saveCachedPermissions(accessToken: string, permissions: readonly
   }
 }
 
-export function getHomePath(role: string): "/kitchen" | "/tables" {
-  return role === "KITCHEN" ? "/kitchen" : "/tables";
+export function getHomePath(role: string): "/kitchen" | "/tables" | "/cashier" {
+  if (role === "KITCHEN") return "/kitchen";
+  return role === "CASHIER" && isPosMode(role) ? "/cashier" : "/tables";
+}
+
+const UI_MODE_KEY = "nova.uiMode";
+
+/** Chế độ POS (không menu trái, nút lớn ở dưới): mặc định bật cho nhân viên ca, tắt cho quản lý. Lưu theo máy. */
+export function isPosMode(role: string | undefined): boolean {
+  const saved = localStorage.getItem(UI_MODE_KEY);
+  return saved ? saved === "pos" : role !== "SUPERVISOR";
+}
+
+export function setPosMode(on: boolean): void {
+  localStorage.setItem(UI_MODE_KEY, on ? "pos" : "admin");
 }
 
 export function setFlash(message: string, type: FlashMessage["type"] = "info"): void {

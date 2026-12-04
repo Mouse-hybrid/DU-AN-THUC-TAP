@@ -150,6 +150,7 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
         className="nova-order-line-action"
         accessibleLabel={`${kind === "void" ? "Hủy món" : "Làm lại món"} ${item.menu_item_name}`}
         disabled={busy}
+        needsNetwork
         onClick={() => ask(kind, orderId, item)}
       >
         {kind === "void" ? "Hủy món" : "Làm lại"}

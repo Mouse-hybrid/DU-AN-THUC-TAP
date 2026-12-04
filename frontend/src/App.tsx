@@ -3,6 +3,7 @@ import { getAuth, getHomePath } from "./auth/storage";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { PermissionsSync } from "./components/PermissionsSync";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { ReloginDialog } from "./components/ReloginDialog";
 import { AdminLayoutPage } from "./pages/AdminLayoutPage";
 import { AdminMenuItemPage } from "./pages/AdminMenuItemPage";
 import { AdminAuditLogPage } from "./pages/AdminAuditLogPage";
@@ -13,6 +14,7 @@ import { AdminMembersPage } from "./pages/AdminMembersPage";
 import { AdminLoyaltyPage } from "./pages/AdminLoyaltyPage";
 import { AdminStationsPage } from "./pages/AdminStationsPage";
 import { AdminStaffPage } from "./pages/AdminStaffPage";
+import { CashierPage } from "./pages/CashierPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { KitchenItemDetailPage } from "./pages/KitchenItemDetailPage";
 import { ExpeditorPage } from "./pages/ExpeditorPage";
@@ -25,6 +27,7 @@ import { OrderPage } from "./pages/OrderPage";
 import { OrderSummaryPage } from "./pages/OrderSummaryPage";
 import { QrOrderPage } from "./pages/QrOrderPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { OfflineQueuePage } from "./pages/OfflineQueuePage";
 import { TablesPage } from "./pages/TablesPage";
 import { TableDetailPage } from "./pages/TableDetailPage";
 
@@ -38,6 +41,7 @@ export default function App() {
     <>
       <OfflineBanner />
       <PermissionsSync />
+      <ReloginDialog />
       <Routes>
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/login" element={<LoginPage />} />
@@ -69,6 +73,10 @@ export default function App() {
         <Route
           path="/tables/:id/summary"
           element={<ProtectedRoute area="pos"><OrderSummaryPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/cashier"
+          element={<ProtectedRoute area="pos" permission="PROCESS_PAYMENT"><CashierPage /></ProtectedRoute>}
         />
         <Route
           path="/history"
@@ -133,6 +141,10 @@ export default function App() {
         <Route
           path="/profile"
           element={<ProtectedRoute area="any"><ProfilePage /></ProtectedRoute>}
+        />
+        <Route
+          path="/offline-queue"
+          element={<ProtectedRoute area="any"><OfflineQueuePage /></ProtectedRoute>}
         />
         <Route path="*" element={<HomeRedirect />} />
       </Routes>

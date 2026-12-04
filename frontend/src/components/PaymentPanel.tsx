@@ -10,6 +10,7 @@ import {
   type PaymentRecord,
 } from "../api/payments";
 import { ApiError } from "../api/client";
+import { QUEUED_PAYMENT_STATUS } from "../offline/outbox";
 import type { FlashMessage } from "../auth/storage";
 import { paymentErrorMessage } from "../utils/errorMessages";
 import { formatShortDateTime, formatVnd } from "../utils/format";
@@ -45,6 +46,7 @@ const WAITING = new Set(["PENDING", "UNKNOWN"]);
 const POLL_MS = 5_000;
 
 function paymentStatusLabel(payment: PaymentRecord): string {
+  if (payment.status === QUEUED_PAYMENT_STATUS) return "Đã thu, chưa đồng bộ";
   if (payment.status === "PENDING") return "Chờ khách trả";
   if (payment.status === "UNKNOWN") return "Chưa rõ kết quả";
   if (payment.status === "FAILED") return "Không thành công";
@@ -182,11 +184,17 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
       return;
     }
     if (method === "CASH" && cashText.trim() !== "") body.cash_received = String(cashValue);
+    // Server đối chiếu tổng đơn: thu lúc mất mạng mà tổng đã đổi thì không ghi, báo chênh lệch.
+    if (method === "CASH") body.expected_total = summary?.total ?? null;
     if (method === "CARD" && providerRef.trim() !== "") body.provider_ref = providerRef.trim();
     if (note.trim() !== "") body.note = note.trim();
     const ok = await run(async (key) => {
       const result = await recordPayment(orderId, body, key);
       const changeDue = Number(result.payment.change_due ?? 0);
+      if (result.payment.status === QUEUED_PAYMENT_STATUS) {
+        const thoi = changeDue > 0 ? ` Tiền thối ${formatVnd(String(changeDue))}.` : "";
+        return `Đã thu tiền mặt, chưa đồng bộ.${thoi} Đơn chỉ đóng khi máy chủ xác nhận.`;
+      }
       const paidInFull = result.order_status === "PAID";
       const base = method === "CASH" ? "Đã nhận tiền mặt" : "Đã ghi nhận thanh toán thẻ";
       const tail = changeDue > 0 ? `. Tiền thối ${formatVnd(String(changeDue))}` : "";
@@ -309,9 +317,9 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
           ) : null}
           <p className="nova-field-hint">Khách quét mã bằng điện thoại hoặc mở link. Trả xong, màn này tự cập nhật trong vài giây.</p>
           <div className="nova-vnpay-actions">
-            <Button variant="secondary" type="button" accessibleLabel="Kiểm tra lại kết quả VNPay" busy={busy} disabled={locked} onClick={() => void recheck(waitingLink)}>Kiểm tra lại</Button>
+            <Button variant="secondary" type="button" accessibleLabel="Kiểm tra lại kết quả VNPay" needsNetwork busy={busy} disabled={locked} onClick={() => void recheck(waitingLink)}>Kiểm tra lại</Button>
             {canRecord ? (
-              <Button variant="secondary" type="button" accessibleLabel="Hủy link VNPay" disabled={busy || locked} onClick={() => openDialog("cancel", waitingLink)}>Hủy link</Button>
+              <Button variant="secondary" type="button" accessibleLabel="Hủy link VNPay" needsNetwork disabled={busy || locked} onClick={() => openDialog("cancel", waitingLink)}>Hủy link</Button>
             ) : null}
           </div>
         </div>
@@ -337,10 +345,10 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
                   </p>
                 </div>
                 {payment.status === "SUCCEEDED" && cancelable ? (
-                  <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Hủy lần thanh toán ${formatVnd(payment.amount)}`} disabled={disabled} onClick={() => openDialog("cancel", payment)}>Hủy</Button>
+                  <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Hủy lần thanh toán ${formatVnd(payment.amount)}`} needsNetwork disabled={disabled} onClick={() => openDialog("cancel", payment)}>Hủy</Button>
                 ) : null}
                 {payment.status === "SUCCEEDED" && refundable && left > 0 ? (
-                  <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Hoàn tiền lần thanh toán ${formatVnd(payment.amount)}`} disabled={disabled} onClick={() => openDialog("refund", payment)}>Hoàn tiền</Button>
+                  <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Hoàn tiền lần thanh toán ${formatVnd(payment.amount)}`} needsNetwork disabled={disabled} onClick={() => openDialog("refund", payment)}>Hoàn tiền</Button>
                 ) : null}
               </li>
             );
@@ -405,7 +413,7 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
           </label>
           {method === "CARD" ? <p className="nova-field-hint">Chỉ ghi nhận sau khi máy POS đã quẹt thành công.</p> : null}
           {formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
-          <Button variant="primary" type="submit" accessibleLabel={method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"} busy={busy} disabled={locked}>{method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"}</Button>
+          <Button variant="primary" type="submit" accessibleLabel={method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"} busy={busy} disabled={locked} needsNetwork={method !== "CASH"}>{method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"}</Button>
         </form>
       ) : formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
 

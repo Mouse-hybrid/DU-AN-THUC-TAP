@@ -60,6 +60,7 @@ export function ApprovalDialog({ action, entityId, summary, onApproved, onCancel
       onSubmit={() => void submit()}
       submitLabel="Duyệt"
       submitDisabled={!valid}
+      needsNetwork
       error={error}
     >
       <p>{summary}</p>

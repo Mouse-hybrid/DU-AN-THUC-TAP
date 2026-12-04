@@ -120,11 +120,11 @@ export function QrSessionDialog({ tableId, tableCode, onClose }: QrSessionDialog
           {session ? (
             <>
               <Button variant="secondary" type="button" accessibleLabel="Sao chép đường dẫn QR" onClick={() => void copy()}>{copied ? "Đã chép" : "Sao chép link"}</Button>
-              <Button variant="danger" type="button" accessibleLabel="Thu hồi mã QR" busy={busy === "revoke"} disabled={busy !== null} onClick={() => void run("revoke")}>Thu hồi</Button>
-              <Button variant="primary" type="button" accessibleLabel="Cấp lại mã QR" busy={busy === "issue"} disabled={busy !== null} onClick={() => void run("issue")}>Cấp lại</Button>
+              <Button variant="danger" type="button" accessibleLabel="Thu hồi mã QR" needsNetwork busy={busy === "revoke"} disabled={busy !== null} onClick={() => void run("revoke")}>Thu hồi</Button>
+              <Button variant="primary" type="button" accessibleLabel="Cấp lại mã QR" needsNetwork busy={busy === "issue"} disabled={busy !== null} onClick={() => void run("issue")}>Cấp lại</Button>
             </>
           ) : state === "ready" ? (
-            <Button variant="primary" type="button" accessibleLabel="Cấp mã QR" busy={busy === "issue"} disabled={busy !== null} onClick={() => void run("issue")}>Cấp mã QR</Button>
+            <Button variant="primary" type="button" accessibleLabel="Cấp mã QR" needsNetwork busy={busy === "issue"} disabled={busy !== null} onClick={() => void run("issue")}>Cấp mã QR</Button>
           ) : null}
         </div>
       </section>

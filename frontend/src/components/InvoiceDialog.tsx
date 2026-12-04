@@ -223,13 +223,13 @@ export function InvoiceDialog({ orderId, canRetry, onClose }: InvoiceDialogProps
               {formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
               {notice ? <p className="nova-readonly-note" role="status">{notice}</p> : null}
               {issued ? <p className="nova-readonly-note">Hóa đơn đã phát hành nên không sửa được thông tin.</p> : (
-                <Button variant="primary" type="submit" accessibleLabel="Lưu yêu cầu hóa đơn VAT" busy={busy}>{einvoice ? "Cập nhật thông tin" : "Lưu yêu cầu"}</Button>
+                <Button variant="primary" type="submit" accessibleLabel="Lưu yêu cầu hóa đơn VAT" needsNetwork busy={busy}>{einvoice ? "Cập nhật thông tin" : "Lưu yêu cầu"}</Button>
               )}
               {einvoice && (einvoice.status === "FAILED" || einvoice.status === "RETRYING") ? (
                 canRetry ? (
                   <div className="nova-invoice-retry">
                     <div className="nova-field"><label htmlFor="nova-retry-reason">Lý do gửi lại</label><input id="nova-retry-reason" value={retryReason} maxLength={255} disabled={busy} onChange={(event) => setRetryReason(event.target.value)} placeholder="Ví dụ: nhà cung cấp đã hoạt động lại" /></div>
-                    <Button variant="secondary" type="button" accessibleLabel="Gửi lại hóa đơn điện tử" busy={busy} onClick={() => void submitRetry()}>Gửi lại ngay</Button>
+                    <Button variant="secondary" type="button" accessibleLabel="Gửi lại hóa đơn điện tử" needsNetwork busy={busy} onClick={() => void submitRetry()}>Gửi lại ngay</Button>
                   </div>
                 ) : <p className="nova-readonly-note">Chỉ quản lý được gửi lại hóa đơn điện tử bằng tay.</p>
               ) : null}

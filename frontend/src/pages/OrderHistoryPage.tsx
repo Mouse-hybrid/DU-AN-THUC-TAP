@@ -345,6 +345,7 @@ export function OrderHistoryPage() {
                                 className="nova-order-line-action"
                                 accessibleLabel={`Đóng đơn ${orderShortCode(row.id)}`}
                                 disabled={closeBusy}
+                                needsNetwork
                                 onClick={() => askClose(row)}
                               >
                                 Đóng đơn

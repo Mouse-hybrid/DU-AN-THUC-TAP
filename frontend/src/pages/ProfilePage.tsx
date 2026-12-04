@@ -152,7 +152,7 @@ export function ProfilePage() {
               <PasswordField id="nova-new-password" label="Mật khẩu mới" value={newPassword} onChange={setNewPassword} autoComplete="new-password" disabled={busy} {...(submitted && errors.next ? { error: errors.next } : { hint: "Tối thiểu 8 ký tự." })} />
               <PasswordField id="nova-confirm-password" label="Nhập lại mật khẩu mới" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" disabled={busy} {...(submitted && errors.confirm ? { error: errors.confirm } : {})} />
               {formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
-              <Button variant="primary" type="submit" accessibleLabel="Đổi mật khẩu" busy={busy}>Đổi mật khẩu</Button>
+              <Button variant="primary" type="submit" accessibleLabel="Đổi mật khẩu" needsNetwork busy={busy}>Đổi mật khẩu</Button>
               <p className="nova-readonly-note">Sau khi đổi, các thiết bị khác đang đăng nhập bằng tài khoản này sẽ bị đăng xuất.</p>
             </form>
 
@@ -169,7 +169,7 @@ export function ProfilePage() {
                 <input id="nova-pin-confirm" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={pinConfirm} disabled={pinBusy} onChange={(event) => setPinConfirm(event.target.value.replace(/\D/g, ""))} />
               </div>
               {pinError ? <div className="nova-alert" role="alert">{pinError}</div> : null}
-              <Button variant="primary" type="submit" accessibleLabel="Lưu PIN" busy={pinBusy}>Lưu PIN</Button>
+              <Button variant="primary" type="submit" accessibleLabel="Lưu PIN" needsNetwork busy={pinBusy}>Lưu PIN</Button>
             </form>
           </div>
         ) : null}

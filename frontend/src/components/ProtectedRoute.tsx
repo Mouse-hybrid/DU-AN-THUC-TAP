@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { usePermissions, type PermissionCode } from "../auth/permissions";
 import { getAuth, getHomePath } from "../auth/storage";
 import { AppShell } from "./AppShell";
@@ -16,6 +16,7 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ area, permission, children }: ProtectedRouteProps) {
   const auth = getAuth();
   const { ready, failed, can, refresh } = usePermissions();
+  const { pathname } = useLocation();
   if (!auth) return <Navigate to={area === "kitchen" ? "/login?area=kitchen" : "/login"} replace />;
 
   const role = auth.staff.role;
@@ -50,7 +51,9 @@ export function ProtectedRoute({ area, permission, children }: ProtectedRoutePro
         </AppShell>
       );
     }
-    return <Navigate to={getHomePath(role)} replace />;
+    // Trang chủ của vai trò có thể chính là trang bị chặn (thu ngân bị gỡ quyền thanh toán): về sơ đồ bàn để không lặp.
+    const home = getHomePath(role);
+    return <Navigate to={home === pathname ? "/tables" : home} replace />;
   }
   return children;
 }

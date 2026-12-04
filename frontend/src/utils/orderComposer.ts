@@ -50,7 +50,6 @@ interface AddMenuItemParams {
  * Mỗi lần ghi dùng một Idempotency-Key riêng; luôn tải lại GET /orders/{id} sau khi ghi.
  */
 export async function addMenuItemToOrder({ table, order, item, modifierOptionIds = [], onOrderCreated }: AddMenuItemParams): Promise<OrderDetail> {
-  if (!navigator.onLine) throw new ApiError("Bạn đang ngoại tuyến. Thao tác chưa được gửi.", 0);
   if (!table.current_session) throw new ApiError("Bàn chưa có phiên phục vụ đang mở.", 409);
 
   const sameLine = modifierOptionIds.length > 0 ? undefined : order?.items.find(
