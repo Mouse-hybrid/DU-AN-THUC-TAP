@@ -52,8 +52,15 @@ if CORS_ALLOW_ORIGINS:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=CORS_ALLOW_ORIGINS,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Idempotency-Key",
+            "X-Request-ID",
+            "X-Approval-Token",
+            "X-Device-Id",
+        ],
         expose_headers=["X-Request-ID", "X-Total-Count", "X-Truncated"],
         max_age=600,
     )
