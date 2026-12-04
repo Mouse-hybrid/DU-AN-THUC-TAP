@@ -1,0 +1,147 @@
+name: QA PWA Layout guarded runner
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-pwa-layout-prepared.yml
+      - qa/automation/Testing_POS/scripts/pwa_layout_*
+      - qa/automation/Testing_POS/scripts/qa_pwa_layout.mjs
+permissions:
+  contents: read
+jobs:
+  preparation:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 15
+    concurrency:
+      group: qa-pwa-runner-preparation
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-pwa-prep-${{ github.run_id }}-${{ github.run_attempt }}
+      PRIOR_SHA: ${{ github.event.before }}
+    outputs:
+      execute: ${{ steps.activation.outputs.execute }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read previous activation without guessing or using secrets
+        run: |
+          set -euo pipefail
+          prior="$GITHUB_WORKSPACE/$QA_CHECKOUT/qa/automation/Testing_POS/PREVIOUS_CONFIG.json"
+          if [[ "$PRIOR_SHA" =~ ^[a-f0-9]{40}$ ]] && [[ "$PRIOR_SHA" != 0000000000000000000000000000000000000000 ]]; then
+            git -C "$QA_CHECKOUT" show "$PRIOR_SHA:qa/automation/Testing_POS/scripts/pwa_layout_config.json" > "$prior" || rm -f "$prior"
+          fi
+      - name: Prepare browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Policy, recovery and real loopback worker controls; no staging credentials
+        run: |
+          set -euo pipefail
+          docker run --rm --shm-size=1g --user "$(id -u):$(id -g)" \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-pwa-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              timeout 180 npm ci
+              node --test scripts/pwa_layout_policy.test.mjs scripts/pwa_layout_owned.test.mjs scripts/pwa_layout_cli.test.mjs
+              node --check scripts/qa_pwa_layout.mjs
+              node --check scripts/pwa_layout_cleanup.mjs
+              timeout 90 node scripts/pwa_layout_loopback.mjs
+            '
+      - name: Determine explicit fresh activation
+        id: activation
+        run: |
+          set -euo pipefail
+          docker run --rm --user "$(id -u):$(id -g)" --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble node scripts/pwa_layout_activate.mjs PREVIOUS_CONFIG.json >> "$GITHUB_OUTPUT"
+      - name: Preparation scope
+        run: |
+          printf '%s\n' 'Prepared runner only. Local/loopback controls are not staging acceptance. Live job requires changed enabled config, new request ID, reviewed full SHA and first attempt.' >> "$GITHUB_STEP_SUMMARY"
+
+  owned-pwa-live:
+    needs: preparation
+    if: needs.preparation.outputs.execute == 'true'
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 20
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-pwa-live-${{ github.run_id }}-${{ github.run_attempt }}
+      QA_PWA_EXECUTION_CONSENT: OWNED_EMPTY_LAYOUT_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Seed blocked report and verify deployment before credentials
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib,urllib.request
+          root=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS'
+          c=json.loads((root/'scripts/pwa_layout_config.json').read_text())
+          p=root/'evidence/pwa-layout';p.mkdir(parents=True,exist_ok=True)
+          r=dict(result='BLOCKED',evidence_valid=False,fullcase_upgrades=0,errors=['EXECUTION_NOT_STARTED'],qa_sha=os.environ['GITHUB_SHA'],ci_run_id=os.environ['GITHUB_RUN_ID'],ci_attempt=os.environ['GITHUB_RUN_ATTEMPT'])
+          for f in ['RESULT.json','GATE.json']:(p/f).write_text(json.dumps(r))
+          v=json.load(urllib.request.urlopen('https://staging.novapos.io.vn/version',timeout=15))
+          assert c['enabled'] is True and os.environ['GITHUB_RUN_ATTEMPT']=='1'
+          assert v['environment']=='staging' and v['commit']==c['app_sha'],'Unreviewed build: no fixture'
+          PY
+      - name: Install reviewed runner dependencies without credentials
+        run: |
+          set -euo pipefail
+          timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+          docker run --rm --user "$(id -u):$(id -g)" --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-pwa-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout 180 npm ci'
+      - name: Execute only newly activated owned empty Layout PWA branch
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN"
+          container="qa-pwa-live-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker stop --time 140 "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env QA_PWA_EXECUTION_CONSENT --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=140 450 node scripts/qa_pwa_layout.mjs --execute --output=evidence/pwa-layout'
+      - name: Cleanup only original private ledger after interrupted receipt
+        if: always()
+        timeout-minutes: 6
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          original="qa-pwa-live-${{ github.run_id }}-${{ github.run_attempt }}"
+          docker stop --time 140 "$original" >/dev/null 2>&1 || true
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env QA_PWA_EXECUTION_CONSENT --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=20 180 node scripts/pwa_layout_cleanup.mjs evidence/pwa-layout'
+      - name: Check evidence gate without upgrading historical cases
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/pwa-layout/GATE.json'
+          r=json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a')as f:f.write('```json\n'+json.dumps(r,indent=2)+'\n```\n')
+          assert r['qa_sha']==os.environ['GITHUB_SHA'] and r['ci_run_id']==os.environ['GITHUB_RUN_ID']
+          assert r['evidence_valid'] and r['cleanup_pass'] and r['baseline_unchanged'] and r['build_stable']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-pwa-layout-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/pwa-layout/RESULT.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/pwa-layout/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/pwa-layout/pwa_offline_owned.png
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/pwa-layout/pwa_reconnected_fresh.png
+          if-no-files-found: error
+          retention-days: 14

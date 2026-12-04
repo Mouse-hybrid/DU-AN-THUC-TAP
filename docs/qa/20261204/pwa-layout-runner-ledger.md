@@ -1,0 +1,11 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-12-04-pwa-layout-runner.md
+
+Pre-flight: execution config gates all authenticated work; API harness creates identities consumed by browser cache/geometry and exact mutation guard; browser offline/cache proof permits only one discriminator API move; final cleanup/baseline/provenance gates acceptance. Invalid/missing proof must never be Pass. Source/current QA head41001f624088907705eb4d16a2bdcef1d24ac063 reviewed; no fixture today.
+Ruling: native QA branch/mirror isolation reused; no reset/worktree changes to user checkout. Default disabled config is mandatory throughout preparation.
+
+Task1 RED→GREEN: disabled/consent/attempt/config nonce, exact write guard, list-only coords, sticky ambiguous receipt, worker-origin freshness and acceptance policy:10 checks passed.
+Task2 RED6 NOT_IMPLEMENTED→GREEN6: actual API harness against local transport; ambiguous create recovery original key, definite422, move requires offline proof, archive lost receipt GET reconciliation, occupied guard, same-ledger resume. No real staging requests.
+Task3 guarded CLI/browser implemented. Offline reload resets area choice in current app; record native disabled own tab and actual cached browser GET at2,2, not claim own-room rendering after reload. Reconnect freshness uses explicit reload, not an assertion about automatic016 reconciliation. Browser worker writes are denied.
+Task4 CLI default controls3 passed; browser loopback control requires CI image because local browser binary absent. Task5 config remains disabled/app_sha:null/request_id:null; source push preparation only, live job gated behind a fresh config activation.
+
+Whole-change fresh review completed (initial quota failure retried same reviewer). Nine Important findings fixed: interrupted-create sticky unknown; reconcile archive before retry; atomic reports + ledger-only recovery; exact2,2 move precondition/zero browser writes; sticky drift evidence; new offline-reload epoch; synthetic worker mutation request telemetry; prep concurrency isolated from staging; exclusive same-run ledger reservation. Added actual TableOut receipt contract correction. Current28 Node checks passed; CI browser controls not yet run. No staging authentication/fixture.
