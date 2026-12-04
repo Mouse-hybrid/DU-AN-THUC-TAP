@@ -15,6 +15,7 @@ import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
 import { MenuThumb } from "../components/MenuThumb";
+import { ModifierAdminSection } from "../components/ModifierAdminSection";
 import { StateCard } from "../components/StateCard";
 import { adminErrorMessage } from "../utils/errorMessages";
 import { formatVnd } from "../utils/format";
@@ -340,6 +341,9 @@ export function AdminMenuItemPage() {
                   <span className="nova-button nova-button--primary nova-item-preview-action" aria-hidden="true">{isAvailable ? "Thêm món" : "Hết món"}</span>
                 </div>
               </section>
+              {itemId ? <ModifierAdminSection itemId={itemId} /> : (
+                <section className="nova-admin-section"><h2>Size và topping</h2><p className="nova-item-side-note">Lưu món trước, rồi mở lại để thêm size/topping.</p></section>
+              )}
               <section className="nova-admin-section" aria-label="Giá vốn và lợi nhuận">
                 <h2>Giá vốn &amp; lợi nhuận <span className="nova-api-badge">CHỜ API</span></h2>
                 <p className="nova-item-side-note">Chưa có công thức BOM từ API nên chưa tính giá vốn và lợi nhuận gộp.</p>

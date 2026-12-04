@@ -10,6 +10,8 @@ import { AdminMenuPage } from "./pages/AdminMenuPage";
 import { AdminRolesPage } from "./pages/AdminRolesPage";
 import { AdminSettingsPage } from "./pages/AdminSettingsPage";
 import { AdminMembersPage } from "./pages/AdminMembersPage";
+import { AdminLoyaltyPage } from "./pages/AdminLoyaltyPage";
+import { AdminStationsPage } from "./pages/AdminStationsPage";
 import { AdminStaffPage } from "./pages/AdminStaffPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { KitchenItemDetailPage } from "./pages/KitchenItemDetailPage";
@@ -111,6 +113,14 @@ export default function App() {
         <Route
           path="/admin/members"
           element={<ProtectedRoute area="admin" permission="LOYALTY_MANAGE"><AdminMembersPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/loyalty"
+          element={<ProtectedRoute area="admin" permission="LOYALTY_MANAGE"><AdminLoyaltyPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/stations"
+          element={<ProtectedRoute area="admin" permission="MENU_WRITE"><AdminStationsPage /></ProtectedRoute>}
         />
         <Route
           path="/admin/layout"

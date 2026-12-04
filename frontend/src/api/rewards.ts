@@ -91,3 +91,31 @@ export function updateCustomer(customerId: string, body: { full_name?: string | 
     idempotencyKey,
   });
 }
+
+export type LoyaltyRule = components["schemas"]["LoyaltyRuleOut"];
+type LoyaltyRuleCreate = components["schemas"]["LoyaltyRuleCreate"];
+export type Reward = components["schemas"]["RewardOut"];
+export type RewardCreate = components["schemas"]["RewardCreate"];
+type RewardUpdate = components["schemas"]["RewardUpdate"];
+
+/** Mới nhất đứng đầu và là luật đang áp dụng. */
+export function listLoyaltyRules(): Promise<LoyaltyRule[]> {
+  return apiRequest<LoyaltyRule[]>("/loyalty-rules");
+}
+
+/** Không sửa luật cũ: mỗi lần lưu tạo một phiên bản mới. */
+export function createLoyaltyRule(body: LoyaltyRuleCreate, idempotencyKey: string): Promise<LoyaltyRule> {
+  return apiRequest<LoyaltyRule, LoyaltyRuleCreate>("/loyalty-rules", { method: "POST", body, idempotencyKey });
+}
+
+export function listRewards(): Promise<Reward[]> {
+  return apiRequest<Reward[]>("/rewards");
+}
+
+export function createReward(body: RewardCreate, idempotencyKey: string): Promise<Reward> {
+  return apiRequest<Reward, RewardCreate>("/rewards", { method: "POST", body, idempotencyKey });
+}
+
+export function updateReward(rewardId: string, body: RewardUpdate, idempotencyKey: string): Promise<Reward> {
+  return apiRequest<Reward, RewardUpdate>(`/rewards/${encodeURIComponent(rewardId)}`, { method: "PATCH", body, idempotencyKey });
+}
