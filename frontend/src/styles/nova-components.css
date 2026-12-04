@@ -2468,6 +2468,9 @@ button.nova-menu-card:disabled {
 .nova-history-range {
   display: inline-flex;
   align-self: center;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 3px;
   border: 1px solid var(--nova-color-border);
   border-radius: var(--nova-radius-pill);
@@ -2476,6 +2479,8 @@ button.nova-menu-card:disabled {
 
 .nova-segment {
   min-height: 30px;
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 0 14px;
   border: 0;
   border-radius: var(--nova-radius-pill);
@@ -4259,6 +4264,21 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 [data-scroll-hint="right"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
 [data-scroll-hint="left"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); }
 [data-scroll-hint="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+/* Bảng và sơ đồ bàn trên điện thoại: dòng nhắc ở đầu khung. Giữ chỗ suốt lúc cuộn (chỉ ẩn chữ) để bảng không nhảy. */
+@media (max-width: 900px) {
+  :is(.nova-admin-table-wrap, .nova-layout-scroll)[data-scroll-hint]::before {
+    content: "Vuốt ngang để xem thêm ›";
+    display: block;
+    position: sticky;
+    left: 0;
+    padding: 6px 12px;
+    color: var(--nova-color-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  :is(.nova-admin-table-wrap, .nova-layout-scroll)[data-scroll-hint="right"]::before { visibility: visible; }
+}
 
 /* Điện thoại rất hẹp (320px): thu nhỏ khoảng cách để 4 nút trên cùng vẫn một hàng. */
 @media (max-width: 360px) {

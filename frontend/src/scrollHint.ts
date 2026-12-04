@@ -1,6 +1,6 @@
 // Dấu hiệu vuốt ngang: vùng cuộn ngang còn nội dung bị khuất thì mờ dần ở mép đó (CSS [data-scroll-hint]).
 const SCROLLERS =
-  ".nova-sidebar, .nova-admin-table-wrap, .nova-layout-scroll, .nova-category-tabs, .nova-kds-tabs, .nova-qr-cats, .nova-split-board";
+  ".nova-sidebar, .nova-admin-table-wrap, .nova-layout-scroll, .nova-category-tabs, .nova-kds-tabs, .nova-qr-cats, .nova-split-board, .nova-history-range";
 
 export type ScrollHint = "left" | "right" | "both" | null;
 
