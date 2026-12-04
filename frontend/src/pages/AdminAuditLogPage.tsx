@@ -376,7 +376,7 @@ export function AdminAuditLogPage() {
         ) : null}
 
         <p className="nova-readonly-note">
-          Nhật ký chỉ đọc. Các cột IP/thiết bị và kết quả chờ backend bổ sung.{" "}
+          Nhật ký chỉ đọc, không sửa hay xóa được.{" "}
           <Link to="/tables">Về sơ đồ bàn</Link>
         </p>
       </main>

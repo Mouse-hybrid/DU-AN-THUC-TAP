@@ -28,7 +28,8 @@ const ITEM_ERRORS = {
   notFound: "Không tìm thấy món, nhóm món hoặc trạm bếp. Có thể dữ liệu đã thay đổi, hãy tải lại trang.",
   conflict: "Dữ liệu món đã thay đổi. Hãy tải lại trang rồi thử lại.",
 };
-const UNSUPPORTED_NOTE = "Ảnh, mô tả, nhãn món và hiển thị QR chưa được API hỗ trợ.";
+/** Khớp IMAGE_URL_PATTERN của backend: https:// hoặc đường dẫn bắt đầu bằng "/". */
+const IMAGE_URL_RE = /^(https:\/\/|\/)[^\s"'<>]*$/;
 
 /** API: giá > 0, tối đa 12 chữ số trong đó 2 số lẻ. Chấp nhận dấu "," hoặc "." làm dấu thập phân. */
 function parsePrice(value: string): { normalized: string | null; error: string } {
@@ -67,6 +68,8 @@ export function AdminMenuItemPage() {
   const [isAvailable, setIsAvailable] = useState(true);
   const [prepMinutes, setPrepMinutes] = useState("10");
   const [course, setCourse] = useState<MenuCourse>("MAIN");
+  const [imageUrl, setImageUrl] = useState("");
+  const [description, setDescription] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState("");
@@ -97,6 +100,8 @@ export function AdminMenuItemPage() {
         setIsAvailable(found.is_available);
         setPrepMinutes(String(found.prep_minutes ?? 10));
         setCourse((found.course ?? "MAIN") as MenuCourse);
+        setImageUrl(found.image_url ?? "");
+        setDescription(found.description ?? "");
       }
       setState("ready");
     } catch (error) {
@@ -127,18 +132,22 @@ export function AdminMenuItemPage() {
   const prepValue = Number(prepMinutes.trim());
   const prepError = /^\d{1,3}$/.test(prepMinutes.trim()) && prepValue >= 1 && prepValue <= 240
     ? "" : "Thời gian chế biến từ 1 đến 240 phút.";
+  const trimmedImage = imageUrl.trim();
+  const imageError = !trimmedImage || (trimmedImage.length <= 500 && IMAGE_URL_RE.test(trimmedImage))
+    ? "" : "Link ảnh phải bắt đầu bằng https:// hoặc /, không có dấu cách, tối đa 500 ký tự.";
+  const trimmedDescription = description.trim();
+  const descriptionError = trimmedDescription.length > 1000 ? "Mô tả tối đa 1000 ký tự." : "";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(true);
     setAlert("");
-    if (nameError || prepError || parsedPrice.error || parsedPrice.normalized === null || submitInFlight.current) return;
+    if (nameError || prepError || imageError || descriptionError || parsedPrice.error || parsedPrice.normalized === null || submitInFlight.current) return;
     if (!navigator.onLine) {
       setAlert("Bạn đang ngoại tuyến. Thao tác chưa được gửi.");
       return;
     }
 
-    // Chỉ gửi các field API hỗ trợ: name, price, category_id, station_id, is_available, prep_minutes, course.
     const nextCategory = categoryId || null;
     const nextStation = stationId || null;
     let patch: MenuItemUpdate | null = null;
@@ -151,6 +160,8 @@ export function AdminMenuItemPage() {
       if (isAvailable !== original.is_available) patch.is_available = isAvailable;
       if (prepValue !== original.prep_minutes) patch.prep_minutes = prepValue;
       if (course !== (original.course ?? "MAIN")) patch.course = course;
+      if ((trimmedImage || null) !== (original.image_url ?? null)) patch.image_url = trimmedImage || null;
+      if ((trimmedDescription || null) !== (original.description ?? null)) patch.description = trimmedDescription || null;
       if (Object.keys(patch).length === 0) {
         setAlert("Chưa có thay đổi nào để lưu.");
         return;
@@ -166,7 +177,7 @@ export function AdminMenuItemPage() {
         setFlash(`Đã lưu món ${trimmedName}.`, "success");
       } else {
         await createMenuItem(
-          { name: trimmedName, price: parsedPrice.normalized, category_id: nextCategory, station_id: nextStation, is_available: isAvailable, prep_minutes: prepValue, course },
+          { name: trimmedName, price: parsedPrice.normalized, category_id: nextCategory, station_id: nextStation, is_available: isAvailable, prep_minutes: prepValue, course, image_url: trimmedImage || null, description: trimmedDescription || null },
           key,
         );
         setFlash(`Đã thêm món ${trimmedName}.`, "success");
@@ -229,10 +240,20 @@ export function AdminMenuItemPage() {
               {alert ? <div className="nova-alert nova-item-span" role="alert">{alert}</div> : null}
 
               <div className="nova-item-photo nova-item-span">
-                <MenuThumb name={trimmedName || "?"} className="nova-item-photo-tile" />
-                <div>
-                  <strong>Ảnh món <span className="nova-api-badge">CHỜ API</span></strong>
-                  <p>Tải ảnh lên, mô tả và thuế VAT sẽ có khi API hỗ trợ. Ảnh hiện tại là ảnh minh họa theo tên món. {UNSUPPORTED_NOTE}</p>
+                <MenuThumb name={trimmedName || "?"} src={imageError ? null : trimmedImage} className="nova-item-photo-tile" />
+                <div className="nova-field">
+                  <label htmlFor="nova-item-image">Link ảnh món</label>
+                  <input
+                    id="nova-item-image"
+                    value={imageUrl}
+                    autoComplete="off"
+                    inputMode="url"
+                    placeholder="https://… (để trống thì hiện chữ cái đầu)"
+                    aria-invalid={submitted && Boolean(imageError)}
+                    disabled={busy}
+                    onChange={(event) => setImageUrl(event.target.value)}
+                  />
+                  {submitted && imageError ? <p className="nova-field-error">{imageError}</p> : null}
                 </div>
               </div>
 
@@ -275,8 +296,8 @@ export function AdminMenuItemPage() {
               </div>
 
               <div className="nova-field">
-                <label htmlFor="nova-item-vat">Thuế VAT <span className="nova-api-badge">CHỜ API</span></label>
-                <select id="nova-item-vat" disabled><option>8%</option></select>
+                <span className="nova-field-label">Thuế VAT</span>
+                <p className="nova-field-hint">Tính chung cho cả nhà hàng, đổi ở <Link to="/admin/settings">Cài đặt</Link>.</p>
               </div>
 
               <div className="nova-field">
@@ -313,8 +334,16 @@ export function AdminMenuItemPage() {
               </div>
 
               <div className="nova-field nova-item-span">
-                <label htmlFor="nova-item-desc">Mô tả ngắn <span className="nova-api-badge">CHỜ API</span></label>
-                <input id="nova-item-desc" disabled placeholder="Mô tả hiển thị trên POS và QR" />
+                <label htmlFor="nova-item-desc">Mô tả ngắn</label>
+                <input
+                  id="nova-item-desc"
+                  value={description}
+                  maxLength={1000}
+                  disabled={busy}
+                  placeholder="Mô tả hiển thị trên POS và QR"
+                  onChange={(event) => setDescription(event.target.value)}
+                />
+                {submitted && descriptionError ? <p className="nova-field-error">{descriptionError}</p> : null}
               </div>
 
               <label className="nova-switch-field nova-item-span" htmlFor="nova-item-available">
@@ -335,7 +364,7 @@ export function AdminMenuItemPage() {
                 <h2>Xem trước trên POS</h2>
                 <p className="nova-item-side-note">Thẻ món như nhân viên thấy.</p>
                 <div className={`nova-item-preview${isAvailable ? "" : " nova-item-preview--off"}`}>
-                  <MenuThumb name={trimmedName || "?"} className="nova-menu-row-thumb" />
+                  <MenuThumb name={trimmedName || "?"} src={imageError ? null : trimmedImage} className="nova-menu-row-thumb" />
                   <strong>{trimmedName || "Tên món"}</strong>
                   <span className="nova-item-preview-price">{previewPrice}</span>
                   <span className="nova-button nova-button--primary nova-item-preview-action" aria-hidden="true">{isAvailable ? "Thêm món" : "Hết món"}</span>
@@ -345,8 +374,8 @@ export function AdminMenuItemPage() {
                 <section className="nova-admin-section"><h2>Size và topping</h2><p className="nova-item-side-note">Lưu món trước, rồi mở lại để thêm size/topping.</p></section>
               )}
               <section className="nova-admin-section" aria-label="Giá vốn và lợi nhuận">
-                <h2>Giá vốn &amp; lợi nhuận <span className="nova-api-badge">CHỜ API</span></h2>
-                <p className="nova-item-side-note">Chưa có công thức BOM từ API nên chưa tính giá vốn và lợi nhuận gộp.</p>
+                <h2>Giá vốn &amp; lợi nhuận <span className="nova-api-badge">GIAI ĐOẠN SAU</span></h2>
+                <p className="nova-item-side-note">Cần công thức món và kho (làm ở giai đoạn sau) mới tính được giá vốn và lợi nhuận gộp.</p>
               </section>
             </aside>
           </div>

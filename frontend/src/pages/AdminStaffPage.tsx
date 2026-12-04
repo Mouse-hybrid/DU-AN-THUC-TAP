@@ -386,7 +386,7 @@ export function AdminStaffPage() {
                 </div>
               </div>
             )}
-            <p className="nova-readonly-note">Tài khoản không bị xóa để giữ nguyên lịch sử đơn và nhật ký. Muốn ngừng dùng, hãy khóa tài khoản. Ảnh đại diện, số điện thoại và email chờ backend bổ sung.</p>
+            <p className="nova-readonly-note">Tài khoản không bị xóa để giữ nguyên lịch sử đơn và nhật ký. Muốn ngừng dùng, hãy khóa tài khoản.</p>
           </>
         ) : null}
       </main>
