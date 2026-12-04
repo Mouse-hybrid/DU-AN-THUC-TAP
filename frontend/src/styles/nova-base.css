@@ -432,6 +432,11 @@ a.nova-user-chip:hover {
     flex-direction: column;
   }
 
+  /* Cột dọc: flex-basis 280px thành chiều cao, gây khoảng trống lớn dưới tiêu đề. */
+  .nova-page-toolbar > .nova-page-heading {
+    flex: 0 0 auto;
+  }
+
   .nova-toolbar-actions {
     align-items: stretch;
   }
