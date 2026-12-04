@@ -4242,6 +4242,8 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
   .nova-topbar { flex-wrap: wrap; row-gap: var(--nova-space-2); min-height: 0; }
   .nova-topbar > :first-child:not(.nova-user-actions) { flex: 1 1 100%; }
   .nova-sound-toggle, .nova-topbar .nova-back-link { white-space: nowrap; }
+  /* Màn 320px: hàng nút không đủ chỗ thì xuống dòng, không đẩy trang tràn ngang. */
+  .nova-user-actions { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   /* Dòng món: nhãn trạng thái xuống dưới tên món thay vì ép tên thành cột hẹp. */
   .nova-order-line-heading { flex-wrap: wrap; }
   .nova-order-line-name { flex: 1 1 100%; min-width: 0; }
@@ -4251,4 +4253,16 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
   .nova-customer-lookup { grid-template-columns: minmax(0, 1fr); }
   /* Hộp thoại hóa đơn: nút In / Đóng nằm cùng hàng, không chồng thành cột. */
   .nova-invoice-toolbar .nova-toolbar-actions { flex-direction: row; }
+}
+
+/* Dấu hiệu vuốt ngang (src/scrollHint.ts): mép còn nội dung khuất thì mờ dần. */
+[data-scroll-hint="right"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+[data-scroll-hint="left"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); }
+[data-scroll-hint="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+
+/* Điện thoại rất hẹp (320px): thu nhỏ khoảng cách để 4 nút trên cùng vẫn một hàng. */
+@media (max-width: 360px) {
+  .nova-user-actions { gap: 4px; }
+  .nova-sound-toggle { padding: 6px 8px; }
+  .nova-user-actions > .nova-button { min-width: 0; padding-inline: 12px; }
 }
