@@ -33,6 +33,7 @@ function navItemsFor(role: string | undefined, can: (code: PermissionCode) => bo
     items.push({ to: "/history", prefix: "/history", label: "Lịch sử", icon: "history" });
   }
   if (can("VIEW_KDS")) items.push({ to: "/kitchen", prefix: "/kitchen", label: "Bếp", icon: "chef-hat" });
+  if (can("VIEW_KDS")) items.push({ to: "/kitchen/expeditor", prefix: "/kitchen/expeditor", label: "Điều phối", icon: "check" });
   if (can("MENU_WRITE")) items.push({ to: "/admin/menu/categories", prefix: "/admin/menu", label: "Thực đơn", icon: "utensils" });
   if (can("STAFF_MANAGE")) {
     items.push(
@@ -67,7 +68,12 @@ export function AppShell({ children, topbar }: AppShellProps) {
     setPos(!pos);
   }
   const onProfile = location.pathname.startsWith("/profile");
-  const activeItem = onProfile ? undefined : navItems.find((item) => location.pathname.startsWith(item.prefix)) ?? navItems[0];
+  // Prefix dài nhất thắng: /kitchen/expeditor là "Điều phối", không phải "Bếp".
+  const activeItem = onProfile
+    ? undefined
+    : navItems
+        .filter((item) => location.pathname.startsWith(item.prefix))
+        .sort((a, b) => b.prefix.length - a.prefix.length)[0] ?? navItems[0];
   const home = activeItem?.to ?? navItems[0]?.to ?? "/tables";
   // Báo món sẵn sàng cho người phục vụ món (không cho bếp, không hiện trên màn bếp).
   const showReadyNotices = can("SERVE_FOOD") && auth?.staff.role !== "KITCHEN" && !location.pathname.startsWith("/kitchen");

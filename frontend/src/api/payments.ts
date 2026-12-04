@@ -1,3 +1,4 @@
+import { approvalHeaders } from "./approval";
 import { apiRequest } from "./client";
 import type { components } from "./schema";
 
@@ -43,10 +44,13 @@ export function refundPayment(
   paymentId: string,
   body: { amount?: string; reason: string },
   idempotencyKey: string,
+  approvalToken?: string,
 ): Promise<OrderPayments> {
+  const headers = approvalHeaders(approvalToken);
   return apiRequest<OrderPayments, { amount?: string; reason: string }>(`/payments/${encodeURIComponent(paymentId)}/refunds`, {
     method: "POST",
     body,
     idempotencyKey,
+    ...(headers ? { headers } : {}),
   });
 }

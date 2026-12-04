@@ -25,6 +25,7 @@ import { RewardsPanel } from "../components/RewardsPanel";
 import { StateCard } from "../components/StateCard";
 import { StatusBadge } from "../components/StatusBadge";
 import { Toast } from "../components/Toast";
+import { InvoiceDialog } from "../components/InvoiceDialog";
 import { useItemOverrides } from "../components/useItemOverrides";
 import { createIdempotencyKey } from "../utils/idempotency";
 import { moveErrorMessage } from "../utils/errorMessages";
@@ -70,6 +71,7 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
   const Frame = embeddedTableId ? EmbeddedFrame : AppShell;
   const Main = embeddedTableId ? "div" : "main";
   const { can } = usePermissions();
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [table, setTable] = useState<TableDetailResponse | null>(null);
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -163,7 +165,8 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
     let done = 0;
     try {
       for (const items of bills) {
-        await splitOrder(order.id, items, createIdempotencyKey());
+        // Chỉ lần tách đầu kiểm phiên bản; các lần sau phiên bản đã tăng do chính ta.
+        await splitOrder(order.id, items, createIdempotencyKey(), done === 0 ? order.current_version : undefined);
         done += 1;
       }
       setSplitOpen(false);
@@ -277,7 +280,6 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
                     order={order}
                     canCustomer={can("CUSTOMER_ACCESS")}
                     canReward={can("REWARD_APPLY")}
-                    canOverride={can("OVERRIDE")}
                     locked={mutation !== null}
                     notify={setToast}
                     onChanged={() => loadData(true, order.id)}
@@ -298,11 +300,14 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
                     {canSplit ? (
                       <Button variant="secondary" type="button" accessibleLabel="Tách bill" needsNetwork disabled={mutation !== null} onClick={() => setSplitOpen(true)}>Tách bill</Button>
                     ) : null}
+                    {can("PROCESS_PAYMENT") && (order.status === "BILLING" || order.status === "PAID" || order.status === "CLOSED") ? (
+                      <Button variant="secondary" type="button" accessibleLabel="Xem hóa đơn và yêu cầu hóa đơn VAT" onClick={() => setInvoiceOpen(true)}>Hóa đơn</Button>
+                    ) : null}
                     {canRequestBilling ? (
                       <Button variant="primary" type="button" accessibleLabel="Yêu cầu thanh toán đơn" disabled={mutation !== null} onClick={() => setConfirmation("billing")}>Yêu cầu thanh toán</Button>
                     ) : null}
                     {canPay ? (
-                      <Button variant="primary" type="button" accessibleLabel="Xác nhận đơn đã thanh toán" needsNetwork disabled={mutation !== null} onClick={() => setConfirmation("pay")}>Xác nhận đã thanh toán</Button>
+                      <Button variant="primary" type="button" accessibleLabel="Chốt đơn đã thu đủ" needsNetwork disabled={mutation !== null} onClick={() => setConfirmation("pay")}>Chốt đơn đã thu đủ</Button>
                     ) : null}
                     {canClose ? (
                       <Button variant="secondary" type="button" accessibleLabel="Đóng đơn đã thanh toán" needsNetwork disabled={mutation !== null} onClick={() => setConfirmation("close")}>Đóng đơn</Button>
@@ -323,8 +328,8 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
         </ConfirmDialog>
       ) : null}
       {confirmation === "pay" ? (
-        <ConfirmDialog title="Xác nhận đã thanh toán?" confirmLabel="Xác nhận đã thanh toán" busy={mutation === "pay"} onCancel={() => setConfirmation(null)} onConfirm={() => void confirmMutation("pay")}>
-          <p>Hãy chỉ xác nhận sau khi đã nhận đủ tiền từ khách.</p>
+        <ConfirmDialog title="Chốt đơn đã thu đủ?" confirmLabel="Chốt đơn đã thu đủ" busy={mutation === "pay"} onCancel={() => setConfirmation(null)} onConfirm={() => void confirmMutation("pay")}>
+          <p>Đơn tự chuyển sang đã thanh toán khi khung Thanh toán ghi đủ tiền. Chỉ dùng nút này khi đã nhận đủ tiền từ khách mà chưa ghi ở khung Thanh toán.</p>
         </ConfirmDialog>
       ) : null}
       {confirmation === "close" ? (
@@ -333,6 +338,7 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
         </ConfirmDialog>
       ) : null}
       {splitOpen && order ? <SplitBillDialog order={order} onSubmit={submitSplit} onCancel={() => setSplitOpen(false)} /> : null}
+      {invoiceOpen && order ? <InvoiceDialog orderId={order.id} canRetry={can("PAYMENT_REFUND")} onClose={() => setInvoiceOpen(false)} /> : null}
       {overrides.dialog}
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
     </Frame>

@@ -5,6 +5,7 @@ import {
   listQueue,
   listStations,
   markReady,
+  recallItem,
   startCooking,
   type KitchenQueueResponse,
   type KitchenStationResponse,
@@ -14,6 +15,7 @@ import { usePermissions } from "../auth/permissions";
 import type { FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
+import { FormDialog } from "../components/FormDialog";
 import { Icon } from "../components/Icon";
 import { MenuThumb } from "../components/MenuThumb";
 import { StateCard } from "../components/StateCard";
@@ -30,6 +32,7 @@ type KitchenQueueEntry = KitchenQueueResponse[number];
 type KdsStep = "start" | "ready";
 
 const KITCHEN_EVENTS = new Set([
+  "ORDER_ITEM_RECALLED",
   "KITCHEN_QUEUE_UPDATED",
   "ORDER_ITEM_STATUS_CHANGED",
   "ORDER_ITEM_VOIDED",
@@ -73,6 +76,9 @@ export function KitchenItemDetailPage() {
   const canCook = can("KITCHEN_ACTION");
   const canOverride = can("OVERRIDE");
 
+  const [recallOpen, setRecallOpen] = useState(false);
+  const [recallReason, setRecallReason] = useState("");
+  const [recallError, setRecallError] = useState("");
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [entry, setEntry] = useState<KitchenQueueEntry | null>(null);
   const [stations, setStations] = useState<KitchenStationResponse>([]);
@@ -158,6 +164,36 @@ export function KitchenItemDetailPage() {
   const item = order?.items.find((candidate) => candidate.id === itemId) ?? null;
   const step = item ? nextStep(entry, item) : null;
   const stationName = entry ? (stations.find((station) => station.id === entry.station_id)?.name ?? "Chưa xác định") : "—";
+
+  async function submitRecall() {
+    if (!order || !item || actionInFlight.current.has(item.id)) return;
+    const reason = recallReason.trim();
+    if (reason.length < 3) {
+      setRecallError("Nhập lý do thu hồi (ít nhất 3 ký tự).");
+      return;
+    }
+    actionInFlight.current.add(item.id);
+    setCooking(true);
+    setRecallError("");
+    try {
+      await recallItem(order.id, item.id, reason, createIdempotencyKey());
+      setRecallOpen(false);
+      setRecallReason("");
+      await loadData(true);
+      setToast({ message: "Đã thu hồi món về bếp, món quay lại trạng thái đang nấu.", type: "success" });
+    } catch (recallFailure) {
+      if (recallFailure instanceof ApiError && recallFailure.status === 409) {
+        setRecallOpen(false);
+        await loadData(true);
+        setToast({ message: "Món không còn ở trạng thái sẵn sàng (đã có người lấy). Dữ liệu đã được tải lại.", type: "error" });
+      } else {
+        setRecallError(kitchenActionErrorMessage(recallFailure));
+      }
+    } finally {
+      actionInFlight.current.delete(item.id);
+      setCooking(false);
+    }
+  }
 
   async function runStep(kind: KdsStep) {
     if (!order || !item || actionInFlight.current.has(item.id)) return;
@@ -277,6 +313,16 @@ export function KitchenItemDetailPage() {
                   ) : null}
                 </section>
 
+                {canCook && item.status === "READY" ? (
+                  <section className="nova-kds-detail-card" aria-labelledby="nova-kds-recall-title">
+                    <div>
+                      <h2 id="nova-kds-recall-title">Bấm xong nhầm?</h2>
+                      <p className="nova-kds-detail-hint">Thu hồi để món quay lại đang nấu và màn phục vụ không còn báo sẵn sàng. Chỉ làm được khi chưa ai lấy món.</p>
+                    </div>
+                    <Button variant="secondary" type="button" className="nova-kds-detail-button" accessibleLabel={`Thu hồi món ${item.menu_item_name}`} disabled={cooking} onClick={() => { setRecallError(""); setRecallOpen(true); }}>Thu hồi món</Button>
+                  </section>
+                ) : null}
+
                 {canOverride ? (
                   <section className="nova-kds-detail-card" aria-labelledby="nova-kds-manage-title">
                     <div>
@@ -322,6 +368,22 @@ export function KitchenItemDetailPage() {
           </>
         ) : null}
       </main>
+      {recallOpen && item ? (
+        <FormDialog
+          title={`Thu hồi ${item.menu_item_name}?`}
+          titleId="nova-recall-title"
+          busy={cooking}
+          onCancel={() => setRecallOpen(false)}
+          onSubmit={() => void submitRecall()}
+          submitLabel="Thu hồi"
+          error={recallError}
+        >
+          <div className="nova-field">
+            <label htmlFor="nova-recall-reason">Lý do</label>
+            <input id="nova-recall-reason" value={recallReason} maxLength={255} placeholder="Ví dụ: bấm xong nhầm" disabled={cooking} onChange={(event) => setRecallReason(event.target.value)} />
+          </div>
+        </FormDialog>
+      ) : null}
       {overrides.dialog}
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
     </AppShell>

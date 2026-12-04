@@ -1,12 +1,12 @@
 import { type MutableRefObject, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import { refireItem, voidItem, type OrderItemDetail } from "../api/orders";
-import { usePermissions } from "../auth/permissions";
 import type { FlashMessage } from "../auth/storage";
 import { createIdempotencyKey } from "../utils/idempotency";
 import { orderErrorMessage } from "../utils/errorMessages";
 import { Button } from "./Button";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ApprovalCancelled, useApprovalPrompt } from "./useApprovalPrompt";
 
 const VOIDABLE_ITEM_STATUSES = new Set(["CREATED", "SENT", "ACCEPTED", "PREPARING"]);
 const REFIRABLE_ITEM_STATUSES = new Set(["SERVED", "PICKED_UP"]);
@@ -56,6 +56,7 @@ function inlineError(error: unknown): string {
 }
 
 export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOverrides {
+  const approval = useApprovalPrompt();
   const [pending, setPending] = useState<Pending | null>(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -102,11 +103,19 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
     const { kind, orderId, item } = pending;
     inFlight?.current.add(item.id);
     try {
-      if (kind === "void") {
-        await voidItem(orderId, item.id, { reason: reason.trim() }, keyRef.current);
-      } else {
-        await refireItem(orderId, item.id, keyRef.current);
-      }
+      const key = keyRef.current;
+      // Người không có quyền OVERRIDE (vd thu ngân, phục vụ) nhờ quản lý nhập PIN tại máy.
+      const done = await approval.withApproval(
+        {
+          action: kind === "void" ? "ORDER_ITEM_VOID" : "ORDER_ITEM_REFIRE",
+          entityId: item.id,
+          summary: `${kind === "void" ? "Hủy" : "Làm lại"} món ${item.quantity} × ${item.menu_item_name}.`,
+        },
+        (token) => (kind === "void"
+          ? voidItem(orderId, item.id, { reason: reason.trim() }, key, token)
+          : refireItem(orderId, item.id, key, token)),
+      );
+      if (done === null) throw new ApprovalCancelled();
       setPending(null);
       await reload();
       notify({
@@ -114,6 +123,7 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
         type: "success",
       });
     } catch (requestError) {
+      if (requestError instanceof ApprovalCancelled) return;
       if (requestError instanceof ApiError && (requestError.status === 409 || requestError.status === 404)) {
         setPending(null);
         await reload();
@@ -128,11 +138,8 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
     }
   }
 
-  // Hủy/làm lại món là quyền OVERRIDE của backend; vai trò nào đang có quyền này do quản lý chỉnh ở màn 94.
-  const allowed = usePermissions().can("OVERRIDE");
 
   const actionsFor = (orderId: string, orderStatus: string, item: OrderItemDetail): ReactNode => {
-    if (!allowed) return null;
     const kinds = overrideKindsFor(orderStatus, item.status);
     if (kinds.length === 0) return null;
     return kinds.map((kind) => (
@@ -194,5 +201,5 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
     </ConfirmDialog>
   ) : null;
 
-  return { actionsFor, request: ask, dialog, busy };
+  return { actionsFor, request: ask, dialog: <>{dialog}{approval.dialog}</>, busy };
 }

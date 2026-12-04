@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { setPin } from "../api/approval";
 import { changePassword, getMe, type MeInfo } from "../api/staff";
+import { ApiError } from "../api/client";
 import { saveAuth, type FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
@@ -23,6 +25,12 @@ export function ProfilePage() {
   const [formError, setFormError] = useState("");
   const [toast, setToast] = useState<FlashMessage | null>(null);
   const running = useRef(false);
+  const [pinPassword, setPinPassword] = useState("");
+  const [pinValue, setPinValue] = useState("");
+  const [pinConfirm, setPinConfirm] = useState("");
+  const [pinBusy, setPinBusy] = useState(false);
+  const [pinError, setPinError] = useState("");
+  const pinRunning = useRef(false);
 
   const load = useCallback(async () => {
     setState("loading");
@@ -72,6 +80,34 @@ export function ProfilePage() {
     }
   }
 
+  async function submitPin(event: FormEvent) {
+    event.preventDefault();
+    if (pinRunning.current) return;
+    setPinError("");
+    if (!pinPassword) return setPinError("Vui lòng nhập mật khẩu hiện tại.");
+    if (!/^\d{6}$/.test(pinValue)) return setPinError("PIN gồm đúng 6 chữ số.");
+    if (pinValue !== pinConfirm) return setPinError("PIN nhập lại chưa khớp.");
+    pinRunning.current = true;
+    setPinBusy(true);
+    try {
+      await setPin({ current_password: pinPassword, pin: pinValue }, createIdempotencyKey());
+      setMe((previous) => (previous ? { ...previous, has_pin: true } : previous));
+      setPinPassword("");
+      setPinValue("");
+      setPinConfirm("");
+      setToast({ message: "Đã lưu PIN duyệt.", type: "success" });
+    } catch (submitError) {
+      setPinError(
+        submitError instanceof ApiError && submitError.status === 400 ? "Mật khẩu hiện tại chưa đúng."
+          : submitError instanceof ApiError && submitError.status === 422 ? "PIN quá dễ đoán (số lặp hoặc dãy liên tiếp như 123456). Hãy chọn PIN khác."
+            : staffErrorMessage(submitError, "Không lưu được PIN lúc này. Vui lòng thử lại."),
+      );
+    } finally {
+      pinRunning.current = false;
+      setPinBusy(false);
+    }
+  }
+
   return (
     <AppShell>
       <main className="nova-content">
@@ -118,6 +154,22 @@ export function ProfilePage() {
               {formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
               <Button variant="primary" type="submit" accessibleLabel="Đổi mật khẩu" busy={busy}>Đổi mật khẩu</Button>
               <p className="nova-readonly-note">Sau khi đổi, các thiết bị khác đang đăng nhập bằng tài khoản này sẽ bị đăng xuất.</p>
+            </form>
+
+            <form className="nova-profile-card" aria-labelledby="nova-profile-pin-title" onSubmit={(event) => void submitPin(event)} noValidate>
+              <h2 id="nova-profile-pin-title">PIN duyệt thao tác</h2>
+              <p className="nova-readonly-note">{me.has_pin ? "Bạn đã đặt PIN. Nhập lại bên dưới để đổi." : "Bạn chưa đặt PIN. Cần PIN để duyệt hủy món, hoàn tiền, ưu đãi ngoại lệ cho đồng nghiệp."}</p>
+              <PasswordField id="nova-pin-password" label="Mật khẩu hiện tại" value={pinPassword} onChange={setPinPassword} autoComplete="current-password" disabled={pinBusy} />
+              <div className="nova-field">
+                <label htmlFor="nova-pin-value">PIN mới (6 số)</label>
+                <input id="nova-pin-value" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={pinValue} disabled={pinBusy} onChange={(event) => setPinValue(event.target.value.replace(/\D/g, ""))} />
+              </div>
+              <div className="nova-field">
+                <label htmlFor="nova-pin-confirm">Nhập lại PIN</label>
+                <input id="nova-pin-confirm" type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={pinConfirm} disabled={pinBusy} onChange={(event) => setPinConfirm(event.target.value.replace(/\D/g, ""))} />
+              </div>
+              {pinError ? <div className="nova-alert" role="alert">{pinError}</div> : null}
+              <Button variant="primary" type="submit" accessibleLabel="Lưu PIN" busy={pinBusy}>Lưu PIN</Button>
             </form>
           </div>
         ) : null}

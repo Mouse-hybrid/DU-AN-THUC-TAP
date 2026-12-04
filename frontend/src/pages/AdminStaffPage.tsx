@@ -6,6 +6,7 @@ import {
   listStaff,
   lockStaff,
   resetStaffPassword,
+  resetStaffPin,
   unlockStaff,
   updateStaff,
   type StaffDetail,
@@ -14,6 +15,7 @@ import {
 import { getAuth, updateStoredFullName, type FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Icon } from "../components/Icon";
 import { Pagination } from "../components/Pagination";
 import { StateCard } from "../components/StateCard";
@@ -36,11 +38,20 @@ const PAGE_SIZE = 10;
 
 type StatusFilter = "all" | "active" | "locked";
 type RoleFilter = "all" | StaffRoleCode;
+function tempLockText(row: StaffDetail): string {
+  const now = Date.now();
+  if (row.login_locked_until && new Date(row.login_locked_until).getTime() > now) return "Đăng nhập đang tạm khóa do nhập sai";
+  if (row.pin_locked_until && new Date(row.pin_locked_until).getTime() > now) return "PIN đang tạm khóa do nhập sai";
+  return "";
+}
+
 type Dialog =
   | { kind: "create" }
   | { kind: "edit"; staff: StaffDetail }
   | { kind: "reset"; staff: StaffDetail }
   | { kind: "lock"; staff: StaffDetail }
+  | { kind: "resetPin"; staff: StaffDetail }
+  | { kind: "unlockTemp"; staff: StaffDetail }
   | null;
 
 const STATUS_FILTERS: ReadonlyArray<{ id: StatusFilter; label: string }> = [
@@ -164,6 +175,20 @@ export function AdminStaffPage() {
       await resetStaffPassword(staff.id, newPassword, key);
       return `Đã đặt lại mật khẩu cho ${staff.full_name}.`;
     }, "Không đặt lại được mật khẩu của chính bạn tại đây. Hãy dùng Hồ sơ của tôi.");
+  }
+
+  function handleResetPin(staff: StaffDetail) {
+    return mutate(async (key) => {
+      await resetStaffPin(staff.id, key);
+      return `Đã xóa PIN của ${staff.full_name}. Họ cần đặt PIN mới ở Hồ sơ của tôi.`;
+    }, "Không xóa được PIN của chính bạn tại đây, hoặc dữ liệu vừa thay đổi. Danh sách đã được tải lại.");
+  }
+
+  function handleUnlockTemp(staff: StaffDetail) {
+    return mutate(async (key) => {
+      await unlockStaff(staff.id, key);
+      return `Đã mở khóa đăng nhập và PIN cho ${staff.username}.`;
+    }, "Không mở khóa được: dữ liệu vừa thay đổi. Danh sách đã được tải lại.");
   }
 
   function handleToggleLock(staff: StaffDetail) {
@@ -319,6 +344,8 @@ export function AdminStaffPage() {
                             <span className={`nova-status-badge ${row.is_active ? "nova-status--normal" : "nova-status--voided"}`}>
                               {row.is_active ? "Đang hoạt động" : "Đã khóa"}
                             </span>
+                            {tempLockText(row) ? <p className="nova-readonly-note">{tempLockText(row)}</p> : null}
+                            {row.is_active && !row.has_pin ? <p className="nova-readonly-note">Chưa đặt PIN</p> : null}
                           </td>
                           <td className="nova-audit-time">{formatShortDateTime(row.created_at)}</td>
                           <td className="nova-admin-cell-actions">
@@ -329,6 +356,12 @@ export function AdminStaffPage() {
                               ) : (
                                 <>
                                   <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Đặt lại mật khẩu của ${row.full_name}`} onClick={() => setDialog({ kind: "reset", staff: row })}>Đặt lại mật khẩu</Button>
+                                  {tempLockText(row) ? (
+                                    <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Mở khóa tạm thời cho ${row.full_name}`} onClick={() => setDialog({ kind: "unlockTemp", staff: row })}>Mở khóa tạm</Button>
+                                  ) : null}
+                                  {row.has_pin ? (
+                                    <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Xóa PIN của ${row.full_name}`} onClick={() => setDialog({ kind: "resetPin", staff: row })}>Xóa PIN</Button>
+                                  ) : null}
                                   <Button
                                     variant={row.is_active ? "danger" : "secondary"}
                                     type="button"
@@ -367,6 +400,16 @@ export function AdminStaffPage() {
       ) : null}
       {dialog?.kind === "lock" ? (
         <ToggleLockDialog staff={dialog.staff} onCancel={() => setDialog(null)} onSubmit={() => handleToggleLock(dialog.staff)} />
+      ) : null}
+      {dialog?.kind === "resetPin" ? (
+        <ConfirmDialog title="Xóa PIN của nhân viên này?" confirmLabel="Xóa PIN" variant="danger" busy={false} onCancel={() => setDialog(null)} onConfirm={() => void handleResetPin(dialog.staff).then((failure) => { setDialog(null); if (failure) setToast({ message: failure, type: "error" }); })}>
+          <p><strong>{dialog.staff.full_name}</strong> sẽ không duyệt được thao tác bằng PIN cho tới khi tự đặt PIN mới.</p>
+        </ConfirmDialog>
+      ) : null}
+      {dialog?.kind === "unlockTemp" ? (
+        <ConfirmDialog title="Mở khóa tạm thời?" confirmLabel="Mở khóa" busy={false} onCancel={() => setDialog(null)} onConfirm={() => void handleUnlockTemp(dialog.staff).then((failure) => { setDialog(null); if (failure) setToast({ message: failure, type: "error" }); })}>
+          <p><strong>{dialog.staff.full_name}</strong> đang bị khóa do nhập sai mật khẩu hoặc PIN nhiều lần. Mở khóa để thử lại ngay.</p>
+        </ConfirmDialog>
       ) : null}
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
     </AppShell>

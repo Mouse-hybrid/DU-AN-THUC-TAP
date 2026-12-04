@@ -9,6 +9,20 @@ const MUTATION_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 /** Phát ra khi backend trả 403: bộ quyền (src/auth/permissions.tsx) nghe sự kiện này để gọi lại /auth/me. */
 export const FORBIDDEN_EVENT = "nova:forbidden";
+
+/** Mã máy ổn định (lưu trên trình duyệt) gửi kèm mọi thao tác, để backend ghi "máy nào sửa đơn" vào lịch sử phiên bản. */
+function deviceId(): string | null {
+  try {
+    let id = window.localStorage.getItem("nova-device-id");
+    if (!id) {
+      id = `web-${createIdempotencyKey().replace(/-/g, "").slice(0, 16)}`;
+      window.localStorage.setItem("nova-device-id", id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
 const REQUEST_TIMEOUT_MS = 12_000;
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -18,6 +32,10 @@ interface RequestOptions<TBody> {
   body?: TBody;
   auth?: boolean;
   idempotencyKey?: string;
+  /** Header thêm, ví dụ X-Approval-Token (mã duyệt bằng PIN). */
+  headers?: Record<string, string>;
+  /** true: 401 là "sai thông tin nhập" (vd PIN người duyệt), không đá người dùng về trang đăng nhập. */
+  keepSessionOn401?: boolean;
   /** Hủy request khi màn hình không cần kết quả nữa (vd người dùng vừa đổi bộ lọc). */
   signal?: AbortSignal | undefined;
 }
@@ -45,6 +63,10 @@ export class ApiError extends Error {
 
 function serverDetail(payload: unknown): string | undefined {
   if (isRecord(payload) && typeof payload.detail === "string" && payload.detail.trim()) return payload.detail.trim();
+  // 409 lệch phiên bản đơn: detail là { message, current_version }.
+  if (isRecord(payload) && isRecord(payload.detail) && typeof payload.detail.message === "string" && payload.detail.message.trim()) {
+    return payload.detail.message.trim();
+  }
   return undefined;
 }
 
@@ -143,6 +165,11 @@ async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions
   const needsAuth = options.auth !== false;
   const headers = new Headers({ Accept: "application/json" });
   if (options.body !== undefined) headers.set("Content-Type", "application/json");
+  for (const [name, value] of Object.entries(options.headers ?? {})) headers.set(name, value);
+  if (MUTATION_METHODS.has(method)) {
+    const device = deviceId();
+    if (device) headers.set("X-Device-Id", device);
+  }
 
   if (needsAuth) {
     const auth = getAuth();
@@ -169,6 +196,9 @@ async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions
     const response = await fetch(`${API_BASE_URL}${path}`, requestInit);
     const payload = await readPayload(response);
     if (!response.ok) {
+      if (response.status === 401 && options.keepSessionOn401) {
+        throw new ApiError(serverDetail(payload) ?? "Sai tài khoản hoặc PIN.", 401, serverDetail(payload));
+      }
       if (response.status === 401 && needsAuth) {
         if (askRelogin()) throw new ApiError("Phiên đăng nhập đã hết hạn. Đăng nhập lại để tiếp tục.", 401);
         redirectToLogin();

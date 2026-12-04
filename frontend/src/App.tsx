@@ -15,6 +15,7 @@ import { AdminStaffPage } from "./pages/AdminStaffPage";
 import { CashierPage } from "./pages/CashierPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { KitchenItemDetailPage } from "./pages/KitchenItemDetailPage";
+import { ExpeditorPage } from "./pages/ExpeditorPage";
 import { KitchenPage } from "./pages/KitchenPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MenuSearchPage } from "./pages/MenuSearchPage";
@@ -82,6 +83,10 @@ export default function App() {
         <Route
           path="/kitchen"
           element={<ProtectedRoute area="kitchen"><KitchenPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/kitchen/expeditor"
+          element={<ProtectedRoute area="kitchen"><ExpeditorPage /></ProtectedRoute>}
         />
         <Route
           path="/kitchen/orders/:orderId/items/:itemId"

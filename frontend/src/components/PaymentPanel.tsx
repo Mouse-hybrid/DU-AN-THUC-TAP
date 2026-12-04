@@ -19,6 +19,7 @@ import { Button } from "./Button";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { QrCode } from "./QrCode";
 import { StateCard } from "./StateCard";
+import { ApprovalCancelled, useApprovalPrompt } from "./useApprovalPrompt";
 
 type Method = "CASH" | "CARD" | "VNPAY";
 type Dialog = { kind: "cancel" | "refund"; payment: PaymentRecord } | null;
@@ -64,6 +65,7 @@ function parseMoney(text: string): number | null {
 }
 
 export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canRefund, locked, notify, onChanged }: PaymentPanelProps) {
+  const approval = useApprovalPrompt();
   const [data, setData] = useState<OrderPayments | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
@@ -144,6 +146,7 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
       await Promise.all([load(), onChanged()]);
       return true;
     } catch (failure) {
+      if (failure instanceof ApprovalCancelled) return false;
       if (failure instanceof ApiError && (failure.status === 404 || failure.status === 409)) {
         await Promise.all([load(), onChanged()]);
       }
@@ -265,7 +268,13 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
         await cancelPayment(payment.id, trimmed, key);
         return WAITING.has(payment.status) ? "Đã hủy link VNPay." : "Đã hủy lần thanh toán.";
       }
-      await refundPayment(payment.id, refundAmount === undefined ? { reason: trimmed } : { amount: refundAmount, reason: trimmed }, key);
+      const refundBody = refundAmount === undefined ? { reason: trimmed } : { amount: refundAmount, reason: trimmed };
+      // Thu ngân không có quyền hoàn tiền thì nhờ quản lý nhập PIN ngay tại máy.
+      const done = await approval.withApproval(
+        { action: "PAYMENT_REFUND", entityId: payment.id, summary: `Hoàn tiền ${formatVnd(refundAmount ?? String(Number(payment.amount) - Number(payment.refunded_amount)))} cho lần thanh toán này.` },
+        (token) => refundPayment(payment.id, refundBody, key, token),
+      );
+      if (done === null) throw new ApprovalCancelled();
       return "Đã hoàn tiền.";
     }, kind === "cancel"
       ? "Không hủy được: đơn đã thanh toán đủ hoặc lần này đã bị hủy. Dữ liệu đã được tải lại."
@@ -280,7 +289,7 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
 
   const disabled = busy || locked;
   const cancelable = orderStatus === "BILLING" && canRefund;
-  const refundable = (orderStatus === "PAID" || orderStatus === "CLOSED") && canRefund;
+  const refundable = orderStatus === "PAID" || orderStatus === "CLOSED";
 
   return (
     <section className="nova-payment-panel" aria-label="Thanh toán">
@@ -437,6 +446,7 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
           {dialogError ? <div className="nova-alert" role="alert">{dialogError}</div> : null}
         </ConfirmDialog>
       ) : null}
+      {approval.dialog}
     </section>
   );
 }

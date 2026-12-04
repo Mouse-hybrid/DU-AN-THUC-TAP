@@ -22,20 +22,22 @@ Tài liệu này liệt kê những gì Pha 2 cần và backend đã có hay ch�
 | 20 Thanh toán nhiều lần, hoàn tiền | `/tables/:id/summary` | `GET/POST /orders/{id}/payments`, `POST /payments/{id}/cancel`, `/refunds` | PROCESS_PAYMENT, PAYMENT_REFUND |
 | 97 Báo cáo nhật ký + tải Excel | `/admin/audit-logs` | `GET /audit-logs/summary`, `GET /audit-logs/export` | SUPERVISOR |
 | 98 Hồ sơ của tôi + đổi mật khẩu | `/profile` (bấm chip tên ở góc trên phải) | `GET /auth/me`, `POST /auth/change-password` | Mọi vai trò |
+| 23 Hóa đơn, VAT, hóa đơn điện tử | `/tables/:id/summary` (nút “Hóa đơn”), `/admin/settings` (VAT, phí phục vụ) | `GET /orders/{id}/invoice`, `PUT /orders/{id}/vat-request`, `GET /orders/{id}/e-invoice`, `POST /orders/{id}/e-invoice/retry`, `PATCH /outlet/settings`; `service_charge`, `tax_total`, `pricing_rates` trong đơn | PROCESS_PAYMENT, PAYMENT_REFUND (gửi lại), OUTLET_SETTINGS |
+| Duyệt bằng PIN | Hộp “Cần quản lý duyệt” khi hủy/làm lại món, hoàn tiền, ưu đãi ngoại lệ; `/profile` (đặt PIN); `/admin/staff` (xóa PIN, mở khóa) | `POST /auth/approve` + header `X-Approval-Token`, `PUT /auth/pin`, `POST /staff/{id}/reset-pin`, `POST /staff/{id}/unlock`; đăng nhập `423` | Mọi vai trò xin mã; người duyệt cần quyền của thao tác |
+| Sửa số khách, hủy phiên bàn, phiên bản đơn | `/tables/:id` (Sửa số khách, Hủy phiên), gửi bếp, tách bill | `PATCH /tables/{id}/session`, `POST /tables/{id}/session/cancel`, `expected_version` (gửi bếp, tách bill), header `X-Device-Id` | TABLE_OPEN |
+| KDS: ưu tiên món, thu hồi món, điều phối | `/tables/:id/order` (ô ưu tiên), `/kitchen/orders/:orderId/items/:itemId` (Thu hồi), `/kitchen/expeditor` | `PATCH /orders/{id}/items/{item_id}/priority`, `POST .../recall`, `GET /kitchen/expeditor` | ORDER_WRITE, KITCHEN_ACTION, VIEW_KDS |
 
 Màn 35 (Chi tiết món, KDS) thuộc Pha 1 và đã làm: `/kitchen/orders/:orderId/items/:itemId`, dùng `GET /orders/{id}`, `GET /kitchen/queue`, `start-cooking`, `mark-ready`, `void`, `refire` (xem `README.md`).
 
 FE cũng đã dùng `POST /orders/{id}/payments` với `method: "VNPAY"` và `POST /payments/{id}/check` cho màn 21 (thanh toán VNPay ở POS, `src/components/PaymentPanel.tsx`).
+
+Còn thiếu của Pha 3 (đã có API, FE chưa làm): `expected_version` cho thêm/sửa/xóa món, hủy món, làm lại món (hiện chỉ gửi bếp và tách bill); dòng phí/VAT và ô yêu cầu hóa đơn VAT trên trang QR của khách (`PUT /public/qr/{token}/vat-request`); xem phiên bản đơn (`GET /orders/{id}/versions`). Backend cần thêm `PUT` và các header `X-Approval-Token`, `X-Device-Id` vào CORS nếu FE chạy khác domain với API.
 
 Chưa làm dù đã có API (đối chiếu `docs/api/openapi.json` ngày 02/12/2026; chi tiết ở `docs/api/api-catalog.md` và `specs/00x-*/contracts/`):
 
 | Màn / tính năng | API đã có | Ghi chú cho FE |
 |---|---|---|
 | Xem phiên bản đơn | `GET /orders/{id}/versions` (SUPERVISOR) | Chưa có thiết kế |
-| 23 Hóa đơn, VAT, hóa đơn điện tử | `GET /orders/{id}/invoice`, `PUT /orders/{id}/vat-request`, `GET /orders/{id}/e-invoice`, `POST /orders/{id}/e-invoice/retry` | `specs/003-vat-hoa-don`. Thuế suất VAT và phí phục vụ mặc định 0 tới khi PO chốt; hóa đơn điện tử đang dùng nhà cung cấp giả lập (stub) |
-| Duyệt bằng PIN Supervisor | `PUT /auth/pin`, `POST /auth/approve` (trả token gửi kèm header `X-Approval-Token`), `POST /staff/{id}/reset-pin`; đăng nhập sai nhiều lần trả `423` | `specs/004-duyet-pin`. Đang tắt trên staging (`APPROVAL_PIN_REQUIRED=false`) |
-| Phiên bản đơn khi sửa đồng thời, sửa số khách, hủy phiên bàn | `expected_version` trong các API sửa đơn (sai thì `409`), header `X-Device-Id`, `PATCH /tables/{id}/session`, `POST /tables/{id}/session/cancel` | `specs/005-ban-va-don` |
-| KDS: ưu tiên món, thu hồi món, điều phối | `priority` khi thêm món, `PATCH /orders/{id}/items/{item_id}/priority`, `POST .../recall`, `GET /kitchen/expeditor` | `specs/006-kds-thu-gon` |
 | 79 Quy tắc điểm thưởng, quản lý ưu đãi | `GET/POST /loyalty-rules`, `GET/POST /rewards`, `PATCH /rewards/{id}` | Màn hội viên (`/admin/members`) đã có, màn quy tắc điểm và ưu đãi chưa có |
 | Điều chỉnh điểm hội viên | `POST /customers/{id}/points/adjust`, `GET /customers/{id}/reward-usage` | |
 | Quản lý khu vực, tùy chọn món ở màn quản trị | `POST /areas`, `PATCH /areas/{id}`, `POST /menu/{id}/modifiers`, `PATCH /menu/modifiers/{id}`, `POST /menu/modifiers/{id}/options`, `PATCH /menu/modifier-options/{id}` | FE mới dùng phần đọc |
