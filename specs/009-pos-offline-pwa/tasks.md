@@ -1,7 +1,7 @@
 # Tasks: Màn POS theo vai trò và chạy khi mất mạng (PWA)
 
 - **Input**: [spec.md](spec.md), [plan.md](plan.md)
-- **Tiến độ (04/12)**: xong Pha A (T001-T004), Pha B trừ T008 và phần 2 trình duyệt của T010.
+- **Tiến độ (04/12)**: xong Pha A (T001-T004), Pha B trừ T008 và phần 2 trình duyệt của T010, Pha C trừ phần kiểm tay còn lại của T015.
 
 ## Pha A — Cài được, xem khi mất mạng (US1)
 - [x] T001 Thêm `vite-plugin-pwa`; viết manifest (tên, màu, icon 192/512, `display: standalone`); precache bản build; trả `index.html` cho mọi đường dẫn trừ `/api`.
@@ -18,11 +18,11 @@
 - [ ] T010 Kiểm tay 04/12, 1 trình duyệt, backend tắt: mở B10, gọi 2 Bia chai + 1 Bia tươi, gửi bếp → bật backend → khoảng 30 giây sau hàng đợi rỗng, server có phiên 2 khách, đơn SENT 275.000 ₫ đúng món. Chưa thử 2 trình duyệt cùng mở một bàn (luồng 409 mới có test tự động).
 
 ## Pha C — Chế độ POS (US4)
-- [ ] T011 `PosShell` và route `/pos/*`; `getHomePath` đưa WAITER, CASHIER, KITCHEN về `/pos`; nút chuyển qua lại giữa POS và giao diện quản lý.
-- [ ] T012 POS Phục vụ trên điện thoại: lưới bàn, gọi món, món sẵn sàng, nút to (CSS `nova-pos-*`).
-- [ ] T013 POS Thu ngân trên máy tính bảng nằm ngang: danh sách bàn chờ thanh toán và `PaymentPanel`.
-- [ ] T014 Bếp: nút toàn màn hình; giữ màn sáng (Wake Lock) nếu trình duyệt hỗ trợ.
-- [ ] T015 Kiểm ở 375px, 768px nằm ngang và 1280px; báo QA sửa các test đang dựa vào menu trái.
+- [x] T011 Đổi cách làm so với plan: chế độ POS là một kiểu hiển thị của `AppShell` (class `nova-app-shell--pos`), không tạo `PosShell` và route `/pos/*` riêng, để mọi link `/tables/...` có sẵn vẫn dùng được. Lưu theo máy ở `nova.uiMode`; mặc định bật cho WAITER, CASHIER, KITCHEN, tắt cho SUPERVISOR. Nút "Giao diện quản lý" / "Chế độ POS" trên thanh trên (bếp không có nút này). `getHomePath`: CASHIER ở chế độ POS về `/cashier`.
+- [x] T012 Chế độ POS: bỏ menu trái, thanh nút lớn cố định ở dưới (Tổng quan, Bàn, Thu ngân, Lịch sử, Bếp tùy quyền), nút tối thiểu 48px. Dùng lại các màn bàn, gọi món, món sẵn sàng có sẵn.
+- [x] T013 `/cashier` (`CashierPage`, cần PROCESS_PAYMENT): trái là bàn `BILLING`, phải là `OrderSummaryPage` nhúng (có `PaymentPanel`); dưới 1280px tổng tiền và thanh toán lên trước danh sách món; dưới 760px còn 1 cột.
+- [x] T014 Bếp: nút "Toàn màn hình" (chỉ hiện khi trình duyệt cho phép), giữ màn sáng bằng Wake Lock, tự xin lại khi quay lại tab.
+- [ ] T015 Đã kiểm bằng tài khoản quản lý ở 375px, 1024×768 và 1280px: thanh dưới, màn Thu ngân chọn B5/B7, nút chuyển chế độ. Chưa kiểm: đăng nhập bằng tài khoản phục vụ/thu ngân thật, nút toàn màn hình trên Chrome thật (khung trình duyệt trong app từ chối toàn màn hình). Cần báo QA: phục vụ và thu ngân giờ mặc định không có menu trái, test e2e bấm menu trái cần bấm thanh dưới hoặc đặt `localStorage["nova.uiMode"]="admin"` trước.
 
 ## Pha D — Thu tiền mặt khi mất mạng (US5)
 - [ ] T016 [BE] `POST /payments` tiền mặt nhận `expected_total`, lệch thì trả 409 kèm tổng thật; viết test.

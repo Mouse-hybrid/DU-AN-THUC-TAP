@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePermissions, type PermissionCode } from "../auth/permissions";
-import { clearAuth, getAuth } from "../auth/storage";
+import { clearAuth, getAuth, isPosMode, setPosMode } from "../auth/storage";
 import { loadEntries } from "../offline/outbox";
 import { initialsOf, roleLabel } from "../utils/roleLabels";
 import { Icon } from "./Icon";
@@ -27,10 +27,9 @@ function navItemsFor(role: string | undefined, can: (code: PermissionCode) => bo
     items.push({ to: "/dashboard", prefix: "/dashboard", label: "Tổng quan", icon: "layout-dashboard" });
   }
   if (role !== "KITCHEN") {
-    items.push(
-      { to: "/tables", prefix: "/tables", label: "Bàn", icon: "armchair" },
-      { to: "/history", prefix: "/history", label: "Lịch sử", icon: "history" },
-    );
+    items.push({ to: "/tables", prefix: "/tables", label: "Bàn", icon: "armchair" });
+    if (can("PROCESS_PAYMENT")) items.push({ to: "/cashier", prefix: "/cashier", label: "Thu ngân", icon: "banknote" });
+    items.push({ to: "/history", prefix: "/history", label: "Lịch sử", icon: "history" });
   }
   if (can("VIEW_KDS")) items.push({ to: "/kitchen", prefix: "/kitchen", label: "Bếp", icon: "chef-hat" });
   if (can("MENU_WRITE")) items.push({ to: "/admin/menu/categories", prefix: "/admin/menu", label: "Thực đơn", icon: "utensils" });
@@ -47,12 +46,22 @@ function navItemsFor(role: string | undefined, can: (code: PermissionCode) => bo
   return items;
 }
 
+/** Chế độ POS chỉ giữ các màn làm việc trong ca, hiện thành thanh nút lớn ở dưới. */
+const POS_PREFIXES = new Set(["/dashboard", "/tables", "/cashier", "/kitchen", "/history"]);
+
 export function AppShell({ children, topbar }: AppShellProps) {
   const auth = getAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { can } = usePermissions();
-  const navItems = navItemsFor(auth?.staff.role, can);
+  const [pos, setPos] = useState(() => isPosMode(auth?.staff.role));
+  const allItems = navItemsFor(auth?.staff.role, can);
+  const navItems = pos ? allItems.filter((item) => POS_PREFIXES.has(item.prefix)) : allItems;
+
+  function toggleMode() {
+    setPosMode(!pos);
+    setPos(!pos);
+  }
   const onProfile = location.pathname.startsWith("/profile");
   const activeItem = onProfile ? undefined : navItems.find((item) => location.pathname.startsWith(item.prefix)) ?? navItems[0];
   const home = activeItem?.to ?? navItems[0]?.to ?? "/tables";
@@ -67,7 +76,7 @@ export function AppShell({ children, topbar }: AppShellProps) {
   }
 
   return (
-    <div className="nova-app-shell">
+    <div className={`nova-app-shell${pos ? ` nova-app-shell--pos${navItems.length < 2 ? " nova-app-shell--pos-solo" : ""}` : ""}`}>
       <aside className="nova-sidebar" aria-label="Điều hướng chính">
         <Link className="nova-brand-lockup nova-brand-lockup--compact" to={home} aria-label="NOVA POS">
           <span className="nova-brand-mark" aria-hidden="true">N</span>
@@ -97,6 +106,12 @@ export function AppShell({ children, topbar }: AppShellProps) {
           {topbar}
           <div className="nova-user-actions">
             {showReadyNotices ? <ReadySoundToggle /> : null}
+            {auth?.staff.role !== "KITCHEN" ? (
+              <button className="nova-button nova-button--secondary nova-mode-toggle" type="button" onClick={toggleMode}>
+                <Icon name={pos ? "layout-dashboard" : "armchair"} />
+                <span>{pos ? "Giao diện quản lý" : "Chế độ POS"}</span>
+              </button>
+            ) : null}
             <Link
               className={`nova-user-chip${onProfile ? " nova-user-chip--active" : ""}`}
               to="/profile"

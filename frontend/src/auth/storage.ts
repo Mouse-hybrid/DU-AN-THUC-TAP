@@ -101,8 +101,21 @@ export function saveCachedPermissions(accessToken: string, permissions: readonly
   }
 }
 
-export function getHomePath(role: string): "/kitchen" | "/tables" {
-  return role === "KITCHEN" ? "/kitchen" : "/tables";
+export function getHomePath(role: string): "/kitchen" | "/tables" | "/cashier" {
+  if (role === "KITCHEN") return "/kitchen";
+  return role === "CASHIER" && isPosMode(role) ? "/cashier" : "/tables";
+}
+
+const UI_MODE_KEY = "nova.uiMode";
+
+/** Chế độ POS (không menu trái, nút lớn ở dưới): mặc định bật cho nhân viên ca, tắt cho quản lý. Lưu theo máy. */
+export function isPosMode(role: string | undefined): boolean {
+  const saved = localStorage.getItem(UI_MODE_KEY);
+  return saved ? saved === "pos" : role !== "SUPERVISOR";
+}
+
+export function setPosMode(on: boolean): void {
+  localStorage.setItem(UI_MODE_KEY, on ? "pos" : "admin");
 }
 
 export function setFlash(message: string, type: FlashMessage["type"] = "info"): void {

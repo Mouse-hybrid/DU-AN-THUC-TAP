@@ -201,6 +201,38 @@ export function KitchenPage() {
     }
   }
 
+  const [fullscreen, setFullscreen] = useState(() => Boolean(document.fullscreenElement));
+  useEffect(() => {
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  function toggleFullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen().catch(() => undefined);
+  }
+
+  // Giữ màn bếp luôn sáng khi trình duyệt hỗ trợ; khóa tự nhả khi ẩn tab nên xin lại lúc hiện lại.
+  useEffect(() => {
+    if (!("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let cancelled = false;
+    const acquire = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock.request("screen").then((sentinel) => {
+        if (cancelled) void sentinel.release();
+        else lock = sentinel;
+      }).catch(() => undefined);
+    };
+    acquire();
+    document.addEventListener("visibilitychange", acquire);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", acquire);
+      void lock?.release();
+    };
+  }, []);
+
   const criticalEntries = activeTab === "late" ? entries.filter((entry) => entry.sla_status === "CRITICAL") : [];
 
   return (
@@ -238,6 +270,11 @@ export function KitchenPage() {
               <Icon name="refresh-cw" />
               Làm mới
             </Button>
+            {document.fullscreenEnabled ? (
+              <Button variant="secondary" type="button" accessibleLabel={fullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"} onClick={toggleFullscreen}>
+                {fullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+              </Button>
+            ) : null}
           </div>
         </div>
 

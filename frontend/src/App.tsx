@@ -11,6 +11,7 @@ import { AdminRolesPage } from "./pages/AdminRolesPage";
 import { AdminSettingsPage } from "./pages/AdminSettingsPage";
 import { AdminMembersPage } from "./pages/AdminMembersPage";
 import { AdminStaffPage } from "./pages/AdminStaffPage";
+import { CashierPage } from "./pages/CashierPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { KitchenItemDetailPage } from "./pages/KitchenItemDetailPage";
 import { KitchenPage } from "./pages/KitchenPage";
@@ -67,6 +68,10 @@ export default function App() {
         <Route
           path="/tables/:id/summary"
           element={<ProtectedRoute area="pos"><OrderSummaryPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/cashier"
+          element={<ProtectedRoute area="pos" permission="PROCESS_PAYMENT"><CashierPage /></ProtectedRoute>}
         />
         <Route
           path="/history"
