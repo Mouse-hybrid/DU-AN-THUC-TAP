@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePermissions, type PermissionCode } from "../auth/permissions";
 import { clearAuth, getAuth } from "../auth/storage";
+import { loadEntries } from "../offline/outbox";
 import { initialsOf, roleLabel } from "../utils/roleLabels";
 import { Icon } from "./Icon";
 import { ReadyNotifier, ReadySoundToggle } from "./ReadyNotifier";
@@ -59,6 +60,8 @@ export function AppShell({ children, topbar }: AppShellProps) {
   const showReadyNotices = can("SERVE_FOOD") && auth?.staff.role !== "KITCHEN" && !location.pathname.startsWith("/kitchen");
 
   function logout() {
+    const waiting = loadEntries().length;
+    if (waiting > 0 && !window.confirm(`Còn ${waiting} thao tác lúc mất mạng chưa gửi. Chúng nằm chờ tới khi bạn đăng nhập lại trên máy này. Vẫn đăng xuất?`)) return;
     clearAuth();
     navigate(location.pathname.startsWith("/kitchen") ? "/login?area=kitchen" : "/login", { replace: true });
   }

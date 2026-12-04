@@ -22,6 +22,7 @@ import { OrderPage } from "./pages/OrderPage";
 import { OrderSummaryPage } from "./pages/OrderSummaryPage";
 import { QrOrderPage } from "./pages/QrOrderPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { OfflineQueuePage } from "./pages/OfflineQueuePage";
 import { TablesPage } from "./pages/TablesPage";
 import { TableDetailPage } from "./pages/TableDetailPage";
 
@@ -118,6 +119,10 @@ export default function App() {
         <Route
           path="/profile"
           element={<ProtectedRoute area="any"><ProfilePage /></ProtectedRoute>}
+        />
+        <Route
+          path="/offline-queue"
+          element={<ProtectedRoute area="any"><OfflineQueuePage /></ProtectedRoute>}
         />
         <Route path="*" element={<HomeRedirect />} />
       </Routes>

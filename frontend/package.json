@@ -10,6 +10,7 @@
     "dev": "vite",
     "lint": "eslint .",
     "typecheck": "tsc -b",
+    "test": "vitest run",
     "build": "tsc -b && vite build",
     "gen:api": "openapi-typescript ../docs/api/openapi.json -o src/api/schema.d.ts"
   },
@@ -33,6 +34,7 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.71.1",
     "vite": "^8.3.4",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }

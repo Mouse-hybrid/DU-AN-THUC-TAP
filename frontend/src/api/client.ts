@@ -1,4 +1,6 @@
 import { getAuth, redirectToLogin } from "../auth/storage";
+import { enqueue, fallbackGet, hasQueued, isQueueable, OutboxConflict, overlayGet, resolveTmp, synthGet } from "../offline/outbox";
+import { createIdempotencyKey } from "../utils/idempotency";
 
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 export const API_BASE_URL = (configuredBaseUrl || "/api/v1").replace(/\/+$/, "");
@@ -180,9 +182,64 @@ async function fetchOnce<TResponse, TBody>(path: string, options: RequestOptions
   }
 }
 
+/**
+ * Mọi request của màn hình đi qua đây (specs/009):
+ * - GET: chồng các thao tác đang chờ lên dữ liệu; GET tới đơn tạo lúc mất mạng thì dựng từ hàng đợi.
+ * - Thao tác phục vụ cơ bản: mất mạng, đang còn hàng đợi, hoặc gửi lỗi mạng -> xếp hàng, trả kết quả tạm.
+ * - Thao tác khác trỏ tới đơn chưa đồng bộ: báo cần chờ.
+ */
 export async function apiRequest<TResponse, TBody = never>(
   path: string,
   options: RequestOptions<TBody> = {},
+): Promise<TResponse> {
+  const method = options.method ?? "GET";
+  const resolved = resolveTmp(path);
+  if (method === "GET") {
+    if (resolved.unresolved.length) {
+      const local = synthGet(path);
+      if (local === undefined) throw new ApiError("Không tìm thấy dữ liệu đang chờ gửi.", 404);
+      return local as TResponse;
+    }
+    try {
+      return overlayGet(resolved.text, await requestDirect<TResponse, TBody>(resolved.text, options));
+    } catch (error) {
+      const local = error instanceof ApiError && error.status === 0 ? fallbackGet(resolved.text) : undefined;
+      if (local !== undefined) return local as TResponse;
+      throw error;
+    }
+  }
+
+  const queueable = options.auth !== false && isQueueable(method, path);
+  const bodyHasTmp = resolveTmp(JSON.stringify(options.body ?? null)).unresolved.length > 0;
+  const queue = () => {
+    try {
+      return enqueue(method, path, options.body, options.idempotencyKey ?? createIdempotencyKey()) as TResponse;
+    } catch (error) {
+      if (error instanceof OutboxConflict) throw new ApiError(error.message, 409);
+      throw error;
+    }
+  };
+  if (queueable && (!navigator.onLine || hasQueued() || resolved.unresolved.length || bodyHasTmp)) return queue();
+  if (resolved.unresolved.length || bodyHasTmp) {
+    throw new ApiError("Đơn này còn chờ gửi lên máy chủ. Chờ đồng bộ xong rồi thử lại.", 409);
+  }
+  try {
+    return await requestDirect<TResponse, TBody>(resolved.text, options);
+  } catch (error) {
+    // Có thể server đã nhận: xếp hàng với cùng Idempotency-Key, gửi lại không bị ghi trùng.
+    if (queueable && error instanceof ApiError && error.status === 0 && options.idempotencyKey) return queue();
+    throw error;
+  }
+}
+
+/** Dùng cho bộ gửi hàng đợi (offline/sync.ts): gửi thẳng, không xếp hàng lại. */
+export function sendQueued(method: "POST" | "PATCH" | "DELETE", path: string, body: unknown, idempotencyKey: string): Promise<unknown> {
+  return requestDirect<unknown, unknown>(path, { method, body: body ?? undefined, idempotencyKey });
+}
+
+async function requestDirect<TResponse, TBody>(
+  path: string,
+  options: RequestOptions<TBody>,
 ): Promise<TResponse> {
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {

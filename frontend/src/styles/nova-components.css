@@ -3856,3 +3856,23 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-dash-recon-cash { padding-top: 6px; border-top: 1px dashed var(--nova-color-border); }
 .nova-dash-recon-cash dt { color: var(--nova-color-ink); font-weight: 700; }
 .nova-dash-recon-cash dd { color: var(--nova-color-primary-deep); font-size: var(--nova-font-size-lg); }
+
+/* Thao tác chờ gửi lúc mất mạng (specs/009). */
+.nova-queue-row,
+.nova-queue-actions,
+.nova-queue-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-space-2) var(--nova-space-3);
+}
+
+.nova-queue-row {
+  justify-content: space-between;
+}
+
+.nova-offline-banner a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
