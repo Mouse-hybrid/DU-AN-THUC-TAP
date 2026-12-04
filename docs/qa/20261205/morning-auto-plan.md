@@ -1,0 +1,29 @@
+# Auto QA plan — morning05/12/2026
+
+Scope is new/affected Layout/PWA/Expeditor branches only. No replay of accepted business scenarios to increase counts/change images. Read `docs/qa/20261204/pwa-layout016-impact-result.{md,json}` and `expeditor-live-visual-result.{md,json}` on current draftPR154 before creating any fixture. Current known QA results head bdb2fdf19d5170a81b37de1db4db022b94a7bd52 is historical; fetch fresh remote head and preserve other/bot changes via SHA lease. Main/staging reference ddc59de52828e8ca1c31b5c7a176bdfe8440fe48 is not a future live assertion.
+
+## Priority1 — prerequisite and Layout016 decision
+
+Review full branch/PR/CI/deploy/migration and RFI updates, /version via allowed channel, health/ready, fresh QA3 role/outlet and exact full SHA before/after. Check active/queued jobs and docs before fixture; no duplicates. Use concurrency group staging,cancel-in-progress:false. If no related reconciliation/retry fix or confirmed Expected change, preserve historical016 Failed and skip its already-executed lost-response branch. If a real relevant change is deployed, prepare only affected retest with browser GET completion/origin data distinguished from runner/cache; old runner must be adapted/reviewed, not run blindly. No duplicate/permanent-stuck claims without evidence.
+
+## Priority2 — new real PWA Layout branch
+
+Read current specs009/admin-offline rule and source, prepare a QA-only runner/checker with local policy checks/review before secret. New ephemeral browser context with serviceWorkers:allow. Verify real service worker activation/control; do not substitute blocked/mocked worker. One run-owned empty area/table, original-key create recovery and guarded coordinate writes/cleanup only; no session/order/payment/menu/config/PIN write.
+
+Warm actual area/table cache at known list coordinates(2,2), confirm own ID. Take browser context offline without disrupting server/network services. Reload cached layout and verify same snapshot/ID; offline banner and disabled admin fieldset/controls with network-required message; attempts must not send or enqueue an owned layout PATCH. Outbox entries must remain unchanged/empty. Do not force an event through disabled UI to manufacture a write.
+
+Optional controlled freshness discriminator: while browser offline, update only that owned empty table through runner API to a distinct allowed position(4,3), after identity/empty check. Offline browser must retain the earlier cached snapshot; after reconnect a fresh browser GET/UI must match authoritative GET tables list(4,3). Distinguish cached200/fromServiceWorker from actual freshness: worker may proxy fresh network too. Record browser request/response timeline/returned owned coordinates; independent runner verification is not browser reconciliation. If worker/freshness instrumentation is not established, mark affected coverage Blocked rather than Pass. No service shutdown/Redis stop or clock change.
+
+Close only this ephemeral worker/cache context after confirming no pending writes, then owned cleanup with bounded receipt reconciliation and GET verification. Verify all foreign layout/business, financial/dashboard/queue baselines and app SHA unchanged. Real PWA browser branch is supplemental; no full016 status upgrade from it.
+
+## Priority3 — remaining Expeditor grouping order
+
+If no newer run already covers it and current contract/rights/cleanup are ready, prepare three owned table groups: older NORMAL A, newer NORMAL B, later RUSH C. Expected Expeditor group order C,A,B. Check exact group session/order/item identities and UI/API order. This is a NEW group-order branch, not per-item KDS008 or prior four-line lifecycle. Do not extend to VIP-vsALLERGY policy ambiguity, refire/pickup/served/BILLING/payment. Prove current approval cleanup capability via CREATED pilot/DELETE fallback before sending, use version-bound send and no-foreign-merge/order/paid cancel guards. Reuse current guarded recovery patterns, never guess PIN or change settings.
+
+## Priority4 — fixes/handoff
+
+Retest Expeditor border overflow only after related fix/policy change. Existing functionalCI47329495134 accepted four-line/two-station0/4→1/4→4/4; visualCI47330750184 confirmed count13.71875px/status3.71875px beyond border with no clipping/occlusion; initial47330359921 only runner preflight. Preserve KDS020 historicalPassedab73, LAY017Passedfe70, all earlier accepted/Pending/Failed histories. Handoff09:00 remains read-only; do not change its schedule or trigger any payment/load/SIT rerun.
+
+## Delivery and limits
+
+Only owned ID/payload mutations, existing S2_STAGING_PIN secret in Actions, no PIN/JWT/idempotency/private recovery upload. Cooperative deadline plus cleanup budget, graceful stop and original-ledger cleanup-only resume. Do not adopt by same session/menu alone; exact IDs/note/quantity required. No app changes, merge/deploy, DB writes or messages/comments to others. QA-only draft PR/docs allowed. RecordJSON/gate/PNG/provenance app/QA/CI/attempt, verify ZIP/PNG hashes and inspect images, mask finance/foreign data. Source/local checks are not staging acceptance. If blocked/no new eligible scope, finish read-only handoff instead of forcing writes. No TXT/workbook overwrite; copy updates directly into chat and append Execution LogA:M only for actual runs. No old-workbook totals. Do not resend04/12 diary; at most one05/12 actual-work paragraph at final completion, never projected work as done.

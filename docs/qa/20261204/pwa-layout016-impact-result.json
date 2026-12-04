@@ -1,0 +1,147 @@
+{
+  "scope": "LOCAL_SOURCE_CHARACTERIZATION_ONLY_NO_STAGING_AUTH_OR_BUSINESS_REQUESTS",
+  "app_sha": "ddc59de52828e8ca1c31b5c7a176bdfe8440fe48",
+  "boundary": "Actual pinned TypeScript transformed only for types/module extensions/import.meta build env; fake browser globals and fetch; no service worker or React UI",
+  "checks": [
+    {
+      "name": "actual_outbox_route_classification",
+      "layout_patch": false,
+      "area_patch": false,
+      "open_session_control": true
+    },
+    {
+      "name": "online_two_fake_transport_failures",
+      "methods": [
+        "PATCH",
+        "PATCH"
+      ],
+      "same_key": true,
+      "get_before_retry": false,
+      "queue_entries": 0
+    },
+    {
+      "name": "online_fake_first_response_loss_then_success",
+      "methods": [
+        "PATCH",
+        "PATCH"
+      ],
+      "same_key": true,
+      "get_before_retry": false,
+      "queue_entries": 0
+    },
+    {
+      "name": "navigator_offline_layout_patch",
+      "transport_calls": 0,
+      "queue_entries": 0
+    }
+  ],
+  "staging_acceptance": false,
+  "qa_lay_016_status_change": false,
+  "public_before": {
+    "/version": {
+      "http": 200,
+      "data": {
+        "commit": "ddc59de52828e8ca1c31b5c7a176bdfe8440fe48",
+        "short_commit": "ddc59de",
+        "built_at": "2026-12-04T11:21:58Z",
+        "environment": "staging",
+        "api_version": "0.1.0"
+      }
+    },
+    "/health": {
+      "http": 200,
+      "data": {
+        "status": "ok"
+      }
+    },
+    "/ready": {
+      "http": 200,
+      "data": {
+        "status": "ready",
+        "environment": "staging",
+        "database": "connected"
+      }
+    }
+  },
+  "public_after": {
+    "/version": {
+      "http": 200,
+      "data": {
+        "commit": "ddc59de52828e8ca1c31b5c7a176bdfe8440fe48",
+        "short_commit": "ddc59de",
+        "built_at": "2026-12-04T11:21:58Z",
+        "environment": "staging",
+        "api_version": "0.1.0"
+      }
+    },
+    "/health": {
+      "http": 200,
+      "data": {
+        "status": "ok"
+      }
+    },
+    "/ready": {
+      "http": 200,
+      "data": {
+        "status": "ready",
+        "environment": "staging",
+        "database": "connected"
+      }
+    }
+  },
+  "decision": "NO_VERIFIED_RECONCILIATION_FIX_KEEP_HISTORICAL_FAILED_NO_RETEST_NOW",
+  "historical_failed_ci": 46888192849,
+  "source_fingerprints": {
+    "current": [
+      {
+        "path": "frontend/src/api/client.ts",
+        "blob": "1a298d60cce8d16ea4e0d724ebb868b232690cb9"
+      },
+      {
+        "path": "frontend/src/offline/outbox.ts",
+        "blob": "8363e615c6c11a4884b174c0af0e3cc3a2a571f5"
+      },
+      {
+        "path": "frontend/src/offline/sync.ts",
+        "blob": "87b52248ac18cfe4097a23da43ee69d72c30ddad"
+      },
+      {
+        "path": "frontend/src/offline/outbox.test.ts",
+        "blob": "27267f8c443364eb6673fc32a361b057fa6300d6"
+      },
+      {
+        "path": "frontend/src/pages/AdminLayoutPage.tsx",
+        "blob": "160d2f062109f1ecc37f26c6ccb5d7ac14b2d7ba"
+      },
+      {
+        "path": "frontend/src/api/tables.ts",
+        "blob": "5fa696c70d64cc086dde45e24b17caa8bdbcc3cc"
+      },
+      {
+        "path": "frontend/vite.config.ts",
+        "blob": "6be9da3358482f07c82504d4325e335daeaeb285"
+      },
+      {
+        "path": "frontend/src/auth/storage.ts",
+        "blob": "6673dd98c28d209356e2a9dbb3905194a7924136"
+      },
+      {
+        "path": "frontend/src/components/AppShell.tsx",
+        "blob": "3756e1843dc8292228be3a4039ec6a1ebd11d383"
+      },
+      {
+        "path": "specs/009-pos-offline-pwa/spec.md",
+        "blob": "d01c8bf16307eaf4d7a2db6e6b6a17e43de26ca5"
+      },
+      {
+        "path": "specs/009-pos-offline-pwa/tasks.md",
+        "blob": "845a77799b43cbd72d96cc7a032d476bce70d807"
+      },
+      {
+        "path": "frontend/src/utils/idempotency.ts",
+        "blob": "4b3df1db3e5b9f9e6384a6329b68d1f39614f1a7"
+      }
+    ],
+    "old_client_blob": "5a4733ed0da20b49a0d35a9fcce9dbf337729820"
+  }
+}
