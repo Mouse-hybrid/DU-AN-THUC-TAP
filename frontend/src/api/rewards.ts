@@ -1,4 +1,5 @@
 import type { components } from "./schema";
+import { approvalHeaders } from "./approval";
 import { apiRequest } from "./client";
 
 export type Customer = components["schemas"]["CustomerOut"];
@@ -37,11 +38,13 @@ export interface ApplyRewardBody {
   override_reason?: string;
 }
 
-export function applyReward(orderId: string, body: ApplyRewardBody, idempotencyKey: string): Promise<OrderDetail> {
+export function applyReward(orderId: string, body: ApplyRewardBody, idempotencyKey: string, approvalToken?: string): Promise<OrderDetail> {
+  const headers = approvalHeaders(approvalToken);
   return apiRequest<OrderDetail, ApplyRewardBody>(`/orders/${encodeURIComponent(orderId)}/rewards`, {
     method: "POST",
     body,
     idempotencyKey,
+    ...(headers ? { headers } : {}),
   });
 }
 

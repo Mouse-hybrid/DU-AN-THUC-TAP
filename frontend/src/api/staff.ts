@@ -56,6 +56,11 @@ export function resetStaffPassword(staffId: string, newPassword: string, idempot
   });
 }
 
+/** POST /staff/{id}/reset-pin: xóa PIN của nhân viên (quyền STAFF_MANAGE, không làm cho chính mình). Họ tự đặt lại ở Hồ sơ. */
+export function resetStaffPin(staffId: string, idempotencyKey: string): Promise<StaffDetail> {
+  return apiRequest<StaffDetail>(`/staff/${encodeURIComponent(staffId)}/reset-pin`, { method: "POST", idempotencyKey });
+}
+
 type RawPermissionRule = Pick<PermissionRule, "permission" | "description" | "roles"> & Partial<PermissionRule>;
 
 /** Backend cũ chưa trả default_roles/locked_roles/customized thì coi như chưa sửa gì và không khóa ô nào. */

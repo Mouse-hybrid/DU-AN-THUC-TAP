@@ -1,3 +1,4 @@
+import { approvalHeaders } from "./approval";
 import { apiRequest } from "./client";
 import type { components, paths } from "./schema";
 
@@ -82,8 +83,10 @@ export function removeItem(orderId: string, itemId: string, idempotencyKey: stri
   );
 }
 
-export function sendToKitchen(orderId: string, idempotencyKey: string): Promise<SendToKitchenResponse> {
-  return apiRequest<SendToKitchenResponse>(`/orders/${encodeURIComponent(orderId)}/send-to-kitchen`, {
+/** `expectedVersion`: phiên bản đơn máy này đang thấy; đơn đã bị máy khác sửa thì backend trả 409 kèm current_version. */
+export function sendToKitchen(orderId: string, idempotencyKey: string, expectedVersion?: number): Promise<SendToKitchenResponse> {
+  const query = expectedVersion === undefined ? "" : `?expected_version=${expectedVersion}`;
+  return apiRequest<SendToKitchenResponse>(`/orders/${encodeURIComponent(orderId)}/send-to-kitchen${query}`, {
     method: "POST",
     idempotencyKey,
   });
@@ -135,18 +138,21 @@ export function voidItem(
   itemId: string,
   body: VoidItemRequest,
   idempotencyKey: string,
+  approvalToken?: string,
 ): Promise<VoidItemResponse> {
+  const headers = approvalHeaders(approvalToken);
   return apiRequest<VoidItemResponse, VoidItemRequest>(
     `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/void`,
-    { method: "POST", body, idempotencyKey },
+    { method: "POST", body, idempotencyKey, ...(headers ? { headers } : {}) },
   );
 }
 
 /** Làm lại món đã SERVED/PICKED_UP: món quay lại hàng chờ bếp. Chỉ SUPERVISOR. */
-export function refireItem(orderId: string, itemId: string, idempotencyKey: string): Promise<RefireItemResponse> {
+export function refireItem(orderId: string, itemId: string, idempotencyKey: string, approvalToken?: string): Promise<RefireItemResponse> {
+  const headers = approvalHeaders(approvalToken);
   return apiRequest<RefireItemResponse>(
     `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/refire`,
-    { method: "POST", idempotencyKey },
+    { method: "POST", idempotencyKey, ...(headers ? { headers } : {}) },
   );
 }
 
@@ -156,10 +162,22 @@ export function splitOrder(
   orderId: string,
   items: { order_item_id: string; quantity: number }[],
   idempotencyKey: string,
+  expectedVersion?: number,
 ): Promise<SplitOrderResponse> {
-  return apiRequest<SplitOrderResponse, { items: { order_item_id: string; quantity: number }[] }>(`/orders/${encodeURIComponent(orderId)}/split`, {
+  const query = expectedVersion === undefined ? "" : `?expected_version=${expectedVersion}`;
+  return apiRequest<SplitOrderResponse, { items: { order_item_id: string; quantity: number }[] }>(`/orders/${encodeURIComponent(orderId)}/split${query}`, {
     method: "POST",
     body: { items },
     idempotencyKey,
   });
+}
+
+export type ItemPriority = "NORMAL" | "VIP" | "ALLERGY" | "RUSH";
+
+/** PATCH .../priority: đổi mức ưu tiên món chưa phục vụ (quyền ORDER_WRITE). */
+export function changeItemPriority(orderId: string, itemId: string, priority: ItemPriority, idempotencyKey: string): Promise<unknown> {
+  return apiRequest<unknown, { priority: ItemPriority }>(
+    `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/priority`,
+    { method: "PATCH", body: { priority }, idempotencyKey },
+  );
 }

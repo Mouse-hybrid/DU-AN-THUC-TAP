@@ -47,6 +47,26 @@ export function mergeTables(tableId: string, tableIds: string[], idempotencyKey:
   });
 }
 
+export type TableSession = components["schemas"]["TableSessionOut"];
+
+/** PATCH /tables/{id}/session: sửa số khách của phiên đang mở (quyền TABLE_OPEN). */
+export function updateTableSession(tableId: string, guestCount: number, idempotencyKey: string): Promise<TableSession> {
+  return apiRequest<TableSession, { guest_count: number }>(`/tables/${encodeURIComponent(tableId)}/session`, {
+    method: "PATCH",
+    body: { guest_count: guestCount },
+    idempotencyKey,
+  });
+}
+
+/** POST /tables/{id}/session/cancel: hủy phiên chưa có món để bàn trống lại ngay. */
+export function cancelTableSession(tableId: string, reason: string, idempotencyKey: string): Promise<TableOut> {
+  return apiRequest<TableOut, { reason: string }>(`/tables/${encodeURIComponent(tableId)}/session/cancel`, {
+    method: "POST",
+    body: { reason },
+    idempotencyKey,
+  });
+}
+
 export type TableOut = components["schemas"]["TableOut"];
 export type TableCreate = components["schemas"]["TableCreate"];
 export type TableUpdate = components["schemas"]["TableUpdate"];

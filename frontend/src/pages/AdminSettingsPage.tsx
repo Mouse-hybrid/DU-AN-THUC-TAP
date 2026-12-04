@@ -1,11 +1,24 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { getErrorMessage } from "../api/client";
 import { getOutletSettings, updateOutletSettings, type OutletSettings } from "../api/outlet";
 import type { FlashMessage } from "../auth/storage";
+import { Button } from "../components/Button";
 import { AppShell } from "../components/AppShell";
 import { StateCard } from "../components/StateCard";
 import { Toast } from "../components/Toast";
 import { createIdempotencyKey } from "../utils/idempotency";
+
+function rateText(value: string): string {
+  const number = Number(value);
+  return Number.isFinite(number) ? String(number) : "0";
+}
+
+/** Nhận "8", "7,5", "7.50"; null nếu không hợp lệ, âm hoặc quá 2 chữ số thập phân. */
+function parseRate(text: string): number | null {
+  const normalized = text.trim().replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+  return Number(normalized);
+}
 
 type QrSendMode = OutletSettings["qr_send_mode"];
 
@@ -29,11 +42,20 @@ export function AdminSettingsPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState<QrSendMode | null>(null);
   const [toast, setToast] = useState<FlashMessage | null>(null);
+  const [vatText, setVatText] = useState("0");
+  const [serviceText, setServiceText] = useState("0");
+  const [includeVat, setIncludeVat] = useState(false);
+  const [taxSaving, setTaxSaving] = useState(false);
+  const [taxError, setTaxError] = useState("");
 
   const load = useCallback(async () => {
     setState("loading");
     try {
-      setSettings(await getOutletSettings());
+      const loaded = await getOutletSettings();
+      setSettings(loaded);
+      setVatText(rateText(loaded.vat_rate));
+      setServiceText(rateText(loaded.service_charge_rate));
+      setIncludeVat(loaded.prices_include_vat);
       setState("ready");
     } catch (loadError) {
       setError(getErrorMessage(loadError));
@@ -45,6 +67,29 @@ export function AdminSettingsPage() {
     document.title = "Cài đặt cửa hàng · NOVA POS";
     void load();
   }, [load]);
+
+  async function saveTax(event: FormEvent) {
+    event.preventDefault();
+    if (taxSaving) return;
+    const vat = parseRate(vatText);
+    const service = parseRate(serviceText);
+    if (vat === null || vat > 20) return setTaxError("VAT từ 0 đến 20%, tối đa 2 chữ số thập phân.");
+    if (service === null || service > 30) return setTaxError("Phí phục vụ từ 0 đến 30%, tối đa 2 chữ số thập phân.");
+    setTaxError("");
+    setTaxSaving(true);
+    try {
+      const saved = await updateOutletSettings({ vat_rate: vat, service_charge_rate: service, prices_include_vat: includeVat }, createIdempotencyKey());
+      setSettings(saved);
+      setVatText(rateText(saved.vat_rate));
+      setServiceText(rateText(saved.service_charge_rate));
+      setIncludeVat(saved.prices_include_vat);
+      setToast({ message: "Đã lưu thuế và phí phục vụ. Áp cho đơn chưa yêu cầu thanh toán.", type: "success" });
+    } catch (saveError) {
+      setTaxError(getErrorMessage(saveError));
+    } finally {
+      setTaxSaving(false);
+    }
+  }
 
   async function choose(mode: QrSendMode) {
     if (!settings || saving || settings.qr_send_mode === mode) return;
@@ -89,6 +134,26 @@ export function AdminSettingsPage() {
               })}
             </div>
           </section>
+        ) : null}
+        {state === "ready" && settings ? (
+          <form className="nova-settings-card" aria-labelledby="nova-tax-title" onSubmit={(event) => void saveTax(event)} noValidate>
+            <h2 id="nova-tax-title">Thuế VAT và phí phục vụ</h2>
+            <p className="nova-readonly-note">Đặt 0 để tắt. Chỉ áp cho đơn chưa yêu cầu thanh toán; đơn đang chờ thanh toán và đơn đã thu giữ tỉ lệ cũ.</p>
+            <div className="nova-field">
+              <label htmlFor="nova-vat-rate">VAT (%)</label>
+              <input id="nova-vat-rate" inputMode="decimal" value={vatText} disabled={taxSaving} onChange={(event) => setVatText(event.target.value)} />
+            </div>
+            <label className="nova-checkbox">
+              <input type="checkbox" checked={includeVat} disabled={taxSaving} onChange={(event) => setIncludeVat(event.target.checked)} />
+              <span>Giá trong thực đơn đã gồm VAT (VAT chỉ để hiển thị, không cộng thêm)</span>
+            </label>
+            <div className="nova-field">
+              <label htmlFor="nova-service-rate">Phí phục vụ (%)</label>
+              <input id="nova-service-rate" inputMode="decimal" value={serviceText} disabled={taxSaving} onChange={(event) => setServiceText(event.target.value)} />
+            </div>
+            {taxError ? <div className="nova-alert" role="alert">{taxError}</div> : null}
+            <Button variant="primary" type="submit" accessibleLabel="Lưu thuế và phí phục vụ" busy={taxSaving}>Lưu</Button>
+          </form>
         ) : null}
       </main>
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}

@@ -11,7 +11,7 @@ mọi thứ có dữ liệu.
 | Giao diện FE | `~/pos-staging-frontend` | `~/pos-prod-frontend` |
 | Deploy | Tự động khi merge vào `main` | Bấm tay: Actions → **Deploy production** |
 | Dữ liệu mẫu, tài khoản test | Có (seed mỗi lần deploy) | Không bao giờ |
-| Backup hằng đêm | 02:00, giữ 20 bản | 02:30, giữ 30 bản ở `~/backups/pos-prod` |
+| Backup hằng đêm | 02:17, giữ 20 bản | 02:47, giữ 30 bản ở `~/backups/pos-prod` |
 
 ## Đường đi của request
 

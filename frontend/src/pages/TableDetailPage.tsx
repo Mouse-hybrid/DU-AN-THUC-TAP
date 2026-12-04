@@ -17,6 +17,8 @@ import { StateCard } from "../components/StateCard";
 import { StatusBadge } from "../components/StatusBadge";
 import { Toast } from "../components/Toast";
 import { useItemOverrides } from "../components/useItemOverrides";
+import { FormDialog } from "../components/FormDialog";
+import { cancelTableSession, updateTableSession } from "../api/tables";
 import { formatOpenDuration, formatVnd } from "../utils/format";
 import { useRealtime } from "../realtime/useRealtime";
 import { createIdempotencyKey } from "../utils/idempotency";
@@ -51,6 +53,11 @@ export function TableDetailPage() {
   const navigate = useNavigate();
   const { can } = usePermissions();
   const [qrOpen, setQrOpen] = useState(false);
+  const [sessionDialog, setSessionDialog] = useState<"guests" | "cancel" | null>(null);
+  const [guestText, setGuestText] = useState("");
+  const [cancelReason, setCancelReason] = useState("");
+  const [sessionBusy, setSessionBusy] = useState(false);
+  const [sessionError, setSessionError] = useState("");
   const [searchParams] = useSearchParams();
   // Thao tác nhanh trên sơ đồ bàn mở thẳng hộp thoại chuyển/gộp (?action=transfer|merge).
   const [moveMode, setMoveMode] = useState<"transfer" | "merge" | null>(() => {
@@ -165,6 +172,62 @@ export function TableDetailPage() {
     }
   }
 
+  function openSessionDialog(kind: "guests" | "cancel") {
+    setSessionError("");
+    setCancelReason("");
+    setGuestText(String(table?.current_session?.guest_count ?? 1));
+    setSessionDialog(kind);
+  }
+
+  async function submitSession() {
+    if (!table || !sessionDialog || sessionBusy) return;
+    setSessionError("");
+    if (sessionDialog === "guests") {
+      const count = Number(guestText);
+      if (!Number.isInteger(count) || count < 1 || count > 100) {
+        setSessionError("Số khách từ 1 đến 100.");
+        return;
+      }
+      setSessionBusy(true);
+      try {
+        await updateTableSession(table.id, count, createIdempotencyKey());
+        setSessionDialog(null);
+        await loadTable(true);
+        setToast({ message: `Đã sửa số khách thành ${count}.`, type: "success" });
+      } catch (sessionFailure) {
+        if (sessionFailure instanceof ApiError && sessionFailure.status === 409) void loadTable(true);
+        setSessionError(sessionFailure instanceof ApiError && sessionFailure.status === 409
+          ? "Bàn không còn phiên đang mở hoặc đã gộp vào bàn khác. Đã tải lại."
+          : tableDetailError(sessionFailure));
+      } finally {
+        setSessionBusy(false);
+      }
+      return;
+    }
+    const reason = cancelReason.trim();
+    if (reason.length < 3) {
+      setSessionError("Nhập lý do hủy phiên (ít nhất 3 ký tự).");
+      return;
+    }
+    setSessionBusy(true);
+    try {
+      await cancelTableSession(table.id, reason, createIdempotencyKey());
+      setFlash(`Đã hủy phiên bàn ${table.code}. Bàn đã trống.`, "success");
+      navigate("/tables");
+    } catch (sessionFailure) {
+      if (sessionFailure instanceof ApiError && sessionFailure.status === 409) {
+        void loadTable(true);
+        setSessionError(sessionFailure.serverDetail ?? "Phiên đã có món hoặc đã thu tiền nên không hủy được. Hãy hủy món hoặc thanh toán.");
+      } else {
+        setSessionError(tableDetailError(sessionFailure));
+      }
+    } finally {
+      setSessionBusy(false);
+    }
+  }
+
+  const hasActiveItems = table?.orders.some((order) => order.items.some((item) => item.status !== "VOIDED")) ?? false;
+
   async function submitMove(targetIds: string[], capacityOverrideReason?: string): Promise<string | null> {
     if (!table || !moveMode) return null;
     try {
@@ -225,6 +288,14 @@ export function TableDetailPage() {
                 {table.status === "OCCUPIED" || table.status === "BILLING" ? (
                   <PermissionGuard permission="QR_SESSION_MANAGE">
                     <Button variant="secondary" type="button" accessibleLabel={`Mã QR gọi món bàn ${table.code}`} onClick={() => setQrOpen(true)}>Mã QR</Button>
+                  </PermissionGuard>
+                ) : null}
+                {table.current_session && table.status === "OCCUPIED" ? (
+                  <PermissionGuard permission="TABLE_OPEN">
+                    <Button variant="secondary" type="button" accessibleLabel={`Sửa số khách bàn ${table.code}`} onClick={() => openSessionDialog("guests")}>Sửa số khách</Button>
+                    {!hasActiveItems ? (
+                      <Button variant="danger" type="button" accessibleLabel={`Hủy phiên bàn ${table.code}`} onClick={() => openSessionDialog("cancel")}>Hủy phiên</Button>
+                    ) : null}
                   </PermissionGuard>
                 ) : null}
                 {table.status === "OCCUPIED" ? (
@@ -311,6 +382,33 @@ export function TableDetailPage() {
       </main>
       {overrides.dialog}
       {qrOpen && table ? <QrSessionDialog tableId={table.id} tableCode={table.code} onClose={() => setQrOpen(false)} /> : null}
+      {sessionDialog && table ? (
+        <FormDialog
+          title={sessionDialog === "guests" ? `Sửa số khách bàn ${table.code}` : `Hủy phiên bàn ${table.code}?`}
+          titleId="nova-session-dialog-title"
+          busy={sessionBusy}
+          onCancel={() => setSessionDialog(null)}
+          onSubmit={() => void submitSession()}
+          submitLabel={sessionDialog === "guests" ? "Lưu" : "Hủy phiên"}
+          submitVariant={sessionDialog === "cancel" ? "danger" : "primary"}
+          error={sessionError}
+        >
+          {sessionDialog === "guests" ? (
+            <div className="nova-field">
+              <label htmlFor="nova-guest-count">Số khách</label>
+              <input id="nova-guest-count" type="number" inputMode="numeric" min={1} max={100} value={guestText} disabled={sessionBusy} onChange={(event) => setGuestText(event.target.value)} />
+            </div>
+          ) : (
+            <>
+              <p>Dùng khi khách về trước khi gọi món. Bàn trống lại ngay, mã QR của phiên hết hiệu lực. Phiên đã có món hoặc đã thu tiền thì không hủy được.</p>
+              <div className="nova-field">
+                <label htmlFor="nova-cancel-reason">Lý do</label>
+                <input id="nova-cancel-reason" value={cancelReason} maxLength={255} disabled={sessionBusy} placeholder="Ví dụ: khách về trước khi gọi món" onChange={(event) => setCancelReason(event.target.value)} />
+              </div>
+            </>
+          )}
+        </FormDialog>
+      ) : null}
       {moveMode && table ? (
         <TableMoveDialog mode={moveMode} tableId={table.id} tableCode={table.code} onSubmit={submitMove} onCancel={() => setMoveMode(null)} canOverrideCapacity={can("OVERRIDE")} />
       ) : null}

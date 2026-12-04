@@ -5,9 +5,12 @@ import { Button } from "./Button";
 import { MenuThumb } from "./MenuThumb";
 import { QuantityStepper } from "./QuantityStepper";
 import { StatusBadge } from "./StatusBadge";
+import { PRIORITY_OPTIONS } from "../utils/kds";
 import { notePlaceholder } from "../utils/notePlaceholder";
 
 type OrderItem = components["schemas"]["OrderItemDetailOut"];
+
+const PRIORITY_CHANGEABLE = new Set(["CREATED", "SENT", "ACCEPTED", "PREPARING"]);
 
 interface OrderLineItemProps {
   item: OrderItem;
@@ -16,11 +19,13 @@ interface OrderLineItemProps {
   removing?: boolean;
   onUpdate: (item: OrderItem, quantity: number, note: string | null) => void;
   onRemove: (item: OrderItem) => void;
+  /** Có thì hiện ô chọn mức ưu tiên cho món chưa phục vụ (VIP, dị ứng, gấp). */
+  onPriority?: (item: OrderItem, priority: "NORMAL" | "VIP" | "ALLERGY" | "RUSH") => void;
   /** Nút thao tác theo trạng thái món (ví dụ Lấy món), đặt cùng hàng với thành tiền. */
   actions?: ReactNode;
 }
 
-export function OrderLineItem({ item, editable, updating = false, removing = false, onUpdate, onRemove, actions }: OrderLineItemProps) {
+export function OrderLineItem({ item, editable, updating = false, removing = false, onUpdate, onRemove, onPriority, actions }: OrderLineItemProps) {
   const [note, setNote] = useState(item.note ?? "");
 
   // Chỉ reset ghi chú khi ghi chú trên server đổi; đổi số lượng không được xóa chữ đang gõ.
@@ -50,6 +55,19 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
           <StatusBadge status={item.status} />
         </div>
       </div>
+      {onPriority && PRIORITY_CHANGEABLE.has(item.status) ? (
+        <label className="nova-order-note nova-order-priority">
+          <span>Ưu tiên bếp</span>
+          <select
+            value={item.priority ?? "NORMAL"}
+            disabled={updating || removing}
+            aria-label={`Mức ưu tiên ${item.menu_item_name}`}
+            onChange={(event) => onPriority(item, event.target.value as "NORMAL" | "VIP" | "ALLERGY" | "RUSH")}
+          >
+            {PRIORITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
+      ) : null}
       {editable ? (
         <>
           <QuantityStepper
