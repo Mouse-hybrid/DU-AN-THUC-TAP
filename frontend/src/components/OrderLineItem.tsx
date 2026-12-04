@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { components } from "../api/schema";
+import { useOnline } from "../offline/useOnline";
 import { formatVnd } from "../utils/format";
 import { Button } from "./Button";
 import { MenuThumb } from "./MenuThumb";
@@ -27,6 +28,7 @@ interface OrderLineItemProps {
 
 export function OrderLineItem({ item, editable, updating = false, removing = false, onUpdate, onRemove, onPriority, actions }: OrderLineItemProps) {
   const [note, setNote] = useState(item.note ?? "");
+  const online = useOnline();
 
   // Chỉ reset ghi chú khi ghi chú trên server đổi; đổi số lượng không được xóa chữ đang gõ.
   useEffect(() => {
@@ -60,8 +62,9 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
           <span>Ưu tiên bếp</span>
           <select
             value={item.priority ?? "NORMAL"}
-            disabled={updating || removing}
-            aria-label={`Mức ưu tiên ${item.menu_item_name}`}
+            disabled={updating || removing || !online}
+            title={online ? undefined : "Cần có mạng"}
+            aria-label={`Mức ưu tiên ${item.menu_item_name}${online ? "" : " (cần có mạng)"}`}
             onChange={(event) => onPriority(item, event.target.value as "NORMAL" | "VIP" | "ALLERGY" | "RUSH")}
           >
             {PRIORITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

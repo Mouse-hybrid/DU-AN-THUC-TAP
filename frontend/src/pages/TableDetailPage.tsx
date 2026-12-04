@@ -287,14 +287,14 @@ export function TableDetailPage() {
                 ) : null}
                 {table.status === "OCCUPIED" || table.status === "BILLING" ? (
                   <PermissionGuard permission="QR_SESSION_MANAGE">
-                    <Button variant="secondary" type="button" accessibleLabel={`Mã QR gọi món bàn ${table.code}`} onClick={() => setQrOpen(true)}>Mã QR</Button>
+                    <Button variant="secondary" type="button" accessibleLabel={`Mã QR gọi món bàn ${table.code}`} needsNetwork onClick={() => setQrOpen(true)}>Mã QR</Button>
                   </PermissionGuard>
                 ) : null}
                 {table.current_session && table.status === "OCCUPIED" ? (
                   <PermissionGuard permission="TABLE_OPEN">
-                    <Button variant="secondary" type="button" accessibleLabel={`Sửa số khách bàn ${table.code}`} onClick={() => openSessionDialog("guests")}>Sửa số khách</Button>
+                    <Button variant="secondary" type="button" accessibleLabel={`Sửa số khách bàn ${table.code}`} needsNetwork onClick={() => openSessionDialog("guests")}>Sửa số khách</Button>
                     {!hasActiveItems ? (
-                      <Button variant="danger" type="button" accessibleLabel={`Hủy phiên bàn ${table.code}`} onClick={() => openSessionDialog("cancel")}>Hủy phiên</Button>
+                      <Button variant="danger" type="button" accessibleLabel={`Hủy phiên bàn ${table.code}`} needsNetwork onClick={() => openSessionDialog("cancel")}>Hủy phiên</Button>
                     ) : null}
                   </PermissionGuard>
                 ) : null}

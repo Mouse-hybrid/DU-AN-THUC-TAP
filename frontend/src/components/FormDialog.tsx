@@ -14,6 +14,8 @@ interface FormDialogProps {
   children: ReactNode;
   error?: string;
   wide?: boolean;
+  /** Thao tác không xếp hàng được khi mất mạng (specs/009 T008). */
+  needsNetwork?: boolean;
 }
 
 /** Khung hộp thoại có form dùng chung (Esc để đóng, chặn bấm lặp khi đang gửi). */
@@ -29,6 +31,7 @@ export function FormDialog({
   children,
   error = "",
   wide = false,
+  needsNetwork = false,
 }: FormDialogProps) {
   const dialogRef = useDialogFocus<HTMLFormElement>();
   useEffect(() => {
@@ -61,7 +64,7 @@ export function FormDialog({
         {error ? <div className="nova-alert" role="alert">{error}</div> : null}
         <div className="nova-confirm-actions">
           <Button variant="secondary" type="button" accessibleLabel="Hủy thao tác" disabled={busy} onClick={onCancel}>Hủy</Button>
-          <Button variant={submitVariant} type="submit" accessibleLabel={submitLabel} busy={busy} disabled={submitDisabled}>{submitLabel}</Button>
+          <Button variant={submitVariant} type="submit" accessibleLabel={submitLabel} busy={busy} disabled={submitDisabled} needsNetwork={needsNetwork}>{submitLabel}</Button>
         </div>
       </form>
     </div>
