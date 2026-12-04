@@ -18,7 +18,10 @@
     "qrcode-generator": "^1.4.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.5"
+  },
+  "overrides": {
+    "minimatch@^10": "^11.0.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
