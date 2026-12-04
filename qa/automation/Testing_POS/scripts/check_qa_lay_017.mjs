@@ -13,8 +13,9 @@ export function dragPoints(c,b,t,v){
  return{start,end,unit};
 }
 export function createFailureState(state,http){return state.ambiguous?{ambiguous:true,rejected:false}:Number.isInteger(http)&&http>=400&&http<500?{ambiguous:false,rejected:true}:{ambiguous:true,rejected:false};}
+export function horizontalDelta(a,b){return Math.max(Math.abs(a.x-b.x),Math.abs(a.pageX-b.pageX),Math.abs(a.visualX-b.visualX),...a.ancestors.map((s,i)=>Math.abs(s.x-(b.ancestors[i]?.x??s.x))));}
 export function stableQueue(rows){return rows.map(q=>Object.fromEntries(['id','order_id','order_item_id','menu_item_id','table_code','station_id','quantity','status','item_status','priority','note','queued_at','started_at','done_at'].filter(k=>Object.hasOwn(q,k)).map(k=>[k,q[k]]))).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));}
-export function gestureValid(events,end){return Array.isArray(events)&&events.length>=3&&events[0].type==='pointerdown'&&events.at(-1).type==='pointerup'&&events.filter(e=>e.type==='pointerdown').length===1&&events.filter(e=>e.type==='pointerup').length===1&&events.some(e=>e.type==='pointermove')&&events.every(e=>['pointerdown','pointermove','pointerup'].includes(e.type)&&e.pointerType==='touch'&&e.trusted===true&&e.own===true&&e.pointerId===events[0].pointerId)&&(!end||Math.hypot(events.at(-1).x-end.x,events.at(-1).y-end.y)<=2);}
+export function gestureValid(events,end,start){return Array.isArray(events)&&events.length>=3&&events[0].type==='pointerdown'&&events.at(-1).type==='pointerup'&&events.filter(e=>e.type==='pointerdown').length===1&&events.filter(e=>e.type==='pointerup').length===1&&events.some(e=>e.type==='pointermove')&&events.every(e=>['pointerdown','pointermove','pointerup'].includes(e.type)&&e.pointerType==='touch'&&e.trusted===true&&e.own===true&&e.pointerId===events[0].pointerId)&&(!end||Math.hypot(events.at(-1).x-(start?events[0].x:0)-(end.x-(start?.x??0)),events.at(-1).y-(start?events[0].y:0)-(end.y-(start?.y??0)))<=2);}
 export function tableReadability(el,code){
  const e=el.querySelector('.nova-floor-top strong');if(!e)return{readable:false,reason:'MISSING_CODE'};const b=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const rects=[...range.getClientRects()];let clipped=false;
  for(let a=e;a;a=a.parentElement){const s=getComputedStyle(a),z=a.getBoundingClientRect();for(const t of rects){if(['hidden','clip','auto','scroll'].includes(s.overflowX)&&(t.left<z.left-1||t.right>z.right+1))clipped=true;if(['hidden','clip','auto','scroll'].includes(s.overflowY)&&(t.top<z.top-1||t.bottom>z.bottom+1))clipped=true;}}
@@ -32,7 +33,7 @@ export function gateErrors(r){
   for(const [width,height]of[[375,812],[768,1024],[1366,768]]){
    const v=r.viewports?.find(v=>v.width===width&&v.height===height);
    need(v?.completed&&v.tap_selected&&v.no_accidental_business&&v.reload_matches&&v.readable&&v.native_scroll_observed,'viewport '+width);
-   need(v?.moves?.length===2&&v.moves.every((x,i)=>x.http===200&&x.matched&&x.trusted_touch&&x.ghost&&x.write_count===1&&gestureValid(x.events)&&x.before?.id===r.fixture?.id&&x.after?.id===r.fixture?.id&&x.before.pos_x===(i?4:2)&&x.before.pos_y===(i?3:2)&&x.after.pos_x===(i?6:4)&&x.after.pos_y===(i?4:3)),'moves '+width);
+   need(v?.moves?.length===2&&v.moves.every((x,i)=>x.http===200&&x.matched&&x.trusted_touch&&x.preview&&x.write_count===1&&gestureValid(x.events)&&x.before?.id===r.fixture?.id&&x.after?.id===r.fixture?.id&&x.before.pos_x===(i?4:2)&&x.before.pos_y===(i?3:2)&&x.after.pos_x===(i?6:4)&&x.after.pos_y===(i?4:3)),'moves '+width);
    if(width===375)need(v?.horizontal_scroll_delta>10,'mobile horizontal scroll');
   }
   need(r.ui_writes?.length===6,'six writes');
