@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assertOwnedOrder,assertActiveSession,assertCleaningSession} from '../aud005_ownership.mjs';
+const owned={tableId:'table',sessionId:'session',orderId:'order',menuId:'menu',note:'QA own'};
+const order={id:'order',table_session_id:'session',items:[{id:'item',menu_item_id:'menu',note:'QA own'}]};
+test('accept one exact owned item',()=>assert.doesNotThrow(()=>assertOwnedOrder(order,owned)));
+test('reject unrelated added item before service',()=>assert.throws(()=>assertOwnedOrder({...order,items:[...order.items,{id:'foreign',menu_item_id:'menu',note:'external'}]},owned)));
+test('reject wrong item selected as first row',()=>assert.throws(()=>assertOwnedOrder({...order,items:[{...order.items[0],note:'external'}]},owned)));
+test('reject order moved to another session',()=>assert.throws(()=>assertOwnedOrder({...order,table_session_id:'new-session'},owned)));
+test('reject changed known item ID',()=>assert.throws(()=>assertOwnedOrder(order,{...owned,itemId:'different'})));
+test('reject unexpected second order in own session',()=>assert.throws(()=>assertActiveSession({id:'table',current_session:{id:'session'},orders:[{id:'order'},{id:'foreign'}]},owned)));
+test('reject later closed-session table cleanup',()=>assert.throws(()=>assertCleaningSession({id:'table',status:'CLEANING',current_session:null,orders:[]},owned,'later-session',{payload:{table_session_id:'session',session_closed:true}})));
+test('reject payment not closing own session',()=>assert.throws(()=>assertCleaningSession({id:'table',status:'CLEANING',current_session:null,orders:[]},owned,'session',{payload:{table_session_id:'session',session_closed:false}})));
+test('accept own paid closed-session cleaning chain',()=>assert.doesNotThrow(()=>assertCleaningSession({id:'table',status:'CLEANING',current_session:null,orders:[]},owned,'session',{payload:{table_session_id:'session',session_closed:true}})));

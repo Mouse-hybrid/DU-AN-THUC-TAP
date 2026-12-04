@@ -1,0 +1,6 @@
+File: bộ testcase Phase 2 hiện hành (71 case), bản gốc AFG_POS_QAQC_71_Phase2_Bug_Report_update(2)(5).xlsx.
+Sheet: Test Cases. Tìm TC ID P2-AUD-005; bản đã rà soát ở hàng 40.
+Dán đúng 12 cột K40:V40 từ P2_AUD_005_K40_V40.tsv. Nếu đã chèn/sắp xếp hàng, tìm ID trước rồi dán K:V ở hàng tương ứng. Giữ A:J.
+Status giữ Skipped; đây là PASSED_BRANCH_ONLY. Không tăng số Passed.
+Giải nén AUD005.json và GATE.json vào evidence/AUD005_20261201. Lượt API không có ảnh UI.
+BE cần: (1) policy và evidence thực thi append-only audit ở DB/service; (2) một lỗi hệ thống đã làm sạch dữ liệu nhạy cảm, có request_id khớp response và server log/trace. Không yêu cầu key/PIN/token.

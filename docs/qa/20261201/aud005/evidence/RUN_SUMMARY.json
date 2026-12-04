@@ -1,0 +1,16 @@
+{
+  "ci_url": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/46644502158",
+  "ci_conclusion": "success",
+  "test_ref": "PF-P2-AUD-005-ISOLATED",
+  "result": "PASSED_BRANCH_ONLY",
+  "full_case_status": "Skipped",
+  "checks_passed": 8,
+  "policy_tests_passed": 92,
+  "phase2_passed": 60,
+  "phase2_total": 71,
+  "sha256": {
+    "AUD005.json": "5303fd0f73ccccb3c2149a3840d1d1b66fe4c6742ed4c928195c5060d5e0c0ce",
+    "GATE.json": "dcd7accef65e5b1e558e6dad992fec69f727e98ed7bc1d9e1b1daaa0c39e9f83",
+    "P2_AUD_005_K40_V40.tsv": "e91d0392bead2c4b6931ad904e8573914642850a0a6f93508f1834d2230102ce"
+  }
+}
