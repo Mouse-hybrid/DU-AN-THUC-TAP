@@ -1,0 +1,80 @@
+name: QA LDK three UI branches isolated
+on:
+  push:
+    branches: [qa/ldk-three-cases-20261201]
+    paths:
+      - .github/workflows/qa-ldk-three-20261201.yml
+      - qa/automation/Testing_POS/scripts/ldk_three_ui_isolated.mjs
+      - qa/automation/Testing_POS/scripts/check_ldk_three_report.mjs
+      - qa/automation/Testing_POS/scripts/ldk_three_helpers.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kds:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 20
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      POS_EXPECTED_COMMIT: 4347b23e03ba3b5e24d90034cf8bfc79649cb3dd
+      QA_CHECKOUT: qa-ldk-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify staging build before fixture writes
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_CHECKOUT/qa/automation/Testing_POS/evidence/ldk-three"
+          python3 - <<'PY'
+          import urllib.request,json,os
+          v=json.load(urllib.request.urlopen('http://160.191.47.17/version',timeout=15))
+          assert v.get('environment')=='staging' and v.get('commit')==os.environ['POS_EXPECTED_COMMIT'], 'Pinned build mismatch'
+          print('Pinned app verified:',v['commit'])
+          PY
+      - name: Prepare browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Run station responsive and reward payment UI branches
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN" || { echo 'Private QA PIN missing; no login attempted' >&2; exit 1; }
+          container="qa-ldk-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env POS_EXPECTED_COMMIT --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT --env GITHUB_SHA --env CI=true \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-ldk-npm-cache \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              timeout 180 npm ci || exit $?
+              timeout --kill-after=150 420 node scripts/ldk_three_ui_isolated.mjs evidence/ldk-three/LDK_THREE.json
+            '
+      - name: Require branch-only report PNG hashes and complete cleanup
+        if: always()
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --env GITHUB_SHA \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble \
+            node scripts/check_ldk_three_report.mjs evidence/ldk-three/LDK_THREE.json "$POS_EXPECTED_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_SHA" "$GITHUB_RUN_ATTEMPT"
+      - name: Publish run provenance
+        if: always()
+        run: |
+          echo '### QA-DASH-006 / QA-DASH-015 / QA-KDS-020: existing branches only; new dashboard and ETA remain unexecuted' >> "$GITHUB_STEP_SUMMARY"
+          echo "App: $POS_EXPECTED_COMMIT; QA: $GITHUB_SHA; CI: $GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+          p="$QA_CHECKOUT/qa/automation/Testing_POS/evidence/ldk-three/GATE.json"
+          if [ -f "$p" ]; then cat "$p" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-ldk-three-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/ldk-three/LDK_THREE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/ldk-three/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/ldk-three/*.png
+          if-no-files-found: error
+          retention-days: 14
