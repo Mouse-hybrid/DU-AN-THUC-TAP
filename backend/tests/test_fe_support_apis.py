@@ -59,6 +59,21 @@ def test_cors_preflight_allows_dev_frontend_with_custom_headers(client):
     assert "idempotency-key" in allowed and "authorization" in allowed
 
 
+def test_cors_preflight_allows_put_with_approval_and_device_headers(client):
+    """FE gửi PUT (đặt PIN, yêu cầu VAT) kèm X-Approval-Token và X-Device-Id."""
+    resp = client.options(
+        "/api/v1/auth/pin",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "PUT",
+            "Access-Control-Request-Headers": "x-approval-token,x-device-id",
+        },
+    )
+    assert resp.status_code == 200
+    allowed = resp.headers["access-control-allow-headers"].lower()
+    assert "x-approval-token" in allowed and "x-device-id" in allowed
+
+
 def test_cors_does_not_allow_unknown_origin(client):
     resp = client.get("/health", headers={"Origin": "https://evil.example.com"})
     assert "access-control-allow-origin" not in resp.headers
