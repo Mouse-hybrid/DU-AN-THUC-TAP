@@ -50,7 +50,6 @@ jobs:
               node scripts/check_qa_lay_017_dom.mjs
             '
       - name: Execute only owned empty-layout017 then cleanup
-        if: false # Diagnostic run: no credential or fixture request
         env:
           S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
         run: |

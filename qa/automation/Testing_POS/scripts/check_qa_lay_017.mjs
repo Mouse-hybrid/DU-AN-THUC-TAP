@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
+export async function nativeSwipe(cdp,start,end){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...start,id:7}]});try{for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start.x+(end.x-start.x)*i/12,y:start.y+(end.y-start.y)*i/12,id:7}]});await new Promise(resolve=>setTimeout(resolve,25));}}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}}
 export function allowMove(q,f,t){
  const b=q.body;
  return uuid(f?.id)&&uuid(f?.area_id)&&q.method==='PATCH'&&q.url==='https://staging.novapos.io.vn/api/v1/tables/'+f.id&&b&&Object.keys(b).every(k=>['area_id','pos_x','pos_y'].includes(k))&&Number.isInteger(t?.x)&&Number.isInteger(t?.y)&&b.pos_x===t.x&&b.pos_y===t.y&&(!('area_id'in b)||b.area_id===f.area_id);

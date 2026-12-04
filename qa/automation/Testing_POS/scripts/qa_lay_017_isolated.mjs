@@ -1,5 +1,5 @@
 import{chromium,expect}from'@playwright/test';import assert from'node:assert/strict';import{mkdirSync,writeFileSync,readFileSync}from'node:fs';import{createHash}from'node:crypto';import{join}from'node:path';
-import{BASE,APP,ownLayout}from'./qa_lay_017_owned.mjs';import{allowMove,dragPoints,gateErrors,tableReadability,gestureValid}from'./check_qa_lay_017.mjs';
+import{BASE,APP,ownLayout}from'./qa_lay_017_owned.mjs';import{allowMove,dragPoints,gateErrors,tableReadability,gestureValid,nativeSwipe}from'./check_qa_lay_017.mjs';
 const dir=process.argv[2]??'evidence/layout-017';mkdirSync(dir,{recursive:true});
 const r={run_id:'QA_TOUCH017_'+new Date().toISOString().replace(/\D/g,''),test_ref:'QA-LAY-017',app_sha:APP,qa_sha:process.env.GITHUB_SHA,ci_run_id:process.env.GITHUB_RUN_ID,ci_attempt:process.env.GITHUB_RUN_ATTEMPT,case_status:'Blocked',result:'BLOCKED',input:'Chromium CDP trusted touch emulation; no physical device',viewports:[],issues:[],ui_writes:[],blocked_writes:[],screenshots:[]};
 let h,browser,context,page,cdp,expectedTarget=null,uiUsed=false,cleaning=false,eventStart=0,eventEnd=null,phase='INIT';const abort=new AbortController();
@@ -39,8 +39,8 @@ async function nativeScroll(v){
  const moved=(a,b)=>a.ancestors.some((s,i)=>Math.abs(s.y-(b.ancestors[i]?.y??s.y))>10)||Math.abs(a.y-b.y)>10;
  const axis=v.width===375?'x':'y';let after;
  for(const distance of[-65,65]){
-  await cdp.send('Input.synthesizeScrollGesture',{x,y,...(axis==='x'?{xDistance:distance}:{yDistance:distance}),gestureSourceType:'touch',speed:250});
-  await page.waitForTimeout(150);after=await s.evaluate(offsets);
+  await nativeSwipe(cdp,{x,y},{x:x+(axis==='x'?distance:0),y:y+(axis==='y'?distance:0)});
+  await page.waitForTimeout(350);after=await s.evaluate(offsets);
   if(axis==='x'?Math.abs(after.x-before.x)>10:moved(after,before))break;
  }
  v.scroll={axis,before,after,canvas_before:c,canvas_after:await canvas().boundingBox(),hit};v.horizontal_scroll_delta=Math.abs(after.x-before.x);v.native_scroll_observed=axis==='x'?v.horizontal_scroll_delta>10:moved(after,before);
