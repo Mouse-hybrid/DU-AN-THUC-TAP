@@ -45,9 +45,10 @@ export function getAuth(): StoredAuth | null {
       clearAuth();
       return null;
     }
-    if (parsed.expiresAt <= Date.now()) {
+    if (parsed.expiresAt <= Date.now() || parsed.accessToken === revokedToken) {
       // Còn thao tác chờ gửi: giữ người đang dùng ở màn hiện tại, hỏi đăng nhập lại đúng tài khoản này.
-      if (askRelogin(parsed as unknown as StoredAuth)) return parsed as unknown as StoredAuth;
+      // expiresAt 0 để bộ gửi hàng đợi (offline/sync.ts) dừng tới khi đăng nhập lại.
+      if (askRelogin(parsed as unknown as StoredAuth)) return { ...(parsed as unknown as StoredAuth), expiresAt: 0 };
       clearAuth();
       return null;
     }
@@ -64,6 +65,7 @@ export function outboxKey(kind: "q" | "map", staffId: string): string {
 }
 
 export const RELOGIN_EVENT = "nova-relogin";
+let revokedToken: string | null = null;
 
 /**
  * Phiên hết hạn hoặc bị server từ chối (401) mà nhân viên còn thao tác chờ gửi: báo hộp thoại đăng nhập
@@ -77,8 +79,8 @@ export function askRelogin(auth: StoredAuth | null = readStoredAuth()): boolean 
   } catch {
     return false;
   }
-  // Token bị thu hồi (401 khi chưa hết hạn): đánh dấu hết hạn để bộ gửi hàng đợi dừng tới khi đăng nhập lại.
-  if (auth.expiresAt > Date.now()) localStorage.setItem(AUTH_KEY, JSON.stringify({ ...auth, expiresAt: 0 }));
+  // Token bị server từ chối (401 khi chưa hết hạn): nhớ trong bộ nhớ, không ghi lại token vào localStorage.
+  revokedToken = auth.accessToken;
   // getAuth chạy cả trong lúc render: báo sau, để hộp thoại không cập nhật state giữa lúc component khác render.
   window.setTimeout(() => window.dispatchEvent(new Event(RELOGIN_EVENT)), 0);
   return true;

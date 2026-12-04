@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { getAuth, outboxKey, RELOGIN_EVENT } from "./storage";
+import { askRelogin, getAuth, outboxKey, RELOGIN_EVENT } from "./storage";
 
 const data = new Map<string, string>();
 const target = new EventTarget();
@@ -32,4 +32,13 @@ it("phiên hết hạn nhưng còn thao tác chờ gửi: giữ phiên và báo 
   expect(getAuth()?.staff.id).toBe("s1");
   expect(asked).toHaveBeenCalled();
   target.removeEventListener(RELOGIN_EVENT, asked);
+});
+
+it("server từ chối token còn hạn: coi như hết hạn mà không ghi lại token vào localStorage", () => {
+  storeAuth(Date.now() + 60_000);
+  data.set(outboxKey("q", "s1"), JSON.stringify([{ key: "k" }]));
+  const before = data.get("pos_auth");
+  expect(askRelogin()).toBe(true);
+  expect(data.get("pos_auth")).toBe(before);
+  expect(getAuth()?.expiresAt).toBe(0);
 });
