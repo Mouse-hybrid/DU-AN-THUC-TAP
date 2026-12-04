@@ -1,7 +1,7 @@
 # Tasks: Màn POS theo vai trò và chạy khi mất mạng (PWA)
 
 - **Input**: [spec.md](spec.md), [plan.md](plan.md)
-- **Tiến độ (04/12)**: xong Pha A (T001-T004), Pha B trừ T008 và phần 2 trình duyệt của T010, Pha C trừ phần kiểm tay còn lại của T015.
+- **Tiến độ (04/12)**: xong Pha A (T001-T004), Pha B trừ T008 và phần 2 trình duyệt của T010, Pha C trừ phần kiểm tay còn lại của T015, Pha D.
 
 ## Pha A — Cài được, xem khi mất mạng (US1)
 - [x] T001 Thêm `vite-plugin-pwa`; viết manifest (tên, màu, icon 192/512, `display: standalone`); precache bản build; trả `index.html` cho mọi đường dẫn trừ `/api`.
@@ -25,8 +25,8 @@
 - [ ] T015 Đã kiểm bằng tài khoản quản lý ở 375px, 1024×768 và 1280px: thanh dưới, màn Thu ngân chọn B5/B7, nút chuyển chế độ. Chưa kiểm: đăng nhập bằng tài khoản phục vụ/thu ngân thật, nút toàn màn hình trên Chrome thật (khung trình duyệt trong app từ chối toàn màn hình). Cần báo QA: phục vụ và thu ngân giờ mặc định không có menu trái, test e2e bấm menu trái cần bấm thanh dưới hoặc đặt `localStorage["nova.uiMode"]="admin"` trước.
 
 ## Pha D — Thu tiền mặt khi mất mạng (US5)
-- [ ] T016 [BE] `POST /payments` tiền mặt nhận `expected_total`, lệch thì trả 409 kèm tổng thật; viết test.
-- [ ] T017 Thu tiền mặt đưa vào hàng đợi; hiện "Đã thu, chưa đồng bộ"; khi 409 thì đưa vào "Chưa gửi được" kèm số chênh lệch.
+- [x] T016 [BE] `POST /orders/{id}/payments` nhận `expected_total` (mọi hình thức); khác tổng đơn thì 409, câu báo nêu tổng thật và số chênh, không ghi khoản thu. Test `test_expected_total_mismatch_rejects_without_recording`; đã sinh lại openapi.json, schema.d.ts, cập nhật api-catalog.
+- [x] T017 Thu tiền mặt luôn gửi `expected_total`; mất mạng thì vào hàng đợi (thẻ, VNPay không), dòng "Đã thu, chưa đồng bộ", số còn lại trừ luôn; 409 thì nằm ở "Chưa gửi được" kèm câu báo chênh lệch của server. Kiểm tay 04/12: B7 còn 335.000 ₫, tắt backend, thu tiền mặt khách đưa 400.000 ₫ → bật backend → đơn PAID, thối 65.000 ₫. Trường hợp 409 mới có test tự động (BE + Vitest), chưa kiểm tay.
 
 ## Sau go-live, nếu cần
 - [ ] T018 Bọc Capacitor để có file cài Android, máy in, két tiền.

@@ -139,6 +139,18 @@ def test_cash_received_must_cover_amount_and_card_has_no_cash(client, seed, ctx)
     assert resp.status_code == 422
 
 
+def test_expected_total_mismatch_rejects_without_recording(client, seed, ctx):
+    order_id = _billing_order(client, seed, ctx)
+    resp = _pay(client, ctx, order_id, method="CASH", expected_total="150000")
+    assert resp.status_code == 409
+    assert "200,000đ" in resp.json()["detail"] and "+50,000đ" in resp.json()["detail"]
+    assert _list(client, ctx, order_id)["payments"] == []
+
+    ok = _pay(client, ctx, order_id, method="CASH", expected_total="200000")
+    assert ok.status_code == 201, ok.text
+    assert ok.json()["order_status"] == "PAID"
+
+
 def test_payment_requires_billing_and_cashier(client, seed, ctx):
     order_id = _billing_order(client, seed, ctx, bill=False)
     assert _pay(client, ctx, order_id, method="CASH").status_code == 409

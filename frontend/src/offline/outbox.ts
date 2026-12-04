@@ -12,10 +12,13 @@
 import { getAuth } from "../auth/storage";
 import { createIdempotencyKey } from "../utils/idempotency";
 import type { OrderDetail, OrderItemDetail } from "../api/orders";
+import type { OrderPayments, PaymentRecord } from "../api/payments";
 import type { TableDetailResponse } from "../api/tables";
 import type { TableDashboardItem } from "../api/types";
 
-export type EntryKind = "open" | "order" | "items" | "update" | "remove" | "send" | "billing";
+export type EntryKind = "open" | "order" | "items" | "update" | "remove" | "send" | "billing" | "payment";
+/** Khoản thu tiền mặt còn nằm trong hàng đợi (pha D): đã thu của khách, server chưa ghi nhận. */
+export const QUEUED_PAYMENT_STATUS = "QUEUED";
 export type EntryStatus = "pending" | "failed" | "blocked";
 
 export interface QueuedItem {
@@ -117,6 +120,7 @@ const menuIndex = new Map<string, { name: string; price: string }>();
 const tableCodes = new Map<string, string>();
 const tableRows = new Map<string, TableDashboardItem>();
 const sessionTable = new Map<string, string>();
+const orderTable = new Map<string, string>();
 let lastPricing: OrderDetail["pricing_rates"] | null = null;
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -125,6 +129,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function learnOrder(order: OrderDetail): void {
   tableCodes.set(order.table_id, order.table_code);
+  orderTable.set(order.id, order.table_id);
   sessionTable.set(order.table_session_id, order.table_id);
   lastPricing = order.pricing_rates;
 }
@@ -159,6 +164,7 @@ const QUEUE_ROUTES: { re: RegExp; method: OutboxEntry["method"]; kind: EntryKind
   { re: /^\/orders\/([^/]+)\/items\/([^/]+)$/, method: "DELETE", kind: "remove" },
   { re: /^\/orders\/([^/]+)\/send-to-kitchen$/, method: "POST", kind: "send" },
   { re: /^\/orders\/([^/]+)\/request-billing$/, method: "POST", kind: "billing" },
+  { re: /^\/orders\/([^/]+)\/payments$/, method: "POST", kind: "payment" },
 ];
 
 /** Bỏ expected_version: đơn tạo khi mất mạng chưa có phiên bản thật. */
@@ -166,17 +172,19 @@ function stripQuery(path: string): string {
   return path.split("?")[0] ?? path;
 }
 
-function matchRoute(method: string, path: string) {
+function matchRoute(method: string, path: string, body?: unknown) {
   const bare = stripQuery(path);
   for (const route of QUEUE_ROUTES) {
     const match = route.method === method ? route.re.exec(bare) : null;
+    // Chỉ tiền mặt được thu khi mất mạng, và phải kèm tổng đơn lúc thu để server đối chiếu.
+    if (match && route.kind === "payment" && !(isObject(body) && body.method === "CASH" && body.expected_total != null)) return null;
     if (match) return { kind: route.kind, method: route.method, ids: match.slice(1).map(decodeURIComponent), path: bare };
   }
   return null;
 }
 
-export function isQueueable(method: string, path: string): boolean {
-  return matchRoute(method, path) !== null;
+export function isQueueable(method: string, path: string, body?: unknown): boolean {
+  return matchRoute(method, path, body) !== null;
 }
 
 export class OutboxConflict extends Error {}
@@ -196,7 +204,7 @@ function itemsLabel(items: QueuedItem[], tableCode: string): string {
  * như khi có mạng. Ném OutboxConflict nếu thao tác trỏ tới món tạm đã được gửi đi (màn hình cần tải lại).
  */
 export function enqueue(method: string, rawPath: string, body: unknown, key: string): unknown {
-  const route = matchRoute(method, rawPath);
+  const route = matchRoute(method, rawPath, body);
   if (!route) throw new Error(`Không xếp hàng được ${method} ${rawPath}`);
   const entries = loadEntries();
   const map = loadMap();
@@ -271,7 +279,53 @@ export function enqueue(method: string, rawPath: string, body: unknown, key: str
       saveOutbox(entries);
       return {};
     }
+    case "payment": {
+      const tableId = tableOfOrder(first!, entries, map) ?? orderTable.get(realId(first, map) ?? "");
+      const payment = queuedPayment({ ...base, body, orderId: first }, map);
+      entries.push({ ...base, body, orderId: first, tableId, tableCode: codeOf(tableId), label: `Thu tiền mặt ${vnd(payment.amount)} · bàn ${codeOf(tableId)}` });
+      saveOutbox(entries);
+      return { payment, order_status: "BILLING", summary: null };
+    }
   }
+}
+
+const vnd = (value: string) => `${Number(value).toLocaleString("vi-VN")} ₫`;
+
+/** Dòng khoản thu tạm, cùng dạng PaymentOut, để màn thanh toán hiện "Đã thu, chưa đồng bộ". */
+function queuedPayment(entry: Pick<OutboxEntry, "key" | "createdAt" | "body" | "orderId">, map: Record<string, string>): PaymentRecord {
+  const body = isObject(entry.body) ? entry.body : {};
+  const amount = money(Number(body.amount ?? body.expected_total ?? 0));
+  const received = body.cash_received != null ? money(Number(body.cash_received)) : amount;
+  return {
+    id: `queued-${entry.key}`,
+    order_id: realId(entry.orderId, map) ?? "",
+    method: "CASH",
+    amount,
+    status: QUEUED_PAYMENT_STATUS,
+    refunded_amount: money(0),
+    cash_received: received,
+    change_due: money(Number(received) - Number(amount)),
+    created_at: new Date(entry.createdAt).toISOString(),
+  } as PaymentRecord;
+}
+
+/** Danh sách khoản thu của đơn: thêm khoản thu tiền mặt đang chờ gửi, trừ vào số còn lại. */
+function applyPayments(data: OrderPayments, entries: OutboxEntry[], map: Record<string, string>): OrderPayments {
+  const id = realId(data.order_id, map);
+  const queued = entries
+    .filter((entry) => entry.kind === "payment" && realId(entry.orderId, map) === id)
+    .map((entry) => queuedPayment(entry, map));
+  if (queued.length === 0) return data;
+  const extra = queued.reduce((sum, payment) => sum + Number(payment.amount), 0);
+  return {
+    ...data,
+    payments: [...data.payments, ...queued],
+    summary: {
+      ...data.summary,
+      paid: money(Number(data.summary.paid) + extra),
+      remaining: money(Math.max(0, Number(data.summary.remaining) - extra)),
+    },
+  };
 }
 
 function tableOfOrder(orderId: string, entries: OutboxEntry[], map: Record<string, string>): string | undefined {
@@ -426,6 +480,7 @@ export function overlayGet<T>(path: string, data: T): T {
   if (bare === "/tables" && Array.isArray(data)) return applyTableList(data as TableDashboardItem[], entries) as T;
   if (/^\/tables\/[^/]+$/.test(bare) && isObject(data)) return applyTable(data as unknown as TableDetailResponse, entries, map) as T;
   if (/^\/orders\/[^/]+$/.test(bare) && isObject(data)) return applyOrder(data as unknown as OrderDetail, entries, map) as T;
+  if (/^\/orders\/[^/]+\/payments$/.test(bare) && isObject(data)) return applyPayments(data as unknown as OrderPayments, entries, map) as T;
   return data;
 }
 

@@ -2313,6 +2313,8 @@ export interface components {
             provider_ref?: string | null;
             /** Note */
             note?: string | null;
+            /** Expected Total */
+            expected_total?: number | string | null;
         };
         /** CustomerCreate */
         CustomerCreate: {

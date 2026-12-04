@@ -185,6 +185,15 @@ def create_payment(
             status.HTTP_409_CONFLICT,
             detail=f"{REASONS[pricing.invalid_reason]}. Hãy gỡ ưu đãi rồi thanh toán lại",
         )
+    if payload.expected_total is not None and payload.expected_total != pricing.total:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail=(
+                f"Tổng đơn trên máy chủ là {pricing.total:,.0f}đ, khác số lúc thu "
+                f"({payload.expected_total:,.0f}đ), chênh "
+                f"{pricing.total - payload.expected_total:+,.0f}đ"
+            ),
+        )
     payments = order_payments(session, order.id, for_update=True)
     now = datetime.now(timezone.utc)
     if payload.method == "VNPAY":

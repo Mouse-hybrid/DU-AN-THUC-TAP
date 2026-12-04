@@ -209,7 +209,7 @@ export async function apiRequest<TResponse, TBody = never>(
     }
   }
 
-  const queueable = options.auth !== false && isQueueable(method, path);
+  const queueable = options.auth !== false && isQueueable(method, path, options.body);
   const bodyHasTmp = resolveTmp(JSON.stringify(options.body ?? null)).unresolved.length > 0;
   const queue = () => {
     try {

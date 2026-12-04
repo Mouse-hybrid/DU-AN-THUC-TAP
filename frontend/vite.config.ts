@@ -34,7 +34,7 @@ export default defineConfig({
             // GET được lưu để xem khi mất mạng (specs/009). Không lưu khách hàng, nhật ký, nhân viên, trang QR của khách.
             // Hàm được chép nguyên văn vào service worker: không dùng biến bên ngoài.
             urlPattern: ({ url, request }) => request.method === "GET"
-              && /^\/api\/v1\/(menu(\/|$)|tables(\/|$)|orders\/[^/]+$|kitchen\/|dashboard|auth\/me$|auth\/permissions|outlet\/settings|areas)/.test(url.pathname),
+              && /^\/api\/v1\/(menu(\/|$)|tables(\/|$)|orders\/[^/]+(\/payments)?$|kitchen\/|dashboard|auth\/me$|auth\/permissions|outlet\/settings|areas)/.test(url.pathname),
             handler: "NetworkFirst",
             options: {
               cacheName: "nova-api", // trùng tên trong auth/storage.ts (xóa khi đăng xuất)

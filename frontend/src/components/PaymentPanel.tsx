@@ -10,6 +10,7 @@ import {
   type PaymentRecord,
 } from "../api/payments";
 import { ApiError } from "../api/client";
+import { QUEUED_PAYMENT_STATUS } from "../offline/outbox";
 import type { FlashMessage } from "../auth/storage";
 import { paymentErrorMessage } from "../utils/errorMessages";
 import { formatShortDateTime, formatVnd } from "../utils/format";
@@ -44,6 +45,7 @@ const WAITING = new Set(["PENDING", "UNKNOWN"]);
 const POLL_MS = 5_000;
 
 function paymentStatusLabel(payment: PaymentRecord): string {
+  if (payment.status === QUEUED_PAYMENT_STATUS) return "Đã thu, chưa đồng bộ";
   if (payment.status === "PENDING") return "Chờ khách trả";
   if (payment.status === "UNKNOWN") return "Chưa rõ kết quả";
   if (payment.status === "FAILED") return "Không thành công";
@@ -179,11 +181,17 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
       return;
     }
     if (method === "CASH" && cashText.trim() !== "") body.cash_received = String(cashValue);
+    // Server đối chiếu tổng đơn: thu lúc mất mạng mà tổng đã đổi thì không ghi, báo chênh lệch.
+    if (method === "CASH") body.expected_total = summary?.total ?? null;
     if (method === "CARD" && providerRef.trim() !== "") body.provider_ref = providerRef.trim();
     if (note.trim() !== "") body.note = note.trim();
     const ok = await run(async (key) => {
       const result = await recordPayment(orderId, body, key);
       const changeDue = Number(result.payment.change_due ?? 0);
+      if (result.payment.status === QUEUED_PAYMENT_STATUS) {
+        const thoi = changeDue > 0 ? ` Tiền thối ${formatVnd(String(changeDue))}.` : "";
+        return `Đã thu tiền mặt, chưa đồng bộ.${thoi} Đơn chỉ đóng khi máy chủ xác nhận.`;
+      }
       const paidInFull = result.order_status === "PAID";
       const base = method === "CASH" ? "Đã nhận tiền mặt" : "Đã ghi nhận thanh toán thẻ";
       const tail = changeDue > 0 ? `. Tiền thối ${formatVnd(String(changeDue))}` : "";

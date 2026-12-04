@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { OrderPayments } from "../api/payments";
 import type { TableDetailResponse } from "../api/tables";
-import { discardEntry, enqueue, loadEntries, overlayGet, PENDING_SUFFIX, synthGet } from "./outbox";
+import { discardEntry, enqueue, isQueueable, loadEntries, overlayGet, PENDING_SUFFIX, QUEUED_PAYMENT_STATUS, synthGet } from "./outbox";
 import { flushOutbox, type Sender } from "./sync";
 
 function memoryStorage(): Storage {
@@ -118,6 +119,23 @@ describe("hàng đợi mất mạng", () => {
     expect(edited.label).toBe("Gọi 5 Phở bò · bàn B1");
     enqueue("DELETE", `/orders/${orderId}/items/${tmpItem}`, undefined, "k-del");
     expect(loadEntries().some((entry) => entry.kind === "items")).toBe(false);
+  });
+
+  it("thu tiền mặt: chỉ tiền mặt có tổng đối chiếu được xếp hàng, hiện chưa đồng bộ, 409 thì nằm lại kèm lý do", async () => {
+    const path = `/orders/${REAL_ORDER}/payments`;
+    expect(isQueueable("POST", path, { method: "CARD", amount: "200000" })).toBe(false);
+    expect(isQueueable("POST", path, { method: "CASH", amount: "200000" })).toBe(false);
+    const result = enqueue("POST", path, { method: "CASH", amount: "200000", cash_received: "250000", expected_total: "200000.00" }, "k-pay") as { payment: { status: string; change_due: string } };
+    expect(result.payment).toMatchObject({ status: QUEUED_PAYMENT_STATUS, change_due: "50000.00" });
+
+    const listed = overlayGet(path, { order_id: REAL_ORDER, order_status: "BILLING", payments: [], summary: { total: "200000.00", paid: "0.00", refunded: "0.00", remaining: "200000.00" } } as unknown as OrderPayments);
+    expect(listed.payments).toHaveLength(1);
+    expect(listed.summary).toMatchObject({ paid: "200000.00", remaining: "0.00" });
+
+    const server = fakeServer({ "k-pay": 409 });
+    expect(await flushOutbox(server.send)).toBe("done");
+    expect(server.calls[0]!.body).toMatchObject({ expected_total: "200000.00" });
+    expect(loadEntries()).toMatchObject([{ key: "k-pay", status: "failed", error: "lỗi 409" }]);
   });
 
   it("chi tiết bàn đọc được hiện phiên tạm, đơn tạm và món chờ gửi kèm tạm tính", () => {
