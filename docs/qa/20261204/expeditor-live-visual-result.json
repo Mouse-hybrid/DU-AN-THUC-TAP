@@ -1,0 +1,53 @@
+{
+  "app_sha": "ddc59de52828e8ca1c31b5c7a176bdfe8440fe48",
+  "live": {
+    "run_id": "QA_EXPO_LIVE_20261204115543700",
+    "producer": "7b29029ef80132870cdcb17387b0abb64c2756fd",
+    "ci": 47329495134,
+    "attempt": 1,
+    "artifact_id": 15838307233,
+    "artifact_sha256": "7d4446d5de02804e0b53db96295b7fbef13db23eccde5a7122dcac1e4c29cbd3",
+    "result": "PASSED_BRANCH_ONLY"
+  },
+  "visual": {
+    "run_id": "QA_EXPO_VISUAL_20261204120417006",
+    "producer": "ec69befd31d70b182b1a1a0371ccac174ce2c728",
+    "ci": 47330750184,
+    "attempt": 1,
+    "artifact_id": 15839013052,
+    "artifact_sha256": "25d2cfc4ecdbe5b5b504d0e78c50f85bdd33225e3b3df4d8bd2e64cf296210af",
+    "result": "FAILED_VISUAL_BRANCH_BROWSER_FIXTURE",
+    "browser_fixture_only": true,
+    "geometry_violations": 5,
+    "occlusion_observed": false,
+    "ancestor_clipping_observed": false
+  },
+  "excluded_runner_incident": {
+    "ci": 47330359921,
+    "producer": "b6677abbedc8b6484b9833d94776c7971938c360",
+    "reason": "DOM control omitted ul/li structure; stopped before credentials; no product execution"
+  },
+  "review": {
+    "main": "ddc59de52828e8ca1c31b5c7a176bdfe8440fe48",
+    "merged_prs": [
+      167,
+      165,
+      168,
+      169,
+      170,
+      171
+    ],
+    "backend_ci": 47322034763,
+    "deploy_job": 145012156312,
+    "migration": "0027_bank_transfer_vietqr",
+    "postdeploy_ci": 47324786311,
+    "postdeploy_verify": "success",
+    "sit_steps": "8/16",
+    "sit_cleanup": true,
+    "sit_cause": "unclassified",
+    "pr154_draft": true
+  },
+  "all_png_hashes_verified": true,
+  "all_five_pngs_visually_inspected": true,
+  "fullcase_upgrades": 0
+}
