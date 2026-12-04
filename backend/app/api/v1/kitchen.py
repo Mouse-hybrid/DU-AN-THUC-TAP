@@ -78,10 +78,16 @@ _DELAYED_SLA_STATUSES = ("DELAYED", "CRITICAL")
 
 
 def compute_sla(
-    queue_status: str, started_at: datetime | None, now: datetime
+    queue_status: str,
+    started_at: datetime | None,
+    now: datetime,
+    queued_at: datetime | None = None,
 ) -> tuple[float | None, str]:
-    """Trả (số phút đã nấu, sla_status). Chỉ món IN_PROGRESS mới chạy timer."""
-    if queue_status != "IN_PROGRESS" or started_at is None:
+    """Trả (số phút, sla_status). Đang nấu: tính từ lúc bắt đầu nấu. Còn chờ: tính từ lúc
+    vào hàng đợi (khi có queued_at), để món chờ lâu chưa ai nấu không hiện "đúng tiến độ"."""
+    if queue_status == "QUEUED" and queued_at is not None:
+        started_at = queued_at
+    elif queue_status != "IN_PROGRESS" or started_at is None:
         return None, "NORMAL"
     if started_at.tzinfo is None:  # SQLite trả datetime naive — DB luôn lưu UTC
         started_at = started_at.replace(tzinfo=timezone.utc)
@@ -195,7 +201,9 @@ def kitchen_queue(
     entries: list[KitchenQueueEntryOut] = []
     for queue_entry, order_item, menu_item, order, table in rows:
         plan = plans.get(queue_entry.id)
-        elapsed, sla_status = compute_sla(queue_entry.status, queue_entry.started_at, now)
+        elapsed, sla_status = compute_sla(
+            queue_entry.status, queue_entry.started_at, now, queue_entry.queued_at
+        )
         if delayed_only and sla_status not in _DELAYED_SLA_STATUSES:
             continue
         prep = _prep(queue_entry, menu_item)

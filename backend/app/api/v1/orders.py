@@ -270,12 +270,15 @@ def _applied_reward_out(pricing: OrderPricing) -> AppliedRewardOut | None:
 def build_order_detail(session: Session, order: Order) -> OrderDetailOut:
     """Dùng chung cho GET /orders/{id} và GET /tables/{id} (tables.py)."""
     menu_ids = {item.menu_item_id for item in order.items}
-    names = (
-        dict(
-            session.execute(select(MenuItem.id, MenuItem.name).where(MenuItem.id.in_(menu_ids)))
-            .tuples()
-            .all()
-        )
+    menus = (
+        {
+            row[0]: row[1:]
+            for row in session.execute(
+                select(MenuItem.id, MenuItem.name, MenuItem.image_url).where(
+                    MenuItem.id.in_(menu_ids)
+                )
+            )
+        }
         if menu_ids
         else {}
     )
@@ -283,7 +286,8 @@ def build_order_detail(session: Session, order: Order) -> OrderDetailOut:
         OrderItemDetailOut(
             id=item.id,
             menu_item_id=item.menu_item_id,
-            menu_item_name=names.get(item.menu_item_id, ""),
+            menu_item_name=menus.get(item.menu_item_id, ("", None))[0],
+            image_url=menus.get(item.menu_item_id, ("", None))[1],
             status=item.status,
             quantity=item.quantity,
             unit_price=item.unit_price,

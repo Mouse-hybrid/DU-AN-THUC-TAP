@@ -101,7 +101,7 @@ function buildCards(data: DashboardResponse): { to: string; cards: Card[]; empty
 }
 
 const WARN_MINUTES = 5; // món chờ mang ra từ mức này tô cảnh báo
-const METHOD_LABEL: Record<string, string> = { CASH: "Tiền mặt", CARD: "Thẻ", VNPAY: "VNPay" };
+const METHOD_LABEL: Record<string, string> = { CASH: "Tiền mặt", CARD: "Thẻ", VNPAY: "VNPay", BANK_TRANSFER: "Chuyển khoản" };
 /** 75 -> "1 giờ 15 phút"; dưới 60 giữ "X phút". */
 function duration(minutes: number): string {
   if (minutes < 60) return `${minutes} phút`;

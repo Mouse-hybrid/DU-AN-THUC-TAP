@@ -91,8 +91,8 @@ REWARD_TYPE = ("PERCENT", "FIXED", "POINTS")
 
 ORDER_REWARD_STATUS = ("APPLIED", "REMOVED", "COMMITTED", "REVERSED")
 
-# VNPAY dành cho R2 (cổng thanh toán); API hiện tại chỉ nhận CASH và CARD.
-PAYMENT_METHOD = ("CASH", "CARD", "VNPAY")
+# BANK_TRANSFER = khách quét VietQR chuyển khoản, thu ngân xác nhận khi thấy tiền về.
+PAYMENT_METHOD = ("CASH", "CARD", "VNPAY", "BANK_TRANSFER")
 
 # PENDING/FAILED/UNKNOWN/EXPIRED dùng cho thanh toán qua cổng (R2). Tiền mặt và thẻ do thu
 # ngân xác nhận nên ghi thẳng SUCCEEDED. REFUNDED = đã hoàn hết số tiền.
@@ -167,6 +167,10 @@ class Outlet(Base):
     service_charge_rate: Mapped[Decimal] = mapped_column(
         Numeric(5, 2), nullable=False, default=0, server_default="0"
     )
+    # Tài khoản nhận chuyển khoản VietQR (mã BIN ngân hàng theo NAPAS). Trống = không hiện mã.
+    bank_bin: Mapped[str | None] = mapped_column(String(6), nullable=True)
+    bank_account_no: Mapped[str | None] = mapped_column(String(19), nullable=True)
+    bank_account_name: Mapped[str | None] = mapped_column(String(50), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

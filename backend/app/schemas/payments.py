@@ -18,7 +18,7 @@ class CreatePaymentRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    method: Literal["CASH", "CARD", "VNPAY"]
+    method: Literal["CASH", "CARD", "VNPAY", "BANK_TRANSFER"]
     amount: Money | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
     cash_received: Money | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
     provider_ref: str | None = Field(default=None, min_length=1, max_length=100)
@@ -91,11 +91,25 @@ class PaymentSummaryOut(BaseModel):
     pending: Money = Decimal("0")
 
 
+class BankTransferOut(BaseModel):
+    """Mã VietQR cho số còn phải thu. `qr_payload` vẽ thẳng thành mã QR; khách quét bằng app
+    ngân hàng là điền sẵn tài khoản, số tiền và nội dung `purpose`."""
+
+    qr_payload: str
+    bank_bin: str
+    account_no: str
+    account_name: str | None = None
+    amount: Money
+    purpose: str
+
+
 class OrderPaymentsOut(BaseModel):
     order_id: uuid.UUID
     order_status: str
     summary: PaymentSummaryOut
     payments: list[PaymentOut]
+    # Có khi cửa hàng đã nhập tài khoản ngân hàng và đơn còn tiền phải thu.
+    bank_transfer: BankTransferOut | None = None
 
 
 class PaymentRecordedOut(BaseModel):

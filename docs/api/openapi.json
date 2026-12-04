@@ -7996,6 +7996,52 @@
         ],
         "title": "AuditSummaryOut"
       },
+      "BankTransferOut": {
+        "properties": {
+          "qr_payload": {
+            "type": "string",
+            "title": "Qr Payload"
+          },
+          "bank_bin": {
+            "type": "string",
+            "title": "Bank Bin"
+          },
+          "account_no": {
+            "type": "string",
+            "title": "Account No"
+          },
+          "account_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Name"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Amount"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          }
+        },
+        "type": "object",
+        "required": [
+          "qr_payload",
+          "bank_bin",
+          "account_no",
+          "amount",
+          "purpose"
+        ],
+        "title": "BankTransferOut",
+        "description": "Mã VietQR cho số còn phải thu. `qr_payload` vẽ thẳng thành mã QR; khách quét bằng app\nngân hàng là điền sẵn tài khoản, số tiền và nội dung `purpose`."
+      },
       "BillingOrderOut": {
         "properties": {
           "order_id": {
@@ -8355,7 +8401,8 @@
             "enum": [
               "CASH",
               "CARD",
-              "VNPAY"
+              "VNPAY",
+              "BANK_TRANSFER"
             ],
             "title": "Method"
           },
@@ -11023,6 +11070,17 @@
             "type": "string",
             "title": "Menu Item Name"
           },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
           "line_total": {
             "type": "string",
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
@@ -11209,6 +11267,16 @@
             },
             "type": "array",
             "title": "Payments"
+          },
+          "bank_transfer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BankTransferOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -11365,6 +11433,39 @@
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Service Charge Rate",
             "default": "0"
+          },
+          "bank_bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Bin"
+          },
+          "bank_account_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Account No"
+          },
+          "bank_account_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Account Name"
           }
         },
         "type": "object",
@@ -11435,6 +11536,42 @@
               }
             ],
             "title": "Service Charge Rate"
+          },
+          "bank_bin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(\\d{6})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Bin"
+          },
+          "bank_account_no": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z]{0,19}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Account No"
+          },
+          "bank_account_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Account Name"
           }
         },
         "type": "object",

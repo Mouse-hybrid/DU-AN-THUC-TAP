@@ -27,7 +27,7 @@ from app.api.v1.orders import (
     lock_order_for_payment,
     publish_order_paid,
 )
-from app.core import vnpay
+from app.core import vietqr, vnpay
 from app.core.approval import Approval, approval_gate, consume_approval
 from app.core.audit import write_audit_log
 from app.core.deps import (
@@ -48,8 +48,9 @@ from app.core.payments import (
 from app.core.permissions import Permission
 from app.core.rbac import role_has
 from app.db.base import get_session
-from app.db.models import IdempotencyKey, Order, Payment, PaymentRefund
+from app.db.models import IdempotencyKey, Order, Outlet, Payment, PaymentRefund
 from app.schemas.payments import (
+    BankTransferOut,
     CancelPaymentRequest,
     CreatePaymentRequest,
     OrderPaymentsOut,
@@ -85,13 +86,36 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "127.0.0.1"
 
 
+def _bank_transfer(
+    session: Session, order: Order, summary: PaymentSummaryOut
+) -> BankTransferOut | None:
+    amount = summary.remaining - summary.pending
+    if order.status != "BILLING" or amount <= 0:
+        return None
+    table = order.table_session.table
+    outlet = session.get(Outlet, table.outlet_id)
+    if not (outlet.bank_bin and outlet.bank_account_no):
+        return None
+    purpose = f"NOVA {table.code} {order.id.hex[-4:].upper()}"
+    return BankTransferOut(
+        qr_payload=vietqr.build_payload(outlet.bank_bin, outlet.bank_account_no, amount, purpose),
+        bank_bin=outlet.bank_bin,
+        account_no=outlet.bank_account_no,
+        account_name=outlet.bank_account_name,
+        amount=amount,
+        purpose=purpose,
+    )
+
+
 def _order_payments_out(session: Session, order: Order) -> OrderPaymentsOut:
     payments = order_payments(session, order.id)
+    summary = _summary(session, order, payments)
     return OrderPaymentsOut(
         order_id=order.id,
         order_status=order.status,
-        summary=_summary(session, order, payments),
+        summary=summary,
         payments=[PaymentOut.model_validate(p) for p in payments],
+        bank_transfer=_bank_transfer(session, order, summary),
     )
 
 

@@ -26,7 +26,15 @@ from app.schemas.outlet import OutletSettingsOut, OutletSettingsUpdate
 
 router = APIRouter(prefix="/outlet", tags=["outlet"])
 
-_FIELDS = ("qr_send_mode", "vat_rate", "prices_include_vat", "service_charge_rate")
+_FIELDS = (
+    "qr_send_mode",
+    "vat_rate",
+    "prices_include_vat",
+    "service_charge_rate",
+    "bank_bin",
+    "bank_account_no",
+    "bank_account_name",
+)
 
 
 def _out(outlet: Outlet) -> OutletSettingsOut:
@@ -35,6 +43,9 @@ def _out(outlet: Outlet) -> OutletSettingsOut:
         vat_rate=Decimal(outlet.vat_rate or 0),
         prices_include_vat=bool(outlet.prices_include_vat),
         service_charge_rate=Decimal(outlet.service_charge_rate or 0),
+        bank_bin=outlet.bank_bin,
+        bank_account_no=outlet.bank_account_no,
+        bank_account_name=outlet.bank_account_name,
     )
 
 
@@ -62,6 +73,9 @@ def update_outlet_settings(
         after = getattr(payload, name)
         if after is None:
             continue
+        if isinstance(after, str) and name.startswith("bank_"):
+            after = after.strip().upper() if name == "bank_account_name" else after.strip()
+            after = after or None  # chuỗi rỗng = xóa
         before = getattr(outlet, name)
         if isinstance(after, Decimal):
             before = Decimal(before or 0)

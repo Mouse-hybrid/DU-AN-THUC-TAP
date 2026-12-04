@@ -21,7 +21,7 @@ import { QrCode } from "./QrCode";
 import { StateCard } from "./StateCard";
 import { ApprovalCancelled, useApprovalPrompt } from "./useApprovalPrompt";
 
-type Method = "CASH" | "CARD" | "VNPAY";
+type Method = "CASH" | "CARD" | "VNPAY" | "BANK_TRANSFER";
 type Dialog = { kind: "cancel" | "refund"; payment: PaymentRecord } | null;
 
 interface PaymentPanelProps {
@@ -40,7 +40,7 @@ interface PaymentPanelProps {
   onChanged: () => Promise<void>;
 }
 
-const METHOD_LABEL: Record<string, string> = { CASH: "Tiền mặt", CARD: "Thẻ", VNPAY: "VNPay" };
+const METHOD_LABEL: Record<string, string> = { CASH: "Tiền mặt", CARD: "Thẻ", VNPAY: "VNPay", BANK_TRANSFER: "Chuyển khoản QR" };
 /** Link VNPay chưa có kết quả: còn giữ chỗ số tiền (nếu chưa hết hạn), hủy được. */
 const WAITING = new Set(["PENDING", "UNKNOWN"]);
 const POLL_MS = 5_000;
@@ -175,6 +175,20 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
       return;
     }
     const body: CreatePaymentBody = { method, amount: String(amountValue) };
+    if (method === "BANK_TRANSFER") {
+      const bank = data?.bank_transfer;
+      if (!bank) { setFormError("Chưa có tài khoản ngân hàng để tạo mã QR."); return; }
+      // Mã QR in sẵn số tiền, nên thu đúng số trên mã.
+      body.amount = bank.amount;
+      if (providerRef.trim() !== "") body.provider_ref = providerRef.trim();
+      if (note.trim() !== "") body.note = note.trim();
+      const ok = await run(async (key) => {
+        const result = await recordPayment(orderId, body, key);
+        return `Đã ghi nhận chuyển khoản ${formatVnd(bank.amount)}${result.order_status === "PAID" ? ". Đơn đã thanh toán đủ." : "."}`;
+      }, "Số còn phải thu vừa thay đổi hoặc đơn đã được thanh toán. Dữ liệu đã được tải lại.");
+      if (ok) { setAmountText(""); setProviderRef(""); setNote(""); }
+      return;
+    }
     if (method === "VNPAY") {
       const ok = await run(async (key) => {
         await recordPayment(orderId, body, key);
@@ -339,6 +353,7 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
                     {payment.method === "CASH" && payment.cash_received ? ` · Khách đưa ${formatVnd(payment.cash_received)}` : ""}
                     {payment.change_due && Number(payment.change_due) > 0 ? ` · Thối ${formatVnd(payment.change_due)}` : ""}
                     {payment.method === "CARD" && payment.provider_ref ? ` · Hóa đơn máy ${payment.provider_ref}` : ""}
+                    {payment.method === "BANK_TRANSFER" && payment.provider_ref ? ` · Mã GD ${payment.provider_ref}` : ""}
                     {payment.provider_txn_no ? ` · Mã GD VNPay ${payment.provider_txn_no}` : ""}
                     {Number(payment.refunded_amount) > 0 ? ` · Đã hoàn ${formatVnd(payment.refunded_amount)}` : ""}
                     {payment.cancel_reason ? ` · Lý do hủy: ${payment.cancel_reason}` : ""}
@@ -366,13 +381,14 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
         >
           <fieldset className="nova-payment-methods">
             <legend>Hình thức</legend>
-            {(["CASH", "CARD", "VNPAY"] as const).map((value) => (
+            {(["CASH", "CARD", "BANK_TRANSFER", "VNPAY"] as const).map((value) => (
               <label key={value} className={`nova-pill${method === value ? " nova-pill--active" : ""}`}>
                 <input type="radio" name="payment-method" value={value} checked={method === value} onChange={() => { setMethod(value); setFormError(""); }} className="nova-visually-hidden" />
                 {METHOD_LABEL[value]}
               </label>
             ))}
           </fieldset>
+          {method === "BANK_TRANSFER" ? null : <>
           <label className="nova-field">
             <span>Số tiền thu (để trống = thu hết {formatVnd(summary.remaining)})</span>
             <input inputMode="numeric" value={amountText} onChange={(event) => setAmountText(event.target.value)} placeholder={String(remaining)} />
@@ -389,7 +405,25 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
             </label>
             <Button variant="secondary" type="button" accessibleLabel="Tính số tiền theo phần trăm" disabled={busy || locked || splitPercent.trim() === ""} onClick={() => applySplit("percent")}>Tính</Button>
           </div>
-          {method === "CASH" ? (
+          </>}
+          {method === "BANK_TRANSFER" ? (
+            data.bank_transfer ? (
+              <div className="nova-vnpay-card" data-testid="bank-qr">
+                <div className="nova-vnpay-card-head">
+                  <strong>Khách quét bằng app ngân hàng · {formatVnd(data.bank_transfer.amount)}</strong>
+                  <span>{data.bank_transfer.account_name ? `${data.bank_transfer.account_name} · ` : ""}TK {data.bank_transfer.account_no} · Nội dung: {data.bank_transfer.purpose}</span>
+                </div>
+                <QrCode value={data.bank_transfer.qr_payload} size={200} label={`Mã VietQR chuyển khoản ${formatVnd(data.bank_transfer.amount)}`} />
+                <p className="nova-field-hint">Chỉ bấm xác nhận sau khi thấy tiền về trên app ngân hàng của quán.</p>
+                <label className="nova-field">
+                  <span>Mã giao dịch ngân hàng (nếu có)</span>
+                  <input value={providerRef} maxLength={100} onChange={(event) => setProviderRef(event.target.value)} />
+                </label>
+              </div>
+            ) : (
+              <p className="nova-field-hint" role="status">Chưa có tài khoản nhận chuyển khoản. Quản lý nhập ngân hàng và số tài khoản ở Cài đặt cửa hàng.</p>
+            )
+          ) : method === "CASH" ? (
             <>
               <label className="nova-field">
                 <span>Khách đưa (để trống = đưa vừa đủ)</span>
@@ -413,7 +447,10 @@ export function PaymentPanel({ orderId, orderStatus, orderTotal, canRecord, canR
           </label>
           {method === "CARD" ? <p className="nova-field-hint">Chỉ ghi nhận sau khi máy POS đã quẹt thành công.</p> : null}
           {formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
-          <Button variant="primary" type="submit" accessibleLabel={method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"} busy={busy} disabled={locked} needsNetwork={method !== "CASH"}>{method === "VNPAY" ? "Tạo link VNPay" : "Ghi nhận thanh toán"}</Button>
+          {(() => {
+            const label = method === "VNPAY" ? "Tạo link VNPay" : method === "BANK_TRANSFER" ? "Đã nhận chuyển khoản" : "Ghi nhận thanh toán";
+            return <Button variant="primary" type="submit" accessibleLabel={label} busy={busy} disabled={locked || (method === "BANK_TRANSFER" && !data.bank_transfer)} needsNetwork={method !== "CASH"}>{label}</Button>;
+          })()}
         </form>
       ) : formError ? <div className="nova-alert" role="alert">{formError}</div> : null}
 
