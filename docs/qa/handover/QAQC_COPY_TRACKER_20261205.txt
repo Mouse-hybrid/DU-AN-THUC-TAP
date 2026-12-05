@@ -1,0 +1,49 @@
+QAQC — NỘI DUNG COPY TRACKER/TESTCASE — RÀ SOÁT 05/12/2026
+Không có test nghiệp vụ/tải mới trong lượt bàn giao. Không ghi ngày rà soát thành ngày chạy lại testcase.
+Đối chiếu TCID và header trên workbook đang dùng. Bản workbook nguồn mới nhất tìm được là 02/12, có thể chậm hơn chỉnh sửa của bạn. Không ghi đè Expected hoặc xóa evidence lịch sử. Nếu đã cập nhật đúng các run dưới đây thì giữ nguyên, chỉ thêm bản review/handover.
+
+1. SNAPSHOT — COPY VÀO SUMMARY/NOTES
+
+05/12/2026: main/staging b51b1af234e8e65f7180d8f61accc0d4034fa8e2, HTTPS và IP /version cùng HTTP200; ONLY_TESTING 6a4c9055f04b254c6d1c85012d6a6a53bb5a88e7. Phase1 114/116 Passed lịch sử +2/2 current-build smoke, không cộng thành116/116; Phase2 60/71 Passed lịch sử/bổ sung, ngưỡng≥80%; UX/UI40/42, ngưỡng>90%. Backend CI/deploy đạt nhưng QA CD47384447083 Failed vì SIT8/16. Không suy toàn bộ testcase mới Passed hoặc performance đạt. Không chốt tổng workbook mới60ca từ bản02/12.
+
+2. TRACKER — MẪU DÒNG ĐỂ MAPPING THEO HEADER HIỆN CÓ
+Các cột bên dưới là nhãn mapping, không khẳng định trùng thứ tự cột Project Tracking/Tasks Issues trên máy.
+
+Mục	Status	Actual/Notes	Evidence	Owner đề xuất	Priority
+QA CD / SIT mới nhất	Failed	Ba gate+smoke đạt; SIT8Passed/1Failed/7NotExecuted; lỗi locator ghi chú QR tại bước09; cleanup=true, build ổn định b51b1af; chưa kết luận defect nghiệp vụ.	https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47384447083 ; RUN-20261204171317667-SITPOS001	QAQC; F.E hỗ trợ DOM/selector	P0
+QA-PWA-BUILD-001	Open	Public worker chỉ có5icon+manifest, thiếu index/JS/CSS; offline reload không render. Finding app-shell xác nhận; giả thuyết fallback binding chưa có runtime exception chứng minh.	https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47469212821 ; app b51b1af	F.E/build-deploy	P1
+AUTO-PWA-LAYOUT	Blocked	Owned run dừng WARM_CACHE; offline/reconnect chưa chạy; cleanup và foreign baseline đạt. Generic runner error không tự được coi là product defect. Preparation xanh/skipped live không phải Passed.	https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47468517799	QAQC sau fix readiness	P1
+QA-LAY-016	Failed	Giữ Failed lịch sử81a2849: retry PATCH trước GET reconciliation khi response đã commit bị mất; rollback UI tạm thời rồi GET/refresh/reload khớp. Chưa có bằng chứng duplicate/permanent stuck; chưa retest mới.	https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/46888192849	F.E/PO, QAQC retest sau fix/quyết định Expected	P1
+Expeditor visual containment	Open	Một finding bổ sung04/12 trên ddc59de: count/status vượt viền card ở1440×1000; chưa thấy clipping/neighbor occlusion. Browser-only payload fixture; không mở lại defect KDS020 đã retest Passed.	https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47330750184	F.E triage	P1
+S4-UX-040	Failed	Giữ Failed lịch sử trong snapshot40/42. Fix focus/Esc PR156/159 đã deploy; cần QA retest keyboard/focus đầy đủ trước đổi Passed.	https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/pull/156 ; https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/pull/159	QAQC/F.E	P1
+Performance200	Pending	Lần đo gần nhất03/12 trên73e9412 NOT MET; bản mới sau fixN+1 chưa có evidence đủ trong các CSV/runbook đã rà. Không nâng Passed từ CI/SIT.	docs/runbooks/load-test-results/2026-12-03 ; PR158	B.E/Ops; PO quyết định NFR/rủi ro	P1
+P2-AUD-005	Skipped	PR131 đã merge nhưng API branch-only; còn DB-level immutable và system-error request_id khớp log/trace thật. Không nâng full Passed.	https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/pull/131 ; docs/qa/20261201/aud005/README.md	B.E/Ops/QAQC	P1
+P2-MON-001/002	Skipped	B.E đã gửi event Sentry03/12, masking và release b290f80; QA chưa trực tiếp xác minh đủ Expected và request_id/log trace. Không đổi full case chỉ vì event workflow xanh.	https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/issues/118#issuecomment-7384122832 ; CI47107732792	B.E/Ops cung cấp quyền/evidence; QAQC xác minh	P1
+Business UAT sign-off	Pending	16/16 functional/assisted evidence lịch sử không thay chữ ký đại diện nghiệp vụ/PO. Cần ghi người ký, ngày, phạm vi/build và rủi ro được chấp nhận.	UAT_FULL_VIDEO_20261129115318466 ; app18105a8	PO/đại diện vai trò, QAQC	P1
+
+3. BỘ MỚI — CÁC Ô FULL PASSED ĐÃ CÓ EVIDENCE
+File QAQC_LAYOUT_DASHBOARD_KDS_test, sheet Test Cases. Chỉ dán nếu chưa đúng; kiểm A20=QA-LAY-017, A59=QA-KDS-020 trước.
+
+K20:N20 (4 cột: Actual / Status / Executed date / Tester):
+3 context Chromium trusted-touch375×812,768×1024,1366×768; native drag+scroll và reload khớp đúng ID/toạ độ từ API;6 PATCH200. Cleanup/baseline/SHA đạt trênfe70a35. Không phải test thiết bị vật lý.	Passed	04/12/2026	Nguyễn Hà Đăng Khoa
+Evidence để append vào R20/Execution Log: CI47280846366; QA_TOUCH017_20261204062329649; appfe70a35e494923f5b12e17aa5ba283f748d9f4d9; QA d2c84994367c5a9212eb52745ddd3a530dfa67fc; JSON/gate/6PNG. Giữ lịch sử runner Blocked riêng.
+
+K59:N59 (4 cột):
+Retest sauPR160 trênab73ddd: RUSH/VIP/ALLERGY,6viewport,18 ticket scans; không phát hiện clipping/neighbor occlusion/text ngoài card hoặc action không tiếp cận. Mouse/keyboard thực thi tại1920, không khẳng định tại mọi width. Cleanup/baseline/SHA đạt.	Passed	04/12/2026	Nguyễn Hà Đăng Khoa
+Evidence để append vào R59/Execution Log: CI47243559440; QA_KDS_RETEST020_20261204012727175; appab73dddae5285fa9149791bdf7cbb171f49ba736; QA ba8a2464b0fc299d4e3a941958f9aa11021dacf4; JSON/gate/24PNG. Giữ Failed03/12 và BUG-KDS-020-20261203-01 như lịch sử; không nhầm với Expeditor visual finding mới.
+
+Danh sách full Passed đã đối chiếu (không phải tổng workbook mới): QA-KDS-008; QA-LAY-004/005/013/014; QA-DASH-017; QA-KDS-020; QA-LAY-017 —8ID. Giữ build của từng run, không thay thànhb51b1af. Nếu các ô này đã đúng thì không cập nhật lại số Passed.
+LAY009/010 full Pending; LAY016 Failed lịch sử; DASH001/002/005/007/009/010/018 full Pending. AUTO KDS/Expeditor/PWA branch evidence không tự sinh full Passed.
+
+4. SIT WORKBOOK — APPEND LƯỢT MỚI, KHÔNG XÓA LƯỢT16/16 CŨ
+File POS_QAQC_SIT_16_Buoc_Testcases, tìm StepID tương ứng và thêm Execution Log theo header đang có.
+Actual/Notes cho SIT-POS-001-09: Lượt RUN-20261204171317667-SITPOS001 trênb51b1af dừng sau15s khi tìm textbox“Ghi chú cho Baguette kèm bơ”; Failed execution/locator, chưa kết luận defect nghiệp vụ. Cleanup=true, SHA trước/sau khớp. CI47384447083.
+SIT-POS-001-10..16: Not Executed trong lượt này do bước09 dừng. Không đổi các kết quả16/16 lịch sử ở build khác. Defect ID: N/A/automation triage nếu chưa xác nhận lỗi sản phẩm; không tự tạo defect B.E cho một locator timeout.
+
+5. UAT / SUMMARY — COPY NOTES
+UAT_FULL_VIDEO_20261129115318466 trên18105a8 có16/16 automated functional checks, overall automated+assisted, cleanup đạt;58 ảnh,2 CSV và một video ~2:58. Video không âm thanh/không quay form gateway; physical scan dùng evidence cùng build trước đó, không quét lại trong video. Giữ kết quả lịch sử; business sign-off còn cần PO/đại diện nghiệp vụ ký phạm vi/build/rủi ro. Không ghi đây là UAT vừa chạy lại trênb51b1af. Người nhận cần mở archive gốc và manifest, không chỉ xem JSON tham chiếu.
+
+6. PERFORMANCE / README — COPY NOTES
+CSV committed03/12 trên73e9412:20user4274requests/0failures, p95thêm món350ms/gửi bếp410ms — đạt.200user34137requests/51failures(~0,15%), p95thêm món7800ms/gửi bếp8700ms,9lỗi503 — NOT MET. Runbook ghi34140/gửi1155 còn CSV34137/gửi1154: cần B.E đối chiếu thời điểm/đợt xuất, không sửa âm thầm. Realtime12WS/3PID đúng1lần/cáchly, Redis20s phục hồi8s trênc65e412 là kết quả khác. PR158 sửaN+1 chưa tự tạo bằng chứng200userPassed trên build mới.
+
+PR131/132 đã merge04/12; không còn ghi Draft/chờ merge. PR176 Ready/open chưa deploy. PR141/143/147/148/154 còn Draft stack. Đọc QAQC_HANDOVER_20261205.md để lấy snapshot28nhánh, đường dẫn source và owner/ưu tiên trước08/12. Không dùng các tổng cũ59/71,39/42,1/60 làm hiện trạng; giữ chúng là snapshot có ngày.
