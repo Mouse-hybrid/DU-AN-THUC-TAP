@@ -8,10 +8,10 @@ import urllib.error
 import urllib.request
 
 BASE = "https://staging.novapos.io.vn"
-PIN = "b290f803f63a6251cbf7904e74adfff04b9c08f8"
+PIN = "b51b1af234e8e65f7180d8f61accc0d4034fa8e2"
 output = Path(sys.argv[1])
 output.parent.mkdir(parents=True, exist_ok=True)
-r = {"result": "BLOCKED", "phase": 1, "expected_app": PIN,
+r = {"result": "BLOCKED", "phase": 1, "review_date_vn": "2026-12-05", "expected_app": PIN,
      "qa_sha": os.getenv("GITHUB_SHA"), "ci_run_id": os.getenv("GITHUB_RUN_ID"),
      "ci_attempt": os.getenv("GITHUB_RUN_ATTEMPT"), "authenticated": False,
      "fixture_writes": 0, "requests": []}
@@ -30,6 +30,8 @@ try:
     assert version.get("environment") == "staging" and version.get("commit") == PIN, "PIN_MISMATCH"
     r["health"], _ = get("/health")
     r["ready"], _ = get("/ready")
+    assert r["health"].get("status") == "ok", "HEALTH_NOT_OK"
+    assert r["ready"].get("status") == "ready" and r["ready"].get("database") == "connected" and r["ready"].get("environment") == "staging", "NOT_READY"
     spec, raw = get("/openapi.json")
     r["openapi_sha256"] = hashlib.sha256(raw).hexdigest()
     r["dashboard_endpoint"] = "/api/v1/dashboard" in spec.get("paths", {})
