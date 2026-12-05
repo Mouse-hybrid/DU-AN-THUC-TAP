@@ -38,12 +38,17 @@ try:
     queue_fields = spec.get("components", {}).get("schemas", {}).get("KitchenQueueEntryOut", {}).get("properties", {})
     r["queue_fields"] = {k: k in queue_fields for k in ["eta_at", "prep_minutes", "priority", "suggested_start_at", "batch_count"]}
     assert r["dashboard_endpoint"] and all(r["queue_fields"].values()), "DEPLOYED_CONTRACT_MISSING_NEW_FIELDS"
-    with urllib.request.urlopen(BASE + "/sw.js", timeout=15) as response:
-        worker = response.read()
-        r["requests"].append({"path": "/sw.js", "http": response.status})
-        r["public_worker_sha256"] = hashlib.sha256(worker).hexdigest()
-        text = worker.decode("utf-8")
-        r["worker_route_diagnostic"] = text[-18000:]
+    schemas = spec.get("components", {}).get("schemas", {})
+    required = {
+        "ExpeditorTableOut": ["table_session_id", "table_code", "top_priority", "oldest_queued_at", "items", "total", "ready_count", "state"],
+        "ExpeditorItemOut": ["order_item_id", "order_id", "quantity", "note", "priority", "status"],
+        "OrderOut": ["items", "current_version", "table_session_id"],
+        "OrderDetailOut": ["items", "current_version", "amount_paid"],
+    }
+    r["expeditor_contract"] = {name: all(k in schemas.get(name, {}).get("properties", {}) for k in fields) for name, fields in required.items()}
+    assert all(r["expeditor_contract"].values()), "EXPO_CONTRACT_NOT_READY"
+    r["mutation_payment_proof"] = "GET OrderDetailOut required; OrderOut write receipt does not require amount_paid"
+    r["review_scope"] = "EXPEDITOR_THREE_GROUP_ORDER_EVENING_20261205"
     after, _ = get("/version")
     r["build_after"] = after.get("commit")
     r["build_stable"] = r["build_before"] == r["build_after"] == PIN
