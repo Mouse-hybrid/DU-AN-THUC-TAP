@@ -1,0 +1,33 @@
+name: QA evening public readiness phase1
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-evening-preflight-20261203.yml
+      - qa/automation/Testing_POS/scripts/qa_evening_preflight.py
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 8
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-evening-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Read version health ready and deployed contract only
+        run: python3 "$QA_CHECKOUT/qa/automation/Testing_POS/scripts/qa_evening_preflight.py" "$QA_CHECKOUT/qa/automation/Testing_POS/evidence/evening/PREFLIGHT.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-evening-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/evening/PREFLIGHT.json
+          if-no-files-found: error
+          retention-days: 14

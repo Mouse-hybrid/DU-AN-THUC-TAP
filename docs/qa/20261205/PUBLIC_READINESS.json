@@ -1,0 +1,53 @@
+{
+  "result": "PUBLIC_READINESS_PASSED",
+  "phase": 1,
+  "review_date_vn": "2026-12-05",
+  "expected_app": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "qa_sha": "f0145bbf9fa569f894e3d58280e4dd1385c32cb4",
+  "ci_run_id": "47468380084",
+  "ci_attempt": "1",
+  "authenticated": false,
+  "fixture_writes": 0,
+  "requests": [
+    {
+      "path": "/version",
+      "http": 200
+    },
+    {
+      "path": "/health",
+      "http": 200
+    },
+    {
+      "path": "/ready",
+      "http": 200
+    },
+    {
+      "path": "/openapi.json",
+      "http": 200
+    },
+    {
+      "path": "/version",
+      "http": 200
+    }
+  ],
+  "build_before": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "health": {
+    "status": "ok"
+  },
+  "ready": {
+    "status": "ready",
+    "environment": "staging",
+    "database": "connected"
+  },
+  "openapi_sha256": "828e5d49ddd3cf1d216ff3a06edcd8d55908545d35f130f6bf7d9dc62f4d4536",
+  "dashboard_endpoint": true,
+  "queue_fields": {
+    "eta_at": true,
+    "prep_minutes": true,
+    "priority": true,
+    "suggested_start_at": true,
+    "batch_count": true
+  },
+  "build_after": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "build_stable": true
+}

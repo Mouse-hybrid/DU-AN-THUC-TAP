@@ -1,0 +1,100 @@
+name: QA Expeditor real four-line lifecycle
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-expeditor-live-20261204.yml
+      - qa/automation/Testing_POS/scripts/check_qa_expo_live.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_expo_live.test.mjs
+      - qa/automation/Testing_POS/scripts/qa_expo_live_owned.mjs
+      - qa/automation/Testing_POS/scripts/qa_expo_live.mjs
+      - qa/automation/Testing_POS/scripts/qa_expo_live_cleanup.mjs
+      - qa/automation/Testing_POS/scripts/qa_expo_live_cleanup.test.mjs
+permissions:
+  contents: read
+jobs:
+  expeditor-live:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 25
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-expo-live-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Seed blocked result and pin reviewed deployment
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,urllib.request,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/expeditor-live'
+          p.mkdir(parents=True,exist_ok=True)
+          r={'result':'Blocked','evidence_valid':False,'errors':['EXECUTION_NOT_STARTED'],'qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID'],'ci_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'cleanup_pass':False,'fullcase_upgrades':0}
+          (p/'GATE.json').write_text(json.dumps(r));(p/'LIVE.json').write_text(json.dumps(r))
+          v=json.load(urllib.request.urlopen('https://staging.novapos.io.vn/version',timeout=15))
+          assert v['environment']=='staging' and v['commit']=='ddc59de52828e8ca1c31b5c7a176bdfe8440fe48','Unreviewed build; no fixture'
+          PY
+      - name: Prepare reviewed browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Verify new ownership and cleanup policies before credentials
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-expo-live-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              timeout 180 npm ci
+              node --test scripts/check_qa_expo_live.test.mjs scripts/qa_expo_live_cleanup.test.mjs
+              node --check scripts/qa_expo_live_owned.mjs
+              node --check scripts/qa_expo_live.mjs
+              node --check scripts/qa_expo_live_cleanup.mjs
+            '
+      - name: Execute owned cleanup pilot then only missing real Expeditor branches
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN"
+          container="qa-expo-live-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker stop --time 165 "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=150 540 node scripts/qa_expo_live.mjs evidence/expeditor-live'
+      - name: Resume unfinished owned cleanup only from original private ledger
+        if: always()
+        timeout-minutes: 7
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          original="qa-expo-live-${{ github.run_id }}-${{ github.run_attempt }}"
+          docker stop --time 165 "$original" >/dev/null 2>&1 || true
+          docker run --rm --shm-size=1g --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=20 210 node scripts/qa_expo_live_cleanup.mjs evidence/expeditor-live'
+      - name: Record branch acceptance separately from full testcase status
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/expeditor-live/GATE.json'
+          r=json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a')as f:f.write('### Expeditor real lifecycle branch\n```json\n'+json.dumps(r,indent=2)+'\n```\n')
+          assert r['qa_sha']==os.environ['GITHUB_SHA'] and r['ci_run_id']==os.environ['GITHUB_RUN_ID']
+          assert r['evidence_valid'] and r['cleanup_pass'] and r['baseline_unchanged'] and r['build_stable']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-expeditor-live-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-live/LIVE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-live/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-live/*.png
+          if-no-files-found: error
+          retention-days: 14

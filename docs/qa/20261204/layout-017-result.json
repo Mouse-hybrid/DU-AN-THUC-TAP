@@ -1,0 +1,292 @@
+{
+  "date_vn": "04/12/2026",
+  "test_ref": "QA-LAY-017",
+  "status": "Passed",
+  "run_id": "QA_TOUCH017_20261204062329649",
+  "app_sha": "fe70a35e494923f5b12e17aa5ba283f748d9f4d9",
+  "qa_producer": "d2c84994367c5a9212eb52745ddd3a530dfa67fc",
+  "ci_run_id": "47280846366",
+  "attempt": "1",
+  "gate": {
+    "result": "EXECUTED_CASE_PASSED",
+    "case_status": "Passed",
+    "evidence_valid": true,
+    "errors": [],
+    "run_id": "QA_TOUCH017_20261204062329649",
+    "app_sha": "fe70a35e494923f5b12e17aa5ba283f748d9f4d9",
+    "qa_sha": "d2c84994367c5a9212eb52745ddd3a530dfa67fc",
+    "ci_run_id": "47280846366",
+    "ci_attempt": "1",
+    "cleanup_pass": true,
+    "build_stable": true
+  },
+  "input": "Chromium CDP trusted touch emulation; no physical device",
+  "viewports": [
+    {
+      "width": 375,
+      "height": 812,
+      "native_scroll_axis": "x",
+      "horizontal_delta": 55,
+      "window_scroll_before": 0,
+      "window_scroll_after": 0,
+      "moves": [
+        {
+          "before": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 2,
+            "pos_y": 2
+          },
+          "after": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 4,
+            "pos_y": 3
+          },
+          "http": 200,
+          "trusted_touch": true,
+          "write_count": 1
+        },
+        {
+          "before": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 4,
+            "pos_y": 3
+          },
+          "after": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 6,
+            "pos_y": 4
+          },
+          "http": 200,
+          "trusted_touch": true,
+          "write_count": 1
+        }
+      ],
+      "tap_selected": true,
+      "readable_code": true,
+      "reload_matches": true,
+      "no_accidental_business": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "native_scroll_axis": "y",
+      "horizontal_delta": 0,
+      "window_scroll_before": 0,
+      "window_scroll_after": 55,
+      "moves": [
+        {
+          "before": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 2,
+            "pos_y": 2
+          },
+          "after": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 4,
+            "pos_y": 3
+          },
+          "http": 200,
+          "trusted_touch": true,
+          "write_count": 1
+        },
+        {
+          "before": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 4,
+            "pos_y": 3
+          },
+          "after": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 6,
+            "pos_y": 4
+          },
+          "http": 200,
+          "trusted_touch": true,
+          "write_count": 1
+        }
+      ],
+      "tap_selected": true,
+      "readable_code": true,
+      "reload_matches": true,
+      "no_accidental_business": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "native_scroll_axis": "y",
+      "horizontal_delta": 0,
+      "window_scroll_before": 0,
+      "window_scroll_after": 54,
+      "moves": [
+        {
+          "before": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 2,
+            "pos_y": 2
+          },
+          "after": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 4,
+            "pos_y": 3
+          },
+          "http": 200,
+          "trusted_touch": true,
+          "write_count": 1
+        },
+        {
+          "before": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 4,
+            "pos_y": 3
+          },
+          "after": {
+            "id": "2e4d9e3b-32cc-4f5f-99c6-c931c5e599e9",
+            "pos_x": 6,
+            "pos_y": 4
+          },
+          "http": 200,
+          "trusted_touch": true,
+          "write_count": 1
+        }
+      ],
+      "tap_selected": true,
+      "readable_code": true,
+      "reload_matches": true,
+      "no_accidental_business": true
+    }
+  ],
+  "role": "SUPERVISOR",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "cleanup_pass": true,
+  "foreign_business_layout_unchanged": true,
+  "dashboard_financial_unchanged": true,
+  "durable_kitchen_queue_unchanged": true,
+  "blocked_writes": [],
+  "issues": [],
+  "current_ui_writes": 6,
+  "runner_checks": {
+    "policy": 22,
+    "native_DOM": 6
+  },
+  "artifact": {
+    "id": 15816171056,
+    "sha256": "44f04783e55ab65dfed3cabcbf5913b9463869216f7a7f1bfae92f418119b83f",
+    "png_count": 6,
+    "png_hashes_and_decoding_verified": true,
+    "images_visually_reviewed": true
+  },
+  "historical_runner_incidents": [
+    {
+      "ci": 47256080724,
+      "producer": "9a7c54a9bb7797f10af7ba9c89b5b83ccd3b51e6",
+      "status": "Blocked preflight; synth native scroll had no effect; no credential/fixture",
+      "fixture": false
+    },
+    {
+      "ci": 47256317271,
+      "producer": "2166e94fef558d1bcbd743d4711ef30d1b78279b",
+      "status": "Diagnostic only; raw scroll worked, smoke old position offscreen; no credential/fixture",
+      "fixture": false
+    },
+    {
+      "ci": 47256664382,
+      "producer": "e386767b46816371f30ec9b08a58a8e2cd053963",
+      "status": "Blocked runner ghost/snap and fixed input-offset assumptions",
+      "fixture": true,
+      "cleanup": true,
+      "foreign_dashboard_queue_restored": true,
+      "stable_sha": true
+    },
+    {
+      "ci": 47257225357,
+      "producer": "9bcbeb8cc71d42769d52ba5e2e0c5dd60edfde57",
+      "status": "Blocked DOM-client versus visual-coordinate hit-test after scroll; first375 leg actually passed onab73",
+      "fixture": true,
+      "cleanup": true,
+      "foreign_dashboard_queue_restored": true,
+      "stable_sha": true
+    }
+  ],
+  "prior375_inherited_into_current_acceptance": false,
+  "reason_for_fresh375_verification": "Actual app changed ab73->fe70 with shared AppShell navigation/CSS/API-client changes fromPR166. All current acceptance observations executed onfe70; source alone does not upgrade historical branches.",
+  "postflight": {
+    "at_utc": "2026-12-04T06:24:24.897891+00:00",
+    "responses": {
+      "/version": {
+        "http": 200,
+        "body": {
+          "commit": "fe70a35e494923f5b12e17aa5ba283f748d9f4d9",
+          "short_commit": "fe70a35",
+          "built_at": "2026-12-04T05:46:58Z",
+          "environment": "staging",
+          "api_version": "0.1.0"
+        }
+      },
+      "/health": {
+        "http": 200,
+        "body": {
+          "status": "ok"
+        }
+      },
+      "/ready": {
+        "http": 200,
+        "body": {
+          "status": "ready",
+          "environment": "staging",
+          "database": "connected"
+        }
+      }
+    }
+  },
+  "deploy": {
+    "ci": 47273877526,
+    "job": 144850968774,
+    "status": "success",
+    "backup_and_alembic_upgrade_head_in_logs": true,
+    "exact_live_DB_revision_independently_queried": false
+  },
+  "new_PR_readiness": {
+    "PR166": "merged and deployed; read AppShell/CSS/API-client/table contract diff",
+    "PR167": "open; no deployment acceptance",
+    "PR168": "open; no deployment acceptance"
+  },
+  "postdeploy_SIT": {
+    "ci": 47276540577,
+    "job": 144851653848,
+    "status": "failure",
+    "passed_steps": "13/16",
+    "symptom": "page.waitForURL120000ms Return step",
+    "cleanup": true,
+    "root_cause": "not classified; no payment rerun"
+  },
+  "limits": [
+    "Chromium touch emulation in three contexts on one runner; not physical phones/tablets.",
+    "375px page uses horizontal visual-viewport pan55px; this case does not assert no horizontal page overflow or every toolbar action.",
+    "Code visibility, table tap, edit-action trial and trusted drag/scroll are checked; no rotate/clone/delete action execution claimed.",
+    "Historicalab73 partial375 evidence retained, not mixed into currentfe70 acceptance.",
+    "Queue comparison excludes elapsed/SLA clock-derived values; durable IDs/status/quantity still compared."
+  ],
+  "history_preserved": [
+    "KDS020 Passedab73 CI47243559440; no rerun",
+    "DASH017 Passed historical; no rerun",
+    "LAY004/005/013/014 Passed6d911a1 andKDS008 Passed4347b23 retained",
+    "LAY009/010 fullPending policy; LAY016 historicalFailed; no related retry reconciliation fix established",
+    "DASH001/002/005/007/009/010/018 fullPending policy/cleanup"
+  ],
+  "scope_controls": {
+    "new_business_testcase_passed": 1,
+    "new_product_defects": 0,
+    "session_order_payment_writes": 0,
+    "shared_menu_config_writes": 0,
+    "app_changes_merges_deploys_by_QA": 0,
+    "workbook_overwritten": false,
+    "TXT_created": false,
+    "schedules_modified": false,
+    "private_recovery_uploaded": false
+  },
+  "workbook": {
+    "Test Cases": "A20 verified QA-LAY-017 in uploaded02/12 source; verify localA20 before paste; K20:N20 andQ20:V20",
+    "Execution Log": "append only new blankA:M rows",
+    "totals": "not derived from stale workbook"
+  }
+}

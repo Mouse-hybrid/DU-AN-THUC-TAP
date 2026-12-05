@@ -1,0 +1,34 @@
+import test from'node:test';import assert from'node:assert/strict';import{mkdtempSync,rmSync,readFileSync}from'node:fs';import{tmpdir}from'node:os';import{join}from'node:path';
+import{ownedExpeditor}from'./qa_expo_live_owned.mjs';import{APP}from'./check_qa_expo_live.mjs';
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+function sandbox({areaTimeout=false,pinRequired=false}={}){
+ const s={area:null,table:null,session:false,order:null,areaCalls:0,trace:[]},a=id(1),t=id(2),sid=id(3),oid=id(4);
+ const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}});
+ const order=()=>({...s.order,amount_paid:'0'});
+ const detail=()=>({...s.table,current_session:s.session?{id:sid}:null,orders:s.session&&s.order?[order()]:[],merged_into_table_id:null});
+ const fetcher=async(url,q={})=>{const path=new URL(url).pathname,method=q.method??'GET',body=q.body?JSON.parse(q.body):undefined;s.trace.push({path,method,key:q.headers?.['Idempotency-Key'],body});
+  if(path==='/version')return reply({environment:'staging',commit:APP});if(path==='/health')return reply({status:'ok'});if(path==='/ready')return reply({status:'ready',database:'connected'});
+  if(path==='/api/v1/auth/login'){const role=body.username==='qa3_admin'?'SUPERVISOR':'KITCHEN';return reply({access_token:role,expires_in_minutes:60,staff:{id:role,role,username:body.username,outlet_id:'bf3373d1-afba-406a-8b5c-edbe5b076a67'}});}
+  if(path==='/api/v1/auth/me'){const role=q.headers.Authorization?.split(' ')[1];return reply({id:role,outlet_id:'bf3373d1-afba-406a-8b5c-edbe5b076a67',permissions:['ORDER_WRITE','TABLE_OPEN','TABLE_LAYOUT_MANAGE','OVERRIDE','SEND_TO_KITCHEN','VIEW_KDS','KITCHEN_ACTION']});}
+  if(path==='/api/v1/dashboard'){const v=new URL(url).searchParams.get('view');return reply({view:v,[v]:v==='cashier'?{collected_today:'0',refunded_today:'0',net_collected_today:'0',cash_expected:'0',outstanding_total:'0'}:{}});}
+  if(['/api/v1/menu','/api/v1/kitchen/stations','/api/v1/kitchen/queue','/api/v1/kitchen/expeditor'].includes(path))return reply([]);
+  if(path==='/api/v1/areas'&&method==='GET')return reply(s.area?[s.area]:[]);
+  if(path==='/api/v1/areas'&&method==='POST'){s.area??={...body,id:a,is_active:true,table_count:0};s.areaCalls++;if(areaTimeout&&s.areaCalls<=4)return reply({detail:'temporary intermediary timeout'},s.areaCalls===1?408:503);return reply(s.area,201);}
+  if(path==='/api/v1/tables'&&method==='GET')return reply(s.table?.is_active?[{...s.table,merged_into_table_id:null}]:[]);
+  if(path==='/api/v1/tables'&&method==='POST'){s.table={...body,id:t,status:'AVAILABLE',is_active:true};s.area.table_count=1;return reply(s.table,201);}
+  if(path==='/api/v1/tables/'+t&&method==='GET')return reply(detail());
+  if(path==='/api/v1/tables/'+t+'/open-session'){s.session=true;s.table.status='OCCUPIED';return reply({id:sid,table_id:t},201);}
+  if(path==='/api/v1/orders'&&method==='POST'){s.order={id:oid,table_session_id:sid,status:'NEW',current_version:1,items:[]};return reply(order(),201);}
+  if(path==='/api/v1/orders/'+oid&&method==='GET')return reply(order());
+  if(path==='/api/v1/orders/'+oid+'/items'&&method==='POST'){s.order.items.push(...body.items.map((i,k)=>({...i,id:id(10+s.order.items.length+k),status:'CREATED'})));s.order.current_version++;return reply(order(),201);}
+  if(path.startsWith('/api/v1/orders/'+oid+'/items/')){const i=s.order.items.find(i=>path.includes(i.id));assert.ok(i);if(path.endsWith('/void')&&pinRequired)return reply({detail:'Cần quản lý duyệt bằng PIN'},403);if(method==='DELETE'||path.endsWith('/void')){i.status='VOIDED';s.order.current_version++;return reply(order());}}
+  if(path==='/api/v1/tables/'+t+'/session/cancel'){assert.ok(s.order.items.every(i=>i.status==='VOIDED'));s.session=false;s.order.status='CLOSED';s.table.status='AVAILABLE';return reply(s.table);}
+  if(path==='/api/v1/tables/'+t&&method==='PATCH'){s.table.is_active=false;s.area.table_count=0;return reply(s.table);}
+  if(path==='/api/v1/areas/'+a&&method==='PATCH'){s.area.is_active=false;return reply(s.area);}
+  throw Error('UNEXPECTED_LOCAL_TRANSPORT_'+method+'_'+path);
+ };return{s,fetcher};
+}
+async function local(options,fn){const oldFetch=globalThis.fetch,oldPin=process.env.S2_STAGING_PIN,dir=mkdtempSync(join(tmpdir(),'qa-expo-cleanup-'));const box=sandbox(options);globalThis.fetch=box.fetcher;process.env.S2_STAGING_PIN='LOCAL_FIXTURE_ONLY';const r={run_id:'QA_TEST_OWN',errors:[],checkpoints:[],qa_sha:'a'.repeat(40),ci_run_id:'local',ci_attempt:'1'};try{const h=await ownedExpeditor(r,dir,new AbortController().signal);await h.initialize();await fn({h,r,dir,...box});}finally{globalThis.fetch=oldFetch;if(oldPin===undefined)delete process.env.S2_STAGING_PIN;else process.env.S2_STAGING_PIN=oldPin;rmSync(dir,{recursive:true,force:true});}}
+test('ambiguous wire receipts preserve original key and recover after temporary503 across cleanup passes',()=>local({areaTimeout:true},async({h,r,s})=>{await assert.rejects(()=>h.createFixture());await h.cleanup();assert.equal(r.cleanup_pass,true);assert.equal(r.baseline_unchanged,true);const creates=s.trace.filter(q=>q.path==='/api/v1/areas'&&q.method==='POST');assert.equal(creates.length,5);assert.equal(new Set(creates.map(q=>q.key)).size,1);assert.equal(s.area.is_active,false);}));
+test('PIN-required CREATED pilot falls back to DELETE and closes only owned fixture',()=>local({pinRequired:true},async({h,r})=>{await h.createFixture();const p={menu_item_id:id(90),quantity:1,note:r.run_id+' PILOT',pilot:true};await h.add('pilot',[p]);const cap=await h.action(p,'void',{pilot:true});assert.equal(cap.http,403);r.capability=false;await h.cleanup();assert.equal(r.cleanup_pass,true);assert.equal(r.baseline_unchanged,true);}));
+test('cleanup-only resume reuses original ledger after table archival without new create',()=>local({pinRequired:true},async({h,r,s,dir})=>{await h.createFixture();const p={menu_item_id:id(90),quantity:1,note:r.run_id+' PILOT',pilot:true};await h.add('pilot',[p]);r.capability=false;await h.cleanup();const ledger=JSON.parse(readFileSync(join(dir,'PRIVATE_RECOVERY.json')));ledger.ops=ledger.ops.filter(o=>o.name!=='archive_area');s.area.is_active=true;r.cleanup_pass=false;const creates=s.trace.filter(q=>q.method==='POST'&&['/api/v1/areas','/api/v1/tables','/api/v1/orders'].includes(q.path)).length;const resumed=await ownedExpeditor(r,dir,new AbortController().signal,{resume:ledger});assert.equal(resumed.table?.id,id(2));await resumed.resumeInitialize();await resumed.cleanup();assert.equal(r.cleanup_pass,true);assert.equal(r.baseline_unchanged,true);assert.equal(s.area.is_active,false);assert.equal(s.trace.filter(q=>q.method==='POST'&&['/api/v1/areas','/api/v1/tables','/api/v1/orders'].includes(q.path)).length,creates);}));

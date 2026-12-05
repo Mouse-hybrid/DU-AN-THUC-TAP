@@ -1,0 +1,73 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "date_vn": "2026-12-04",
+  "scope": "Runner infrastructure only; no staging authentication or fixture",
+  "producer_qa_sha": "2a9c2c68c8c2f8ce5256631776361633603c3c9a",
+  "ci_run_id": "47377168896",
+  "ci_attempt": "1",
+  "ci_conclusion": "success",
+  "preparation_job_id": "145195242730",
+  "live_job": "skipped",
+  "local_node_checks": {
+    "passed": 30,
+    "failed": 0
+  },
+  "ci_node_checks": {
+    "passed": 30,
+    "failed": 0
+  },
+  "browser_loopback": {
+    "result": "LOOPBACK_CONTROLS_PASSED",
+    "worker_controlled": true,
+    "offline_cache": true,
+    "fresh_origin_and_page": true,
+    "worker_write_blocked": true,
+    "page_write_blocked": true,
+    "synthetic_sw_write_observed": true,
+    "server_posts": 0,
+    "production_acceptance": false
+  },
+  "live_activation": {
+    "enabled": false,
+    "app_sha": null,
+    "request_id": null
+  },
+  "production_acceptance": false,
+  "fullcase_upgrades": 0,
+  "historical_layout016_status": "Failed unchanged; no retest",
+  "schedules_changed": false,
+  "app_files_changed": [],
+  "review": {
+    "whole_change_completed": true,
+    "initial_important_findings": 9,
+    "followup_important_findings": 1,
+    "all_addressed": true,
+    "local_regression_checks_passed": true
+  },
+  "source_review_reference_main": "01dab8307242c8c1eabf51aaee6732a1df26d26b",
+  "deployment_pin_selected": false,
+  "ci_url": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47377168896",
+  "pr_url": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/pull/154",
+  "limitations": [
+    "No product testcase executed or upgraded",
+    "Browser freshness branch is reconnect then explicit reload, not automatic016 reconciliation",
+    "Actual future run still needs fresh build/deploy/active-job/role/outlet readiness review",
+    "Existing dependency audit notices were not investigated or changed in this QA-only preparation"
+  ],
+  "source_hashes": {
+    ".github/workflows/qa-pwa-layout-prepared.yml": "3e98a4eeb8aca9d6246e8ac04e3fc4b403d8e3b15d2d198e427a5e617339b208",
+    "qa/automation/Testing_POS/scripts/pwa_layout_activate.mjs": "85a72ffb8916fc7292ef9f8f8062a631f0115b3fa295e918c7146c0af8c9bd0e",
+    "qa/automation/Testing_POS/scripts/pwa_layout_browser.mjs": "290641e886289705808aa7589490d211d83ad7917f9a7dc038c61cb69ee5a7fe",
+    "qa/automation/Testing_POS/scripts/pwa_layout_cleanup.mjs": "5fede1df49445068084d08e6854a0a369bb66a9cd342b23bb45eedbba47b9faf",
+    "qa/automation/Testing_POS/scripts/pwa_layout_cli.test.mjs": "fe2a1d0d03adc476a4a96e87961114b897c87e9e648bd2ce241ef4fb16285465",
+    "qa/automation/Testing_POS/scripts/pwa_layout_config.json": "66a70bd0b840eb4a378a9eec6f657113605b1851cbc348436b0dcae3f55885e3",
+    "qa/automation/Testing_POS/scripts/pwa_layout_loopback.mjs": "dfeb092a8eaee9dbb6907674a6bea536d8ec76062bbff3fe201823d2455bb2ef",
+    "qa/automation/Testing_POS/scripts/pwa_layout_owned.mjs": "2117f1a23ee7f954dd1a6758aa8bdacdeed58581c91b2772d412dcfc1e33da59",
+    "qa/automation/Testing_POS/scripts/pwa_layout_owned.test.mjs": "5b37f830ab5099a2ba3889ee1ba55c4c6be3d738f239226ce6b00b7f01db1dd2",
+    "qa/automation/Testing_POS/scripts/pwa_layout_policy.mjs": "445ecfaad9179bfb9297a2062c8d1eb88c4f9f399e625087ae34dcbd1475989f",
+    "qa/automation/Testing_POS/scripts/pwa_layout_policy.test.mjs": "2163732090b303128fb3fab471a8294fa2aaa56070599ddf0d6a83e807b78107",
+    "qa/automation/Testing_POS/scripts/pwa_layout_recovery.mjs": "7db222c94b66396db49c5e90c65dfd9b93481c81ef952f91dd6551a5473f77db",
+    "qa/automation/Testing_POS/scripts/pwa_layout_report.mjs": "384257b6e98f1c36411581e2c0d4341b1de0d22cecfa90483261cc8e864b3d17",
+    "qa/automation/Testing_POS/scripts/qa_pwa_layout.mjs": "747a871b196eec0f8bb3ec7e07091df36049088c07003afe0c4f85f6cc23b622"
+  }
+}
