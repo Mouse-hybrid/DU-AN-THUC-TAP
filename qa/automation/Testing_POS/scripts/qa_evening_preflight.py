@@ -38,6 +38,12 @@ try:
     queue_fields = spec.get("components", {}).get("schemas", {}).get("KitchenQueueEntryOut", {}).get("properties", {})
     r["queue_fields"] = {k: k in queue_fields for k in ["eta_at", "prep_minutes", "priority", "suggested_start_at", "batch_count"]}
     assert r["dashboard_endpoint"] and all(r["queue_fields"].values()), "DEPLOYED_CONTRACT_MISSING_NEW_FIELDS"
+    with urllib.request.urlopen(BASE + "/sw.js", timeout=15) as response:
+        worker = response.read()
+        r["requests"].append({"path": "/sw.js", "http": response.status})
+        r["public_worker_sha256"] = hashlib.sha256(worker).hexdigest()
+        text = worker.decode("utf-8")
+        r["worker_route_diagnostic"] = text[-18000:]
     after, _ = get("/version")
     r["build_after"] = after.get("commit")
     r["build_stable"] = r["build_before"] == r["build_after"] == PIN
