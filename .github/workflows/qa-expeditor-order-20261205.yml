@@ -1,0 +1,154 @@
+name: QA Expeditor three-group order
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-expeditor-order-20261205.yml
+      - qa/automation/Testing_POS/scripts/expo_order_*
+      - qa/automation/Testing_POS/scripts/qa_expo_order.mjs
+permissions:
+  contents: read
+jobs:
+  preparation:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 12
+    concurrency:
+      group: qa-expeditor-order-preparation
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-expo-order-prep-${{ github.run_id }}-${{ github.run_attempt }}
+      PRIOR_SHA: ${{ github.event.before }}
+    outputs:
+      execute: ${{ steps.activation.outputs.execute }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read original activation without credentials
+        run: |
+          set -euo pipefail
+          prior="$GITHUB_WORKSPACE/$QA_CHECKOUT/qa/automation/Testing_POS/PREVIOUS_EXPO_CONFIG.json"
+          if [[ "$PRIOR_SHA" =~ ^[a-f0-9]{40}$ ]] && [[ "$PRIOR_SHA" != 0000000000000000000000000000000000000000 ]]; then
+            git -C "$QA_CHECKOUT" show "$PRIOR_SHA:qa/automation/Testing_POS/scripts/expo_order_config.json" > "$prior" || rm -f "$prior"
+          fi
+      - name: Check complete request history and local history controls without credentials
+        run: |
+          set -euo pipefail
+          python3 "$QA_CHECKOUT/qa/automation/Testing_POS/scripts/expo_order_history.test.py"
+          python3 "$QA_CHECKOUT/qa/automation/Testing_POS/scripts/expo_order_history.py" "$QA_CHECKOUT" "$PRIOR_SHA" "$GITHUB_SHA" "$QA_CHECKOUT/qa/automation/Testing_POS/REQUEST_HISTORY.json"
+      - name: Prepare browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Ownership, recovery, activation and DOM controls without staging credentials
+        run: |
+          set -euo pipefail
+          docker run --rm --shm-size=1g --user "$(id -u):$(id -g)" \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-expo-order-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              timeout 180 npm ci
+              node --test scripts/expo_order_policy.test.mjs scripts/expo_order_owned.test.mjs scripts/expo_order_cli.test.mjs
+              node --check scripts/qa_expo_order.mjs
+              node --check scripts/expo_order_cleanup.mjs
+              timeout 60 node scripts/expo_order_dom.mjs
+            '
+      - name: Permit only changed reviewed activation with fresh request ID
+        id: activation
+        run: |
+          set -euo pipefail
+          docker run --rm --user "$(id -u):$(id -g)" --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble node scripts/expo_order_activate.mjs PREVIOUS_EXPO_CONFIG.json REQUEST_HISTORY.json >> "$GITHUB_OUTPUT"
+
+  three-owned-groups:
+    needs: preparation
+    if: needs.preparation.outputs.execute == 'true'
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 22
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-expo-order-live-${{ github.run_id }}-${{ github.run_attempt }}
+      QA_EXPO_ORDER_CONSENT: EXPO_THREE_GROUP_ORDER_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Pin version health ready before credentials and seed blocked gate
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,os,urllib.request
+          root=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS'
+          c=json.loads((root/'scripts/expo_order_config.json').read_text())
+          p=root/'evidence/expeditor-order';p.mkdir(parents=True,exist_ok=True)
+          r=dict(result='BLOCKED',evidence_valid=False,fullcase_upgrades=0,errors=['EXECUTION_NOT_STARTED'],qa_sha=os.environ['GITHUB_SHA'],ci_run_id=os.environ['GITHUB_RUN_ID'],ci_attempt=os.environ['GITHUB_RUN_ATTEMPT'])
+          for f in ['ORDER.json','GATE.json']:(p/f).write_text(json.dumps(r))
+          assert c['enabled'] is True and os.environ['GITHUB_RUN_ATTEMPT']=='1'
+          def get(path):return json.load(urllib.request.urlopen('https://staging.novapos.io.vn'+path,timeout=15))
+          v=get('/version');assert v['environment']=='staging' and v['commit']==c['app_sha'],'No fixture on unreviewed build'
+          assert get('/health')['status']=='ok'
+          ready=get('/ready');assert ready['status']=='ready' and ready['database']=='connected' and ready['environment']=='staging'
+          PY
+      - name: Install reviewed runner without credentials
+        run: |
+          set -euo pipefail
+          timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+          docker run --rm --user "$(id -u):$(id -g)" --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-expo-order-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout 180 npm ci'
+      - name: Execute only new Expeditor three-group priority and FIFO scope
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN"
+          container="qa-expo-order-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker stop --time 170 "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env QA_EXPO_ORDER_CONSENT --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=170 510 node scripts/qa_expo_order.mjs --execute --output=evidence/expeditor-order'
+      - name: Cleanup original ledger only after interrupted receipt
+        if: always()
+        timeout-minutes: 7
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          original="qa-expo-order-${{ github.run_id }}-${{ github.run_attempt }}"
+          docker stop --time 170 "$original" >/dev/null 2>&1 || true
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env QA_EXPO_ORDER_CONSENT --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=20 200 node scripts/expo_order_cleanup.mjs evidence/expeditor-order'
+      - name: Require accepted evidence separately from full testcase status
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/expeditor-order/GATE.json'
+          r=json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a')as f:f.write('```json\n'+json.dumps(r,indent=2)+'\n```\n')
+          assert r['qa_sha']==os.environ['GITHUB_SHA'] and r['ci_run_id']==os.environ['GITHUB_RUN_ID']
+          assert r['evidence_valid'] and r['cleanup_pass'] and r['baseline_unchanged'] and r['build_stable']
+          assert r['result']=='PASSED_BRANCH_ONLY'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-expeditor-order-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-order/ORDER.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-order/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-order/group_order.png
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-order/group_A.png
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-order/group_B.png
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-order/group_C.png
+          if-no-files-found: error
+          retention-days: 14

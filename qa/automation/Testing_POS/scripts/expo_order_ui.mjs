@@ -1,0 +1,6 @@
+import assert from'node:assert/strict';
+export const ownCard=(page,g)=>page.getByTestId('expo-table').filter({has:page.getByText('Bàn '+g.table.code,{exact:true})});
+export async function observeUI(page,groups,expect){
+ for(const g of groups){const card=ownCard(page,g),e=g.expected.find(e=>!e.pilot);await expect(card).toHaveCount(1);await expect(card.locator('header strong')).toHaveText('Bàn '+g.table.code);await expect(card.getByTestId('expo-state')).toHaveText('Đang làm');await expect(card.locator('.nova-expo-count')).toHaveText('0/1 món xong');await expect(card.locator('li')).toHaveCount(1);await expect(card.locator('li')).toContainText('1 × '+e.name);await expect(card.locator('li small')).toHaveText('— '+e.note);await expect(card.locator('li .nova-status-badge')).toHaveText('Đã gửi bếp');if(g.priority==='RUSH')await expect(card.locator('.nova-kds-priority--rush')).toHaveText('Gấp');else await expect(card.locator('.nova-kds-priority')).toHaveCount(0);}
+ const order=await page.getByTestId('expo-table').evaluateAll((els,gs)=>els.map(el=>{const text=el.querySelector('header strong')?.textContent;return gs.find(g=>'Bàn '+g.table.code===text)?.label;}).filter(Boolean),groups.map(g=>({label:g.label,table:{code:g.table.code}})));assert.equal(order.length,3);return order;
+}
