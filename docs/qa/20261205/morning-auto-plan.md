@@ -2,6 +2,12 @@
 
 Scope is new/affected Layout/PWA/Expeditor branches only. No replay of accepted business scenarios to increase counts/change images. Read `docs/qa/20261204/pwa-layout016-impact-result.{md,json}` and `expeditor-live-visual-result.{md,json}` on current draftPR154 before creating any fixture. Current known QA results head bdb2fdf19d5170a81b37de1db4db022b94a7bd52 is historical; fetch fresh remote head and preserve other/bot changes via SHA lease. Main/staging reference ddc59de52828e8ca1c31b5c7a176bdfe8440fe48 is not a future live assertion.
 
+## Execution update — morning05/12
+
+Read `docs/qa/20261205/morning-pwa-layout-result.{md,json}` first. Actual owned PWA CI47468517799 was Blocked in WARM_CACHE and fully cleaned with baselines/SHA stable onb51b1af234e8e65f7180d8f61accc0d4034fa8e2. The generic phase error alone is not a product conclusion. Independent public no-login/no-fixture Chromium diagnostic CI47469212821 confirmed generated/real worker cache missing index.html and JS/CSS; offline navigation ERR_INTERNET_DISCONNECTED. Diagnostic CI success means collection succeeded, not PWA Passed. Config is disabled and used request ID retained. Do not create another PWA fixture until a related deployed fix or meaningful diagnostic/contract change; never replay the used ID/attempt. Keep QA-LAY-016 historical Failed; no retry-client/Expected change was found. No accepted business branch was rerun.
+
+Next: prepare/review the missing Expeditor multi-group runner for US3.3 (A NORMAL older, B NORMAL newer, C RUSH => C,A,B), with complete original-ledger cleanup. Current accepted helper is single-table/four-active-line-specific and must not be run as the three-group test. This is a QA coverage prerequisite, not a product defect. Preserve Expeditor visual finding, RFI Pending statuses and all prior history. One05/12 actual-work diary paragraph already delivered with the morning result; do not repeat or rewrite it. Schedules unchanged.
+
 ## Prepared runner available — 04/12 evening
 
 Read `docs/qa/20261204/pwa-layout-runner-preparation.md` and the latest preparation CI first. Runner: `qa/automation/Testing_POS/scripts/qa_pwa_layout.mjs`; workflow: `.github/workflows/qa-pwa-layout-prepared.yml`. Config is deliberately `enabled:false`, `app_sha:null`, `request_id:null`. No live fixture was authorized for the preparation turn. A preparation push must only run credential-free Node and localhost real-worker controls; the live job must be skipped.
@@ -35,4 +41,5 @@ Retest Expeditor border overflow only after related fix/policy change. Existing 
 ## Delivery and limits
 
 Only owned ID/payload mutations, existing S2_STAGING_PIN secret in Actions, no PIN/JWT/idempotency/private recovery upload. Cooperative deadline plus cleanup budget, graceful stop and original-ledger cleanup-only resume. Do not adopt by same session/menu alone; exact IDs/note/quantity required. No app changes, merge/deploy, DB writes or messages/comments to others. QA-only draft PR/docs allowed. RecordJSON/gate/PNG/provenance app/QA/CI/attempt, verify ZIP/PNG hashes and inspect images, mask finance/foreign data. Source/local checks are not staging acceptance. If blocked/no new eligible scope, finish read-only handoff instead of forcing writes. No TXT/workbook overwrite; copy updates directly into chat and append Execution LogA:M only for actual runs. No old-workbook totals. Do not resend04/12 diary; at most one05/12 actual-work paragraph at final completion, never projected work as done.
+
 

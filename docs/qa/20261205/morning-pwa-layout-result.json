@@ -1,0 +1,239 @@
+{
+  "date_vn": "2026-12-05",
+  "delivery": {"library_file_id":"libfile_e07ddd2a58808191a1b0285957d069c9","file_name":"QA_PWA_LAYOUT_READINESS_20261205.zip","zip_sha256":"152affb2f84ff97c90148bfb1c71ff109333612951f31531dd55691deac020ba","size_bytes":817185},
+  "result": "BLOCKED_PWA_LAYOUT_READINESS",
+  "fullcase_upgrades": 0,
+  "app_sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "review": {
+    "main": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+    "qa_before": "398340918cf8a2c9c76b5722792e6d5409871a24",
+    "pr154_draft": true,
+    "all_branches_reviewed": [
+      {
+        "name": "ONLY_TESTING",
+        "sha": "6a4c9055f04b254c6d1c85012d6a6a53bb5a88e7"
+      },
+      {
+        "name": "chore/backend-bootstrap",
+        "sha": "b3b95feacbfb609ca20b3143beca31b24eb63ca5"
+      },
+      {
+        "name": "ci/frontend-pipeline",
+        "sha": "733311188c904d4d52c6d92d12f40fe0ab831023"
+      },
+      {
+        "name": "docs/qa-test-pack",
+        "sha": "e12e9d11791c398a0def105475bdb5fd89ccccbf"
+      },
+      {
+        "name": "feat/auto-deploy-staging",
+        "sha": "505be3f5d29c0decd18bc5f03a53cbba85bdb01a"
+      },
+      {
+        "name": "feat/fe-support-apis",
+        "sha": "9dcc59bb3a0ee3819993630e24d7c98bc7867953"
+      },
+      {
+        "name": "feat/global-exception-handler",
+        "sha": "01c328acb3d53f2766c1d5aa8597f883686206ca"
+      },
+      {
+        "name": "feat/jwt-auth-rbac-vertical-slice",
+        "sha": "cce090caf01bd7976f8ab5aea179bcc821bd3c7b"
+      },
+      {
+        "name": "feat/kitchen-realtime",
+        "sha": "fdc9fe2f8edb7810f60627857b0eb69a832d567d"
+      },
+      {
+        "name": "feat/menu-and-kitchen-lifecycle",
+        "sha": "f48ecaad3e85fe6d86e8e65dd3c9a1ae4bb609ac"
+      },
+      {
+        "name": "feat/mock-ui-v1",
+        "sha": "9c762b87d1835692dbe1b63fd9655d5d5850cbec"
+      },
+      {
+        "name": "feat/order-item-modify-openapi",
+        "sha": "9b00dfb1d28d4895d263ab8368e5109a11529671"
+      },
+      {
+        "name": "feat/staging-foundation",
+        "sha": "150dff41f1b70313e7fcdb2696e60553a5928811"
+      },
+      {
+        "name": "fix/ci-token-permissions",
+        "sha": "332ce1c16796611c8f2ae83c46091f91ac500546"
+      },
+      {
+        "name": "fix/dockerfile-copy-scripts",
+        "sha": "7d2f24e3cbb7d85ae280d7da2c22eaac05463075"
+      },
+      {
+        "name": "fix/loi-vat-truoc-golive",
+        "sha": "aa6a2129663516315a6636a81fd7ac649ccedb51"
+      },
+      {
+        "name": "fix/nginx-websocket",
+        "sha": "9156abe0bdcc3d750fb6af610b015109768afd6a"
+      },
+      {
+        "name": "fix/pytest-security",
+        "sha": "4bc144c8dcba7e88a08bc636e8dd38081f7d4a1d"
+      },
+      {
+        "name": "fix/vuot-ngang-doi-co-chu",
+        "sha": "0b71ec3db7f3975427835ad1464aaf0cf36d02db"
+      },
+      {
+        "name": "main",
+        "sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2"
+      },
+      {
+        "name": "qa/evening-review-20261203",
+        "sha": "398340918cf8a2c9c76b5722792e6d5409871a24"
+      },
+      {
+        "name": "qa/kds-suggested-20261203",
+        "sha": "e02fb217ef1f9fed930d1052689e4a6b657fe325"
+      },
+      {
+        "name": "qa/layout-004-005-20261202",
+        "sha": "7c825619b314955709b148038b60f4a756657adb"
+      },
+      {
+        "name": "qa/layout-overlap-010-20261203",
+        "sha": "4d16fb02df37176daa11d0dd4f074f584e42678f"
+      },
+      {
+        "name": "qa/layout-recovery-016-20261202",
+        "sha": "dde11a34b25ab930a1d068cc011e35032debfa70"
+      },
+      {
+        "name": "qa/sit-cd-preflight",
+        "sha": "8376fbce4ea38163bbdf781c2e47429942752917"
+      },
+      {
+        "name": "qa/sit-gate-negative-probes",
+        "sha": "3d9f34dcb7a834cde046ded2902de1fb938e81d9"
+      },
+      {
+        "name": "qa/uat-readiness-20261129",
+        "sha": "2744852f2a78050057b6193629cfb08da01addb4"
+      }
+    ],
+    "open_app_pr176": {
+      "sha": "0b71ec3db7f3975427835ad1464aaf0cf36d02db",
+      "merged": false,
+      "not_staging_acceptance": true
+    },
+    "backend_ci": 47380508389,
+    "deploy_job": 145219845076,
+    "upgrade_head_step": "success; no backend migration files changed since reviewed ddc59de",
+    "postdeploy_ci": 47384447083,
+    "postdeploy_verify": "success",
+    "sit": "failure; not rerun; cause not classified in this turn",
+    "public_readiness_ci": 47468380084,
+    "public_worker_ci": 47468887894,
+    "active_or_queued_before_fixture": 0,
+    "schedules_changed": false
+  },
+  "pwa_layout": {
+    "ci": 47468517799,
+    "producer": "6e77be8abcbcd24c50d8da58335d38f7feb13e74",
+    "attempt": 1,
+    "request_id": "QA_PWA_20261205_MORNING_A1",
+    "status": "Blocked",
+    "phase": "WARM_CACHE",
+    "classification": "Coverage not established; generic sanitized warm-phase error does not identify exact selector/geometry/cache substep",
+    "fixture": {
+      "area_id": "5d6199f9-417d-4edd-ada4-d8510c340847",
+      "table_id": "3545ca10-4e4e-4cc0-b8b7-92d11c20a33c",
+      "table_code": "PW653258"
+    },
+    "completed": [
+      "QA3 Supervisor/outlet/permission verified",
+      "real worker activated/controlling",
+      "own area+empty table created201 at list position2,2",
+      "owned archive200 verified",
+      "foreign layout/business, three dashboard/financial, queue/Expeditor/menu/stations hashes unchanged",
+      "full app SHA before/after unchanged"
+    ],
+    "not_executed": [
+      "offline owned Layout reload",
+      "offline admin-lock acceptance",
+      "API discriminator move4,3",
+      "browser origin freshness/UI4,3"
+    ],
+    "browser_write_attempts": 0,
+    "session_order_payment_writes": 0,
+    "cleanup_pass": true,
+    "baseline_unchanged": true,
+    "build_stable": true,
+    "artifact_id": 15910572223,
+    "artifact_sha256": "82ccad89eab417b1521943853e817684eee061fc0382d6a29684a3213d6aba0d"
+  },
+  "public_shell_diagnostic": {
+    "ci": 47469212821,
+    "producer": "8fdd63c059e5f7c0d459596bae1dfa262f74220f",
+    "attempt": 1,
+    "ci_conclusion": "success means diagnostic collection only",
+    "scope": "Unauthenticated public login shell; not full logged-in PWA story or Layout016",
+    "status": "READINESS_FINDING_CONFIRMED",
+    "worker_controlled": true,
+    "controller_path": "/sw.js",
+    "precache_index_html": false,
+    "precache_js_css_count": 0,
+    "cache_index_html": false,
+    "cache_js_css_count": 0,
+    "online_login_rendered": true,
+    "offline_navigation": "ERR_INTERNET_DISCONNECTED",
+    "offline_login_rendered": false,
+    "offline_png": "blank viewport after failed navigation; error is in JSON",
+    "authenticated": false,
+    "fixture_writes": 0,
+    "browser_write_attempts": 0,
+    "build_stable": true,
+    "anonymous_menu_probe401": "expected authentication guard; not a backend defect",
+    "worker_error_code_captured": false,
+    "artifact_id": 15910508683,
+    "artifact_sha256": "4ab6e8dacc83f604e758a46a960089d617d5d9d4bbcdf20a1d530bad5f91f0ae",
+    "png_hashes_verified": true,
+    "png_crc_verified": true,
+    "all_pngs_inspected": true
+  },
+  "finding": {
+    "id": "QA-PWA-BUILD-001",
+    "title": "Deployed PWA shell lacks precached HTML/JS/CSS; public offline reload unavailable",
+    "owner_suggestion": "F.E/build-deploy pipeline",
+    "observed": "Generated worker and real cache contain only five icon assets plus manifest. Browser is controlled but offline login navigation fails.",
+    "inference": "Workbox navigation fallback binding to non-precached /index.html may prevent subsequent runtime route registration. No worker exception was captured; do not present this inferred mechanism as a logged exception.",
+    "reference": "https://github.com/GoogleChrome/workbox/blob/v7/packages/workbox-precaching/src/PrecacheController.ts",
+    "action": "Check generated manifest/build output/glob directory and index/assets before a relevant deployed fix; QA does not change/deploy app.",
+    "scope_limits": [
+      "Anonymous shell diagnostic, no full logged-in offline business acceptance",
+      "Initial WARM_CACHE error alone is not classified as this product defect",
+      "Not an API or authentication defect",
+      "Not a QA-LAY-016 retest"
+    ]
+  },
+  "remaining": {
+    "layout016": "Historical Failed unchanged: client blob1a298d60cce8d16ea4e0d724ebb868b232690cb9 and relevant Layout/PWA/spec sources unchanged; no confirmed Expected decision",
+    "accepted_branches": "No reruns of historical Layout/KDS/dashboard passed branches",
+    "expeditor_group_ordering": {
+      "status": "Not Executed",
+      "readiness": "specs/006-kds-thu-gon US3.3 and current backend sort define RUSH first then oldest group; requires reviewed multi-group runner/cleanup manifest",
+      "reason": "Existing live helper is hardcoded to four active lines in a single table. It was not repurposed blindly for three groups.",
+      "next": "Prepare/review three owned groups A_NORMAL,B_NORMAL,C_RUSH, validate queued_at A<B and UI/API order C,A,B, prove cleanup before send"
+    },
+    "expeditor_visual": "No deployed fix in .nova-expo selectors identified; no rerun; historical finding kept",
+    "rfi": "No new decisions found in inspected PR/reviews/comments; existing RFI Pending statuses preserved"
+  },
+  "activation_end": {
+    "enabled": false,
+    "mode": "OWNED_EMPTY_LAYOUT_ONLY",
+    "app_sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+    "request_id": "QA_PWA_20261205_MORNING_A1"
+  },
+  "diary_20261205_delivered_once": "One actual-work paragraph accompanies this run's final report; do not rewrite it in followups."
+}
