@@ -1,0 +1,73 @@
+{
+  "run_id": "QA_EXPO_RO_20261204064500418",
+  "scope": "AUTO-EXPO-READINESS",
+  "app_sha": "fe70a35e494923f5b12e17aa5ba283f748d9f4d9",
+  "qa_sha": "effe3047aab136fb8e82d4d3189eb232e217c809",
+  "ci_run_id": "47283686488",
+  "ci_attempt": "1",
+  "case_status": "PASSED_READINESS_ONLY",
+  "build_before": "fe70a35e494923f5b12e17aa5ba283f748d9f4d9",
+  "build_after": "fe70a35e494923f5b12e17aa5ba283f748d9f4d9",
+  "build_stable": true,
+  "baseline_unchanged": true,
+  "business_write_count": 0,
+  "cleanup": "NOT_REQUIRED_NO_FIXTURE",
+  "real_lifecycle": "NOT_EXECUTED",
+  "ui_fixture_scope": "BROWSER_ONLY_NO_SERVER_WRITES",
+  "fullcase_upgrades": 0,
+  "ui_states": [
+    "IN_PROGRESS",
+    "PARTIAL_READY",
+    "ALL_READY"
+  ],
+  "roles": [
+    {
+      "role": "SUPERVISOR",
+      "verified": true,
+      "api_http": 200,
+      "api_expected": 200,
+      "real_table_count": 0,
+      "ui_expected": "ALLOW",
+      "refresh_rest": true,
+      "ui_observed": "ALLOW",
+      "live_ui_table_count": 0
+    },
+    {
+      "role": "KITCHEN",
+      "verified": true,
+      "api_http": 200,
+      "api_expected": 200,
+      "real_table_count": 0,
+      "ui_expected": "ALLOW",
+      "refresh_rest": true,
+      "ui_observed": "ALLOW",
+      "live_ui_table_count": 0
+    },
+    {
+      "role": "WAITER",
+      "verified": true,
+      "api_http": 200,
+      "api_expected": 200,
+      "real_table_count": 0,
+      "ui_expected": "DENY",
+      "ui_observed": "REDIRECT_TABLES",
+      "ui_api_access_difference": true
+    },
+    {
+      "role": "CASHIER",
+      "verified": true,
+      "api_http": 403,
+      "api_expected": 403,
+      "ui_expected": "DENY",
+      "ui_observed": "REDIRECT_TABLES",
+      "ui_api_access_difference": false
+    }
+  ],
+  "ci_url": "https://github.com/Mouse-hybrid/DU-AN-THUC-TAP/actions/runs/47283686488",
+  "artifact": {
+    "id": 15816885410,
+    "sha256": "61a29b59dc35f0bd8bf2d455d2bc3ed0e5e197e38cb00d8293a9cc35b0eab731"
+  },
+  "screenshots_verified": true,
+  "screenshots_visually_reviewed": true
+}

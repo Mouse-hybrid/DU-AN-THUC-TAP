@@ -1,0 +1,432 @@
+{
+  "date_vn": "2026-12-07",
+  "initial_branches": [
+    {
+      "name": "ONLY_TESTING",
+      "sha": "6a4c9055f04b254c6d1c85012d6a6a53bb5a88e7"
+    },
+    {
+      "name": "chore/backend-bootstrap",
+      "sha": "b3b95feacbfb609ca20b3143beca31b24eb63ca5"
+    },
+    {
+      "name": "ci/frontend-pipeline",
+      "sha": "733311188c904d4d52c6d92d12f40fe0ab831023"
+    },
+    {
+      "name": "docs/qa-test-pack",
+      "sha": "e12e9d11791c398a0def105475bdb5fd89ccccbf"
+    },
+    {
+      "name": "feat/auto-deploy-staging",
+      "sha": "505be3f5d29c0decd18bc5f03a53cbba85bdb01a"
+    },
+    {
+      "name": "feat/fe-support-apis",
+      "sha": "9dcc59bb3a0ee3819993630e24d7c98bc7867953"
+    },
+    {
+      "name": "feat/global-exception-handler",
+      "sha": "01c328acb3d53f2766c1d5aa8597f883686206ca"
+    },
+    {
+      "name": "feat/jwt-auth-rbac-vertical-slice",
+      "sha": "cce090caf01bd7976f8ab5aea179bcc821bd3c7b"
+    },
+    {
+      "name": "feat/kitchen-realtime",
+      "sha": "fdc9fe2f8edb7810f60627857b0eb69a832d567d"
+    },
+    {
+      "name": "feat/menu-and-kitchen-lifecycle",
+      "sha": "f48ecaad3e85fe6d86e8e65dd3c9a1ae4bb609ac"
+    },
+    {
+      "name": "feat/mock-ui-v1",
+      "sha": "9c762b87d1835692dbe1b63fd9655d5d5850cbec"
+    },
+    {
+      "name": "feat/order-item-modify-openapi",
+      "sha": "9b00dfb1d28d4895d263ab8368e5109a11529671"
+    },
+    {
+      "name": "feat/staging-foundation",
+      "sha": "150dff41f1b70313e7fcdb2696e60553a5928811"
+    },
+    {
+      "name": "fix/ci-token-permissions",
+      "sha": "332ce1c16796611c8f2ae83c46091f91ac500546"
+    },
+    {
+      "name": "fix/dockerfile-copy-scripts",
+      "sha": "7d2f24e3cbb7d85ae280d7da2c22eaac05463075"
+    },
+    {
+      "name": "fix/loi-vat-truoc-golive",
+      "sha": "aa6a2129663516315a6636a81fd7ac649ccedb51"
+    },
+    {
+      "name": "fix/nginx-websocket",
+      "sha": "9156abe0bdcc3d750fb6af610b015109768afd6a"
+    },
+    {
+      "name": "fix/pytest-security",
+      "sha": "4bc144c8dcba7e88a08bc636e8dd38081f7d4a1d"
+    },
+    {
+      "name": "fix/vuot-ngang-doi-co-chu",
+      "sha": "0b71ec3db7f3975427835ad1464aaf0cf36d02db"
+    },
+    {
+      "name": "main",
+      "sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2"
+    },
+    {
+      "name": "qa/evening-review-20261203",
+      "sha": "5a96c2f855a0896578129466e2550955cb0505c1"
+    },
+    {
+      "name": "qa/handover-20261205",
+      "sha": "bdeafcb0c18972139c8ae08b635916333ead93ac"
+    },
+    {
+      "name": "qa/kds-suggested-20261203",
+      "sha": "e02fb217ef1f9fed930d1052689e4a6b657fe325"
+    },
+    {
+      "name": "qa/layout-004-005-20261202",
+      "sha": "7c825619b314955709b148038b60f4a756657adb"
+    },
+    {
+      "name": "qa/layout-overlap-010-20261203",
+      "sha": "4d16fb02df37176daa11d0dd4f074f584e42678f"
+    },
+    {
+      "name": "qa/layout-recovery-016-20261202",
+      "sha": "dde11a34b25ab930a1d068cc011e35032debfa70"
+    },
+    {
+      "name": "qa/sit-cd-preflight",
+      "sha": "8376fbce4ea38163bbdf781c2e47429942752917"
+    },
+    {
+      "name": "qa/sit-gate-negative-probes",
+      "sha": "3d9f34dcb7a834cde046ded2902de1fb938e81d9"
+    },
+    {
+      "name": "qa/uat-readiness-20261129",
+      "sha": "2744852f2a78050057b6193629cfb08da01addb4"
+    }
+  ],
+  "updated_branches": [
+    {
+      "name": "ONLY_TESTING",
+      "sha": "6a4c9055f04b254c6d1c85012d6a6a53bb5a88e7"
+    },
+    {
+      "name": "chore/backend-bootstrap",
+      "sha": "b3b95feacbfb609ca20b3143beca31b24eb63ca5"
+    },
+    {
+      "name": "ci/frontend-pipeline",
+      "sha": "733311188c904d4d52c6d92d12f40fe0ab831023"
+    },
+    {
+      "name": "docs/qa-test-pack",
+      "sha": "e12e9d11791c398a0def105475bdb5fd89ccccbf"
+    },
+    {
+      "name": "feat/auto-deploy-staging",
+      "sha": "505be3f5d29c0decd18bc5f03a53cbba85bdb01a"
+    },
+    {
+      "name": "feat/fe-support-apis",
+      "sha": "9dcc59bb3a0ee3819993630e24d7c98bc7867953"
+    },
+    {
+      "name": "feat/global-exception-handler",
+      "sha": "01c328acb3d53f2766c1d5aa8597f883686206ca"
+    },
+    {
+      "name": "feat/jwt-auth-rbac-vertical-slice",
+      "sha": "cce090caf01bd7976f8ab5aea179bcc821bd3c7b"
+    },
+    {
+      "name": "feat/kitchen-realtime",
+      "sha": "fdc9fe2f8edb7810f60627857b0eb69a832d567d"
+    },
+    {
+      "name": "feat/menu-and-kitchen-lifecycle",
+      "sha": "f48ecaad3e85fe6d86e8e65dd3c9a1ae4bb609ac"
+    },
+    {
+      "name": "feat/mock-ui-v1",
+      "sha": "9c762b87d1835692dbe1b63fd9655d5d5850cbec"
+    },
+    {
+      "name": "feat/order-item-modify-openapi",
+      "sha": "9b00dfb1d28d4895d263ab8368e5109a11529671"
+    },
+    {
+      "name": "feat/staging-foundation",
+      "sha": "150dff41f1b70313e7fcdb2696e60553a5928811"
+    },
+    {
+      "name": "fix/ci-token-permissions",
+      "sha": "332ce1c16796611c8f2ae83c46091f91ac500546"
+    },
+    {
+      "name": "fix/dockerfile-copy-scripts",
+      "sha": "7d2f24e3cbb7d85ae280d7da2c22eaac05463075"
+    },
+    {
+      "name": "fix/loi-vat-truoc-golive",
+      "sha": "aa6a2129663516315a6636a81fd7ac649ccedb51"
+    },
+    {
+      "name": "fix/nginx-websocket",
+      "sha": "9156abe0bdcc3d750fb6af610b015109768afd6a"
+    },
+    {
+      "name": "fix/pytest-security",
+      "sha": "4bc144c8dcba7e88a08bc636e8dd38081f7d4a1d"
+    },
+    {
+      "name": "fix/viec-con-mo-0712",
+      "sha": "7cd947db34946948f4c7fbf18d0f88ca827dafdd"
+    },
+    {
+      "name": "fix/vuot-ngang-doi-co-chu",
+      "sha": "1c82a727bb0e7c06ffa4e1dcdc9fb373398b50e9"
+    },
+    {
+      "name": "main",
+      "sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2"
+    },
+    {
+      "name": "qa/evening-review-20261203",
+      "sha": "424ce77fc0cefc17c1eebaebc6b0488d912b9e25"
+    },
+    {
+      "name": "qa/handover-20261205",
+      "sha": "bdeafcb0c18972139c8ae08b635916333ead93ac"
+    },
+    {
+      "name": "qa/kds-suggested-20261203",
+      "sha": "e02fb217ef1f9fed930d1052689e4a6b657fe325"
+    },
+    {
+      "name": "qa/layout-004-005-20261202",
+      "sha": "7c825619b314955709b148038b60f4a756657adb"
+    },
+    {
+      "name": "qa/layout-overlap-010-20261203",
+      "sha": "4d16fb02df37176daa11d0dd4f074f584e42678f"
+    },
+    {
+      "name": "qa/layout-recovery-016-20261202",
+      "sha": "dde11a34b25ab930a1d068cc011e35032debfa70"
+    },
+    {
+      "name": "qa/sit-cd-preflight",
+      "sha": "8376fbce4ea38163bbdf781c2e47429942752917"
+    },
+    {
+      "name": "qa/sit-gate-negative-probes",
+      "sha": "3d9f34dcb7a834cde046ded2902de1fb938e81d9"
+    },
+    {
+      "name": "qa/uat-readiness-20261129",
+      "sha": "2744852f2a78050057b6193629cfb08da01addb4"
+    }
+  ],
+  "baseline_difference_initial": [
+    {
+      "name": "qa/evening-review-20261203",
+      "old": "398340918cf8a2c9c76b5722792e6d5409871a24",
+      "now": "5a96c2f855a0896578129466e2550955cb0505c1"
+    },
+    {
+      "name": "qa/handover-20261205",
+      "old": null,
+      "now": "bdeafcb0c18972139c8ae08b635916333ead93ac"
+    }
+  ],
+  "pr178": {
+    "number": 178,
+    "title": "fix: việc còn mở theo board + QA 05/12; đơn gọi món gọn, nút Gửi bếp luôn thấy",
+    "state": "open",
+    "merged_at": null,
+    "head": "7cd947db34946948f4c7fbf18d0f88ca827dafdd",
+    "files": [
+      {
+        "path": "backend/app/api/v1/__init__.py",
+        "sha": "8abc7241f0ce4110610e9ab1066211d3f1b645e4",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "backend/app/api/v1/dashboard.py",
+        "sha": "9b3eaa4f4401db2bf4ba5bef2840f27bfcbcbfa3",
+        "additions": 11,
+        "deletions": 2
+      },
+      {
+        "path": "backend/app/api/v1/erp.py",
+        "sha": "940447df27dc6423c637521837ca4a6fd3aaaad9",
+        "additions": 134,
+        "deletions": 0
+      },
+      {
+        "path": "backend/tests/test_erp_sales.py",
+        "sha": "a75892d92bb21cb62ab086d09462391e38dd8555",
+        "additions": 86,
+        "deletions": 0
+      },
+      {
+        "path": "docs/api/openapi.json",
+        "sha": "3af9088a0e6dedd1540ab8ea9ca6addf83f230ea",
+        "additions": 213,
+        "deletions": 0
+      },
+      {
+        "path": "frontend/package-lock.json",
+        "sha": "7b0d6c49128084f470102e60cff3f36d7b591b8c",
+        "additions": 34,
+        "deletions": 2
+      },
+      {
+        "path": "frontend/package.json",
+        "sha": "4f0caa339a443cb3e0c757def2f050b2a7956669",
+        "additions": 2,
+        "deletions": 1
+      },
+      {
+        "path": "frontend/src/api/areas.ts",
+        "sha": "8d9058b3578d3e85cd61988967af6d71966694ba",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "frontend/src/api/client.test.ts",
+        "sha": "c871bb57edcd76c4c6f0af6c06e9033f26975270",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "frontend/src/api/client.ts",
+        "sha": "38e68c183b53b63b23080c7006b04db42b61f561",
+        "additions": 3,
+        "deletions": 1
+      },
+      {
+        "path": "frontend/src/api/tables.ts",
+        "sha": "b37a8f703ae1bc02730b5ba30f873a3557f115be",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "frontend/src/components/OrderLineItem.tsx",
+        "sha": "12be7970524c9665de0ce563164fb0eb8ac5e824",
+        "additions": 61,
+        "deletions": 43
+      },
+      {
+        "path": "frontend/src/pages/AdminLayoutPage.tsx",
+        "sha": "9199a162c7c08d8e05819c45de624fadbb2f77f3",
+        "additions": 10,
+        "deletions": 4
+      },
+      {
+        "path": "frontend/src/pages/OrderPage.tsx",
+        "sha": "d9f0c6637d2f5b848968162dab953c832309a0d1",
+        "additions": 26,
+        "deletions": 2
+      },
+      {
+        "path": "frontend/src/pages/QrOrderPage.tsx",
+        "sha": "38f2cbc093013abc8917ce5a1417cb69fac7fa7b",
+        "additions": 5,
+        "deletions": 10
+      },
+      {
+        "path": "frontend/src/styles/nova-components.css",
+        "sha": "202fad5476f9d0da08026f32b8b850701494e5cd",
+        "additions": 25,
+        "deletions": 2
+      },
+      {
+        "path": "frontend/vite.config.ts",
+        "sha": "1022d253ca96c85ae09e727cb87e5c5d07ec7e66",
+        "additions": 0,
+        "deletions": 1
+      }
+    ],
+    "ci": 47733645985
+  },
+  "pr176": {
+    "number": 176,
+    "state": "open",
+    "merged_at": null,
+    "head": "1c82a727bb0e7c06ffa4e1dcdc9fb373398b50e9",
+    "ci": 47733695701
+  },
+  "qa_before": "5a96c2f855a0896578129466e2550955cb0505c1",
+  "qa_readiness_producer": "424ce77fc0cefc17c1eebaebc6b0488d912b9e25",
+  "main_initial": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "main_after_readiness": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "source_blobs": {
+    "client_before": "1a298d60cce8d16ea4e0d724ebb868b232690cb9",
+    "client_candidate": "38e68c183b53b63b23080c7006b04db42b61f561"
+  },
+  "last_deploy": {
+    "backend_ci": 47380508389,
+    "deploy_job": 145219845076,
+    "deploy_and_migration_step": "success",
+    "database_connected_fresh": true,
+    "current_database_migration_revision": "NOT_QUERIED"
+  },
+  "inspected_decision_channels": [
+    "PR154 issue/review comments and reviews",
+    "PR143/146/147 reviews and issue comments",
+    "PR148 issue comments",
+    "PR176 reviews and issue comments",
+    "PR178 reviews and issue comments"
+  ],
+  "rfi_decision": "No new decision in the inspected channels; not a claim about all external communications.",
+  "active_after_readiness": [
+    {
+      "id": 47733695701,
+      "name": "Backend CI",
+      "branch": "fix/vuot-ngang-doi-co-chu",
+      "sha": "1c82a727bb0e7c06ffa4e1dcdc9fb373398b50e9",
+      "status": "in_progress"
+    },
+    {
+      "id": 47733645985,
+      "name": "Backend CI",
+      "branch": "fix/viec-con-mo-0712",
+      "sha": "7cd947db34946948f4c7fbf18d0f88ca827dafdd",
+      "status": "in_progress"
+    }
+  ],
+  "runner_prerequisites": {
+    "layout016": "Old workflow pins81a2849 and requires before_send+after_commit; not suitable unchanged for targeted retest. Update exact deployed pin, accessible selector, after_commit-only checker and cleanup controls before use.",
+    "pwa": "Old WARM_CACHE failure generic; add exact substep diagnostics if runner adaptation is needed, retain real worker proof and serviceWorkers:allow.",
+    "expeditor_visual": "Existing browser-GET fixture oracle is valid only for visual scope; old workflow pinsddc59de. Update reviewed deployed pin before any run, retain business writes0."
+  },
+  "activation": {
+    "pwa": {
+      "enabled": false,
+      "mode": "OWNED_EMPTY_LAYOUT_ONLY",
+      "app_sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+      "request_id": "QA_PWA_20261205_MORNING_A1"
+    },
+    "expo": {
+      "enabled": false,
+      "mode": "EXPO_THREE_GROUP_ORDER_ONLY",
+      "app_sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+      "request_id": "QA_EXPO_ORDER_20261205_EVENING_A1"
+    }
+  }
+}

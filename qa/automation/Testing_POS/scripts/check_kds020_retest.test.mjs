@@ -1,0 +1,2 @@
+import {test}from'node:test';import assert from'node:assert/strict';import{assertConfirmedSession}from'./check_kds020_retest.mjs';
+test('never adopt rejected, unknown, or mismatched session',()=>{assert.doesNotThrow(()=>assertConfirmedSession('s',{id:'s',received:true,rejected:false}));for(const a of [undefined,{id:'s',received:true,rejected:true},{id:'other',received:true},{id:'s',received:false}])assert.throws(()=>assertConfirmedSession('s',a));});

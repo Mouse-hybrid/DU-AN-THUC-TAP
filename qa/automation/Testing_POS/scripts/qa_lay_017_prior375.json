@@ -1,0 +1,619 @@
+{
+  "run_id": "QA_TOUCH017_20261204031123432",
+  "test_ref": "QA-LAY-017",
+  "app_sha": "ab73dddae5285fa9149791bdf7cbb171f49ba736",
+  "qa_sha": "9bcbeb8cc71d42769d52ba5e2e0c5dd60edfde57",
+  "ci_run_id": "47257225357",
+  "ci_attempt": "1",
+  "case_status": "Blocked",
+  "result": "BLOCKED",
+  "input": "Chromium CDP trusted touch emulation; no physical device",
+  "viewports": [
+    {
+      "width": 375,
+      "height": 812,
+      "moves": [
+        {
+          "target": {
+            "x": 4,
+            "y": 3
+          },
+          "before": {
+            "id": "5d88a614-5817-47b3-be92-41e723bc37b9",
+            "pos_x": 2,
+            "pos_y": 2
+          },
+          "after": {
+            "id": "5d88a614-5817-47b3-be92-41e723bc37b9",
+            "pos_x": 4,
+            "pos_y": 3
+          },
+          "http": 200,
+          "matched": true,
+          "trusted_touch": true,
+          "preview": true,
+          "write_count": 1,
+          "points": {
+            "start": {
+              "x": 86.70000457763672,
+              "y": 585.6999816894531
+            },
+            "end": {
+              "x": 136.5000015258789,
+              "y": 610.5999938964844
+            },
+            "unit": 24.9
+          },
+          "hit": {
+            "start": true,
+            "end": true
+          },
+          "events": [
+            {
+              "type": "pointerdown",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1590.6999998092651,
+              "x": 102.70000457763672,
+              "y": 585.699951171875,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1597.3000001907349,
+              "x": 106.85000610351562,
+              "y": 587.7749633789062,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1633.5,
+              "x": 111.00000762939453,
+              "y": 589.8499755859375,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1667.3999996185303,
+              "x": 115.1500015258789,
+              "y": 591.9249877929688,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1718.3999996185303,
+              "x": 119.30000305175781,
+              "y": 594,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1766.3999996185303,
+              "x": 123.45000457763672,
+              "y": 596.0750122070312,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1808,
+              "x": 127.60000610351562,
+              "y": 598.1499633789062,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1833.8000001907349,
+              "x": 131.75,
+              "y": 600.2249755859375,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1867.1999998092651,
+              "x": 135.89999389648438,
+              "y": 602.2999877929688,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1906.6999998092651,
+              "x": 140.0500030517578,
+              "y": 604.375,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1940.8999996185303,
+              "x": 144.1999969482422,
+              "y": 606.4500122070312,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 1973.3000001907349,
+              "x": 148.35000610351562,
+              "y": 608.5249633789062,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointermove",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 2007.1999998092651,
+              "x": 152.5,
+              "y": 610.5999755859375,
+              "trusted": true,
+              "own": true
+            },
+            {
+              "type": "pointerup",
+              "pointerType": "touch",
+              "pointerId": 3,
+              "at": 2041.0999994277954,
+              "x": 152.5,
+              "y": 610.5999755859375,
+              "trusted": true,
+              "own": true
+            }
+          ]
+        }
+      ],
+      "completed": false,
+      "tap_selected": true,
+      "readability": {
+        "readable": true,
+        "clipped": false,
+        "inside": true,
+        "painted": true,
+        "text": "L175967",
+        "width": 37.228416442871094,
+        "height": 10.13995361328125
+      },
+      "readable": true,
+      "latest_gesture": {
+        "target": {
+          "x": 4,
+          "y": 3
+        },
+        "events": [
+          {
+            "type": "pointerdown",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1590.6999998092651,
+            "x": 102.70000457763672,
+            "y": 585.699951171875,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1597.3000001907349,
+            "x": 106.85000610351562,
+            "y": 587.7749633789062,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1633.5,
+            "x": 111.00000762939453,
+            "y": 589.8499755859375,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1667.3999996185303,
+            "x": 115.1500015258789,
+            "y": 591.9249877929688,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1718.3999996185303,
+            "x": 119.30000305175781,
+            "y": 594,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1766.3999996185303,
+            "x": 123.45000457763672,
+            "y": 596.0750122070312,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1808,
+            "x": 127.60000610351562,
+            "y": 598.1499633789062,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1833.8000001907349,
+            "x": 131.75,
+            "y": 600.2249755859375,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1867.1999998092651,
+            "x": 135.89999389648438,
+            "y": 602.2999877929688,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1906.6999998092651,
+            "x": 140.0500030517578,
+            "y": 604.375,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1940.8999996185303,
+            "x": 144.1999969482422,
+            "y": 606.4500122070312,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 1973.3000001907349,
+            "x": 148.35000610351562,
+            "y": 608.5249633789062,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointermove",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 2007.1999998092651,
+            "x": 152.5,
+            "y": 610.5999755859375,
+            "trusted": true,
+            "own": true
+          },
+          {
+            "type": "pointerup",
+            "pointerType": "touch",
+            "pointerId": 3,
+            "at": 2041.0999994277954,
+            "x": 152.5,
+            "y": 610.5999755859375,
+            "trusted": true,
+            "own": true
+          }
+        ],
+        "points": {
+          "start": {
+            "x": 86.70000457763672,
+            "y": 585.6999816894531
+          },
+          "end": {
+            "x": 136.5000015258789,
+            "y": 610.5999938964844
+          },
+          "unit": 24.9
+        },
+        "preview": true,
+        "input_offset": {
+          "x": 16,
+          "y": -0.000030517578125
+        },
+        "viewport": {
+          "scrollX": 0,
+          "scrollY": 0,
+          "visual": {
+            "x": 16,
+            "y": 0,
+            "scale": 1
+          }
+        }
+      },
+      "scroll": {
+        "axis": "x",
+        "before": {
+          "x": 0,
+          "y": 0,
+          "pageX": 0,
+          "visualX": 16,
+          "innerY": 0,
+          "max": 0,
+          "ancestors": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        "after": {
+          "x": 0,
+          "y": 0,
+          "pageX": 0,
+          "visualX": 71,
+          "innerY": 0,
+          "max": 0,
+          "ancestors": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ]
+        },
+        "canvas_before": {
+          "x": 12,
+          "y": 511,
+          "width": 498,
+          "height": 298.800048828125
+        },
+        "canvas_after": {
+          "x": -43,
+          "y": 511,
+          "width": 498,
+          "height": 298.800048828125
+        },
+        "hit": true
+      },
+      "horizontal_scroll_delta": 55,
+      "native_scroll_observed": true
+    }
+  ],
+  "issues": [],
+  "ui_writes": [
+    {
+      "method": "PATCH",
+      "url": "https://staging.novapos.io.vn/api/v1/tables/5d88a614-5817-47b3-be92-41e723bc37b9",
+      "body": {
+        "area_id": "493a2013-fce8-449f-af06-cfe60002606b",
+        "pos_x": 4,
+        "pos_y": 3
+      },
+      "viewport": 375,
+      "after_release": true,
+      "http": 200
+    }
+  ],
+  "blocked_writes": [],
+  "screenshots": [
+    {
+      "file": "touch_375_selected.png",
+      "sha256": "cdfd105ea0955fdf8afa0c100f80685398aa7f5422915388924151255547a8a7"
+    },
+    {
+      "file": "error_TOUCH_375.png",
+      "sha256": "da2424993d288bdcf3f64f53677e985faed2f69d227b0c4267b268b3c7c23232"
+    }
+  ],
+  "api_writes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/areas",
+      "body": {
+        "name": "QA Touch 7cd423fa",
+        "sort_order": 998
+      },
+      "http": 201,
+      "cleanup": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/tables",
+      "body": {
+        "code": "L175967",
+        "seats": 4,
+        "shape": "RECT",
+        "rotated": false,
+        "pos_x": 2,
+        "pos_y": 2,
+        "area_id": "493a2013-fce8-449f-af06-cfe60002606b"
+      },
+      "http": 201,
+      "cleanup": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/tables/5d88a614-5817-47b3-be92-41e723bc37b9",
+      "body": {
+        "pos_x": 2,
+        "pos_y": 2
+      },
+      "http": 200,
+      "cleanup": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/tables/5d88a614-5817-47b3-be92-41e723bc37b9",
+      "body": {
+        "is_active": false
+      },
+      "http": 200,
+      "cleanup": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/areas/493a2013-fce8-449f-af06-cfe60002606b",
+      "body": {
+        "is_active": false
+      },
+      "http": 200,
+      "cleanup": true
+    }
+  ],
+  "cleanup_steps": [
+    {
+      "pass": 1,
+      "owned_table_absent": true,
+      "owned_area_inactive": true
+    }
+  ],
+  "build_before": "ab73dddae5285fa9149791bdf7cbb171f49ba736",
+  "health": {
+    "status": "ok"
+  },
+  "ready": {
+    "status": "ready",
+    "environment": "staging",
+    "database": "connected"
+  },
+  "role_verified": true,
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "baseline_hashes": {
+    "foreign": "fbc997156f9a5931b16ab1b5127d653b085e2ff6b3af4d26161111e57d26f362",
+    "dashboard": "26c84dced2a3cb9eedca89604a320672d5608b069e93c7881060d9f3de9167e9",
+    "queue": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "phase": "TOUCH_375",
+  "fixture": {
+    "id": "5d88a614-5817-47b3-be92-41e723bc37b9",
+    "code": "L175967",
+    "seats": 4,
+    "status": "AVAILABLE",
+    "area_id": "493a2013-fce8-449f-af06-cfe60002606b",
+    "area_name": "QA Touch 7cd423fa",
+    "merged_into_table_id": null,
+    "pos_x": 2,
+    "pos_y": 2,
+    "rotated": false,
+    "shape": "RECT",
+    "cols": 20,
+    "rows": 12
+  },
+  "runner_error": "TOUCH_HIT_PREREQUISITE",
+  "error_phase": "TOUCH_375",
+  "cleanup_pass": true,
+  "foreign_unchanged": true,
+  "dashboard_unchanged": true,
+  "queue_unchanged": true,
+  "build_after": "ab73dddae5285fa9149791bdf7cbb171f49ba736"
+}

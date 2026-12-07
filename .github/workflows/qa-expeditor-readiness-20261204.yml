@@ -1,0 +1,83 @@
+name: QA Expeditor read-only readiness
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-expeditor-readiness-20261204.yml
+      - qa/automation/Testing_POS/scripts/qa_expeditor_readiness.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_expeditor.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_expeditor.test.mjs
+permissions:
+  contents: read
+jobs:
+  expeditor:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 25
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-expo-ro-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Seed blocked result and pin reviewed deployment
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,urllib.request,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/expeditor-readiness'
+          p.mkdir(parents=True,exist_ok=True)
+          r={'result':'Blocked','evidence_valid':False,'errors':['EXECUTION_NOT_STARTED'],'qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID'],'ci_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'business_write_count':0,'cleanup':'NOT_REQUIRED_NO_FIXTURE','fullcase_upgrades':0}
+          (p/'GATE.json').write_text(json.dumps(r))
+          (p/'READINESS.json').write_text(json.dumps(r))
+          v=json.load(urllib.request.urlopen('https://staging.novapos.io.vn/version',timeout=15))
+          assert v['environment']=='staging' and v['commit']=='fe70a35e494923f5b12e17aa5ba283f748d9f4d9','Unreviewed build'
+          PY
+      - name: Prepare reviewed browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Verify read guard and contract oracle before credentials
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-expo-ro-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              timeout 180 npm ci
+              node --test scripts/check_qa_expeditor.test.mjs
+              node --check scripts/qa_expeditor_readiness.mjs
+            '
+      - name: Read real role/API/UI then browser-only state fixtures
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN"
+          container="qa-expo-ro-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=30 420 node scripts/qa_expeditor_readiness.mjs evidence/expeditor-readiness'
+      - name: Record readiness without full testcase upgrade
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/expeditor-readiness/GATE.json'
+          r=json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a')as f:f.write('### Expeditor readiness only\n```json\n'+json.dumps(r,indent=2)+'\n```\n')
+          assert r['qa_sha']==os.environ['GITHUB_SHA'] and r['ci_run_id']==os.environ['GITHUB_RUN_ID']
+          assert r['evidence_valid'] and r['build_stable'] and r['baseline_unchanged'] and r['business_write_count']==0
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-expeditor-readiness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-readiness/READINESS.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-readiness/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/expeditor-readiness/*.png
+          if-no-files-found: error
+          retention-days: 14

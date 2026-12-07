@@ -1,0 +1,59 @@
+{
+  "result": "PUBLIC_READINESS_PASSED",
+  "phase": 1,
+  "review_date_vn": "2026-12-05",
+  "expected_app": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "qa_sha": "609e142cc6ab0960ef1d0b428cc8bade449278ba",
+  "ci_run_id": "47468887894",
+  "ci_attempt": "1",
+  "authenticated": false,
+  "fixture_writes": 0,
+  "requests": [
+    {
+      "path": "/version",
+      "http": 200
+    },
+    {
+      "path": "/health",
+      "http": 200
+    },
+    {
+      "path": "/ready",
+      "http": 200
+    },
+    {
+      "path": "/openapi.json",
+      "http": 200
+    },
+    {
+      "path": "/sw.js",
+      "http": 200
+    },
+    {
+      "path": "/version",
+      "http": 200
+    }
+  ],
+  "build_before": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "health": {
+    "status": "ok"
+  },
+  "ready": {
+    "status": "ready",
+    "environment": "staging",
+    "database": "connected"
+  },
+  "openapi_sha256": "828e5d49ddd3cf1d216ff3a06edcd8d55908545d35f130f6bf7d9dc62f4d4536",
+  "dashboard_endpoint": true,
+  "queue_fields": {
+    "eta_at": true,
+    "prep_minutes": true,
+    "priority": true,
+    "suggested_start_at": true,
+    "batch_count": true
+  },
+  "public_worker_sha256": "9bb10760d22073d0b14a60649e0c05a9fab84a81c5a04f72eec8cd1679beb9cc",
+  "worker_route_diagnostic": "if(!self.define){let e,n={};const s=(s,i)=>(s=new URL(s+\".js\",i).href,n[s]||new Promise(n=>{if(\"document\"in self){const e=document.createElement(\"script\");e.src=s,e.onload=n,document.head.appendChild(e)}else e=s,importScripts(s),n()}).then(()=>{let e=n[s];if(!e)throw new Error(`Module ${s} didn’t register its module`);return e}));self.define=(i,t)=>{const o=e||(\"document\"in self?document.currentScript.src:\"\")||location.href;if(n[o])return;let r={};const a=e=>s(e,o),c={module:{uri:o},exports:r,require:a};n[o]=Promise.all(i.map(e=>c[e]||a(e))).then(e=>(t(...e),r))}}define([\"./workbox-5b7feed3\"],function(e){\"use strict\";self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:\"icons/apple-touch-icon.png\",revision:\"d6a99cbd87c90e97f5c8bbb0d84e6180\"},{url:\"icons/lucide-sprite.svg\",revision:\"832d2ab5c9e8e30e96ae3845fa05a107\"},{url:\"icons/pwa-192.png\",revision:\"0f9df662a5707a87d3e816286664d3f1\"},{url:\"icons/pwa-512.png\",revision:\"83310b224057ac8e60619c240b8a2b4e\"},{url:\"icons/pwa-maskable-512.png\",revision:\"0413104324f4415c40607c3adb3877c1\"},{url:\"manifest.webmanifest\",revision:\"f593c6c64de757517debe6e5310f72e2\"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL(\"/index.html\"),{denylist:[/^\\/api\\//]})),e.registerRoute(({url:e,request:n})=>\"GET\"===n.method&&/^\\/api\\/v1\\/(menu(\\/|$)|tables(\\/|$)|orders\\/[^/]+(\\/payments)?$|kitchen\\/|dashboard|auth\\/me$|auth\\/permissions|outlet\\/settings|areas)/.test(e.pathname),new e.NetworkFirst({cacheName:\"nova-api\",networkTimeoutSeconds:4,plugins:[new e.CacheableResponsePlugin({statuses:[200]}),new e.ExpirationPlugin({maxEntries:300,maxAgeSeconds:604800})]}),\"GET\"),e.registerRoute(({url:e})=>e.pathname.startsWith(\"/menu-images/\"),new e.CacheFirst({cacheName:\"nova-menu-images\",plugins:[new e.ExpirationPlugin({maxEntries:300,maxAgeSeconds:2592e3})]}),\"GET\")});\n",
+  "build_after": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "build_stable": true
+}

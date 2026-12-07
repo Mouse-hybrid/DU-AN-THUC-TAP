@@ -1,0 +1,85 @@
+name: QA Layout017 trusted touch and scroll
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-layout-touch-017-20261204.yml
+      - qa/automation/Testing_POS/scripts/qa_lay_017_isolated.mjs
+      - qa/automation/Testing_POS/scripts/qa_lay_017_owned.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_lay_017.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_lay_017_dom.mjs
+      - qa/automation/Testing_POS/scripts/check_qa_lay_017.test.mjs
+permissions:
+  contents: read
+jobs:
+  touch017:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 25
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-touch017-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Public build pin before credentials
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,urllib.request,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/layout-017'
+          p.mkdir(parents=True,exist_ok=True)
+          (p/'TOUCH.json').write_text(json.dumps({'case_status':'Blocked','reason':'EXECUTION_NOT_STARTED','qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID']}))
+          (p/'GATE.json').write_text(json.dumps({'result':'BLOCKED','case_status':'Blocked','evidence_valid':False,'errors':['EXECUTION_NOT_STARTED'],'fixture_write_attempted':False,'cleanup_pass':False,'cleanup':'NOT_REQUIRED_NO_FIXTURE','build_stable':False,'qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID'],'ci_attempt':os.environ['GITHUB_RUN_ATTEMPT']}))
+          v=json.load(urllib.request.urlopen('https://staging.novapos.io.vn/version',timeout=15))
+          assert v['environment']=='staging' and v['commit']=='fe70a35e494923f5b12e17aa5ba283f748d9f4d9','Unreviewed build; no fixture allowed'
+          PY
+      - name: Prepare reviewed browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Verify write policies and native touch before credentials
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-touch017-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              timeout 180 npm ci
+              node --test scripts/check_qa_lay_017.test.mjs
+              node scripts/check_qa_lay_017_dom.mjs
+            '
+      - name: Execute only owned empty-layout017 then cleanup
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN"
+          container="qa-touch017-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=150 540 node scripts/qa_lay_017_isolated.mjs evidence/layout-017'
+      - name: Record acceptance separately from CI and cleanup
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/layout-017/GATE.json'
+          assert p.exists(),'Gate missing; no acceptance claim'
+          r=json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a')as f:f.write('### QA-LAY-017\n```json\n'+json.dumps(r,indent=2)+'\n```\n')
+          assert r['qa_sha']==os.environ['GITHUB_SHA'] and r['ci_run_id']==os.environ['GITHUB_RUN_ID']
+          assert r['evidence_valid'] and r['cleanup_pass'] and r['build_stable']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-layout017-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-017/TOUCH.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-017/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/layout-017/*.png
+          if-no-files-found: error
+          retention-days: 14

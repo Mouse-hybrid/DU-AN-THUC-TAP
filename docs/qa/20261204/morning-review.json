@@ -1,0 +1,239 @@
+{
+  "date_vn": "04/12/2026",
+  "result": "EXECUTED_CASE_PASSED",
+  "app_sha": "ab73dddae5285fa9149791bdf7cbb171f49ba736",
+  "qa_producer": "ba8a2464b0fc299d4e3a941958f9aa11021dacf4",
+  "ci_run_id": 47243559440,
+  "ci_attempt": 1,
+  "run_id": "QA_KDS_RETEST020_20261204012727175",
+  "gate": {
+    "evidence_valid": true,
+    "case_status": "Passed",
+    "result": "EXECUTED_CASE_PASSED",
+    "run_id": "QA_KDS_RETEST020_20261204012727175",
+    "qa_sha": "ba8a2464b0fc299d4e3a941958f9aa11021dacf4",
+    "ci_run_id": "47243559440",
+    "app_sha": "ab73dddae5285fa9149791bdf7cbb171f49ba736",
+    "cleanup_pass": true,
+    "build_stable": true,
+    "critical_findings": 0,
+    "observations": 0
+  },
+  "role_outlet_verified": {
+    "roles": [
+      "SUPERVISOR",
+      "KITCHEN"
+    ],
+    "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67"
+  },
+  "viewports": [
+    [
+      375,
+      812
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      1366,
+      768
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "ticket_observations": 18,
+  "critical_findings": 0,
+  "observations": 0,
+  "actions": [
+    {
+      "kind": "mouse",
+      "item_id": "2ded4646-5a37-44f8-b294-c10fe5957e88",
+      "http": 200,
+      "result": "PASSED",
+      "other_items_unchanged": true
+    },
+    {
+      "kind": "keyboard",
+      "item_id": "4a91b2b0-db01-470a-be80-b03e13593bf9",
+      "http": 200,
+      "result": "PASSED",
+      "other_items_unchanged": true
+    }
+  ],
+  "keyboard_focus_visible": true,
+  "action_execution_viewport": [
+    1920,
+    1080
+  ],
+  "action_trials_all_viewports": true,
+  "cleanup_pass": true,
+  "dashboard_restored": true,
+  "foreign_business_unchanged": true,
+  "foreign_business_baseline_tables": 3,
+  "foreign_layout_unchanged": true,
+  "financial_counters_unchanged": true,
+  "build_before": "ab73dddae5285fa9149791bdf7cbb171f49ba736",
+  "build_after": "ab73dddae5285fa9149791bdf7cbb171f49ba736",
+  "public_postflight": {
+    "checked_at_utc": "2026-12-04T01:29:56.254161+00:00",
+    "responses": {
+      "/version": {
+        "http": 200,
+        "body": {
+          "commit": "ab73dddae5285fa9149791bdf7cbb171f49ba736",
+          "short_commit": "ab73ddd",
+          "built_at": "2026-12-03T17:29:04Z",
+          "environment": "staging",
+          "api_version": "0.1.0"
+        }
+      },
+      "/health": {
+        "http": 200,
+        "body": {
+          "status": "ok"
+        }
+      },
+      "/ready": {
+        "http": 200,
+        "body": {
+          "status": "ready",
+          "environment": "staging",
+          "database": "connected"
+        }
+      }
+    }
+  },
+  "runner_checks": {
+    "node_policy": 18,
+    "real_DOM_geometry": 4,
+    "required_field_DOM": 3
+  },
+  "artifact": {
+    "id": 15792331150,
+    "sha256": "8e13e83f0e75f57bbcd390eca9854a10707abe45f7ed0e3ec6301213d93064cb",
+    "png_count": 24,
+    "png_hashes_verified": true,
+    "png_decoding_verified": true,
+    "visual_review": "Six viewport overview images and allergy cards at all six sizes; RUSH/VIP cards at768/1440/1920 inspected."
+  },
+  "deploy": {
+    "ci": 47159758257,
+    "job": 144454829063,
+    "result": "success",
+    "migration": "logs confirm alembic upgrade head and successful deploy; exact live DB revision not independently queried"
+  },
+  "postdeploy_SIT": {
+    "ci": 47163143218,
+    "verification_job": 144455873273,
+    "verification": "success",
+    "sit_job": 144456120145,
+    "sit": "failure",
+    "passed_steps": "13/16",
+    "failed_step": 14,
+    "symptom": "Signed sandbox Return page.waitForURL timed out120000ms",
+    "cleanup_from_gate_log": true,
+    "classification": "Unclassified integration/runner/environment issue pending Return/redirect evidence; no new product defect concluded; no payment rerun"
+  },
+  "readiness_review": {
+    "branch_count": 31,
+    "PRs_reviewed": [
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162
+    ],
+    "PR_reviews_and_threads_checked": [
+      143,
+      146,
+      153,
+      154,
+      160
+    ],
+    "new_RFI_decision_found": false,
+    "LAY016_client_blob": "5a4733ed0da20b49a0d35a9fcce9dbf337729820",
+    "PR154_CodeQL_permissions_thread": "resolved; existing Copilot commit preserved"
+  },
+  "excluded_runner_runs": [
+    {
+      "ci": 47242625524,
+      "producer": "312edafbc2b5f172eda952b944d82625b696720e",
+      "run_id": "QA_KDS_RETEST020_20261204012059786",
+      "result": "Blocked",
+      "classification": "Runner assertion omitted visually hidden Ban prefix",
+      "cleanup": true,
+      "dashboard_restored": true,
+      "foreign_layout_unchanged": true,
+      "stable_sha": true
+    },
+    {
+      "ci": 47242804826,
+      "producer": "5f7b2f12bace0afff0abb97b1ea09d087d510af3",
+      "run_id": "QA_KDS_RETEST020_20261204012444935",
+      "result": "Blocked",
+      "classification": "Duplicate serialized runner run with same assertion issue; not product evidence",
+      "cleanup": true,
+      "dashboard_restored": true,
+      "foreign_layout_unchanged": true,
+      "stable_sha": true
+    }
+  ],
+  "queue_note": "GitHub registration appeared late.699fb890 run47242707319 cancelled by concurrency.Queued duplicate5f started before no-op replacement registered.1eab5bd produced two successful no-op jobs with no business writes.Only corrected ba8a246 run accepted; no branch previously accepted was repeated.",
+  "status_changes": {
+    "QA-KDS-020": "Failed historical03/12 -> Passed retest04/12",
+    "new_testcase_ids": 0,
+    "new_passed_statuses": 1,
+    "new_product_failures": 0
+  },
+  "preserved": {
+    "QA-KDS-020 historical": "Failed b290f803f63a6251cbf7904e74adfff04b9c08f8 CI47097733133 retained",
+    "QA-DASH-017": "Passed CI47100310059, not rerun",
+    "QA-LAY-009": "Full Pending RFI-LDK-03; accepted branches CI47007745116 not rerun",
+    "QA-LAY-010": "Full Pending independent-chair/subcell policy; accepted table branches CI47017470789 not rerun",
+    "QA-LAY-016": "Historical Failed81a2849f822c887fc0863de17b37ffb5bdcecc64 CI46888192849; no deployed retry fix/new Expected, not rerun",
+    "QA-DASH-001/002/005/007/009/010/018": "Full Pending; accepted03/12 branches preserved, not rerun",
+    "QA-LAY-004/005/013/014": "Historical Passed6d911a1 retained",
+    "QA-KDS-008": "Historical Passed4347b23 retained"
+  },
+  "handoff_prerequisites": [
+    "RFI-LDK-03: approved UI clamp/API area-footprint boundary rule; do not assume UI grid equals schema0..1000.",
+    "LAY010: independent-chair entity versus STOOL table and subcell/touching-edge rule.",
+    "LAY016: deployed retry-before-GET fix or confirmed revised Expected.",
+    "RFI-LDK-06/09/11/07: dashboard counting/priority navigation/recall-history/responsive acceptance decisions still missing.",
+    "DASH002 remaining qty2/pickup/served and005 BILLING/refire require proven full cleanup without payment; current API has restrictions. No date/shift filters confirmed.",
+    "CD47163143218 sandbox Return timeout: review existing redirect/Return evidence; no product root cause concluded and no payment rerun."
+  ],
+  "constraints": {
+    "payment_writes": 0,
+    "shared_menu_config_writes": 0,
+    "app_changes": 0,
+    "merges_deploys_by_QA": 0,
+    "schedules_modified": false,
+    "workbook_overwritten": false,
+    "TXT_created": false,
+    "private_recovery_uploaded": false
+  },
+  "workbook_mapping_checked": {
+    "source_library_id": "libfile_3e1901b7c51c8191ab1e2a7149dd4e31",
+    "source_modified_at": "2026-12-02",
+    "A59": "QA-KDS-020",
+    "Test Cases": "A:V",
+    "Execution Log": "A:M",
+    "warning": "User current edits may not be uploaded; verify A59 locally before paste. No totals from this old workbook."
+  }
+}

@@ -1,0 +1,112 @@
+name: QA UI456 immutable PR previews
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - qa/automation/Testing_POS/scripts/qa_ui456_preview.mjs
+      - qa/automation/Testing_POS/scripts/ui456_fixture.mjs
+      - qa/automation/Testing_POS/scripts/ui456_fixture.test.mjs
+      - qa/automation/Testing_POS/scripts/ui456_oracle.mjs
+      - qa/automation/Testing_POS/scripts/ui456_oracle.test.mjs
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 25
+    concurrency:
+      group: qa-ui456-preview
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-ui456-${{ github.run_id }}-${{ github.run_attempt }}
+      SRC178: qa-ui456-pr178-${{ github.run_id }}-${{ github.run_attempt }}
+      SRC176: qa-ui456-pr176-${{ github.run_id }}-${{ github.run_attempt }}
+      SRCOLD: qa-ui456-old-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Seed explicit blocked preview before prerequisites
+        run: |
+          python3 - <<'PY2'
+          import os,pathlib,json
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/ui456-preview'
+          p.mkdir(parents=True,exist_ok=True)
+          (p/'PREVIEW.json').write_text(json.dumps({'result':'BLOCKED_PREVIEW_PREREQUISITES','scope':'PR_SOURCE_PREVIEW_BROWSER_HTTP_FIXTURES','qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID'],'ci_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'credentials_used':False,'real_business_writes':0,'staging_requests':0,'fullcase_upgrades':0}))
+          PY2
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SRC178 }}
+          ref: 7cd947db34946948f4c7fbf18d0f88ca827dafdd
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SRC176 }}
+          ref: 1c82a727bb0e7c06ffa4e1dcdc9fb373398b50e9
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.SRCOLD }}
+          ref: b51b1af234e8e65f7180d8f61accc0d4034fa8e2
+          persist-credentials: false
+      - name: Verify immutable sources and prepare credential-free browser
+        run: |
+          set -euo pipefail
+          test "$(git -C "$SRC178" rev-parse HEAD)" = 7cd947db34946948f4c7fbf18d0f88ca827dafdd
+          test "$(git -C "$SRC176" rev-parse HEAD)" = 1c82a727bb0e7c06ffa4e1dcdc9fb373398b50e9
+          test "$(git -C "$SRCOLD" rev-parse HEAD)" = b51b1af234e8e65f7180d8f61accc0d4034fa8e2
+          timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Acquire dependencies without lifecycle scripts, credentials or broad workspace mount
+        run: |
+          set -euo pipefail
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-ui456-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/qa" \
+            --volume "$GITHUB_WORKSPACE/$SRC178:/app178" \
+            --volume "$GITHUB_WORKSPACE/$SRC176:/app176" \
+            --volume "$GITHUB_WORKSPACE/$SRCOLD:/old" \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              cd /qa/qa/automation/Testing_POS
+              timeout 180 npm ci --ignore-scripts
+              for src in /app178 /app176 /old; do cd "$src/frontend"; timeout 180 npm ci --ignore-scripts; done
+            '
+      - name: Test build and run browser in loopback-only container
+        run: |
+          set -euo pipefail
+          container="qa-ui456-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker stop --time 20 "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --network none --name "$container" --shm-size=1g --user "$(id -u):$(id -g)" \
+            --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-ui456-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/qa" \
+            --volume "$GITHUB_WORKSPACE/$SRC178:/app178" \
+            --volume "$GITHUB_WORKSPACE/$SRC176:/app176" \
+            --volume "$GITHUB_WORKSPACE/$SRCOLD:/old" \
+            --workdir /qa/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              test "$GITHUB_RUN_ATTEMPT" = 1
+              node --test scripts/ui456_*.test.mjs
+              for src in /app178 /app176 /old; do cd "$src/frontend"; timeout 180 npm test; timeout 180 npm run build; done
+              cd /qa/qa/automation/Testing_POS
+              timeout --kill-after=20 360 node scripts/qa_ui456_preview.mjs /app178/frontend /app176/frontend /old/frontend evidence/ui456-preview
+            '
+      - name: Confirm no tracked application source changed
+        if: always()
+        run: |
+          set -euo pipefail
+          git -C "$SRC178" diff --exit-code
+          git -C "$SRC176" diff --exit-code
+          git -C "$SRCOLD" diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-ui456-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/ui456-preview/PREVIEW.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/ui456-preview/*.png
+          if-no-files-found: warn
+          retention-days: 14

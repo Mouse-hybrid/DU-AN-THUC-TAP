@@ -1,0 +1,73 @@
+name: QA KDS020 retest deployed PR160 20261204
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-evening-ui-dashboard-20261203.yml
+      - qa/automation/Testing_POS/scripts/qa_kds020_retest_20261204.mjs
+      - qa/automation/Testing_POS/scripts/qa_kds020_retest_owned.mjs
+permissions:
+  contents: read
+jobs:
+  kds020-retest:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 25
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-kds020-retest-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Prepare reviewed browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Install and verify geometry/write policies without credentials
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-kds020-retest-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              timeout 180 npm ci || exit $?
+              node --test scripts/check_evening_ui.test.mjs scripts/check_kds_suggested.test.mjs scripts/dashboard_owned_policy.test.mjs scripts/check_kds020_retest.test.mjs
+              node scripts/check_evening_geometry_dom.mjs
+              node scripts/check_kds020_retest_dom.mjs
+            '
+      - name: Retest only KDS020 then owned cleanup
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN"
+          container="qa-kds020-retest-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --rm --shm-size=1g --name "$container" --user "$(id -u):$(id -g)" \
+            --env S2_STAGING_PIN --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout --kill-after=150 660 node scripts/qa_kds020_retest_20261204.mjs evidence/kds020-retest'
+      - name: Record case verdict separately from execution and cleanup
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,os
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/kds020-retest/GATE.json'
+          assert p.exists(),'Execution gate missing; no acceptance claim'
+          r=json.loads(p.read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('### QA-KDS-020 deployed fix retest\n```json\n'+json.dumps(r,indent=2)+'\n```\n')
+          assert r.get('qa_sha')==os.environ['GITHUB_SHA'] and r.get('ci_run_id')==os.environ['GITHUB_RUN_ID']
+          assert r.get('evidence_valid') and r.get('cleanup_pass') and r.get('build_stable'),'Execution/cleanup/provenance incomplete'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-kds020-retest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/kds020-retest/EVENING.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/kds020-retest/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/kds020-retest/*.png
+          if-no-files-found: error
+          retention-days: 14
+

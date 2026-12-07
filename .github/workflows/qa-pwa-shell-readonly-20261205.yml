@@ -1,0 +1,43 @@
+name: QA PWA public shell diagnostic
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-pwa-shell-readonly-20261205.yml
+      - qa/automation/Testing_POS/scripts/qa_pwa_shell_readonly.mjs
+permissions:
+  contents: read
+jobs:
+  public-browser:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 10
+    concurrency:
+      group: qa-pwa-public-shell
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-pwa-shell-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Public browser shell and cache diagnostic without credentials or fixture
+        run: |
+          set -euo pipefail
+          timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+          docker run --rm --shm-size=1g --user "$(id -u):$(id -g)" \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-pwa-shell-npm \
+            --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'set -euo pipefail; timeout 180 npm ci; timeout --kill-after=10 120 node scripts/qa_pwa_shell_readonly.mjs evidence/pwa-shell-readonly'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-pwa-shell-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/pwa-shell-readonly/SHELL.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/pwa-shell-readonly/pwa_shell_online.png
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/pwa-shell-readonly/pwa_shell_offline.png
+          if-no-files-found: error
+          retention-days: 14

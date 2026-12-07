@@ -1,0 +1,214 @@
+{
+  "result": "PASSED_BRANCH_ONLY",
+  "evidence_valid": true,
+  "errors": [],
+  "run_id": "QA_EXPO_ORDER_20261205_EVENING_A1",
+  "app_sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "qa_sha": "75085dd6ce59c76e29e1aaca09107639024fd432",
+  "ci_run_id": "47531851005",
+  "ci_attempt": "1",
+  "cleanup_pass": true,
+  "baseline_unchanged": true,
+  "build_stable": true,
+  "fullcase_upgrades": 0,
+  "date_vn": "2026-12-05",
+  "test_ref": "AUTO-EXPO-GROUP-ORDER_US3_3",
+  "scope": "Expeditor US3.3 relative table-group RUSH priority and NORMAL FIFO; one active line per group",
+  "request_send_order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "priorities": {
+    "A": "NORMAL",
+    "B": "NORMAL",
+    "C": "RUSH"
+  },
+  "actual_queue_timestamps": {
+    "A": "2026-12-05T14:41:57.439578Z",
+    "B": "2026-12-05T14:41:58.540718Z",
+    "C": "2026-12-05T14:41:59.586608Z"
+  },
+  "api_order": [
+    "C",
+    "A",
+    "B"
+  ],
+  "initial_browser_order": [
+    "C",
+    "A",
+    "B"
+  ],
+  "refreshed_browser_order": [
+    "C",
+    "A",
+    "B"
+  ],
+  "actual_dom_order": [
+    "C",
+    "A",
+    "B"
+  ],
+  "refresh_observation": {
+    "trusted": true,
+    "same_task": true,
+    "http": 200,
+    "from_worker": false,
+    "click_id": 1,
+    "click_at": 1796481722685.7998,
+    "start": 1796481722686.5999,
+    "end": 1796481722744.2998,
+    "event_phase": 3
+  },
+  "role_verified": true,
+  "outlet_verified": true,
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "capability_http": 200,
+  "browser_write_attempts": 0,
+  "http_fixtures": false,
+  "service_workers": "block",
+  "build_before": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "build_after": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "baseline_before": {
+    "layout": "d8564e426b2403f4846407bbfbcc9f95c7afbea2d2aed64d9c30685a8d219ffb",
+    "business": "2f44b07b8c3ab4108b013e24731a3cf920c60f8b463b12df1620709f35fb1dc7",
+    "dashboards": {
+      "waiter": "349c8685de7fd673a02d4ee8ebf5e55994e942b4a0c743a97e5063006c5fcf2d",
+      "kitchen": "5c267b1daeb3a67c68ca79f8eb231d3ecf6feb721e27da0798e54740b1a25746",
+      "cashier": "e4776a5dc46a45b945e8c20cef89b5f0decaaaa4f56a500737f0fde0d83a2242"
+    },
+    "queue": "72d2b509709a86427fe68eb7c72f71432c771ad77779d8244ffae916ce38138c",
+    "expeditor": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "menu": "8f1ae0e30f02bdaff121a1d58b9428cadd28f069fea180956d08bb6e18f6dc96",
+    "stations": "9dc38d3559f213ace75d34e693a161cc3346ca25168155821366e7dcfdab5802"
+  },
+  "baseline_after": {
+    "layout": "d8564e426b2403f4846407bbfbcc9f95c7afbea2d2aed64d9c30685a8d219ffb",
+    "business": "2f44b07b8c3ab4108b013e24731a3cf920c60f8b463b12df1620709f35fb1dc7",
+    "dashboards": {
+      "waiter": "349c8685de7fd673a02d4ee8ebf5e55994e942b4a0c743a97e5063006c5fcf2d",
+      "kitchen": "5c267b1daeb3a67c68ca79f8eb231d3ecf6feb721e27da0798e54740b1a25746",
+      "cashier": "e4776a5dc46a45b945e8c20cef89b5f0decaaaa4f56a500737f0fde0d83a2242"
+    },
+    "queue": "72d2b509709a86427fe68eb7c72f71432c771ad77779d8244ffae916ce38138c",
+    "expeditor": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "menu": "8f1ae0e30f02bdaff121a1d58b9428cadd28f069fea180956d08bb6e18f6dc96",
+    "stations": "9dc38d3559f213ace75d34e693a161cc3346ca25168155821366e7dcfdab5802"
+  },
+  "cleanup_steps": [
+    {
+      "pass": 1,
+      "group": "C",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "group": "B",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "group": "A",
+      "ok": true
+    },
+    {
+      "pass": 1,
+      "ok": true
+    }
+  ],
+  "source_artifact": {
+    "id": 15937671586,
+    "name": "qa-expeditor-order-47531851005-1",
+    "sha256": "b9e397d953d94f24906e88184dfb6c3611c074076a583186e7823be6662d03ad",
+    "files": [
+      "ORDER.json",
+      "GATE.json",
+      "group_order.png",
+      "group_A.png",
+      "group_B.png",
+      "group_C.png"
+    ]
+  },
+  "screenshots": [
+    {
+      "file": "group_order.png",
+      "sha256": "33fe376d4453c6b31459f696e2f7947c9de13e6995a6a6817cf4e893bfd719be"
+    },
+    {
+      "file": "group_A.png",
+      "sha256": "23523217b115089de9e96695b87f305a0c5de0f8922e1b50fd4c10c13d71435a"
+    },
+    {
+      "file": "group_B.png",
+      "sha256": "46dcde2e073ed5b4fa8d9b2ac175ae2b8dc42fd26669422b141ab6074b518245"
+    },
+    {
+      "file": "group_C.png",
+      "sha256": "388f0d038eeb095e872a57ee330bc4a9ff26a624d2e394340e65457342392842"
+    }
+  ],
+  "verification": {
+    "artifact_sha256": "b9e397d953d94f24906e88184dfb6c3611c074076a583186e7823be6662d03ad",
+    "zip_test": true,
+    "files_allowlisted": true,
+    "public_oracle_recomputed": true,
+    "png_hash_crc_inflate_dimensions": true,
+    "images_viewed": [
+      "group_order.png",
+      "group_A.png",
+      "group_B.png",
+      "group_C.png"
+    ],
+    "visual_scope": "Ordering acceptance only. Previously recorded Expeditor border overflow remains; no visual pass claimed.",
+    "private_seal": "Validated on runner before upload; private ledger deliberately excluded from artifact.",
+    "notes": "Service workers blocked; live responses, no HTTP fixtures. Functional Expeditor scope only; no PWA acceptance."
+  },
+  "preparation": {
+    "producer": "dc217b584081f732e79b6463cb9028aea6dca0e3",
+    "ci_run_id": "47531623027",
+    "result": "success",
+    "node_checks": 38,
+    "git_history_checks": 1,
+    "chromium_controls": "LOCAL_DOM_CONTROLS_PASSED",
+    "not_product_acceptance": true
+  },
+  "public_readiness": {
+    "producer": "1c70f91628c24cef982c235be9b5689c2d60876f",
+    "ci_run_id": "47531303206",
+    "result": "PUBLIC_READINESS_PASSED",
+    "openapi_sha256": "828e5d49ddd3cf1d216ff3a06edcd8d55908545d35f130f6bf7d9dc62f4d4536",
+    "build_stable": true
+  },
+  "known_limits": [
+    "One line per group, one existing active menu item/station; no lifecycle or full-case upgrade.",
+    "Service workers blocked: no PWA or QA-LAY-016 acceptance.",
+    "Existing Expeditor border overflow remains; ordering screenshots do not constitute visual acceptance.",
+    "VIP/ALLERGY, pickup/served/refire, BILLING/date/shift policies are outside this run."
+  ],
+  "remaining_priorities": [
+    "PWA deployed build/cache fix before repeating failed warm-cache/offline branch.",
+    "QA-LAY-016 needs deployed related retry fix or confirmed Expected before retest.",
+    "Expeditor border overflow requires deployed related fix; keep prior finding.",
+    "Resolve remaining RFI policies and cleanup prerequisites before further writes."
+  ],
+  "non_product_prep_incidents": [
+    {
+      "ci_run_id": "47530760687",
+      "reason": "Deliberate hidden-card negative browser regression initially accepted hidden DOM; fixed observer.",
+      "fixture_writes": 0,
+      "live_job": "skipped"
+    },
+    {
+      "ci_run_id": "47531173481",
+      "reason": "Loopback HTML lacked UTF-8 charset; fixed test fixture.",
+      "fixture_writes": 0,
+      "live_job": "skipped"
+    },
+    {
+      "ci_run_id": "47531394741",
+      "reason": "Native-click capture microtask cleared before target handler; fixed event-dispatch attribution.",
+      "fixture_writes": 0,
+      "live_job": "skipped"
+    }
+  ]
+}

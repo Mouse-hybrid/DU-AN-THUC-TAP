@@ -1,0 +1,206 @@
+{
+  "run_id": "QA_RO_LAYOUT_KDS_20261207_A1",
+  "date_vn": "2026-12-07",
+  "result": "READ_ONLY_REVIEW_COMPLETED_RETEST_BLOCKED_DEPLOYMENT",
+  "readiness_result": "PUBLIC_READINESS_PASSED",
+  "app_sha": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "build_after": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "build_stable": true,
+  "qa_sha": "424ce77fc0cefc17c1eebaebc6b0488d912b9e25",
+  "ci_run_id": "47733730523",
+  "ci_attempt": "1",
+  "authenticated": false,
+  "fixture_writes": 0,
+  "business_test_executed": false,
+  "fullcase_upgrades": 0,
+  "role_outlet_verification": "NOT_APPLICABLE_PUBLIC_GET_ONLY",
+  "cleanup": "NOT_REQUIRED_NO_FIXTURE",
+  "business_dashboard_financial_baseline": "NOT_READ_THIS_RUN; no business mutations or authentication",
+  "png": "NOT_APPLICABLE_NO_BROWSER_EXECUTION; no screenshot retakes",
+  "public_worker_sha256": "9bb10760d22073d0b14a60649e0c05a9fab84a81c5a04f72eec8cd1679beb9cc",
+  "worker_unchanged_vs_20261205": true,
+  "openapi_sha256": "828e5d49ddd3cf1d216ff3a06edcd8d55908545d35f130f6bf7d9dc62f4d4536",
+  "public_http_requests": [
+    {
+      "path": "/version",
+      "http": 200
+    },
+    {
+      "path": "/health",
+      "http": 200
+    },
+    {
+      "path": "/ready",
+      "http": 200
+    },
+    {
+      "path": "/openapi.json",
+      "http": 200
+    },
+    {
+      "path": "/sw.js",
+      "http": 200
+    },
+    {
+      "path": "/version",
+      "http": 200
+    }
+  ],
+  "pr178_source_candidate": {
+    "number": 178,
+    "title": "fix: việc còn mở theo board + QA 05/12; đơn gọi món gọn, nút Gửi bếp luôn thấy",
+    "state": "open",
+    "merged_at": null,
+    "head": "7cd947db34946948f4c7fbf18d0f88ca827dafdd",
+    "files": [
+      {
+        "path": "backend/app/api/v1/__init__.py",
+        "sha": "8abc7241f0ce4110610e9ab1066211d3f1b645e4",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "backend/app/api/v1/dashboard.py",
+        "sha": "9b3eaa4f4401db2bf4ba5bef2840f27bfcbcbfa3",
+        "additions": 11,
+        "deletions": 2
+      },
+      {
+        "path": "backend/app/api/v1/erp.py",
+        "sha": "940447df27dc6423c637521837ca4a6fd3aaaad9",
+        "additions": 134,
+        "deletions": 0
+      },
+      {
+        "path": "backend/tests/test_erp_sales.py",
+        "sha": "a75892d92bb21cb62ab086d09462391e38dd8555",
+        "additions": 86,
+        "deletions": 0
+      },
+      {
+        "path": "docs/api/openapi.json",
+        "sha": "3af9088a0e6dedd1540ab8ea9ca6addf83f230ea",
+        "additions": 213,
+        "deletions": 0
+      },
+      {
+        "path": "frontend/package-lock.json",
+        "sha": "7b0d6c49128084f470102e60cff3f36d7b591b8c",
+        "additions": 34,
+        "deletions": 2
+      },
+      {
+        "path": "frontend/package.json",
+        "sha": "4f0caa339a443cb3e0c757def2f050b2a7956669",
+        "additions": 2,
+        "deletions": 1
+      },
+      {
+        "path": "frontend/src/api/areas.ts",
+        "sha": "8d9058b3578d3e85cd61988967af6d71966694ba",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "frontend/src/api/client.test.ts",
+        "sha": "c871bb57edcd76c4c6f0af6c06e9033f26975270",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "frontend/src/api/client.ts",
+        "sha": "38e68c183b53b63b23080c7006b04db42b61f561",
+        "additions": 3,
+        "deletions": 1
+      },
+      {
+        "path": "frontend/src/api/tables.ts",
+        "sha": "b37a8f703ae1bc02730b5ba30f873a3557f115be",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "frontend/src/components/OrderLineItem.tsx",
+        "sha": "12be7970524c9665de0ce563164fb0eb8ac5e824",
+        "additions": 61,
+        "deletions": 43
+      },
+      {
+        "path": "frontend/src/pages/AdminLayoutPage.tsx",
+        "sha": "9199a162c7c08d8e05819c45de624fadbb2f77f3",
+        "additions": 10,
+        "deletions": 4
+      },
+      {
+        "path": "frontend/src/pages/OrderPage.tsx",
+        "sha": "d9f0c6637d2f5b848968162dab953c832309a0d1",
+        "additions": 26,
+        "deletions": 2
+      },
+      {
+        "path": "frontend/src/pages/QrOrderPage.tsx",
+        "sha": "38f2cbc093013abc8917ce5a1417cb69fac7fa7b",
+        "additions": 5,
+        "deletions": 10
+      },
+      {
+        "path": "frontend/src/styles/nova-components.css",
+        "sha": "202fad5476f9d0da08026f32b8b850701494e5cd",
+        "additions": 25,
+        "deletions": 2
+      },
+      {
+        "path": "frontend/vite.config.ts",
+        "sha": "1022d253ca96c85ae09e727cb87e5c5d07ec7e66",
+        "additions": 0,
+        "deletions": 1
+      }
+    ],
+    "ci": 47733645985
+  },
+  "source_ci_at_last_check": {
+    "frontend": "success (lint/typecheck/build only; CI step list does not include Vitest)",
+    "backend_test": "in_progress; pytest",
+    "deployment": "not merged/deployed at snapshot"
+  },
+  "disposition": {
+    "PWA_LAYOUT": {
+      "retest": "Blocked",
+      "reason": "Deployed worker fingerprint unchanged; candidate PR178 not deployed; historical warm-cache coverage stays Blocked."
+    },
+    "QA-LAY-016": {
+      "retest": "Blocked",
+      "historical_status": "Failed",
+      "reason": "Related noRetry/table GET reconciliation fix exists in PR178 source only. Do not rerun before-send branch already accepted."
+    },
+    "EXPEDITOR_VISUAL": {
+      "retest": "Blocked",
+      "historical_status": "Failed visual branch",
+      "reason": "Related CSS fix in PR178 source only; retain historical visual finding."
+    },
+    "LAY009_010_and_dashboard_RFI": {
+      "status": "Pending",
+      "reason": "No new decisions in inspected PR/review channels; preserve accepted branches."
+    },
+    "accepted_LAY_KDS_dashboard_Expeditor_branches": {
+      "action": "Not rerun",
+      "reason": "No new deployed fix/policy acceptance; preserve prior evidence."
+    }
+  },
+  "known_source_review_limit": "PR178 statements/local demos/unit results are source readiness, not staging acceptance. Area decor/resize errors have no new deferredRefresh assignment in this diff; assess separately if that scope is selected; not a confirmed product failure.",
+  "source_artifact": {
+    "id": 16022971952,
+    "name": "qa-evening-preflight-47733730523-1",
+    "sha256": "b0104eef377e7220ec536df97f2142f9af3b755e3ba4ebc11107cb4f59692b64",
+    "files": [
+      "PREFLIGHT.json"
+    ]
+  },
+  "artifact_verification": {
+    "sha256": true,
+    "zip_crc": true,
+    "allowlist": true,
+    "provenance": true
+  },
+  "next": "After PR178 related changes are merged/deployed by owners, verify fresh version and worker/assets; adapt runners and run only affected branches. QA does not merge/deploy or contact others."
+}

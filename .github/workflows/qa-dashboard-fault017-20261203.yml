@@ -1,0 +1,52 @@
+name: QA dashboard017 browser fault and real reconnect
+on:
+  push:
+    branches: [qa/evening-review-20261203]
+    paths:
+      - .github/workflows/qa-dashboard-fault017-20261203.yml
+      - qa/automation/Testing_POS/scripts/qa_dashboard_fault017.mjs
+      - qa/automation/Testing_POS/scripts/dashboard_qa_contract.mjs
+      - qa/automation/Testing_POS/scripts/dashboard_qa_contract.test.mjs
+permissions:
+  contents: read
+jobs:
+  dashboard-fault017:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 12
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      QA_CHECKOUT: qa-dash017-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ env.QA_CHECKOUT }}
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Prepare reviewed browser image
+        run: timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
+      - name: Verify fixture and browser-write policies without credentials
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-evening-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'set -euo pipefail; timeout 180 npm ci; node --test scripts/dashboard_qa_contract.test.mjs'
+      - name: Execute dashboard017 browser fault branches and real REST recovery
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -euo pipefail
+          test -n "$S2_STAGING_PIN"
+          docker run --rm --shm-size=1g --user "$(id -u):$(id -g)" --env S2_STAGING_PIN --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/work" --workdir /work/qa/automation/Testing_POS \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c 'timeout 420 node scripts/qa_dashboard_fault017.mjs evidence/dashboard017'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-dashboard017-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/dashboard017/FAULT017.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/dashboard017/GATE.json
+            ${{ env.QA_CHECKOUT }}/qa/automation/Testing_POS/evidence/dashboard017/*.png
+          if-no-files-found: error
+          retention-days: 14
