@@ -80,5 +80,6 @@ export function updateTable(tableId: string, body: TableUpdate, idempotencyKey: 
     method: "PATCH",
     body,
     idempotencyKey,
+    noRetry: true, // màn sơ đồ đọc lại vị trí trước khi cho thử lại
   });
 }

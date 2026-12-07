@@ -18,5 +18,6 @@ export function updateArea(areaId: string, body: AreaUpdate, idempotencyKey: str
     method: "PATCH",
     body,
     idempotencyKey,
+    noRetry: true, // màn sơ đồ đọc lại trước khi cho thử lại
   });
 }

@@ -75,8 +75,6 @@ export function QrOrderPage() {
     try { return window.sessionStorage.getItem(confirmKey) === "1"; } catch { return false; }
   });
   const [askTable, setAskTable] = useState(false);
-  // Ô ghi chú dị ứng chỉ mở khi khách cần, để giỏ hàng không dài vô ích.
-  const [noteOpen, setNoteOpen] = useState<Set<string>>(() => new Set());
   const cartRef = useRef<HTMLElement>(null);
   const [billBusy, setBillBusy] = useState(false);
   const [memberPhone, setMemberPhone] = useState("");
@@ -323,14 +321,11 @@ export function QrOrderPage() {
                     <button type="button" aria-label={`Tăng ${line.item.name}`} disabled={line.quantity >= MAX_QTY} onClick={() => changeQty(line.key, 1)}>+</button>
                   </div>
                 </div>
-                {noteOpen.has(line.key) || line.note ? (
-                  <label className="nova-qr-note">
-                    <span>Dị ứng hoặc lưu ý cho bếp</span>
-                    <input type="text" value={line.note} maxLength={MAX_NOTE} aria-label={`Dị ứng hoặc lưu ý cho ${line.item.name}`} onChange={(event) => changeNote(line.key, event.target.value)} />
-                  </label>
-                ) : (
-                  <button type="button" className="nova-qr-note-toggle" onClick={() => setNoteOpen((current) => new Set(current).add(line.key))}>+ Báo dị ứng</button>
-                )}
+                {/* Nhãn "Ghi chú cho <món>" là hợp đồng với test SIT/QR của QA, giữ nguyên. */}
+                <label className="nova-qr-note">
+                  <span>Ghi chú cho bếp (dị ứng, ít cay…)</span>
+                  <input type="text" value={line.note} maxLength={MAX_NOTE} aria-label={`Ghi chú cho ${line.item.name}`} onChange={(event) => changeNote(line.key, event.target.value)} />
+                </label>
               </li>
             ))}
           </ul>
