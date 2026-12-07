@@ -44,7 +44,7 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
   const summary = [priority !== "NORMAL" ? priorityLabel : null, item.note].filter(Boolean).join(" · ");
 
   return (
-    <article className={`nova-order-line${item.status === "VOIDED" ? " nova-order-line--voided" : ""}`}>
+    <article className={`nova-order-line${item.status === "VOIDED" ? " nova-order-line--voided" : ""}${hasDetails ? "" : " nova-order-line--readonly"}`}>
       <div className="nova-order-line-heading">
         <div className="nova-order-line-name">
           <MenuThumb name={item.menu_item_name} src={item.image_url} className="nova-order-line-thumb" />
@@ -87,7 +87,7 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
             </Button>
           </>
         ) : (
-          <span className="nova-order-line-readonly">Số lượng: <strong>{item.quantity}</strong></span>
+          <span className="nova-order-line-readonly">SL <strong>{item.quantity}</strong></span>
         )}
         {actions}
         <strong className="nova-order-line-total">{formatVnd(item.line_total)}</strong>

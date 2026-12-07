@@ -211,7 +211,7 @@
 .nova-state-card,
 .nova-placeholder-card {
   display: grid;
-  min-height: 280px;
+  min-height: 160px; /* 07/12: 280px để lại khoảng trống lớn ở màn rỗng (Thu ngân, bộ lọc không có kết quả) */
   place-items: center;
   align-content: center;
   gap: var(--nova-space-3);
@@ -570,7 +570,7 @@ a.nova-button {
 
 .nova-order-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.75fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(380px, 0.9fr);
   gap: var(--nova-space-5);
   align-items: start;
 }
@@ -4368,3 +4368,34 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
   .nova-sound-toggle { padding: 0 8px; }
   .nova-user-actions > .nova-button { padding-inline: 12px; }
 }
+
+/* Thực đơn 07/12 (2): trang 15 món = 5 cột × 3 hàng, thẻ dọc ảnh trên. */
+.nova-menu-admin-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1280px) { .nova-menu-admin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .nova-menu-admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.nova-menu-admin-card { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--nova-space-2); padding: var(--nova-space-2); }
+.nova-menu-admin-card .nova-menu-row-thumb { width: 100%; height: 84px; border-radius: var(--nova-radius-small); }
+.nova-menu-admin-card .nova-menu-row-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.nova-menu-admin-meta { flex-wrap: wrap; row-gap: 2px; }
+.nova-menu-admin-paging { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nova-space-3); margin-top: var(--nova-space-3); }
+
+/* Dòng món chỉ xem (Chi tiết bàn, Tóm tắt): 1 hàng = tên + trạng thái | SL, nút, thành tiền. */
+/* Chỉ khi khung danh sách đủ rộng (Chi tiết bàn, Tóm tắt); khung đơn hẹp ở màn gọi món giữ 2 hàng. */
+.nova-order-lines { container-type: inline-size; }
+.nova-order-line--readonly .nova-order-line-readonly { display: inline; color: var(--nova-color-muted); white-space: nowrap; }
+@container (min-width: 640px) {
+  .nova-order-line--readonly { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--nova-space-4); }
+  .nova-order-line--readonly .nova-order-line-heading { min-width: 0; }
+  .nova-order-line--readonly .nova-order-line-footer { flex-wrap: nowrap; justify-content: flex-end; min-width: 300px; }
+  .nova-order-line--readonly .nova-order-line-total { min-width: 96px; text-align: right; }
+}
+
+/* Hồ sơ: thẻ PIN nằm dưới thẻ thông tin (cột trái), không để trống cạnh thẻ Đổi mật khẩu cao. */
+@media (min-width: 901px) {
+  .nova-profile-layout > :nth-child(1) { grid-column: 1; grid-row: 1; }
+  .nova-profile-layout > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+  .nova-profile-layout > :nth-child(3) { grid-column: 1; grid-row: 2; }
+}
+/* Form cấu hình (Tích điểm, Cài đặt): ô nhập chia 2 cột; tiêu đề, ghi chú, nút, danh sách trải hết bề ngang. */
+.nova-cfg-grid:not(.nova-cfg-grid--aside) > form.nova-settings-card { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.nova-cfg-grid:not(.nova-cfg-grid--aside) > form.nova-settings-card > :not(.nova-field) { grid-column: 1 / -1; }
