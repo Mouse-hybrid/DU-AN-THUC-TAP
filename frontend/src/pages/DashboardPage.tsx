@@ -11,7 +11,7 @@ import {
   type KitchenDashboard,
   type WaiterDashboard,
 } from "../api/dashboard";
-import { listTables, type TableListResponse } from "../api/tables";
+import { getTable, listTables, type TableListResponse } from "../api/tables";
 import type { TableDashboardItem } from "../api/types";
 import { usePermissions, type PermissionCode } from "../auth/permissions";
 import { AppShell } from "../components/AppShell";
@@ -25,6 +25,7 @@ import { StateCard } from "../components/StateCard";
 import { useFitScale } from "../components/useFitScale";
 import { useRealtime } from "../realtime/useRealtime";
 import { formatShortDateTime, formatVnd, orderShortCode } from "../utils/format";
+import { PartialServeError, serveReadyLines, servableLines } from "../utils/serveReady";
 
 const VIEW_ORDER: DashboardView[] = ["waiter", "kitchen", "cashier"];
 const VIEW_LABEL: Record<DashboardView, string> = { waiter: "Phục vụ", kitchen: "Bếp", cashier: "Thu ngân" };
@@ -281,7 +282,77 @@ function WaiterFloor({ data, refreshKey }: { data: WaiterDashboard; refreshKey: 
   );
 }
 
-function WaiterDetail({ data, refreshKey }: { data: WaiterDashboard; refreshKey: string }) {
+type ReadyRow = WaiterDashboard["ready_list"][number];
+
+/** Món chờ mang ra gom theo bàn; 1 nút "Lấy món" lấy hết món đã xong của bàn (07/12). */
+function ReadyByTable({ list, onChanged }: { list: ReadyRow[]; onChanged: () => void }) {
+  const [busyTable, setBusyTable] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const groups = new Map<string, ReadyRow[]>();
+  for (const item of list) groups.set(item.table_id, [...(groups.get(item.table_id) ?? []), item]);
+
+  async function serveTable(tableId: string, code: string) {
+    if (busyTable) return;
+    setBusyTable(tableId);
+    setMessage(null);
+    try {
+      // Lấy theo chi tiết bàn, không theo danh sách này (danh sách có thể bị cắt bớt).
+      const detail = await getTable(tableId);
+      const served = await serveReadyLines(servableLines(detail.orders));
+      setMessage({ text: `Đã lấy ${served} món ra bàn ${code}.`, error: false });
+    } catch (serveError) {
+      const served = serveError instanceof PartialServeError ? serveError.served : 0;
+      const cause = serveError instanceof PartialServeError ? serveError.cause : serveError;
+      setMessage({ text: `${served > 0 ? `Đã lấy ${served} món, còn lại chưa xong. ` : ""}${getErrorMessage(cause)}`, error: true });
+    } finally {
+      setBusyTable(null);
+      onChanged();
+    }
+  }
+
+  return (
+    <>
+      {message ? <p className={message.error ? "nova-alert" : "nova-dash-served"} role="status">{message.text}</p> : null}
+      <ul className="nova-dash-list">
+        {[...groups.values()].map((items) => {
+          const first = items[0]!;
+          const waited = Math.max(...items.map((item) => item.waited_minutes ?? 0));
+          const warn = waited >= WARN_MINUTES;
+          const dishes = items.reduce((sum, item) => sum + item.quantity, 0);
+          return (
+            <li key={first.table_id} className="nova-dash-ready-row">
+              <Link className="nova-dash-row" to={`/tables/${encodeURIComponent(first.table_id)}`}>
+                <MenuThumb name={first.menu_item_name} src={first.image_url} className="nova-dash-thumb" />
+                <span className="nova-dash-row-main">
+                  <strong>{items.map((item) => `${item.menu_item_name} × ${item.quantity}`).join(", ")}</strong>
+                  <small className={warn ? "nova-dash-warn" : ""}>
+                    {warn ? <Icon name="alert-circle" /> : <Icon name="clock" />}
+                    {dishes} món · {waitText(waited)}{warn ? " · chờ lâu" : ""}
+                  </small>
+                </span>
+                <span className="nova-dash-table-code"><span className="nova-visually-hidden">Bàn </span>{first.table_code}</span>
+              </Link>
+              <Button
+                variant="primary"
+                type="button"
+                className="nova-dash-serve"
+                accessibleLabel={`Lấy món bàn ${first.table_code}`}
+                busy={busyTable === first.table_id}
+                busyLabel="Đang lấy…"
+                disabled={busyTable !== null && busyTable !== first.table_id}
+                needsNetwork
+                onClick={() => void serveTable(first.table_id, first.table_code)}
+              >
+                Lấy món
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+function WaiterDetail({ data, refreshKey, onChanged }: { data: WaiterDashboard; refreshKey: string; onChanged: () => void }) {
   const hidden = data.ready_items - data.ready_list.length;
   return (
     <div className="nova-dash-grid">
@@ -316,28 +387,7 @@ function WaiterDetail({ data, refreshKey }: { data: WaiterDashboard; refreshKey:
           </Block>
         ) : null}
         <Block title="Món chờ mang ra" note={data.ready_list_truncated ? `Hiện ${data.ready_list.length} món chờ lâu nhất, còn ${hidden} dòng nữa.` : undefined}>
-          {data.ready_list.length === 0 ? <Empty text="Chưa có món chờ mang ra" /> : (
-            <ul className="nova-dash-list">
-              {data.ready_list.map((item) => {
-                const warn = item.waited_minutes != null && item.waited_minutes >= WARN_MINUTES;
-                return (
-                  <li key={item.order_item_id}>
-                    <Link className="nova-dash-row" to={`/tables/${encodeURIComponent(item.table_id)}`}>
-                      <MenuThumb name={item.menu_item_name} src={item.image_url} className="nova-dash-thumb" />
-                      <span className="nova-dash-row-main">
-                        <strong>{item.menu_item_name} × {item.quantity}</strong>
-                        <small className={warn ? "nova-dash-warn" : ""}>
-                          {warn ? <Icon name="alert-circle" /> : <Icon name="clock" />}
-                          {waitText(item.waited_minutes)}{warn ? " · chờ lâu" : ""}
-                        </small>
-                      </span>
-                      <span className="nova-dash-table-code"><span className="nova-visually-hidden">Bàn </span>{item.table_code}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          {data.ready_list.length === 0 ? <Empty text="Chưa có món chờ mang ra" /> : <ReadyByTable list={data.ready_list} onChanged={onChanged} />}
         </Block>
         <Block title="Bàn chờ thanh toán">
           {data.billing_list.length === 0 ? <Empty text="Chưa có bàn yêu cầu thanh toán" /> : (
@@ -691,7 +741,7 @@ export function DashboardPage() {
           ))}
         </section>
         {view !== "waiter" ? <p>Hôm nay tính từ 00:00 giờ Việt Nam</p> : null}
-        {data.view === "waiter" && data.waiter ? <WaiterDetail data={data.waiter} refreshKey={data.generated_at} /> : null}
+        {data.view === "waiter" && data.waiter ? <WaiterDetail data={data.waiter} refreshKey={data.generated_at} onChanged={() => void load("waiter")} /> : null}
         {data.view === "kitchen" && data.kitchen ? <KitchenDetail data={data.kitchen} /> : null}
         {data.view === "cashier" && data.cashier ? <CashierDetail data={data.cashier} /> : null}
       </>

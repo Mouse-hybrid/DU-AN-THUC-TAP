@@ -6,7 +6,6 @@ import {
   listStations,
   markReady,
   recallItem,
-  startCooking,
   type KitchenQueueResponse,
   type KitchenStationResponse,
 } from "../api/kitchen";
@@ -29,7 +28,7 @@ import { createIdempotencyKey } from "../utils/idempotency";
 import { SLA_LABELS, ticketCode } from "../utils/kds";
 
 type KitchenQueueEntry = KitchenQueueResponse[number];
-type KdsStep = "start" | "ready";
+type KdsStep = "ready";
 
 const KITCHEN_EVENTS = new Set([
   "ORDER_ITEM_RECALLED",
@@ -61,8 +60,8 @@ function overrideUnavailableReason(orderStatus: string, itemStatus: string): str
 function nextStep(entry: KitchenQueueEntry | null, item: OrderItemDetail): KdsStep | null {
   if (!entry || item.status === "VOIDED" || item.status === "REFIRED") return null;
   if (entry.item_status === "READY") return null;
-  if (entry.status === "QUEUED") return "start";
-  if (entry.status === "IN_PROGRESS") return "ready";
+  // 07/12: bỏ bước Bắt đầu nấu, món chờ hay đang nấu đều bấm Món xong.
+  if (entry.status === "QUEUED" || entry.status === "IN_PROGRESS") return "ready";
   return null;
 }
 
@@ -195,16 +194,15 @@ export function KitchenItemDetailPage() {
     }
   }
 
-  async function runStep(kind: KdsStep) {
+  async function runStep() {
     if (!order || !item || actionInFlight.current.has(item.id)) return;
     actionInFlight.current.add(item.id);
     setCooking(true);
     try {
       const key = createIdempotencyKey();
-      if (kind === "start") await startCooking(order.id, item.id, key);
-      else await markReady(order.id, item.id, key);
+      await markReady(order.id, item.id, key);
       await loadData(true);
-      setToast({ message: kind === "start" ? "Đã bắt đầu nấu món." : "Đã đánh dấu món hoàn thành.", type: "success" });
+      setToast({ message: "Đã đánh dấu món hoàn thành.", type: "success" });
     } catch (actionError) {
       if (actionError instanceof ApiError && actionError.status === 409) await loadData(true);
       setToast({ message: kitchenActionErrorMessage(actionError), type: "error" });
@@ -222,7 +220,6 @@ export function KitchenItemDetailPage() {
 
   const steps = [
     { label: "Nhận phiếu", at: entry?.queued_at },
-    { label: "Bắt đầu chế biến", at: entry?.started_at },
     { label: "Sẵn sàng", at: entry?.done_at },
   ];
 
@@ -302,13 +299,13 @@ export function KitchenItemDetailPage() {
                       variant="primary"
                       type="button"
                       className="nova-kds-detail-button"
-                      accessibleLabel={step === "start" ? `Bắt đầu nấu ${item.menu_item_name}` : `Đánh dấu sẵn sàng ${item.menu_item_name}`}
+                      accessibleLabel={`Món xong ${item.menu_item_name}`}
                       busy={cooking}
                       busyLabel="Đang cập nhật…"
                       disabled={overrides.busy}
-                      onClick={() => void runStep(step)}
+                      onClick={() => void runStep()}
                     >
-                      {step === "start" ? "Bắt đầu nấu" : (<><Icon name="check" />Đánh dấu sẵn sàng</>)}
+                      <><Icon name="check" />Món xong</>
                     </Button>
                   ) : null}
                 </section>

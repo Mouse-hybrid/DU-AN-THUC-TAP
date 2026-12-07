@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ApiError, getErrorMessage } from "../api/client";
-import { pickupItem, serveItem, type OrderItemDetail } from "../api/orders";
+import type { OrderItemDetail } from "../api/orders";
+import { PartialServeError, serveReadyLines, servableLines } from "../utils/serveReady";
 import { getTable, mergeTables, transferTable, type TableDetailResponse } from "../api/tables";
 import { usePermissions } from "../auth/permissions";
 import { consumeFlash, setFlash, type FlashMessage } from "../auth/storage";
@@ -69,6 +70,7 @@ export function TableDetailPage() {
   const [error, setError] = useState("");
   const [stale, setStale] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [servingAll, setServingAll] = useState(false);
   const [busyItemIds, setBusyItemIds] = useState<Set<string>>(() => new Set());
   const [toast, setToast] = useState<FlashMessage | null>(() => consumeFlash());
   const hasLoaded = useRef(false);
@@ -167,15 +169,14 @@ export function TableDetailPage() {
     mutationInFlight.current.add(item.id);
     setBusyItemIds((current) => new Set(current).add(item.id));
     try {
-      const key = createIdempotencyKey();
       // 07/12: phục vụ chỉ bấm "Lấy món" một lần; ghi luôn đã mang ra bàn (READY -> PICKED_UP -> SERVED).
-      if (action === "pickup") await pickupItem(orderId, item.id, key);
-      await serveItem(orderId, item.id, createIdempotencyKey());
+      await serveReadyLines([{ orderId, id: item.id, status: action === "pickup" ? "READY" : "PICKED_UP" }]);
       await loadTable(true);
       setToast({ message: "Đã lấy món ra bàn.", type: "success" });
     } catch (actionError) {
-      if (actionError instanceof ApiError && actionError.status === 409) await loadTable(true);
-      setToast({ message: tableDetailError(actionError), type: "error" });
+      const cause = actionError instanceof PartialServeError ? actionError.cause : actionError;
+      if (cause instanceof ApiError && cause.status === 409) await loadTable(true);
+      setToast({ message: tableDetailError(cause), type: "error" });
     } finally {
       mutationInFlight.current.delete(item.id);
       setBusyItemIds((current) => {
@@ -183,6 +184,25 @@ export function TableDetailPage() {
         next.delete(item.id);
         return next;
       });
+    }
+  }
+
+  /** Lấy hết món đã xong của bàn trong 1 lần bấm (07/12). */
+  async function serveAllReady() {
+    if (!table || mutationInFlight.current.has("all")) return;
+    mutationInFlight.current.add("all");
+    setServingAll(true);
+    try {
+      const served = await serveReadyLines(servableLines(table.orders));
+      setToast({ message: `Đã lấy ${served} món ra bàn ${table.code}.`, type: "success" });
+    } catch (serveError) {
+      const served = serveError instanceof PartialServeError ? serveError.served : 0;
+      const cause = serveError instanceof PartialServeError ? serveError.cause : serveError;
+      setToast({ message: `${served > 0 ? `Đã lấy ${served} món, còn lại chưa xong. ` : ""}${tableDetailError(cause)}`, type: "error" });
+    } finally {
+      await loadTable(true);
+      mutationInFlight.current.delete("all");
+      setServingAll(false);
     }
   }
 
@@ -347,6 +367,20 @@ export function TableDetailPage() {
                 {readyCount > 0 ? (
                   <section className="nova-ready-banner" role="status">
                     <strong>Có {readyCount} món đã xong, ra bếp lấy</strong>
+                    <PermissionGuard permission="SERVE_FOOD">
+                      <Button
+                        variant="primary"
+                        type="button"
+                        accessibleLabel={`Lấy cả ${readyCount} món bàn ${table.code}`}
+                        busy={servingAll}
+                        busyLabel="Đang lấy món…"
+                        disabled={refreshing || overrides.busy || busyItemIds.size > 0}
+                        needsNetwork
+                        onClick={() => void serveAllReady()}
+                      >
+                        Lấy cả {readyCount} món
+                      </Button>
+                    </PermissionGuard>
                   </section>
                 ) : null}
 
