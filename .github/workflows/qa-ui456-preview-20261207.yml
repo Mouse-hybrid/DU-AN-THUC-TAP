@@ -3,7 +3,6 @@ on:
   push:
     branches: [qa/evening-review-20261203]
     paths:
-      - .github/workflows/qa-ui456-preview-20261207.yml
       - qa/automation/Testing_POS/scripts/qa_ui456_preview.mjs
       - qa/automation/Testing_POS/scripts/ui456_fixture.mjs
       - qa/automation/Testing_POS/scripts/ui456_fixture.test.mjs
@@ -16,7 +15,7 @@ jobs:
     runs-on: [self-hosted, staging]
     timeout-minutes: 25
     concurrency:
-      group: staging
+      group: qa-ui456-preview
       cancel-in-progress: false
     env:
       QA_CHECKOUT: qa-ui456-${{ github.run_id }}-${{ github.run_attempt }}
