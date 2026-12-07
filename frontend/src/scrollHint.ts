@@ -18,9 +18,25 @@ function update(el: HTMLElement) {
 
 export function startScrollHints() {
   let queued = false;
+  // Khung cuộn đổi kích thước (xoay máy, đổi cỡ chữ khi đang mở trang) thì tính lại.
+  // Theo dõi chính khung cuộn: khung app cao cố định nên body không đổi kích thước khi đổi cỡ chữ.
+  const resizes = new ResizeObserver(() => schedule());
+  const observed = new Set<HTMLElement>();
   const updateAll = () => {
     queued = false;
-    document.querySelectorAll<HTMLElement>(SCROLLERS).forEach(update);
+    for (const el of observed) {
+      if (!el.isConnected) {
+        resizes.unobserve(el);
+        observed.delete(el);
+      }
+    }
+    document.querySelectorAll<HTMLElement>(SCROLLERS).forEach((el) => {
+      if (!observed.has(el)) {
+        observed.add(el);
+        resizes.observe(el);
+      }
+      update(el);
+    });
   };
   const schedule = () => {
     if (queued) return;
