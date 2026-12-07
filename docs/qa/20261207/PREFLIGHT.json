@@ -1,0 +1,70 @@
+{
+  "result": "PUBLIC_READINESS_PASSED",
+  "phase": 1,
+  "review_date_vn": "2026-12-07",
+  "expected_app": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "qa_sha": "424ce77fc0cefc17c1eebaebc6b0488d912b9e25",
+  "ci_run_id": "47733730523",
+  "ci_attempt": "1",
+  "authenticated": false,
+  "fixture_writes": 0,
+  "requests": [
+    {
+      "path": "/version",
+      "http": 200
+    },
+    {
+      "path": "/health",
+      "http": 200
+    },
+    {
+      "path": "/ready",
+      "http": 200
+    },
+    {
+      "path": "/openapi.json",
+      "http": 200
+    },
+    {
+      "path": "/sw.js",
+      "http": 200
+    },
+    {
+      "path": "/version",
+      "http": 200
+    }
+  ],
+  "build_before": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "health": {
+    "status": "ok"
+  },
+  "ready": {
+    "status": "ready",
+    "environment": "staging",
+    "database": "connected"
+  },
+  "openapi_sha256": "828e5d49ddd3cf1d216ff3a06edcd8d55908545d35f130f6bf7d9dc62f4d4536",
+  "dashboard_endpoint": true,
+  "queue_fields": {
+    "eta_at": true,
+    "prep_minutes": true,
+    "priority": true,
+    "suggested_start_at": true,
+    "batch_count": true
+  },
+  "expeditor_contract": {
+    "ExpeditorTableOut": true,
+    "ExpeditorItemOut": true,
+    "OrderOut": true,
+    "OrderDetailOut": true
+  },
+  "mutation_payment_proof": "GET OrderDetailOut required; OrderOut write receipt does not require amount_paid",
+  "review_scope": "READ_ONLY_LAYOUT_KDS_REVIEW_20261207",
+  "public_worker_sha256": "9bb10760d22073d0b14a60649e0c05a9fab84a81c5a04f72eec8cd1679beb9cc",
+  "public_worker_unchanged_vs_20261205": true,
+  "pwa_functional_acceptance": false,
+  "business_test_executed": false,
+  "fullcase_upgrades": 0,
+  "build_after": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+  "build_stable": true
+}
