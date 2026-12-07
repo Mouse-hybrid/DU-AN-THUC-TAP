@@ -38,6 +38,8 @@ interface RequestOptions<TBody> {
   keepSessionOn401?: boolean;
   /** Hủy request khi màn hình không cần kết quả nữa (vd người dùng vừa đổi bộ lọc). */
   signal?: AbortSignal | undefined;
+  /** true: lỗi mạng thì không tự gửi lại; nơi gọi đọc lại dữ liệu từ máy chủ trước (QA-LAY-016). */
+  noRetry?: boolean;
 }
 
 /** Request bị hủy chủ động (đổi bộ lọc, rời màn hình): người gọi bỏ qua, không báo lỗi. */
@@ -283,7 +285,7 @@ async function requestDirect<TResponse, TBody>(
       if (options.signal?.aborted) throw new RequestCancelled();
       lastError = error;
       const retryable = !(error instanceof ApiError) || error.status === 0;
-      if (!retryable || attempt === 1 || !navigator.onLine) break;
+      if (!retryable || attempt === 1 || !navigator.onLine || options.noRetry) break;
     }
   }
 

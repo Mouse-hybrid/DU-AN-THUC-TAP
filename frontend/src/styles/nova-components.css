@@ -589,7 +589,8 @@ a.nova-button {
   position: sticky;
   top: var(--nova-space-4);
   /* Đơn dài hơn màn hình: panel tự cuộn, không thì món cuối bị kẹt ngoài màn khi menu cuộn. */
-  max-height: calc(100vh - 2 * var(--nova-space-4));
+  /* --panel-top do OrderPage đo: khung chưa dính lên đỉnh vẫn vừa màn, nút Gửi bếp ở đáy luôn thấy. */
+  max-height: calc(100vh - var(--panel-top, var(--nova-space-4)) - var(--nova-space-4));
   overflow-y: auto;
 }
 
@@ -952,6 +953,7 @@ a.nova-button {
   .nova-order-panel {
     position: static;
     max-height: none;
+    overflow: visible; /* để nút Gửi bếp dính theo màn hình, không theo khung */
   }
 }
 
@@ -3379,7 +3381,6 @@ a.nova-stat-card:focus-visible {
 .nova-qr-stepper button { width: 36px; height: 36px; }
 .nova-qr-stepper button:last-child { background: var(--nova-primary, #008573); border-color: var(--nova-primary, #008573); color: #fff; }
 .nova-qr-picked { color: var(--nova-primary, #008573) !important; font-weight: 700; }
-.nova-qr-note-toggle { justify-self: start; border: 0; background: none; padding: 2px 0; font: inherit; font-size: 13px; color: var(--nova-primary, #008573); cursor: pointer; }
 .nova-qr-page:has(.nova-qr-cartbar) { padding-bottom: 88px; }
 .nova-qr-cartbar { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(528px, calc(100% - 24px)); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 14px; background: #10302b; color: #fff; box-shadow: 0 8px 24px rgba(16, 48, 43, .25); z-index: 20; }
 .nova-qr-cartbar .nova-button { flex: 0 0 auto; }
@@ -4158,7 +4159,29 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-expo-state { margin: 0; font-weight: 600; }
 .nova-expo-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .nova-expo-card li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* Ghi chú dài liền một mạch không được đẩy số đếm/trạng thái ra ngoài viền thẻ (QA Expeditor 04/12). */
+.nova-expo-card { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.nova-expo-card li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.nova-expo-card li > :last-child:not(:first-child), .nova-expo-count { flex-shrink: 0; white-space: nowrap; }
 .nova-order-priority select { min-height: 36px; }
+/* Dòng món gọn (07/12): số lượng, Xóa, thành tiền một hàng; ghi chú/ưu tiên gập lại. */
+.nova-order-line { gap: var(--nova-space-2); padding: var(--nova-space-3); }
+.nova-order-line .nova-order-line-thumb { width: 40px; height: 40px; }
+.nova-order-line-footer { flex-wrap: wrap; row-gap: var(--nova-space-2); }
+.nova-order-line-footer .nova-quantity-stepper { min-height: 40px; }
+.nova-order-line-remove { min-height: 40px; padding: 0 14px; }
+.nova-order-line-toggle { justify-self: start; border: 0; background: none; padding: 2px 0; font: inherit; font-size: var(--nova-font-size-sm); font-weight: 700; color: var(--nova-color-primary-deep); cursor: pointer; }
+.nova-order-line-note-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--nova-space-2); align-items: end; }
+/* Nút Gửi bếp dính đáy khung đơn: đơn dài vẫn bấm được ngay, không phải cuộn xuống cuối. */
+.nova-order-send { position: sticky; bottom: calc(-1 * var(--nova-space-5)); z-index: 2; margin: var(--nova-space-3) calc(-1 * var(--nova-space-5)) calc(-1 * var(--nova-space-5)); padding: var(--nova-space-3) var(--nova-space-5) var(--nova-space-5); border-top: 1px solid var(--nova-color-border); background: var(--nova-color-white); }
+/* Màn hẹp: khung đơn nằm dưới thực đơn dài, nên Gửi bếp thành thanh cố định đáy màn hình. */
+@media (max-width: 1100px) {
+  .nova-order-send { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: var(--nova-space-3) var(--nova-space-4) calc(var(--nova-space-3) + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 18px rgba(16, 48, 43, 0.12); }
+  .nova-order-layout:has(.nova-order-send) { padding-bottom: 88px; }
+  .nova-order-send { left: 216px; } /* chừa menu trái (nova-base.css .nova-app-shell) */
+}
+@media (max-width: 900px) { .nova-order-send { left: 88px; } }
+@media (max-width: 620px) { .nova-order-send { left: 0; } }
 
 /* Màn cấu hình: trạm bếp, size/topping, tích điểm và ưu đãi. */
 .nova-cfg-row {

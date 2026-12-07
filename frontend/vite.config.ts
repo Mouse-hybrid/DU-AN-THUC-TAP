@@ -7,7 +7,6 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icons/lucide-sprite.svg", "icons/apple-touch-icon.png"],
       manifest: {
         name: "NOVA POS",
         short_name: "NOVA POS",

@@ -235,6 +235,12 @@ export function AdminLayoutPage() {
   );
   const lastUndo = history[history.length - 1];
 
+  // Mất phản hồi khi lưu: có thể máy chủ đã lưu rồi. Không tự gửi lại; đọc lại sơ đồ rồi để người dùng quyết định (QA-LAY-016).
+  function saveErrorMessage(error: unknown): string {
+    if (error instanceof ApiError && error.status === 0) return "Mất kết nối khi lưu. Đã tải lại sơ đồ từ máy chủ, xem lại rồi thử lại nếu cần.";
+    return getErrorMessage(error);
+  }
+
   function settle() {
     if (pending.current === 0 && !dragRef.current?.active && deferredRefresh.current) refreshWhenIdle();
   }
@@ -303,9 +309,9 @@ export function AdminLayoutPage() {
       return null;
     } catch (updateError) {
       setTables((current) => current.map((candidate) => (candidate.id === table.id ? previous : candidate)));
-      const message = getErrorMessage(updateError);
+      const message = saveErrorMessage(updateError);
       setToast({ message, type: "error" });
-      if (updateError instanceof ApiError && (updateError.status === 409 || updateError.status === 404)) deferredRefresh.current = true;
+      if (updateError instanceof ApiError && (updateError.status === 409 || updateError.status === 404 || updateError.status === 0)) deferredRefresh.current = true;
       return message;
     } finally {
       pending.current -= 1;
@@ -344,7 +350,7 @@ export function AdminLayoutPage() {
       if (label !== false) remember({ kind: "decor", label, areaId: target.id, decor: target.decor ?? [] });
     } catch (decorError) {
       setAreas((current) => current.map((candidate) => (candidate.id === target.id ? target : candidate)));
-      setToast({ message: getErrorMessage(decorError), type: "error" });
+      setToast({ message: saveErrorMessage(decorError), type: "error" });
     } finally {
       pending.current -= 1;
       settle();
@@ -362,7 +368,7 @@ export function AdminLayoutPage() {
       if (record) remember({ kind: "size", label: "Đổi cỡ mặt bằng", areaId: target.id, cols: target.cols, rows: target.rows });
     } catch (sizeError) {
       setAreas((current) => current.map((candidate) => (candidate.id === target.id ? target : candidate)));
-      setToast({ message: getErrorMessage(sizeError), type: "error" });
+      setToast({ message: saveErrorMessage(sizeError), type: "error" });
     } finally {
       pending.current -= 1;
       settle();

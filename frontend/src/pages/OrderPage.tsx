@@ -252,8 +252,30 @@ export function OrderPage() {
     }
   }
 
-  const hasPendingItems = order?.items.some((item) => item.status === "CREATED") ?? false;
+  const pendingCount = order?.items.filter((item) => item.status === "CREATED").reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+  const hasPendingItems = pendingCount > 0;
 
+  // Khung đơn dính (sticky) nhưng bắt đầu dưới tiêu đề trang: chiều cao theo vị trí thật để nút Gửi bếp ở đáy không lọt khỏi màn.
+  const hasOrder = Boolean(order);
+  useEffect(() => {
+    let frame = 0;
+    const fit = () => {
+      frame = 0;
+      const panel = document.querySelector<HTMLElement>(".nova-order-panel");
+      if (panel) panel.style.setProperty("--panel-top", `${Math.max(16, Math.round(panel.getBoundingClientRect().top))}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [hasOrder]);
   return (
     <AppShell
       topbar={
@@ -396,6 +418,7 @@ export function OrderPage() {
                 {multipleOpenOrders ? <p className="nova-order-warning" role="status">Bàn có nhiều đơn đang mở</p> : null}
                 {readOnlyOrder ? <p className="nova-readonly-note">Bàn đang chờ thanh toán</p> : null}
                 {canWrite && !readOnlyOrder && order && hasPendingItems ? (
+                  <div className="nova-order-send">
                   <Button
                     className="nova-button--full nova-button--accent"
                     variant="primary"
@@ -406,8 +429,9 @@ export function OrderPage() {
                     disabled={mutation !== null && mutation !== "send"}
                     onClick={() => void submitToKitchen()}
                   >
-                    Gửi bếp
+                    Gửi bếp · {pendingCount} món
                   </Button>
+                  </div>
                 ) : null}
                 {!canWrite && !readOnlyOrder ? <p className="nova-readonly-note">Bạn chỉ có quyền xem đơn này.</p> : null}
               </aside>

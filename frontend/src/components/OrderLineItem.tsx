@@ -35,6 +35,13 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
   }, [item.id, item.note]);
 
   const changed = note.trim() !== (item.note ?? "");
+  const canPrioritize = Boolean(onPriority) && PRIORITY_CHANGEABLE.has(item.status);
+  const priority = item.priority ?? "NORMAL";
+  const priorityLabel = PRIORITY_OPTIONS.find((option) => option.value === priority)?.label;
+  // Ưu tiên + ghi chú gập lại để đơn nhiều món vẫn ngắn, nút Gửi bếp không bị đẩy xa (phản hồi waiter 07/12).
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const hasDetails = canPrioritize || editable;
+  const summary = [priority !== "NORMAL" ? priorityLabel : null, item.note].filter(Boolean).join(" · ");
 
   return (
     <article className={`nova-order-line${item.status === "VOIDED" ? " nova-order-line--voided" : ""}`}>
@@ -49,6 +56,7 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
                 {(item.modifiers ?? []).map((m) => m.option_name).join(", ")}
               </p>
             ) : null}
+            {summary ? <p className="nova-order-line-mods">{summary}</p> : null}
           </div>
         </div>
         <div className="nova-order-line-badges">
@@ -56,11 +64,49 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
           <StatusBadge status={item.status} />
         </div>
       </div>
-      {onPriority && PRIORITY_CHANGEABLE.has(item.status) ? (
+      <div className="nova-order-line-footer">
+        {editable ? (
+          <>
+            <QuantityStepper
+              value={item.quantity}
+              min={1}
+              label={`số lượng ${item.menu_item_name}`}
+              disabled={updating || removing}
+              onChange={(next) => onUpdate(item, next, item.note ?? null)}
+            />
+            <Button
+              variant="danger"
+              type="button"
+              className="nova-order-line-remove"
+              accessibleLabel={`Xóa ${item.menu_item_name} khỏi đơn`}
+              busy={removing}
+              disabled={updating}
+              onClick={() => onRemove(item)}
+            >
+              Xóa
+            </Button>
+          </>
+        ) : (
+          <span className="nova-order-line-readonly">Số lượng: <strong>{item.quantity}</strong></span>
+        )}
+        {actions}
+        <strong className="nova-order-line-total">{formatVnd(item.line_total)}</strong>
+      </div>
+      {hasDetails ? (
+        <button
+          type="button"
+          className="nova-order-line-toggle"
+          aria-expanded={detailsOpen}
+          onClick={() => setDetailsOpen((open) => !open)}
+        >
+          {detailsOpen ? "Ẩn ghi chú, ưu tiên" : editable ? "Ghi chú, ưu tiên" : "Đổi ưu tiên"}
+        </button>
+      ) : null}
+      {detailsOpen && canPrioritize && onPriority ? (
         <label className="nova-order-note nova-order-priority">
           <span>Ưu tiên bếp</span>
           <select
-            value={item.priority ?? "NORMAL"}
+            value={priority}
             disabled={updating || removing || !online}
             title={online ? undefined : "Cần có mạng"}
             aria-label={`Mức ưu tiên ${item.menu_item_name}${online ? "" : " (cần có mạng)"}`}
@@ -70,15 +116,8 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
           </select>
         </label>
       ) : null}
-      {editable ? (
-        <>
-          <QuantityStepper
-            value={item.quantity}
-            min={1}
-            label={`số lượng ${item.menu_item_name}`}
-            disabled={updating || removing}
-            onChange={(next) => onUpdate(item, next, item.note ?? null)}
-          />
+      {detailsOpen && editable ? (
+        <div className="nova-order-line-note-row">
           <label className="nova-order-note">
             <span>Ghi chú</span>
             <input
@@ -88,39 +127,18 @@ export function OrderLineItem({ item, editable, updating = false, removing = fal
               onChange={(event) => setNote(event.target.value)}
             />
           </label>
-          <div className="nova-order-line-actions">
-            <Button
-              variant="secondary"
-              type="button"
-              accessibleLabel={`Cập nhật ${item.menu_item_name}`}
-              busy={updating}
-              disabled={!changed || removing}
-              onClick={() => onUpdate(item, item.quantity, note.trim() || null)}
-            >
-              Cập nhật
-            </Button>
-            <Button
-              variant="danger"
-              type="button"
-              accessibleLabel={`Xóa ${item.menu_item_name} khỏi đơn`}
-              busy={removing}
-              disabled={updating}
-              onClick={() => onRemove(item)}
-            >
-              Xóa
-            </Button>
-          </div>
-        </>
-      ) : (
-        <div className="nova-order-line-readonly">
-          <span>Số lượng: <strong>{item.quantity}</strong></span>
-          {item.note ? <span>Ghi chú: {item.note}</span> : null}
+          <Button
+            variant="secondary"
+            type="button"
+            accessibleLabel={`Cập nhật ${item.menu_item_name}`}
+            busy={updating}
+            disabled={!changed || removing}
+            onClick={() => onUpdate(item, item.quantity, note.trim() || null)}
+          >
+            Lưu ghi chú
+          </Button>
         </div>
-      )}
-      <div className="nova-order-line-footer">
-        {actions}
-        <strong className="nova-order-line-total">{formatVnd(item.line_total)}</strong>
-      </div>
+      ) : null}
     </article>
   );
 }

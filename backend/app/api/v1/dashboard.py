@@ -11,6 +11,7 @@ Quyền đi theo Permission (không liệt kê role). Bỏ `view` thì lấy vie
 
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -24,7 +25,6 @@ from app.core.deps import CurrentStaff, get_current_staff
 from app.core.loyalty import price_order
 from app.core.payments import (
     COLLECTED_STATUSES,
-    order_payments,
     payment_totals,
     reserved_amount,
 )
@@ -475,11 +475,20 @@ def _cashier(
     serving_tables: set = set()
     serving_total = _ZERO
     owing: set = set()  # đơn còn phải thu và không có link VNPay nào đang chờ
+    # Thanh toán của mọi đơn đang mở: 1 truy vấn thay vì 1 truy vấn mỗi đơn.
+    payments_by_order: dict = defaultdict(list)
+    if orders:
+        for payment in session.scalars(
+            select(Payment)
+            .where(Payment.order_id.in_([o.id for o, _, _ in orders]))
+            .order_by(Payment.created_at)
+        ):
+            payments_by_order[payment.order_id].append(payment)
     for order, table, guests in orders:
         # shortcut: tính giá từng đơn (N truy vấn), đủ cho số đơn đang mở của 1 quán;
         # gom truy vấn khi đơn mở > vài trăm.
         total = price_order(session, order).total
-        payments = order_payments(session, order.id)
+        payments = payments_by_order[order.id]
         paid = payment_totals(payments).paid
         waiting = reserved_amount(payments, now)
         remaining = max(total - paid, _ZERO)
