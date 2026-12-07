@@ -111,7 +111,7 @@ function CategoryRow({ category, busy, disabled, onSave, onToggle }: CategoryRow
           Lưu
         </Button>
         <Button
-          variant={category.is_active ? "danger" : "primary"}
+          variant={category.is_active ? "danger-outline" : "secondary"}
           type="button"
           accessibleLabel={`${category.is_active ? "Tắt" : "Bật"} nhóm món ${category.name}`}
           disabled={disabled || busy}
@@ -140,6 +140,8 @@ export function AdminMenuPage() {
   const [itemQuery, setItemQuery] = useState("");
   const [itemCategory, setItemCategory] = useState<string | null>(null);
   const [availFilter, setAvailFilter] = useState<"available" | "unavailable" | null>(null);
+  // 07/12: tách tab Món | Nhóm món; trước đây quản lý nhóm nằm dưới cả danh sách món, phải cuộn hết mới tới.
+  const [view, setView] = useState<"items" | "categories">("items");
   const hasLoaded = useRef(false);
   const loadInFlight = useRef(false);
   const mutationInFlight = useRef(new Set<string>());
@@ -308,6 +310,11 @@ export function AdminMenuPage() {
 
         {state === "ready" ? (
           <>
+            <div className="nova-history-range nova-admin-view-switch" role="tablist" aria-label="Xem">
+              <button type="button" role="tab" aria-selected={view === "items"} className={`nova-segment${view === "items" ? " nova-segment--active" : ""}`} onClick={() => setView("items")}>Món ({items.length})</button>
+              <button type="button" role="tab" aria-selected={view === "categories"} className={`nova-segment${view === "categories" ? " nova-segment--active" : ""}`} onClick={() => setView("categories")}>Nhóm món ({categories.length})</button>
+            </div>
+            {view === "items" ? (
             <section className="nova-admin-menu" aria-label="Thực đơn">
               <aside className="nova-admin-cats" aria-label="Danh mục">
                 <h2>Danh mục</h2>
@@ -347,51 +354,46 @@ export function AdminMenuPage() {
                 ) : visibleItems.length === 0 ? (
                   <StateCard kind="empty" title="Không có món phù hợp" message="Hãy đổi từ khóa, danh mục hoặc bộ lọc." />
                 ) : (
-                  <div className="nova-admin-table-wrap">
-                    <table className="nova-admin-table">
-                      <thead>
-                        <tr><th scope="col">Món</th><th scope="col" className="nova-num">Giá bán</th><th scope="col">Hiển thị</th><th scope="col"><span className="nova-visually-hidden">Thao tác</span></th></tr>
-                      </thead>
-                      <tbody>
-                        {visibleItems.map((item) => (
-                          <tr key={item.id}>
-                            <td>
-                              <div className="nova-admin-item-cell">
-                                <MenuThumb name={item.name} src={item.image_url} className="nova-menu-row-thumb nova-menu-row-thumb--small" />
-                                <div>
-                                  <strong>{item.name}</strong>
-                                  <p>{item.category_id ? categoryNames.get(item.category_id) ?? "Nhóm không xác định" : "Chưa gán nhóm"}</p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="nova-num"><strong>{formatVnd(item.price)}</strong></td>
-                            <td>
-                              <button
-                                type="button"
-                                role="switch"
-                                className="nova-switch"
-                                aria-checked={item.is_available}
-                                aria-label={`${item.is_available ? "Tạm hết" : "Mở bán"} ${item.name}`}
-                                disabled={busyIds.has(`item:${item.id}`) || creating}
-                                onClick={() => toggleItem(item)}
-                              />
-                              <span className="nova-switch-label">{item.is_available ? "Đang bán" : "Tạm hết"}</span>
-                            </td>
-                            <td className="nova-admin-cell-actions">
-                              <Link className="nova-icon-button" to={`/admin/menu/${encodeURIComponent(item.id)}/edit`} aria-label={`Sửa món ${item.name}`}>
-                                <Icon name="pencil" />
-                              </Link>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div>
+                    {/* 07/12: lưới thẻ nhiều cột thay bảng một cột dài, đỡ phải cuộn. */}
+                    <ul className="nova-menu-admin-grid" aria-label="Danh sách món">
+                      {visibleItems.map((item) => (
+                        <li key={item.id} className={`nova-menu-admin-card${item.is_available ? "" : " nova-menu-admin-card--off"}`}>
+                          <MenuThumb name={item.name} src={item.image_url} className="nova-menu-row-thumb nova-menu-row-thumb--small" />
+                          <div className="nova-menu-admin-copy">
+                            <strong>{item.name}</strong>
+                            <div className="nova-menu-admin-meta">
+                              <span>
+                                <span className="nova-menu-admin-price">{formatVnd(item.price)}</span>
+                                {" · "}{item.category_id ? categoryNames.get(item.category_id) ?? "Nhóm không xác định" : "Chưa gán nhóm"}
+                              </span>
+                              <span className="nova-menu-admin-actions">
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  className="nova-switch"
+                                  aria-checked={item.is_available}
+                                  aria-label={`${item.is_available ? "Tạm hết" : "Mở bán"} ${item.name}`}
+                                  title={item.is_available ? "Đang bán" : "Tạm hết"}
+                                  disabled={busyIds.has(`item:${item.id}`) || creating}
+                                  onClick={() => toggleItem(item)}
+                                />
+                                <Link className="nova-icon-button" to={`/admin/menu/${encodeURIComponent(item.id)}/edit`} aria-label={`Sửa món ${item.name}`}>
+                                  <Icon name="pencil" />
+                                </Link>
+                              </span>
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
                     <p className="nova-admin-table-footer">Hiển thị {visibleItems.length} trên {items.length} món</p>
                   </div>
                 )}
               </div>
             </section>
-
+            ) : (
+            <>
             <h2 className="nova-admin-subheading">Quản lý nhóm món</h2>
             <section className="nova-admin-section" aria-labelledby="nova-add-category-title">
               <h2 id="nova-add-category-title">Thêm nhóm món</h2>
@@ -446,6 +448,8 @@ export function AdminMenuPage() {
                 </ul>
               )}
             </section>
+            </>
+            )}
 
           </>
         ) : null}

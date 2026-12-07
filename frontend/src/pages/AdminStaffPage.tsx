@@ -363,7 +363,7 @@ export function AdminStaffPage() {
                                     <Button variant="secondary" type="button" className="nova-order-line-action" accessibleLabel={`Xóa PIN của ${row.full_name}`} onClick={() => setDialog({ kind: "resetPin", staff: row })}>Xóa PIN</Button>
                                   ) : null}
                                   <Button
-                                    variant={row.is_active ? "danger" : "secondary"}
+                                    variant={row.is_active ? "danger-outline" : "secondary"}
                                     type="button"
                                     className="nova-order-line-action"
                                     accessibleLabel={`${row.is_active ? "Khóa" : "Mở khóa"} tài khoản ${row.full_name}`}

@@ -23,9 +23,11 @@ import {
   asShape,
   contentExtent,
   floorSizeOf as sizeOf,
+  mergePlan,
   tableOverlapping,
   tablesInZone,
   type DecorItem,
+  type MergePlan,
   type DecorShape,
   type TableShape,
 } from "../components/floor";
@@ -85,7 +87,9 @@ interface Snap extends Size {
   y: number;
   /** Lý do không thả được (đè lên bàn khác); null = thả được. */
   blocked: string | null;
-  preview: { type: "table"; seats: number; code: string; shape: string } | { type: "decor"; kind: DecorItem["kind"] };
+  /** Thả vào đây thì ghép với bàn bên cạnh (bàn chữ nhật, 07/12). */
+  merge?: MergePlan<TableDashboardItem>;
+  preview:{ type: "table"; seats: number; code: string; shape: string } | { type: "decor"; kind: DecorItem["kind"] };
 }
 
 /** Nút trên thanh công cụ nổi. */
@@ -150,7 +154,9 @@ type Dialog =
   | { type: "zone"; index: number | null; shape: DecorItem }
   | { type: "delete-table"; table: TableDashboardItem }
   | { type: "delete-area"; area: Area }
-  | { type: "clear-walls" };
+  | { type: "clear-walls" }
+  /** Bàn tròn: chọn số ghế khi đặt; x/y null = tự tìm ô trống. */
+  | { type: "round-seats"; x: number | null; y: number | null };
 
 export function AdminLayoutPage() {
   const [areas, setAreas] = useState<Area[]>([]);
@@ -165,6 +171,7 @@ export function AdminLayoutPage() {
   const [codeText, setCodeText] = useState("");
   const [seatsText, setSeatsText] = useState("4");
   const [shapeText, setShapeText] = useState<TableShape>("RECT");
+  const [roundSeats, setRoundSeats] = useState(4);
   const [nameText, setNameText] = useState("");
   const [dragKind, setDragKind] = useState<DragItem["kind"] | null>(null);
   const [ghost, setGhost] = useState<Ghost | null>(null);
@@ -478,8 +485,91 @@ export function AdminLayoutPage() {
     void saveDecor(decorList.filter((_, at) => at !== index), `Xóa ${decor ? DECOR_LABEL[decor.kind].toLowerCase() : "vật trang trí"}`);
   }
 
+  /** Ghép bàn: bàn kéo vào (nếu là bàn có sẵn) bị gỡ, bàn đích tăng số chỗ và đổi chiều theo hướng ghép. */
+  async function mergeTables(plan: MergePlan<TableDashboardItem>, dragged: TableDashboardItem | null) {
+    const target = plan.target;
+    const patch: TableUpdate = { seats: plan.seats as Seats, rotated: plan.rotated, pos_x: plan.x, pos_y: plan.y };
+    const entries: UndoEntry[] = [];
+    pending.current += 1;
+    try {
+      // Gỡ bàn kéo vào trước: máy chủ chặn bàn đè nhau, bàn ghép xong sẽ nằm lên chỗ của nó.
+      if (dragged) {
+        await updateTable(dragged.id, { is_active: false }, createIdempotencyKey());
+        setTables((current) => current.filter((candidate) => candidate.id !== dragged.id));
+        entries.push({ kind: "deleted", label: "", table: dragged });
+      }
+      const undoEntry = undoPatchFor(target, patch, "");
+      const message = await applyUpdate(target, patch, false);
+      if (message) return;
+      if (undoEntry) entries.push(undoEntry);
+      remember({ kind: "batch", label: `Ghép bàn ${target.code}`, entries });
+      setSelected({ type: "table", id: target.id });
+      setToast({ message: `Đã ghép thành bàn ${target.code} ${plan.seats} người.`, type: "success" });
+    } catch (mergeError) {
+      setToast({ message: saveErrorMessage(mergeError), type: "error" });
+      deferredRefresh.current = true;
+    } finally {
+      pending.current -= 1;
+      settle();
+    }
+  }
+
+  /** Bàn tròn: hỏi số ghế rồi đặt; bàn to ra theo số ghế, chỗ đã chọn bị đè thì tìm ô trống gần nhất. */
+  function placeRound(seats: number, x: number | null, y: number | null) {
+    const size = sizeOf(seats, false, "ROUND");
+    const wanted = x == null || y == null ? null : { x: clamp(x, cols - size.w), y: clamp(y, rows - size.h) };
+    const spot = wanted && !clashOf({ ...wanted, ...size }) ? wanted : freeSpot(size, wanted ?? undefined);
+    if (!spot) setToast({ message: "Mặt bằng đã kín, không còn chỗ cho bàn tròn này. Kéo góc phòng để nới rộng.", type: "info" });
+    else void addTable(seats, "ROUND", spot.x, spot.y);
+  }
+
+  function askRoundSeats(x: number | null, y: number | null) {
+    setRoundSeats(4);
+    setDialog({ type: "round-seats", x, y });
+  }
+
+  /** Dời khu: các bàn có tâm trong khu đi theo cùng độ lệch (07/12). */
+  function moveZone(index: number, zone: DecorItem, x: number, y: number) {
+    if (!area) return;
+    const dx = x - zone.x;
+    const dy = y - zone.y;
+    if (dx === 0 && dy === 0) return;
+    const inside = tablesInZone(tables, area.id, zone);
+    const locked = inside.find(isLocked);
+    if (locked) {
+      setToast({ message: `Khu có bàn ${locked.code} đang có khách nên không dời được.`, type: "info" });
+      return;
+    }
+    const insideIds = new Set(inside.map((table) => table.id));
+    const outside = tables.filter((table) => !insideIds.has(table.id));
+    const moves = inside.map((table) => ({ table, x: (table.pos_x ?? 0) + dx, y: (table.pos_y ?? 0) + dy }));
+    const clash = moves.map((move) => tableOverlapping(outside, area.id, { x: move.x, y: move.y, ...tableSize(move.table) })).find(Boolean);
+    if (clash) {
+      setToast({ message: `Không dời được khu: bàn trong khu sẽ đè lên bàn ${clash.code}.`, type: "error" });
+      return;
+    }
+    const entries: UndoEntry[] = [{ kind: "decor", label: "", areaId: area.id, decor: decorList }];
+    for (const move of moves) {
+      const entry = undoPatchFor(move.table, { pos_x: move.x, pos_y: move.y }, "");
+      if (entry) entries.push(entry);
+    }
+    remember({ kind: "batch", label: `Dời ${zone.label ?? "khu"}`, entries });
+    setSelected({ type: "decor", index });
+    void saveDecor(decorList.map((decor, at) => (at === index ? { ...decor, x, y } : decor)), false);
+    // Lần lượt, bàn ở đầu hướng đi trước: không bàn nào tạm đè lên chỗ bàn kia chưa kịp dời (máy chủ chặn đè).
+    const lead = (move: { x: number; y: number }) => Math.sign(dx) * move.x + Math.sign(dy) * move.y;
+    const ordered = [...moves].sort((a, b) => lead(b) - lead(a));
+    void (async () => {
+      for (const move of ordered) await applyUpdate(move.table, { pos_x: move.x, pos_y: move.y }, false);
+    })();
+  }
+
   /** Bấm vào bàn mẫu: tự đặt vào ô trống đầu tiên, không cần kéo. */
   function quickAdd(seats: number, shape: TableShape) {
+    if (shape === "ROUND") {
+      askRoundSeats(null, null);
+      return;
+    }
     const spot = freeSpot(sizeOf(seats, false, shape));
     if (!spot) setToast({ message: "Mặt bằng đã kín, không còn chỗ cho bàn mới. Kéo góc phòng để nới rộng.", type: "info" });
     else void addTable(seats, shape, spot.x, spot.y);
@@ -638,8 +728,20 @@ export function AdminLayoutPage() {
     const cell = cellOf(drag, x, y, size);
     if (!cell) return null;
     const isTable = drag.item.kind === "table" || drag.item.kind === "kit";
-    const clash = isTable ? clashOf({ ...cell, ...size }, drag.item.kind === "table" ? drag.item.table.id : undefined) : undefined;
     const { item } = drag;
+    // Bàn chữ nhật thả đè hoặc sát cạnh bàn chữ nhật trống khác: ghép bàn thay vì báo đè.
+    const dragged = item.kind === "table" ? item.table : item.kind === "kit" ? { shape: item.shape, seats: item.seats, id: undefined } : null;
+    if (dragged && asShape(dragged.shape) === "RECT") {
+      const merge = mergePlan(tables, area.id, { ...cell, ...size }, dragged.seats, { cols, rows }, dragged.id);
+      if (merge && !isLocked(merge.target)) {
+        return {
+          x: merge.x, y: merge.y, ...sizeOf(merge.seats, merge.rotated, "RECT"),
+          blocked: null, merge,
+          preview: { type: "table", seats: merge.seats, code: merge.target.code, shape: "RECT" },
+        };
+      }
+    }
+    const clash = isTable ? clashOf({ ...cell, ...size }, drag.item.kind === "table" ? drag.item.table.id : undefined) : undefined;
     const preview: Snap["preview"] = item.kind === "table"
       ? { type: "table", seats: item.table.seats, code: item.table.code, shape: item.table.shape }
       : item.kind === "kit"
@@ -687,7 +789,19 @@ export function AdminLayoutPage() {
         setToast({ message: `Không thả được: ${target.blocked.toLowerCase()}`, type: "error" });
         return;
       }
+      if (target.merge && (item.kind === "table" || item.kind === "kit")) {
+        void mergeTables(target.merge, item.kind === "table" ? item.table : null);
+        return;
+      }
       const cell = { x: target.x, y: target.y };
+      if (item.kind === "kit" && item.shape === "ROUND") {
+        askRoundSeats(cell.x, cell.y);
+        return;
+      }
+      if (item.kind === "decor" && item.decor.kind === "ZONE") {
+        moveZone(item.index, item.decor, cell.x, cell.y);
+        return;
+      }
       if (item.kind === "decor-kit") {
         setSelected({ type: "decor", index: decorList.length });
         void saveDecor([...decorList, { kind: item.shape.kind, w: target.w, h: target.h, ...cell }], `Thêm ${DECOR_LABEL[item.shape.kind].toLowerCase()}`);
@@ -1168,6 +1282,7 @@ export function AdminLayoutPage() {
                             <FloorDecor shape={{ kind: snap.preview.kind, w: snap.w, h: snap.h }} />
                           )}
                           {snap.blocked ? <span className="nova-layout-snap-note">{snap.blocked}</span> : null}
+            {snap.merge ? <span className="nova-layout-snap-note nova-layout-snap-note--merge">Ghép bàn: {snap.merge.target.code} thành bàn {snap.merge.seats} người</span> : null}
                         </div>
                       ) : null}
                       {roomPreview ? (
@@ -1227,6 +1342,8 @@ export function AdminLayoutPage() {
                   {TABLE_KIT.map((group) => (
                     <div key={group.shape} className="nova-layout-kit-group">
                       <h3>{SHAPE_LABEL[group.shape]}</h3>
+                      {group.shape === "RECT" ? <p className="nova-layout-kit-hint">Đặt sát bàn khác để ghép thành bàn lớn.</p> : null}
+                      {group.shape === "ROUND" ? <p className="nova-layout-kit-hint">Chọn số ghế khi đặt.</p> : null}
                       <div className="nova-layout-kit">
                         {group.seats.map((seats) => {
                           const { w, h } = sizeOf(seats, false, group.shape);
@@ -1239,12 +1356,12 @@ export function AdminLayoutPage() {
                               className="nova-layout-kit-item"
                               {...drag}
                               style={{ ...drag.style, width: w * CELL * kitScale, height: h * CELL * kitScale }}
-                              aria-label={`Thêm ${SHAPE_LABEL[group.shape].toLowerCase()} ${seats} chỗ`}
+                              aria-label={group.shape === "ROUND" ? "Thêm bàn tròn, chọn số ghế" : `Thêm ${SHAPE_LABEL[group.shape].toLowerCase()} ${seats} chỗ`}
                               title={`${SHAPE_LABEL[group.shape]} ${seats} chỗ: bấm để thêm vào chỗ trống, hoặc kéo vào vị trí muốn đặt`}
                               onClick={() => { if (!suppressClick.current) quickAdd(seats, group.shape); }}
                             >
                               <span className="nova-layout-kit-scale" style={{ width: w * CELL, height: h * CELL, transform: `scale(${kitScale})` }}>
-                                <FloorTable seats={seats} code={kitCode(group.shape, seats)} shape={group.shape} />
+                                <FloorTable seats={seats} code={group.shape === "ROUND" ? "Tròn" : kitCode(group.shape, seats)} shape={group.shape} />
                               </span>
                             </button>
                           );
@@ -1407,6 +1524,45 @@ export function AdminLayoutPage() {
             <input id="nova-layout-area-name" value={nameText} maxLength={100} onChange={(event) => setNameText(event.target.value)} />
           </div>
         </FormDialog>
+      ) : null}
+      {dialog?.type === "round-seats" ? (
+        <ConfirmDialog
+          title="Bàn tròn mấy ghế?"
+          confirmLabel={`Đặt bàn ${roundSeats} ghế`}
+          busy={busy}
+          onCancel={() => setDialog(null)}
+          onConfirm={() => {
+            setDialog(null);
+            placeRound(roundSeats, dialog.x, dialog.y);
+          }}
+        >
+          <p>Bàn to ra theo số ghế đã chọn.</p>
+          <div className="nova-round-seat-picker" role="radiogroup" aria-label="Số ghế bàn tròn">
+            {SHAPE_SEATS.ROUND.map((seats) => (
+              <button
+                key={seats}
+                type="button"
+                role="radio"
+                aria-checked={roundSeats === seats}
+                className={`nova-round-seat${roundSeats === seats ? " nova-round-seat--active" : ""}`}
+                onClick={() => setRoundSeats(seats)}
+              >
+                {seats} ghế
+              </button>
+            ))}
+          </div>
+          <div className="nova-round-seat-preview" aria-hidden="true">
+            {(() => {
+              const size = sizeOf(roundSeats, false, "ROUND");
+              const zoom = 0.6; // tỉ lệ cố định: bàn nhiều ghế thấy to hơn thật
+              return (
+                <span className="nova-layout-kit-scale" style={{ width: size.w * CELL, height: size.h * CELL, transform: `scale(${zoom})`, transformOrigin: "top left" }}>
+                  <FloorTable seats={roundSeats} code={`Tròn ${roundSeats}`} shape="ROUND" />
+                </span>
+              );
+            })()}
+          </div>
+        </ConfirmDialog>
       ) : null}
       {dialog?.type === "delete-table" ? (
         <ConfirmDialog title="Xóa bàn?" confirmLabel="Xóa bàn" variant="danger" busy={busy} onCancel={() => setDialog(null)} onConfirm={() => void confirmDeleteTable(dialog.table)}>

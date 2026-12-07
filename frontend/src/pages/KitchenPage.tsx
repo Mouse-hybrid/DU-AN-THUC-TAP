@@ -4,7 +4,6 @@ import {
   listQueue,
   listStations,
   markReady,
-  startCooking,
   type KitchenQueueResponse,
   type KitchenStationResponse,
   type QueueQuery,
@@ -15,37 +14,27 @@ import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
 import { KdsBoard } from "../components/KdsBoard";
-import type { KdsAction } from "../components/KdsTicket";
 import { StateCard } from "../components/StateCard";
 import { Toast } from "../components/Toast";
 import { useRealtime } from "../realtime/useRealtime";
 import { createIdempotencyKey } from "../utils/idempotency";
 
-type KitchenTab = "new" | "preparing" | "late" | "ready";
+type KitchenTab = "todo" | "late" | "ready";
 type KitchenQueueEntry = KitchenQueueResponse[number];
 
 interface TabConfig {
   label: string;
   query: Omit<QueueQuery, "station_id">;
-  /** "by-entry": hành động phụ thuộc trạng thái thật của từng món (tab Món trễ). */
-  action: KdsAction | "by-entry";
+  /** Thẻ có nút "Món xong" không. */
+  actionable: boolean;
 }
 
 const TAB_CONFIG: Record<KitchenTab, TabConfig> = {
-  new: { label: "Món mới", query: { status: "QUEUED" }, action: "start" },
-  preparing: { label: "Đang chế biến", query: { status: "IN_PROGRESS" }, action: "ready" },
-  late: { label: "Món trễ", query: { delayed_only: true }, action: "by-entry" },
-  ready: { label: "Sẵn sàng", query: { item_status: ["READY"] }, action: null },
+  // 07/12: bỏ bước Bắt đầu nấu; món chờ và món đang nấu (phiếu cũ) chung một tab.
+  todo: { label: "Cần làm", query: {}, actionable: true },
+  late: { label: "Món trễ", query: { delayed_only: true }, actionable: true },
+  ready: { label: "Sẵn sàng", query: { item_status: ["READY"] }, actionable: false },
 };
-
-function resolveAction(tab: KitchenTab, entry: KitchenQueueEntry): KdsAction {
-  const configured = TAB_CONFIG[tab].action;
-  if (configured !== "by-entry") return configured;
-  if (entry.item_status === "READY") return null;
-  if (entry.status === "QUEUED") return "start";
-  if (entry.status === "IN_PROGRESS") return "ready";
-  return null;
-}
 
 /** Món trễ nhiều nhất lên đầu (backend chưa đảm bảo thứ tự này). */
 function sortByDelay(entries: KitchenQueueResponse): KitchenQueueResponse {
@@ -75,7 +64,7 @@ function actionErrorMessage(error: unknown): string {
 
 export function KitchenPage() {
   const canAct = usePermissions().can("KITCHEN_ACTION");
-  const [activeTab, setActiveTab] = useState<KitchenTab>("new");
+  const [activeTab, setActiveTab] = useState<KitchenTab>("todo");
   const [stationId, setStationId] = useState("");
   const [stations, setStations] = useState<KitchenStationResponse>([]);
   const [queueCache, setQueueCache] = useState<Record<string, KitchenQueueResponse>>({});
@@ -84,7 +73,7 @@ export function KitchenPage() {
   const [stale, setStale] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<FlashMessage | null>(null);
-  const [busyItemIds, setBusyItemIds] = useState<Set<string>>(() => new Set());
+  const [busyOrderIds, setBusyOrderIds] = useState<Set<string>>(() => new Set());
   const loadedKeys = useRef(new Set<string>());
   const loadsInFlight = useRef(new Set<string>());
   const activeKeyRef = useRef(queueKey(activeTab, stationId));
@@ -169,38 +158,33 @@ export function KitchenPage() {
 
   const activeStations = useMemo(() => stations.filter((station) => station.is_active), [stations]);
 
-  async function updateItem(entry: KitchenQueueEntry) {
-    const action = resolveAction(activeTab, entry);
-    if (!action || actionInFlight.current.has(entry.order_item_id)) return;
-    actionInFlight.current.add(entry.order_item_id);
-    setBusyItemIds((current) => new Set(current).add(entry.order_item_id));
+  /** "Món xong" cho cả bàn: đánh dấu xong lần lượt từng món của đơn trong bộ lọc hiện tại. */
+  async function markOrderDone(group: KitchenQueueEntry[]) {
+    const orderId = group[0]?.order_id;
+    if (!orderId || actionInFlight.current.has(orderId)) return;
+    actionInFlight.current.add(orderId);
+    setBusyOrderIds((current) => new Set(current).add(orderId));
+    let done = 0;
     try {
-      const idempotencyKey = createIdempotencyKey();
-      if (action === "start") {
-        await startCooking(entry.order_id, entry.order_item_id, idempotencyKey);
-      } else {
-        await markReady(entry.order_id, entry.order_item_id, idempotencyKey);
+      for (const entry of group) {
+        if (entry.item_status === "READY") continue;
+        await markReady(entry.order_id, entry.order_item_id, createIdempotencyKey());
+        done += 1;
       }
-      await loadQueue(activeTab, stationId, true);
-      setToast({
-        message: action === "start" ? "Đã bắt đầu nấu món." : "Đã đánh dấu món hoàn thành.",
-        type: "success",
-      });
+      setToast({ message: `Bàn ${group[0]!.table_code}: đã xong ${done} món.`, type: "success" });
     } catch (actionError) {
-      if (actionError instanceof ApiError && actionError.status === 409) {
-        await loadQueue(activeTab, stationId, true);
-      }
-      setToast({ message: actionErrorMessage(actionError), type: "error" });
+      const prefix = done > 0 ? `Đã xong ${done} món, còn lại chưa cập nhật. ` : "";
+      setToast({ message: prefix + actionErrorMessage(actionError), type: "error" });
     } finally {
-      actionInFlight.current.delete(entry.order_item_id);
-      setBusyItemIds((current) => {
+      await loadQueue(activeTab, stationId, true);
+      actionInFlight.current.delete(orderId);
+      setBusyOrderIds((current) => {
         const next = new Set(current);
-        next.delete(entry.order_item_id);
+        next.delete(orderId);
         return next;
       });
     }
   }
-
   const [fullscreen, setFullscreen] = useState(() => Boolean(document.fullscreenElement));
   useEffect(() => {
     const sync = () => setFullscreen(Boolean(document.fullscreenElement));
@@ -333,10 +317,10 @@ export function KitchenPage() {
           <KdsBoard
             entries={entries}
             stations={stations}
-            resolveAction={(entry) => resolveAction(activeTab, entry)}
+            actionable={tabConfig.actionable}
             canAct={canAct}
-            busyItemIds={busyItemIds}
-            onAction={(entry) => void updateItem(entry)}
+            busyOrderIds={busyOrderIds}
+            onDone={(group) => void markOrderDone(group)}
           />
         ) : null}
       </main>

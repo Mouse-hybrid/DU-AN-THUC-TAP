@@ -3341,7 +3341,7 @@
           "orders"
         ],
         "summary": "Mark Ready Order Item",
-        "description": "PREPARING -> READY (bếp làm xong, chờ phục vụ tới lấy).",
+        "description": "PREPARING -> READY (bếp làm xong, chờ phục vụ tới lấy). Từ 07/12 màn KDS bỏ bước\n\"Bắt đầu nấu\": SENT/REFIRED cũng chuyển thẳng READY, giờ bắt đầu lấy giờ vào bếp.",
         "operationId": "mark_ready_order_item_api_v1_orders__order_id__items__item_id__mark_ready_post",
         "security": [
           {

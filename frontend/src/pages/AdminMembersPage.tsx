@@ -294,7 +294,7 @@ export function AdminMembersPage() {
               </label>
             </div>
             <Button
-              variant={selected.is_active ? "danger" : "secondary"}
+              variant={selected.is_active ? "danger-outline" : "secondary"}
               type="button"
               accessibleLabel={selected.is_active ? "Khóa hội viên" : "Mở khóa hội viên"}
               disabled={busy}

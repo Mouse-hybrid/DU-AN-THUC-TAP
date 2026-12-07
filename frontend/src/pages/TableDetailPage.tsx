@@ -168,13 +168,11 @@ export function TableDetailPage() {
     setBusyItemIds((current) => new Set(current).add(item.id));
     try {
       const key = createIdempotencyKey();
+      // 07/12: phục vụ chỉ bấm "Lấy món" một lần; ghi luôn đã mang ra bàn (READY -> PICKED_UP -> SERVED).
       if (action === "pickup") await pickupItem(orderId, item.id, key);
-      else await serveItem(orderId, item.id, key);
+      await serveItem(orderId, item.id, createIdempotencyKey());
       await loadTable(true);
-      setToast({
-        message: action === "pickup" ? "Đã xác nhận lấy món từ bếp." : "Đã xác nhận mang món ra bàn.",
-        type: "success",
-      });
+      setToast({ message: "Đã lấy món ra bàn.", type: "success" });
     } catch (actionError) {
       if (actionError instanceof ApiError && actionError.status === 409) await loadTable(true);
       setToast({ message: tableDetailError(actionError), type: "error" });
@@ -381,14 +379,14 @@ export function TableDetailPage() {
                                           variant="primary"
                                           type="button"
                                           className="nova-order-line-action"
-                                          accessibleLabel={`${item.status === "READY" ? "Lấy món" : "Đã mang ra"} ${item.menu_item_name}`}
+                                          accessibleLabel={`Lấy món ${item.menu_item_name}`}
                                           busy={busyItemIds.has(item.id)}
                                           disabled={refreshing || overrides.busy}
                                           needsNetwork
                                           busyLabel="Đang cập nhật…"
                                           onClick={() => void updateItemStatus(order.id, item, item.status === "READY" ? "pickup" : "served")}
                                         >
-                                          {item.status === "READY" ? "Lấy món" : "Đã mang ra"}
+                                          Lấy món
                                         </Button>
                                       </PermissionGuard>
                                     ) : null}

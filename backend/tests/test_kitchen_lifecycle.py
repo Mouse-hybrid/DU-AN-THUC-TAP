@@ -52,14 +52,25 @@ def test_start_cooking_forbidden_for_waiter(client, seed):
     assert resp.status_code == 403
 
 
-def test_mark_ready_rejected_when_item_not_preparing(client, seed):
+def test_mark_ready_skips_start_cooking(client, seed):
+    """KDS 07/12 bỏ bước Bắt đầu nấu: SENT -> READY một lần; món đã READY thì 409."""
     order_id, item_id, _waiter_headers, kitchen_headers = _send_one_item_to_kitchen(client, seed)
 
     resp = client.post(
         f"/api/v1/orders/{order_id}/items/{item_id}/mark-ready",
-        headers={**kitchen_headers, "Idempotency-Key": "kl-ready-early"},
+        headers={**kitchen_headers, "Idempotency-Key": "kl-ready-direct"},
     )
-    assert resp.status_code == 409
+    assert resp.status_code == 200
+    assert resp.json()["items"][0]["status"] == "READY"
+    queue = client.get("/api/v1/kitchen/queue?item_status=READY", headers=kitchen_headers).json()
+    entry = next(e for e in queue if e["order_item_id"] == item_id)
+    assert entry["started_at"] is not None
+
+    again = client.post(
+        f"/api/v1/orders/{order_id}/items/{item_id}/mark-ready",
+        headers={**kitchen_headers, "Idempotency-Key": "kl-ready-again"},
+    )
+    assert again.status_code == 409
 
 
 def test_full_kitchen_lifecycle_marks_order_served(client, seed):

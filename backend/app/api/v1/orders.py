@@ -1955,7 +1955,8 @@ def mark_ready_order_item(
     current: CurrentStaff = Depends(require_permission(Permission.KITCHEN_ACTION)),
     session: Session = Depends(get_session),
 ) -> OrderOut:
-    """PREPARING -> READY (bếp làm xong, chờ phục vụ tới lấy)."""
+    """PREPARING -> READY (bếp làm xong, chờ phục vụ tới lấy). Từ 07/12 màn KDS bỏ bước
+    "Bắt đầu nấu": SENT/REFIRED cũng chuyển thẳng READY, giờ bắt đầu lấy giờ vào bếp."""
     endpoint = f"POST /api/v1/orders/{order_id}/items/{item_id}/mark-ready"
     request_hash = hash_request_body({"item_id": str(item_id)})
 
@@ -1968,10 +1969,13 @@ def mark_ready_order_item(
         return OrderOut.model_validate_json(existing.response_body)
 
     order, item = _load_order_item_or_404(session, order_id, item_id, current.outlet_id)
-    if item.status != "PREPARING":
+    if item.status != "PREPARING" and item.status not in _STARTABLE_ITEM_STATUSES:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            detail=f"Món đang ở trạng thái '{item.status}', phải ở PREPARING mới mark-ready được",
+            detail=(
+                f"Món đang ở trạng thái '{item.status}', "
+                "phải ở SENT, REFIRED hoặc PREPARING mới mark-ready được"
+            ),
         )
 
     queue_entry = _load_active_kitchen_queue_entry(session, item.id)
@@ -1984,6 +1988,8 @@ def mark_ready_order_item(
     item.status = "READY"
     queue_entry.status = "DONE"
     queue_entry.done_at = datetime.now(timezone.utc)
+    # Bỏ bước nấu: thời gian chế biến tính từ lúc vào bếp, báo trễ/KPI vẫn đúng.
+    queue_entry.started_at = queue_entry.started_at or queue_entry.queued_at
     session.flush()
     session.refresh(order)
 
