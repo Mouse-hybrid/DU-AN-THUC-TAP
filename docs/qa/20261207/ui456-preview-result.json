@@ -1,0 +1,631 @@
+{
+  "run_id": "QA_UI456_PREVIEW_20261207_A1",
+  "date_vn": "2026-12-07",
+  "tester": "Nguyễn Hà Đăng Khoa",
+  "result": "PASSED_PREVIEW_BRANCH_ONLY",
+  "scope": "PR_SOURCE_PREVIEW_BROWSER_HTTP_FIXTURES",
+  "preview": {
+    "result": "PASSED_PREVIEW_BRANCH_ONLY",
+    "phase": "qr_note_visible_1024",
+    "scope": "PR_SOURCE_PREVIEW_BROWSER_HTTP_FIXTURES",
+    "qa_sha": "0c139b2c0ce937a7b22f71c54e164cdbd11eb067",
+    "ci_run_id": "47737359155",
+    "ci_attempt": "1",
+    "candidates": {
+      "pr178": "7cd947db34946948f4c7fbf18d0f88ca827dafdd",
+      "pr176": "1c82a727bb0e7c06ffa4e1dcdc9fb373398b50e9"
+    },
+    "baseline": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+    "staging_requests": 0,
+    "real_business_writes": 0,
+    "credentials_used": false,
+    "service_workers": "block",
+    "navigator_online": "EXPLICIT_TRUE_FOR_HTTP_FIXTURE_PREVIEW_NOT_PWA_ACCEPTANCE",
+    "fullcase_upgrades": 0,
+    "checks": [
+      {
+        "name": "order_geometry_1600",
+        "result": "Passed",
+        "http_fixture": true,
+        "local_mutations": 0,
+        "observations": {
+          "lastBounds": {
+            "x": 1347.390625,
+            "y": 516.46875,
+            "width": 55.875,
+            "height": 40
+          },
+          "sendBounds": {
+            "x": 1170.390625,
+            "y": 771,
+            "width": 372.609375,
+            "height": 48
+          },
+          "scroll": {
+            "panelTop": 754,
+            "windowY": 0,
+            "panelHeight": 613,
+            "panelScrollHeight": 1374
+          }
+        }
+      },
+      {
+        "name": "order_geometry_1280",
+        "result": "Passed",
+        "http_fixture": true,
+        "local_mutations": 0,
+        "observations": {
+          "lastBounds": {
+            "x": 1154.125,
+            "y": 486.46875,
+            "width": 55.875,
+            "height": 40
+          },
+          "sendBounds": {
+            "x": 933,
+            "y": 711,
+            "width": 290,
+            "height": 48
+          },
+          "scroll": {
+            "panelTop": 944,
+            "windowY": 0,
+            "panelHeight": 553,
+            "panelScrollHeight": 1566
+          }
+        }
+      },
+      {
+        "name": "order_geometry_1024",
+        "result": "Passed",
+        "http_fixture": true,
+        "local_mutations": 0,
+        "observations": {
+          "lastBounds": {
+            "x": 450,
+            "y": 410.46875,
+            "width": 55.875,
+            "height": 40
+          },
+          "sendBounds": {
+            "x": 232,
+            "y": 708,
+            "width": 776,
+            "height": 48
+          },
+          "scroll": {
+            "panelTop": 0,
+            "windowY": 1379,
+            "panelHeight": 1277,
+            "panelScrollHeight": 1277
+          }
+        }
+      },
+      {
+        "name": "order_geometry_375",
+        "result": "Passed",
+        "http_fixture": true,
+        "local_mutations": 0,
+        "observations": {
+          "lastBounds": {
+            "x": 273.125,
+            "y": 429.96875,
+            "width": 55.875,
+            "height": 40
+          },
+          "sendBounds": {
+            "x": 16,
+            "y": 752,
+            "width": 343,
+            "height": 48
+          },
+          "scroll": {
+            "panelTop": 0,
+            "windowY": 3505,
+            "panelHeight": 1693,
+            "panelScrollHeight": 1693
+          }
+        }
+      },
+      {
+        "name": "order_actions_draft_priority_send",
+        "result": "Passed",
+        "http_fixture": true,
+        "local_mutations": 5,
+        "observations": {
+          "exactMutationReceipts": [
+            {
+              "method": "PATCH",
+              "path": "/api/v1/orders/00000000-0000-4000-8000-000000000003/items/00000000-0000-4000-8000-000000000011",
+              "body": {
+                "quantity": 2,
+                "note": null
+              },
+              "version": 6
+            },
+            {
+              "method": "PATCH",
+              "path": "/api/v1/orders/00000000-0000-4000-8000-000000000003/items/00000000-0000-4000-8000-000000000011",
+              "body": {
+                "quantity": 2,
+                "note": "Nháp QA chưa lưu"
+              },
+              "version": 7
+            },
+            {
+              "method": "PATCH",
+              "path": "/api/v1/orders/00000000-0000-4000-8000-000000000003/items/00000000-0000-4000-8000-000000000011/priority",
+              "body": {
+                "priority": "RUSH"
+              },
+              "version": 8
+            },
+            {
+              "method": "DELETE",
+              "path": "/api/v1/orders/00000000-0000-4000-8000-000000000003/items/00000000-0000-4000-8000-000000000016",
+              "version": 9
+            },
+            {
+              "method": "POST",
+              "path": "/api/v1/orders/00000000-0000-4000-8000-000000000003/send-to-kitchen",
+              "version": 10,
+              "expected_version": 9
+            }
+          ],
+          "remainingIds": [
+            "00000000-0000-4000-8000-000000000011",
+            "00000000-0000-4000-8000-000000000012",
+            "00000000-0000-4000-8000-000000000013",
+            "00000000-0000-4000-8000-000000000014",
+            "00000000-0000-4000-8000-000000000015"
+          ],
+          "pendingOutbox": false
+        }
+      },
+      {
+        "name": "scroll_resize_font_orientation",
+        "result": "Passed",
+        "http_fixture": true,
+        "local_mutations": 0,
+        "observations": [
+          {
+            "phase": "scroll",
+            "left": 0,
+            "width": 178,
+            "total": 874,
+            "hint": "right"
+          },
+          {
+            "phase": "scroll",
+            "left": 348,
+            "width": 178,
+            "total": 874,
+            "hint": "both"
+          },
+          {
+            "phase": "scroll",
+            "left": 696,
+            "width": 178,
+            "total": 874,
+            "hint": "left"
+          },
+          {
+            "phase": "font",
+            "font": "6px",
+            "width": 937,
+            "total": 937,
+            "hint": null,
+            "mask": "none"
+          },
+          {
+            "phase": "font",
+            "font": "30px",
+            "width": 937,
+            "total": 1325,
+            "hint": "right",
+            "mask": "linear-gradient(90deg, rgb(0, 0, 0) calc(100% - 48px), rgba(0, 0, 0, 0))"
+          },
+          {
+            "phase": "font",
+            "font": "6px",
+            "width": 937,
+            "total": 937,
+            "hint": null,
+            "mask": "none"
+          },
+          {
+            "phase": "font",
+            "font": "30px",
+            "width": 937,
+            "total": 1325,
+            "hint": "right",
+            "mask": "linear-gradient(90deg, rgb(0, 0, 0) calc(100% - 48px), rgba(0, 0, 0, 0))"
+          },
+          {
+            "phase": "orientation",
+            "width": 341,
+            "total": 874,
+            "hint": "right",
+            "mask": "linear-gradient(90deg, rgb(0, 0, 0) calc(100% - 48px), rgba(0, 0, 0, 0))",
+            "cue": "\"Vuốt ngang để xem thêm ›\"",
+            "cue_visibility": "visible"
+          },
+          {
+            "phase": "orientation",
+            "width": 690,
+            "total": 874,
+            "hint": "right",
+            "mask": "linear-gradient(90deg, rgb(0, 0, 0) calc(100% - 48px), rgba(0, 0, 0, 0))",
+            "cue": "\"Vuốt ngang để xem thêm ›\"",
+            "cue_visibility": "visible"
+          }
+        ]
+      },
+      {
+        "name": "qr_note_visible_375",
+        "result": "Passed",
+        "http_fixture": true,
+        "local_mutations": 0
+      },
+      {
+        "name": "qr_note_visible_1024",
+        "result": "Passed",
+        "http_fixture": true,
+        "local_mutations": 0
+      }
+    ],
+    "controls": [
+      {
+        "name": "order",
+        "baseline": "EXPECTED_RED",
+        "observation": {
+          "ready": true,
+          "rows": 6,
+          "identity": "Bàn PREVIEW456",
+          "toggles": 0,
+          "send": "Gửi bếp"
+        },
+        "rejected": [],
+        "page_errors": [],
+        "blocked": []
+      },
+      {
+        "name": "qr",
+        "baseline": "EXPECTED_RED",
+        "observation": {
+          "ready": true,
+          "quantity": 1,
+          "visibleNote": false,
+          "oldToggle": 1
+        },
+        "rejected": [],
+        "page_errors": [],
+        "blocked": []
+      },
+      {
+        "name": "scroll",
+        "baseline": "EXPECTED_RED",
+        "observation": {
+          "ready": true,
+          "overflowWidth": 118,
+          "overflowTotal": 874,
+          "overflowHint": "right",
+          "fitWidth": 2398,
+          "fitTotal": 2398,
+          "fitHint": "right"
+        },
+        "rejected": [],
+        "page_errors": [],
+        "blocked": []
+      }
+    ],
+    "screenshots": [
+      {
+        "file": "order_1600_initial.png",
+        "sha256": "0b695cab273c3965a962465eb67e7dd706aedddbd77be498a874dba472daa6f8"
+      },
+      {
+        "file": "order_1280_initial.png",
+        "sha256": "1a504393b34af0b92189c3276981fee5863a9bdbbf97ed8824c1e3622772ede1"
+      },
+      {
+        "file": "order_1024_initial.png",
+        "sha256": "c143fc55560f86162fc7c81092cd8e9d3ecb0b99be1b0d6f060ea3d6f24c4ac7"
+      },
+      {
+        "file": "order_375_initial.png",
+        "sha256": "519bbd3785950f5852d55657723a53fe6fd32ec6c930d509f6df6fdb7474a8cb"
+      },
+      {
+        "file": "order_actions_presend.png",
+        "sha256": "f6c43d9f792092d00c18059453cdca7ae9d3504acf24490f89debee0eda6361e"
+      },
+      {
+        "file": "order_actions_sent.png",
+        "sha256": "7c6856f7c362e2d8fdfb00721675d64f7222f6e8dba27df818ab97e63f2902ea"
+      },
+      {
+        "file": "scroll_375.png",
+        "sha256": "1992361b1c31ca2fadf23fe5c321e4fd62c4f2923a15dd788be6f21fde38e0a4"
+      },
+      {
+        "file": "scroll_812.png",
+        "sha256": "3e20c16a6014c5895f542b525e3f758f85c035c3dceadc380bcb2c34511624d8"
+      },
+      {
+        "file": "qr_note_375.png",
+        "sha256": "8eff96438e501d695c6eef5fcdb8c8b4186e3b87c2b389dabb85968ff5696cb7"
+      },
+      {
+        "file": "qr_note_1024.png",
+        "sha256": "d7d8a7d677c44355cdd70c937be2af7113fdcfb9ea70b73a59eb9eee1fc76df9"
+      }
+    ],
+    "cashier_live": "BLOCKED_UNDEPLOYED_QUERY_CHANGE",
+    "source_browser_errors": [],
+    "runtime_interfaces": [
+      "lo"
+    ],
+    "runtime_network_isolated": true,
+    "index_sha256_4173": "ecc4a349de42b7be72694c051748ab87680df2a1e1c23f41b189241719faaee3",
+    "index_sha256_4174": "4959f2aafe7fa6e42314c48f0da64824c8a2be18b2990e978efc371346f68f16",
+    "index_sha256_4175": "f7f17458a2a39c47daf71d93577f8350f9bdd7175cc3d0406854cc1324aaad49"
+  },
+  "public_readiness": {
+    "result": "PUBLIC_READINESS_PASSED",
+    "phase": 1,
+    "review_date_vn": "2026-12-07",
+    "expected_app": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+    "qa_sha": "b406ee9207b87c5add983f4a8dd8fc5d366d63a8",
+    "ci_run_id": "47737762912",
+    "ci_attempt": "1",
+    "authenticated": false,
+    "fixture_writes": 0,
+    "requests": [
+      {
+        "path": "/version",
+        "http": 200
+      },
+      {
+        "path": "/health",
+        "http": 200
+      },
+      {
+        "path": "/ready",
+        "http": 200
+      },
+      {
+        "path": "/openapi.json",
+        "http": 200
+      },
+      {
+        "path": "/sw.js",
+        "http": 200
+      },
+      {
+        "path": "/",
+        "http": 200
+      },
+      {
+        "path": "/assets/index-CdtcFfGp.css",
+        "http": 200
+      },
+      {
+        "path": "/assets/index-DFz57lHq.js",
+        "http": 200
+      },
+      {
+        "path": "/version",
+        "http": 200
+      }
+    ],
+    "reviewed_app_candidates": [
+      "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+      "bf2470f03e9cff30e2656553448de266159778bd"
+    ],
+    "build_before": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+    "health": {
+      "status": "ok"
+    },
+    "ready": {
+      "status": "ready",
+      "environment": "staging",
+      "database": "connected"
+    },
+    "openapi_sha256": "828e5d49ddd3cf1d216ff3a06edcd8d55908545d35f130f6bf7d9dc62f4d4536",
+    "dashboard_endpoint": true,
+    "queue_fields": {
+      "eta_at": true,
+      "prep_minutes": true,
+      "priority": true,
+      "suggested_start_at": true,
+      "batch_count": true
+    },
+    "expeditor_contract": {
+      "ExpeditorTableOut": true,
+      "ExpeditorItemOut": true,
+      "OrderOut": true,
+      "OrderDetailOut": true
+    },
+    "mutation_payment_proof": "GET OrderDetailOut required; OrderOut write receipt does not require amount_paid",
+    "review_scope": "READ_ONLY_PR176_DEPLOY_UI456_REVIEW_20261207",
+    "public_worker_sha256": "9bb10760d22073d0b14a60649e0c05a9fab84a81c5a04f72eec8cd1679beb9cc",
+    "public_worker_unchanged_vs_20261205": true,
+    "public_index_sha256": "f7f17458a2a39c47daf71d93577f8350f9bdd7175cc3d0406854cc1324aaad49",
+    "public_assets": [
+      {
+        "path": "/assets/index-CdtcFfGp.css",
+        "sha256": "854f9b67988c381c364ca8f3c588db27ce3427eaf69de116cd29815e5a2266ec"
+      },
+      {
+        "path": "/assets/index-DFz57lHq.js",
+        "sha256": "135f9dfc0460e0a6908446d72f9b19cfbac94137a28c5eac9cd3310b813624a4"
+      }
+    ],
+    "pwa_functional_acceptance": false,
+    "business_test_executed": false,
+    "fullcase_upgrades": 0,
+    "build_after": "b51b1af234e8e65f7180d8f61accc0d4034fa8e2",
+    "build_stable": true
+  },
+  "acceptance_ci": 47737359155,
+  "attempt": 1,
+  "qa_producer": "0c139b2c0ce937a7b22f71c54e164cdbd11eb067",
+  "source_artifact": {
+    "id": 16024556604,
+    "sha256": "97cbbcb4e1094afbc3d8073e0cc35c95836d4d7b535d5910d505dce32797c2fe"
+  },
+  "public_artifact": {
+    "id": 16024931475,
+    "sha256": "5a180a9291d94a28ef357fec856efab30b6195fc34c590fe356cc07cf8e48d4a"
+  },
+  "controls": {
+    "node": {
+      "passed": 11,
+      "total": 11
+    },
+    "browser": {
+      "passed": 8,
+      "total": 8
+    },
+    "baseline_red": {
+      "passed": 3,
+      "total": 3
+    },
+    "source_unit": {
+      "pr178": 12,
+      "pr176": 11,
+      "old": 11
+    },
+    "source_builds_passed": 3,
+    "tracked_app_sources_unchanged": true
+  },
+  "fresh_review": {
+    "main": "bf2470f03e9cff30e2656553448de266159778bd",
+    "pr176": "merged; no deployed acceptance",
+    "main_ci": 47735633788,
+    "deploy_job": 146360838430,
+    "deploy_result": "cancelled",
+    "cancellation_cause": "not established",
+    "pr178_head": "48490ec0ca04db0ab48a221d21f5ccc295f66080",
+    "pr178_state": "open/unmerged",
+    "pr178_delta_from_preview": "only scrollHint.ts; reviewed blob matches separately tested PR176. Combined484 head NOT browser-tested.",
+    "active_ci": 47736911948,
+    "queued_runs": []
+  },
+  "excluded_diagnostics": [
+    {
+      "ci": 47736046027,
+      "classification": "diagnostic only; weaker isolation/oracles despite green"
+    },
+    {
+      "ci": 47736721556,
+      "classification": "runner environment; Chromium offline due network-none, app queued locally; not product defect"
+    },
+    {
+      "ci": 47736961992,
+      "classification": "same runner environment before explicit online override; excluded"
+    }
+  ],
+  "limits": {
+    "staging_acceptance": false,
+    "cashier_live": "Blocked: query batching not deployed",
+    "pwa": "Blocked: worker/build unchanged; no offline fixture run",
+    "layout016": "Not run: no related deployed retry/reconciliation fix or confirmed Expected decision",
+    "expeditor_visual": "Not run: no related deployed fix",
+    "business_cleanup": "Not applicable: zero real business/layout fixture writes",
+    "qa3_role_verification": "Not attempted: credential-free preview/public read-only scope; required before future owned fixture run",
+    "foreign_business_dashboard_financial_layout_baselines": "Not asserted by this noauth read-only run; no real fixture creation/cleanup claim",
+    "fullcase_upgrades": 0
+  },
+  "evidence_verification": {
+    "images": [
+      {
+        "file": "order_1600_initial.png",
+        "sha256": "0b695cab273c3965a962465eb67e7dd706aedddbd77be498a874dba472daa6f8",
+        "width": 1600,
+        "height": 860,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "order_1280_initial.png",
+        "sha256": "1a504393b34af0b92189c3276981fee5863a9bdbbf97ed8824c1e3622772ede1",
+        "width": 1280,
+        "height": 800,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "order_1024_initial.png",
+        "sha256": "c143fc55560f86162fc7c81092cd8e9d3ecb0b99be1b0d6f060ea3d6f24c4ac7",
+        "width": 1024,
+        "height": 768,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "order_375_initial.png",
+        "sha256": "519bbd3785950f5852d55657723a53fe6fd32ec6c930d509f6df6fdb7474a8cb",
+        "width": 375,
+        "height": 812,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "order_actions_presend.png",
+        "sha256": "f6c43d9f792092d00c18059453cdca7ae9d3504acf24490f89debee0eda6361e",
+        "width": 375,
+        "height": 812,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "order_actions_sent.png",
+        "sha256": "7c6856f7c362e2d8fdfb00721675d64f7222f6e8dba27df818ab97e63f2902ea",
+        "width": 375,
+        "height": 812,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "scroll_375.png",
+        "sha256": "1992361b1c31ca2fadf23fe5c321e4fd62c4f2923a15dd788be6f21fde38e0a4",
+        "width": 375,
+        "height": 812,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "scroll_812.png",
+        "sha256": "3e20c16a6014c5895f542b525e3f758f85c035c3dceadc380bcb2c34511624d8",
+        "width": 812,
+        "height": 375,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "qr_note_375.png",
+        "sha256": "8eff96438e501d695c6eef5fcdb8c8b4186e3b87c2b389dabb85968ff5696cb7",
+        "width": 375,
+        "height": 812,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      },
+      {
+        "file": "qr_note_1024.png",
+        "sha256": "d7d8a7d677c44355cdd70c937be2af7113fdcfb9ea70b73a59eb9eee1fc76df9",
+        "width": 1024,
+        "height": 812,
+        "crc_inflate_verified": true,
+        "visually_reviewed": true
+      }
+    ],
+    "limitations": [
+      "Order financial/privacy masks obscure the send region in mobile images; initial375 and actions PNGs are context only, send proof uses runtime DOM geometry/5-point hit tests and exact fixture receipts.",
+      "QR note is below viewport in both delivered QR PNGs; note visibility/text persistence is DOM-asserted, not visually demonstrated by these PNGs.",
+      "Scroll812 cropped viewport does not display staff table; use measured scroller transitions and scroll375 context, not screenshot alone."
+    ]
+  },
+  "concurrency_correction": "Future credential-free preview/public jobs use qa-ui456-preview/qa-public-readiness; mutating staging lock unchanged. Initial QA reused staging; exact deploy cancellation cause not established. No deploy rerun."
+}
