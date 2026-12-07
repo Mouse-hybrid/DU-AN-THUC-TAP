@@ -6,3 +6,4 @@ export function classifyControl(kind,o){
  if(kind==='scroll'){if(!(o.overflowTotal>o.overflowWidth+2&&o.fitTotal<=o.fitWidth&&o.overflowHint==='right'))return'BLOCKED_INVALID_CONTROL';if(o.fitHint==='right')return'EXPECTED_RED';if(o.fitHint===null)return'UNEXPECTED_GREEN';}
  return'BLOCKED_INVALID_CONTROL';
 }
+export function installPreviewOnline(nav=globalThis.navigator){Object.defineProperty(nav,'onLine',{configurable:true,get:()=>true});}
