@@ -1,0 +1,5 @@
+# SDD ledger — plan: docs/qa/20261207/ui456-preview-plan.md
+User approved branches4/5/6 and runner correction. Native QA mirror isolation reused; no changes to app sources/main. Preview separate from staging acceptance, no secrets or real business writes. Existing no-payment/no-merge/deploy/schedules constraints retained.
+Task1 complete: fixture/identity/network/version controls observed3 failures on behavior-missing stubs, then3/3 Node green. Initial missing export was setup error, not RED proof. No auth/browser executed locally.
+Task2 implementation prepared: actual immutable source previews plus baseline RED controls; loops viewport1600/1280/1024/375, note draft/qty/save/priority/delete/send portion count, native scroller container/font/orientation and QR note. All HTTP fixtures loopback only, every unknown mutation rejected, no cashier-live substitute. Local syntax checked; full frontend suites and browser execution pending CI.
+Task3 in progress: one fresh whole-change review dispatched, credential-free preview CI pending. No staging fixture or app source changed.
