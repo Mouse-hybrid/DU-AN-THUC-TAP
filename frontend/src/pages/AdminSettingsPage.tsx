@@ -153,6 +153,7 @@ export function AdminSettingsPage() {
         </div>
         {state === "loading" ? <StateCard kind="loading" title="Đang tải cài đặt" message="Vui lòng chờ trong giây lát." /> : null}
         {state === "error" ? <StateCard kind="error" title="Không thể tải cài đặt" message={error} onRetry={() => void load()} /> : null}
+        <div className="nova-cfg-grid">
         {state === "ready" && settings ? (
           <section className="nova-settings-card" aria-labelledby="nova-qr-mode-title">
             <h2 id="nova-qr-mode-title">Món khách gọi qua QR</h2>
@@ -215,6 +216,7 @@ export function AdminSettingsPage() {
             <Button variant="primary" type="submit" accessibleLabel="Lưu tài khoản chuyển khoản" busy={bankSaving}>Lưu</Button>
           </form>
         ) : null}
+        </div>
       </main>
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
     </AppShell>

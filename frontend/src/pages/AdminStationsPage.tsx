@@ -78,7 +78,7 @@ export function AdminStationsPage() {
         {state === "loading" ? <StateCard kind="loading" title="Đang tải trạm bếp" message="Vui lòng chờ trong giây lát." /> : null}
         {state === "error" ? <StateCard kind="error" title="Không thể tải trạm bếp" message={error} onRetry={() => void load()} /> : null}
         {state === "ready" ? (
-          <>
+          <div className="nova-cfg-grid nova-cfg-grid--aside">
             <form className="nova-settings-card" aria-labelledby="nova-new-station-title" onSubmit={(event) => void submitNew(event)} noValidate>
               <h2 id="nova-new-station-title">Thêm trạm</h2>
               <div className="nova-field">
@@ -91,7 +91,7 @@ export function AdminStationsPage() {
             <section className="nova-settings-card" aria-labelledby="nova-station-list-title">
               <h2 id="nova-station-list-title">Danh sách trạm ({stations.length})</h2>
               {stations.length === 0 ? <p className="nova-readonly-note">Chưa có trạm nào. Thêm trạm đầu tiên ở trên.</p> : null}
-              <ul className="nova-admin-list">
+              <ul className="nova-admin-list nova-cfg-cards">
                 {stations.map((station) => (
                   <li key={station.id} className="nova-cfg-row">
                     {editing?.id === station.id ? (
@@ -123,7 +123,7 @@ export function AdminStationsPage() {
                         <>
                           <Button variant="secondary" type="button" accessibleLabel={`Đổi tên trạm ${station.name}`} disabled={busyId !== null} onClick={() => setEditing({ id: station.id, name: station.name })}>Đổi tên</Button>
                           <Button
-                            variant={station.is_active ? "danger" : "secondary"}
+                            variant={station.is_active ? "danger-outline" : "secondary"}
                             type="button"
                             accessibleLabel={`${station.is_active ? "Tắt" : "Bật"} trạm ${station.name}`}
                             busy={busyId === station.id}
@@ -143,7 +143,7 @@ export function AdminStationsPage() {
                 ))}
               </ul>
             </section>
-          </>
+          </div>
         ) : null}
       </main>
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}

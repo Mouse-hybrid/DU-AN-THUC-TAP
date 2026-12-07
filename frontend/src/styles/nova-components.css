@@ -4309,3 +4309,62 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
   .nova-sound-toggle { padding: 6px 8px; }
   .nova-user-actions > .nova-button { min-width: 0; padding-inline: 12px; }
 }
+
+/* KDS 07/12: 1 thẻ = 1 bàn, các món xếp dọc, 1 nút Món xong cho cả bàn. */
+.nova-kds-board { align-items: start; }
+.nova-kds-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.nova-kds-ticket .nova-kds-items .nova-kds-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px; padding-top: 10px; border-top: 1px dashed var(--nova-color-border); }
+.nova-kds-ticket .nova-kds-items .nova-kds-item:first-child { padding-top: 0; border-top: 0; }
+.nova-kds-ticket .nova-kds-items .nova-kds-thumb { width: 52px; height: 52px; }
+.nova-kds-items .nova-kds-item-copy h2 .nova-kds-priority { margin-left: 6px; vertical-align: middle; }
+.nova-kds-items .nova-kds-detail-link { align-self: center; display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; }
+.nova-kds-ticket .nova-kds-ticket-footer { display: block; }
+.nova-kds-ticket .nova-kds-ticket-footer .nova-kds-action { width: 100%; }
+
+/* Sơ đồ 07/12: ghép bàn, chọn số ghế bàn tròn. */
+.nova-layout-snap-note--merge { background: var(--nova-color-primary); }
+.nova-layout-kit-hint { margin: -4px 0 6px; color: var(--nova-color-muted); font-size: 12px; }
+.nova-round-seat-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.nova-round-seat { min-height: 40px; padding: 0 14px; border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-pill); background: var(--nova-color-white); color: var(--nova-color-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.nova-round-seat--active { border-color: var(--nova-color-primary); background: var(--nova-color-primary); color: #fff; }
+.nova-round-seat-preview { display: flex; justify-content: center; align-items: center; height: 124px; overflow: hidden; }
+.nova-round-seat-preview > span { display: block; flex: 0 0 auto; }
+.nova-round-seat-preview .nova-layout-kit-scale { transform-origin: center !important; }
+
+/* Màn cấu hình (Trạm bếp, Tích điểm, Cài đặt) 07/12: thẻ chia cột theo bề rộng thay vì một cột hẹp dài. */
+.nova-cfg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--nova-space-4); align-items: start; }
+.nova-cfg-grid > .nova-settings-card { max-width: none; }
+.nova-cfg-grid--aside { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+@media (max-width: 900px) { .nova-cfg-grid--aside { grid-template-columns: minmax(0, 1fr); } }
+.nova-cfg-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--nova-space-3); }
+.nova-cfg-cards > li { padding: var(--nova-space-3); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-small); }
+.nova-cfg-cards .nova-cfg-row { align-items: flex-start; flex-direction: column; }
+
+/* Quản lý thực đơn 07/12: lưới thẻ món. */
+.nova-menu-admin-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--nova-space-2); }
+.nova-menu-admin-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--nova-space-3); padding: var(--nova-space-2) var(--nova-space-3); border: 1px solid var(--nova-color-border); border-radius: var(--nova-radius-small); background: var(--nova-color-white); }
+.nova-menu-admin-card--off { background: var(--nova-color-canvas); }
+.nova-menu-admin-card--off .nova-menu-admin-copy { opacity: 0.65; }
+.nova-menu-admin-copy { min-width: 0; }
+.nova-menu-admin-copy strong { display: block; overflow-wrap: anywhere; }
+.nova-menu-admin-copy p { margin: 2px 0; color: var(--nova-color-muted); font-size: var(--nova-font-size-sm); }
+.nova-menu-admin-price { color: var(--nova-color-primary-deep); font-weight: 700; }
+.nova-menu-admin-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--nova-space-2); color: var(--nova-color-muted); font-size: var(--nova-font-size-sm); }
+.nova-menu-admin-actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--nova-space-1); }
+.nova-menu-admin-actions .nova-icon-button { min-height: 36px; width: 36px; }
+.nova-admin-view-switch { margin-bottom: var(--nova-space-4); align-self: flex-start; }
+
+/* Đồng bộ nút (07/12): chính = xanh đặc, phụ = viền, đỏ đặc chỉ cho xóa/hủy, bật/tắt = viền đỏ.
+   Nút trong hàng/thẻ cao 40px, thanh trên cùng cao 40px dạng viên thuốc. */
+.nova-button--danger-outline { border-color: rgb(220 38 38 / 40%); color: var(--nova-color-danger); background: var(--nova-color-white); }
+.nova-button--danger-outline:hover:not(:disabled) { border-color: var(--nova-color-danger); background: #fdeeee; }
+.nova-button--accent, .nova-button--primary.nova-button--accent, .nova-kds-action { color: var(--nova-color-white); background: var(--nova-color-primary); }
+.nova-button--accent:hover:not(:disabled), .nova-button--primary.nova-button--accent:hover:not(:disabled), .nova-kds-action:hover:not(:disabled) { background: var(--nova-color-primary-deep); }
+.nova-cfg-actions .nova-button, .nova-order-line-remove, .nova-admin-cell-actions .nova-button, .nova-row-actions .nova-button { min-height: 40px; padding: 0 14px; }
+.nova-user-actions > .nova-button, .nova-user-actions > .nova-icon-button, .nova-sound-toggle { min-height: 40px; border-radius: var(--nova-radius-pill); font-size: var(--nova-font-size-sm); }
+.nova-sound-toggle { display: inline-flex; align-items: center; padding: 0 14px; border-color: var(--nova-color-border); color: var(--nova-color-primary-deep); font-weight: 700; }
+.nova-user-actions > .nova-icon-button { width: 40px; }
+@media (max-width: 360px) {
+  .nova-sound-toggle { padding: 0 8px; }
+  .nova-user-actions > .nova-button { padding-inline: 12px; }
+}

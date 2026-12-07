@@ -26,10 +26,11 @@ export const SHAPE_SEATS: Record<TableShape, number[]> = {
 };
 
 /** Bàn mẫu trong bộ kit, gom theo kiểu. */
+// 07/12: bàn vuông chỉ có loại 2 chỗ (ghép để thành bàn lớn), bàn tròn chọn số ghế khi đặt, sofa chỉ 4 chỗ.
 export const TABLE_KIT: { shape: TableShape; seats: number[] }[] = [
-  { shape: "RECT", seats: [2, 4, 6, 8, 10] },
-  { shape: "ROUND", seats: [4, 6, 10] },
-  { shape: "BOOTH", seats: [4, 6] },
+  { shape: "RECT", seats: [2] },
+  { shape: "ROUND", seats: [4] },
+  { shape: "BOOTH", seats: [4] },
   { shape: "STOOL", seats: [1] },
 ];
 
@@ -119,6 +120,53 @@ export function tableOverlapping<T extends PlacedTable>(
     return rect.x < other.pos_x + size.w && other.pos_x < rect.x + rect.w
       && rect.y < other.pos_y + size.h && other.pos_y < rect.y + rect.h;
   });
+}
+
+export interface MergePlan<T> {
+  target: T;
+  seats: number;
+  rotated: boolean;
+  x: number;
+  y: number;
+}
+
+/**
+ * Ghép bàn (07/12): thả bàn chữ nhật đè lên hoặc sát cạnh một bàn chữ nhật khác thì gộp thành một bàn.
+ * Ghép theo hàng ngang thì bàn nằm ngang, theo cột dọc thì bàn đứng dọc. Trả null nếu không ghép được
+ * (không có bàn bên cạnh, quá số chỗ tối đa, bàn ghép xong đè lên bàn khác hoặc tràn mặt bằng).
+ */
+export function mergePlan<T extends PlacedTable>(
+  tables: T[],
+  areaId: string,
+  rect: { x: number; y: number; w: number; h: number },
+  seats: number,
+  bounds: { cols: number; rows: number },
+  excludeId?: string,
+): MergePlan<T> | null {
+  for (const other of tables) {
+    if (other.id === excludeId || other.area_id !== areaId || other.pos_x == null || other.pos_y == null) continue;
+    if (asShape(other.shape) !== "RECT") continue;
+    const size = floorSizeOf(other.seats, other.rotated, other.shape);
+    const ox = other.pos_x;
+    const oy = other.pos_y;
+    const rowsMeet = rect.y < oy + size.h && oy < rect.y + rect.h;
+    const colsMeet = rect.x < ox + size.w && ox < rect.x + rect.w;
+    const touching = (rowsMeet && (rect.x <= ox + size.w && ox <= rect.x + rect.w)) || (colsMeet && (rect.y <= oy + size.h && oy <= rect.y + rect.h));
+    if (!touching) continue;
+    const total = other.seats + seats;
+    if (!SHAPE_SEATS.RECT.includes(total)) return null;
+    const dx = rect.x + rect.w / 2 - (ox + size.w / 2);
+    const dy = rect.y + rect.h / 2 - (oy + size.h / 2);
+    const rotated = Math.abs(dy) > Math.abs(dx);
+    const merged = floorSizeOf(total, rotated, "RECT");
+    const x = Math.min(rotated ? ox : Math.min(rect.x, ox), bounds.cols - merged.w);
+    const y = Math.min(rotated ? Math.min(rect.y, oy) : oy, bounds.rows - merged.h);
+    if (x < 0 || y < 0) return null;
+    const others = tables.filter((table) => table.id !== other.id && table.id !== excludeId);
+    if (tableOverlapping(others, areaId, { x, y, ...merged })) return null;
+    return { target: other, seats: total, rotated, x, y };
+  }
+  return null;
 }
 
 /** Bàn có tâm nằm trong khu `zone`: dùng tính sức chứa của khu. */

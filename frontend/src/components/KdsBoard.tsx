@@ -1,18 +1,31 @@
 import type { KitchenQueueResponse, KitchenStationResponse } from "../api/kitchen";
-import { KdsTicket, type KdsAction } from "./KdsTicket";
+import { KdsTicket } from "./KdsTicket";
 import { StateCard } from "./StateCard";
+
+type KitchenQueueEntry = KitchenQueueResponse[number];
 
 interface KdsBoardProps {
   entries: KitchenQueueResponse;
   stations: KitchenStationResponse;
-  /** Hành động của từng món (tab "Món trễ" có cả món chờ nấu lẫn đang nấu). */
-  resolveAction: (entry: KitchenQueueResponse[number]) => KdsAction;
+  /** Thẻ của bàn có nút "Món xong" không (tab Sẵn sàng thì không). */
+  actionable: boolean;
   canAct: boolean;
-  busyItemIds: ReadonlySet<string>;
-  onAction: (entry: KitchenQueueResponse[number]) => void;
+  busyOrderIds: ReadonlySet<string>;
+  onDone: (entries: KitchenQueueEntry[]) => void;
 }
 
-export function KdsBoard({ entries, stations, resolveAction, canAct, busyItemIds, onAction }: KdsBoardProps) {
+/** Gom món cùng đơn thành 1 thẻ, giữ thứ tự xuất hiện đầu tiên (đã sắp theo giờ vào bếp/độ trễ). */
+function groupByOrder(entries: KitchenQueueResponse): KitchenQueueEntry[][] {
+  const groups = new Map<string, KitchenQueueEntry[]>();
+  for (const entry of entries) {
+    const list = groups.get(entry.order_id);
+    if (list) list.push(entry);
+    else groups.set(entry.order_id, [entry]);
+  }
+  return [...groups.values()];
+}
+
+export function KdsBoard({ entries, stations, actionable, canAct, busyOrderIds, onDone }: KdsBoardProps) {
   const stationNames = new Map(stations.map((station) => [station.id, station.name]));
 
   if (entries.length === 0) {
@@ -21,15 +34,15 @@ export function KdsBoard({ entries, stations, resolveAction, canAct, busyItemIds
 
   return (
     <section className="nova-kds-board" aria-live="polite">
-      {entries.map((entry) => (
+      {groupByOrder(entries).map((group) => (
         <KdsTicket
-          key={entry.id}
-          entry={entry}
-          stationName={stationNames.get(entry.station_id) ?? "Chưa xác định"}
-          action={resolveAction(entry)}
+          key={group[0]!.order_id}
+          entries={group}
+          stationNames={stationNames}
+          actionable={actionable}
           canAct={canAct}
-          busy={busyItemIds.has(entry.order_item_id)}
-          onAction={onAction}
+          busy={busyOrderIds.has(group[0]!.order_id)}
+          onDone={onDone}
         />
       ))}
     </section>

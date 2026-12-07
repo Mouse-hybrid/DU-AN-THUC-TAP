@@ -2,7 +2,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useOnline } from "../offline/useOnline";
 
 interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> {
-  variant: "primary" | "secondary" | "danger";
+  /** "danger-outline": bật/tắt, khóa (đổi được lại); "danger" đặc chỉ dành cho xóa/hủy. */
+  variant: "primary" | "secondary" | "danger" | "danger-outline";
   busy?: boolean;
   disabled?: boolean;
   accessibleLabel: string;

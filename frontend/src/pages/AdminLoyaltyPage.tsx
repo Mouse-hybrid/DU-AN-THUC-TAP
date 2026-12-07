@@ -164,7 +164,7 @@ export function AdminLoyaltyPage() {
         {state === "loading" ? <StateCard kind="loading" title="Đang tải" message="Vui lòng chờ trong giây lát." /> : null}
         {state === "error" ? <StateCard kind="error" title="Không thể tải luật điểm và ưu đãi" message={error} onRetry={() => void load()} /> : null}
         {state === "ready" ? (
-          <>
+          <div className="nova-cfg-grid">
             <form className="nova-settings-card" aria-labelledby="nova-rule-title" onSubmit={(event) => void saveRule(event)} noValidate>
               <h2 id="nova-rule-title">Luật tích điểm</h2>
               <p className="nova-readonly-note">
@@ -248,7 +248,7 @@ export function AdminLoyaltyPage() {
                     </span>
                     <span className="nova-cfg-actions">
                       <Button
-                        variant={reward.is_active ? "danger" : "secondary"}
+                        variant={reward.is_active ? "danger-outline" : "secondary"}
                         type="button"
                         accessibleLabel={`${reward.is_active ? "Tắt" : "Bật"} ưu đãi ${reward.name}`}
                         busy={busy === reward.id}
@@ -266,7 +266,7 @@ export function AdminLoyaltyPage() {
                 ))}
               </ul>
             </section>
-          </>
+          </div>
         ) : null}
       </main>
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
