@@ -2,13 +2,15 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import urllib.error
 import urllib.request
 
 BASE = "https://staging.novapos.io.vn"
-PIN = "b51b1af234e8e65f7180d8f61accc0d4034fa8e2"
+APP_CANDIDATES = {"b51b1af234e8e65f7180d8f61accc0d4034fa8e2", "bf2470f03e9cff30e2656553448de266159778bd"}
+PIN = None
 output = Path(sys.argv[1])
 output.parent.mkdir(parents=True, exist_ok=True)
 r = {"result": "BLOCKED", "phase": 1, "review_date_vn": "2026-12-07", "expected_app": PIN,
@@ -26,8 +28,11 @@ def get(path):
 
 try:
     version, _ = get("/version")
-    r["build_before"] = version.get("commit")
-    assert version.get("environment") == "staging" and version.get("commit") == PIN, "PIN_MISMATCH"
+    PIN = version.get("commit")
+    r["expected_app"] = PIN
+    r["reviewed_app_candidates"] = sorted(APP_CANDIDATES)
+    r["build_before"] = PIN
+    assert version.get("environment") == "staging" and PIN in APP_CANDIDATES, "PIN_MISMATCH"
     r["health"], _ = get("/health")
     r["ready"], _ = get("/ready")
     assert r["health"].get("status") == "ok", "HEALTH_NOT_OK"
@@ -48,13 +53,25 @@ try:
     r["expeditor_contract"] = {name: all(k in schemas.get(name, {}).get("properties", {}) for k in fields) for name, fields in required.items()}
     assert all(r["expeditor_contract"].values()), "EXPO_CONTRACT_NOT_READY"
     r["mutation_payment_proof"] = "GET OrderDetailOut required; OrderOut write receipt does not require amount_paid"
-    r["review_scope"] = "READ_ONLY_LAYOUT_KDS_REVIEW_20261207"
+    r["review_scope"] = "READ_ONLY_PR176_DEPLOY_UI456_REVIEW_20261207"
     # Read-only deployed build fingerprint; this is not browser/offline acceptance.
     with urllib.request.urlopen(BASE + "/sw.js", timeout=15) as response:
         worker = response.read()
         r["requests"].append({"path": "/sw.js", "http": response.status})
     r["public_worker_sha256"] = hashlib.sha256(worker).hexdigest()
     r["public_worker_unchanged_vs_20261205"] = r["public_worker_sha256"] == "9bb10760d22073d0b14a60649e0c05a9fab84a81c5a04f72eec8cd1679beb9cc"
+    with urllib.request.urlopen(BASE + "/", timeout=15) as response:
+        index = response.read()
+        r["requests"].append({"path": "/", "http": response.status})
+    r["public_index_sha256"] = hashlib.sha256(index).hexdigest()
+    asset_paths = sorted(set(re.findall(r"/assets/[A-Za-z0-9._-]+\.(?:js|css)", index.decode("utf-8"))))
+    assert 0 < len(asset_paths) <= 8, "UNREVIEWED_ASSET_LIST"
+    r["public_assets"] = []
+    for path in asset_paths:
+        with urllib.request.urlopen(BASE + path, timeout=15) as response:
+            body = response.read()
+            r["requests"].append({"path": path, "http": response.status})
+            r["public_assets"].append({"path": path, "sha256": hashlib.sha256(body).hexdigest()})
     r["pwa_functional_acceptance"] = False
     r["business_test_executed"] = False
     r["fullcase_upgrades"] = 0
