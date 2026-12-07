@@ -4399,3 +4399,11 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 /* Form cấu hình (Tích điểm, Cài đặt): ô nhập chia 2 cột; tiêu đề, ghi chú, nút, danh sách trải hết bề ngang. */
 .nova-cfg-grid:not(.nova-cfg-grid--aside) > form.nova-settings-card { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .nova-cfg-grid:not(.nova-cfg-grid--aside) > form.nova-settings-card > :not(.nova-field) { grid-column: 1 / -1; }
+
+/* Phục vụ lấy món cả bàn (07/12). */
+.nova-ready-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nova-space-3); }
+.nova-ready-banner .nova-button { min-height: 40px; }
+.nova-dash-ready-row { display: flex; align-items: center; gap: var(--nova-space-2); }
+.nova-dash-ready-row > .nova-dash-row { flex: 1 1 auto; min-width: 0; }
+.nova-dash-serve { flex: 0 0 auto; min-height: 40px; padding: 0 14px; }
+.nova-dash-served { margin: 0 0 var(--nova-space-2); color: var(--nova-color-primary-deep); font-weight: 700; }
