@@ -7,6 +7,8 @@ on:
       - qa/automation/Testing_POS/scripts/qa_ui456_preview.mjs
       - qa/automation/Testing_POS/scripts/ui456_fixture.mjs
       - qa/automation/Testing_POS/scripts/ui456_fixture.test.mjs
+      - qa/automation/Testing_POS/scripts/ui456_oracle.mjs
+      - qa/automation/Testing_POS/scripts/ui456_oracle.test.mjs
 permissions:
   contents: read
 jobs:
@@ -57,31 +59,49 @@ jobs:
           test "$(git -C "$SRC176" rev-parse HEAD)" = 1c82a727bb0e7c06ffa4e1dcdc9fb373398b50e9
           test "$(git -C "$SRCOLD" rev-parse HEAD)" = b51b1af234e8e65f7180d8f61accc0d4034fa8e2
           timeout 180 docker pull mcr.microsoft.com/playwright:v1.63.0-noble
-      - name: Build and test exact frontend sources; local browser fixtures only
+      - name: Acquire dependencies without lifecycle scripts, credentials or broad workspace mount
+        run: |
+          set -euo pipefail
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-ui456-npm \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/qa" \
+            --volume "$GITHUB_WORKSPACE/$SRC178:/app178" \
+            --volume "$GITHUB_WORKSPACE/$SRC176:/app176" \
+            --volume "$GITHUB_WORKSPACE/$SRCOLD:/old" \
+            mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
+              set -euo pipefail
+              cd /qa/qa/automation/Testing_POS
+              timeout 180 npm ci --ignore-scripts
+              for src in /app178 /app176 /old; do cd "$src/frontend"; timeout 180 npm ci --ignore-scripts; done
+            '
+      - name: Test build and run browser in loopback-only container
         run: |
           set -euo pipefail
           container="qa-ui456-${{ github.run_id }}-${{ github.run_attempt }}"
           trap 'docker stop --time 20 "$container" >/dev/null 2>&1 || true' EXIT
-          docker run --rm --name "$container" --shm-size=1g --user "$(id -u):$(id -g)" \
-            --env QA_CHECKOUT --env SRC178 --env SRC176 --env SRCOLD \
+          docker run --rm --network none --name "$container" --shm-size=1g --user "$(id -u):$(id -g)" \
             --env GITHUB_SHA --env GITHUB_RUN_ID --env GITHUB_RUN_ATTEMPT \
             --env CYPRESS_INSTALL_BINARY=0 --env npm_config_cache=/tmp/qa-ui456-npm \
-            --volume "$GITHUB_WORKSPACE:/work" --workdir /work \
+            --volume "$GITHUB_WORKSPACE/$QA_CHECKOUT:/qa" \
+            --volume "$GITHUB_WORKSPACE/$SRC178:/app178" \
+            --volume "$GITHUB_WORKSPACE/$SRC176:/app176" \
+            --volume "$GITHUB_WORKSPACE/$SRCOLD:/old" \
+            --workdir /qa/qa/automation/Testing_POS \
             mcr.microsoft.com/playwright:v1.63.0-noble bash -c '
               set -euo pipefail
               test "$GITHUB_RUN_ATTEMPT" = 1
-              cd "/work/$QA_CHECKOUT/qa/automation/Testing_POS"
-              timeout 180 npm ci
-              node --test scripts/ui456_fixture.test.mjs
-              for src in "$SRC178" "$SRC176" "$SRCOLD"; do
-                cd "/work/$src/frontend"
-                timeout 180 npm ci
-                timeout 180 npm test
-                timeout 180 npm run build
-              done
-              cd "/work/$QA_CHECKOUT/qa/automation/Testing_POS"
-              timeout --kill-after=20 360 node scripts/qa_ui456_preview.mjs "/work/$SRC178/frontend" "/work/$SRC176/frontend" "/work/$SRCOLD/frontend" evidence/ui456-preview
+              node --test scripts/ui456_*.test.mjs
+              for src in /app178 /app176 /old; do cd "$src/frontend"; timeout 180 npm test; timeout 180 npm run build; done
+              cd /qa/qa/automation/Testing_POS
+              timeout --kill-after=20 360 node scripts/qa_ui456_preview.mjs /app178/frontend /app176/frontend /old/frontend evidence/ui456-preview
             '
+      - name: Confirm no tracked application source changed
+        if: always()
+        run: |
+          set -euo pipefail
+          git -C "$SRC178" diff --exit-code
+          git -C "$SRC176" diff --exit-code
+          git -C "$SRCOLD" diff --exit-code
       - uses: actions/upload-artifact@v4
         if: always()
         with:
