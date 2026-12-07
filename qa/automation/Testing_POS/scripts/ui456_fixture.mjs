@@ -25,7 +25,7 @@ export function createFixture({screen='order',allowWrites=true}={}){
    if(path==='/api/v1/menu/categories')return ok(categories);
    if(path==='/api/v1/tables/'+IDS.table)return ok(table());
    if(path==='/api/v1/orders/'+IDS.order)return ok(order);
-   if(path==='/api/v1/staff')return ok(Array.from({length:12},(_,i)=>({...staff,id:id(201+i),username:'demo_staff_'+i,full_name:'Nhân viên mô phỏng số '+i,is_active:true,created_at:'2026-12-07T00:00:00Z',login_locked_until:null,pin_locked_until:null})));
+   if(path==='/api/v1/staff')return ok(Array.from({length:12},(_,i)=>({...staff,id:id(201+i),username:'demo_staff_'+i,full_name:'Nhân viên mô phỏng số '+i,is_active:true,created_at:'2026-12-07T00:00:00Z',updated_at:'2026-12-07T00:00:00Z',login_locked_until:null,pin_locked_until:null})));
    if(path==='/api/v1/tables')return ok([{...table(),current_session_id:IDS.session,ready_items:0,ordered_items:6,guest_count:2}]);
    if(path==='/api/v1/areas')return ok([]);
    if(path==='/api/v1/public/qr/preview-only')return ok({table_code:'PREVIEW456',area_name:'PREVIEW ONLY',expires_at:'2099-01-01T00:00:00Z',ordering_locked:false,send_mode:'DIRECT'});
@@ -40,7 +40,7 @@ export function createFixture({screen='order',allowWrites=true}={}){
   else if(method==='DELETE'&&item&&path==='/api/v1/orders/'+IDS.order+'/items/'+item.id&&item.status==='CREATED'&&body===undefined)order.items=order.items.filter(i=>i.id!==item.id);
   else if(method==='POST'&&path==='/api/v1/orders/'+IDS.order+'/send-to-kitchen'&&body===undefined&&u.search==='?expected_version='+order.current_version){for(const i of order.items)if(i.status==='CREATED')i.status='SENT';}
   else return fail(method,path);
-  order.current_version++;order.subtotal=order.total=order.amount_due=String(order.items.reduce((s,i)=>s+20000*i.quantity,0));writes.push({method,path,body:copy(body),version:order.current_version,expected_version:send?Number(u.searchParams.get('expected_version')):undefined});return ok(send?{order,kitchen_queue_entries_created:pending}:order);
+  order.current_version++;order.subtotal=order.total=order.amount_due=String(order.items.reduce((s,i)=>s+20000*i.quantity,0));writes.push({method,path,body:copy(body),version:order.current_version,expected_version:send?Number(u.searchParams.get('expected_version')):undefined});const receipt=Object.fromEntries(['id','table_session_id','status','current_version','created_at','customer_id'].map(k=>[k,order[k]]));receipt.items=order.items.map(i=>Object.fromEntries(['id','menu_item_id','status','quantity','unit_price','note','source','priority','modifiers'].map(k=>[k,i[k]])));return ok(send?{order:receipt,kitchen_queue_entries_created:pending}:receipt);
  }
  return{handle,order,menu,writes,rejected};
 }

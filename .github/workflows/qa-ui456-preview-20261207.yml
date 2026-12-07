@@ -29,6 +29,14 @@ jobs:
           path: ${{ env.QA_CHECKOUT }}
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Seed explicit blocked preview before prerequisites
+        run: |
+          python3 - <<'PY2'
+          import os,pathlib,json
+          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/ui456-preview'
+          p.mkdir(parents=True,exist_ok=True)
+          (p/'PREVIEW.json').write_text(json.dumps({'result':'BLOCKED_PREVIEW_PREREQUISITES','scope':'PR_SOURCE_PREVIEW_BROWSER_HTTP_FIXTURES','qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID'],'ci_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'credentials_used':False,'real_business_writes':0,'staging_requests':0,'fullcase_upgrades':0}))
+          PY2
       - uses: actions/checkout@v4
         with:
           path: ${{ env.SRC178 }}
@@ -44,14 +52,6 @@ jobs:
           path: ${{ env.SRCOLD }}
           ref: b51b1af234e8e65f7180d8f61accc0d4034fa8e2
           persist-credentials: false
-      - name: Seed explicit blocked preview before prerequisites
-        run: |
-          python3 - <<'PY2'
-          import os,pathlib,json
-          p=pathlib.Path(os.environ['QA_CHECKOUT'])/'qa/automation/Testing_POS/evidence/ui456-preview'
-          p.mkdir(parents=True,exist_ok=True)
-          (p/'PREVIEW.json').write_text(json.dumps({'result':'BLOCKED_PREVIEW_PREREQUISITES','scope':'PR_SOURCE_PREVIEW_BROWSER_HTTP_FIXTURES','qa_sha':os.environ['GITHUB_SHA'],'ci_run_id':os.environ['GITHUB_RUN_ID'],'ci_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'credentials_used':False,'real_business_writes':0,'staging_requests':0,'fullcase_upgrades':0}))
-          PY2
       - name: Verify immutable sources and prepare credential-free browser
         run: |
           set -euo pipefail
