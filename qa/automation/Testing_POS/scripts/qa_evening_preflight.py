@@ -11,7 +11,7 @@ BASE = "https://staging.novapos.io.vn"
 PIN = "b51b1af234e8e65f7180d8f61accc0d4034fa8e2"
 output = Path(sys.argv[1])
 output.parent.mkdir(parents=True, exist_ok=True)
-r = {"result": "BLOCKED", "phase": 1, "review_date_vn": "2026-12-05", "expected_app": PIN,
+r = {"result": "BLOCKED", "phase": 1, "review_date_vn": "2026-12-07", "expected_app": PIN,
      "qa_sha": os.getenv("GITHUB_SHA"), "ci_run_id": os.getenv("GITHUB_RUN_ID"),
      "ci_attempt": os.getenv("GITHUB_RUN_ATTEMPT"), "authenticated": False,
      "fixture_writes": 0, "requests": []}
@@ -48,7 +48,16 @@ try:
     r["expeditor_contract"] = {name: all(k in schemas.get(name, {}).get("properties", {}) for k in fields) for name, fields in required.items()}
     assert all(r["expeditor_contract"].values()), "EXPO_CONTRACT_NOT_READY"
     r["mutation_payment_proof"] = "GET OrderDetailOut required; OrderOut write receipt does not require amount_paid"
-    r["review_scope"] = "EXPEDITOR_THREE_GROUP_ORDER_EVENING_20261205"
+    r["review_scope"] = "READ_ONLY_LAYOUT_KDS_REVIEW_20261207"
+    # Read-only deployed build fingerprint; this is not browser/offline acceptance.
+    with urllib.request.urlopen(BASE + "/sw.js", timeout=15) as response:
+        worker = response.read()
+        r["requests"].append({"path": "/sw.js", "http": response.status})
+    r["public_worker_sha256"] = hashlib.sha256(worker).hexdigest()
+    r["public_worker_unchanged_vs_20261205"] = r["public_worker_sha256"] == "9bb10760d22073d0b14a60649e0c05a9fab84a81c5a04f72eec8cd1679beb9cc"
+    r["pwa_functional_acceptance"] = False
+    r["business_test_executed"] = False
+    r["fullcase_upgrades"] = 0
     after, _ = get("/version")
     r["build_after"] = after.get("commit")
     r["build_stable"] = r["build_before"] == r["build_after"] == PIN
@@ -61,3 +70,4 @@ finally:
     print(json.dumps(r, ensure_ascii=False))
 if r["result"] != "PUBLIC_READINESS_PASSED":
     sys.exit(1)
+
