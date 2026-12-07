@@ -238,7 +238,7 @@ export function AdminLoyaltyPage() {
             <section className="nova-settings-card" aria-labelledby="nova-reward-list-title">
               <h2 id="nova-reward-list-title">Ưu đãi ({rewards.length})</h2>
               {rewards.length === 0 ? <p className="nova-readonly-note">Chưa có ưu đãi nào.</p> : null}
-              <ul className="nova-admin-list">
+              <ul className="nova-admin-list nova-cfg-cards">
                 {rewards.map((reward) => (
                   <li key={reward.id} className="nova-cfg-row">
                     <span className="nova-cfg-title">

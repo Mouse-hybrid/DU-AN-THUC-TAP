@@ -16,6 +16,7 @@ import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
 import { MenuThumb } from "../components/MenuThumb";
+import { Pagination } from "../components/Pagination";
 import { StateCard } from "../components/StateCard";
 import { StatusBadge } from "../components/StatusBadge";
 import { Toast } from "../components/Toast";
@@ -124,6 +125,8 @@ function CategoryRow({ category, busy, disabled, onSave, onToggle }: CategoryRow
   );
 }
 
+const MENU_PAGE_SIZE = 15;
+
 export function AdminMenuPage() {
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [items, setItems] = useState<MenuItem[]>([]);
@@ -191,6 +194,12 @@ export function AdminMenuPage() {
         (keyword === "" || item.name.toLowerCase().includes(keyword)),
     );
   }, [items, itemCategory, availFilter, itemQuery]);
+  // Phân trang 15 món (5 cột × 3 hàng). Đổi bộ lọc thì về trang 1: trang nhớ kèm khóa bộ lọc.
+  const filterKey = `${itemCategory ?? ""}|${availFilter ?? ""}|${itemQuery.trim()}`;
+  const [paging, setPaging] = useState({ key: filterKey, page: 1 });
+  const pageCount = Math.max(1, Math.ceil(visibleItems.length / MENU_PAGE_SIZE));
+  const currentPage = paging.key === filterKey ? Math.min(paging.page, pageCount) : 1;
+  const pageItems = visibleItems.slice((currentPage - 1) * MENU_PAGE_SIZE, currentPage * MENU_PAGE_SIZE);
   const nextSortOrder = useMemo(
     () => Math.min(MAX_SORT_ORDER, categories.reduce((max, category) => Math.max(max, category.sort_order), -1) + 1),
     [categories],
@@ -357,7 +366,7 @@ export function AdminMenuPage() {
                   <div>
                     {/* 07/12: lưới thẻ nhiều cột thay bảng một cột dài, đỡ phải cuộn. */}
                     <ul className="nova-menu-admin-grid" aria-label="Danh sách món">
-                      {visibleItems.map((item) => (
+                      {pageItems.map((item) => (
                         <li key={item.id} className={`nova-menu-admin-card${item.is_available ? "" : " nova-menu-admin-card--off"}`}>
                           <MenuThumb name={item.name} src={item.image_url} className="nova-menu-row-thumb nova-menu-row-thumb--small" />
                           <div className="nova-menu-admin-copy">
@@ -387,7 +396,13 @@ export function AdminMenuPage() {
                         </li>
                       ))}
                     </ul>
-                    <p className="nova-admin-table-footer">Hiển thị {visibleItems.length} trên {items.length} món</p>
+                    <div className="nova-menu-admin-paging">
+                      <p className="nova-admin-table-footer">
+                        {visibleItems.length > MENU_PAGE_SIZE ? `Món ${(currentPage - 1) * MENU_PAGE_SIZE + 1}–${(currentPage - 1) * MENU_PAGE_SIZE + pageItems.length} · ` : ""}
+                        {visibleItems.length} trên {items.length} món
+                      </p>
+                      <Pagination page={currentPage} pageCount={pageCount} onChange={(page) => setPaging({ key: filterKey, page })} />
+                    </div>
                   </div>
                 )}
               </div>
