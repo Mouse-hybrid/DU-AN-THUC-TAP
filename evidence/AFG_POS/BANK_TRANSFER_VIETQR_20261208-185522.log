@@ -1,0 +1,35 @@
+BANK_TRANSFER VietQR Functional Regression
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+
+Running 1 test using 1 worker
+
+[BANK-QA] Role verified: waiter
+[BANK-QA] Role verified: kitchen
+[BANK-QA] Role verified: cashier
+[BANK-QA] Role verified: supervisor
+[BANK-QA] BANK preflight OK: SHA 55ee116d203d9738048d9078721115c3ddf353c7; outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def; bank configured false
+[BANK-QA] BANK-001 COVERAGE_BLOCKED: BANK_NOT_CONFIGURED
+[BANK-QA] BANK fixture: table B51; order d749ae09-a70f-4723-b1cb-654b30046b93; item fb198645-cb07-4c9a-bb0d-b2e1f7712f3f
+[BANK-QA] BANK-002 assertions OK: SERVED order has no QR
+[BANK-QA] BANK-003 assertions OK: Unconfigured outlet correctly returns null
+[BANK-QA] BANK-004 COVERAGE_BLOCKED: BANK_NOT_CONFIGURED
+[BANK-QA] BANK-005 COVERAGE_BLOCKED: BANK_NOT_CONFIGURED
+[BANK-QA] BANK-008 assertions OK: Overpayment rejected; state and audit unchanged
+[BANK-QA] BANK-009 assertions OK: cash_received rejected for BANK_TRANSFER
+[BANK-QA] BANK-011 assertions OK: Waiter rejected; state and audit unchanged
+[BANK-QA] BANK-012 assertions OK: Expected total mismatch rejected
+[BANK-QA] BANK-006 COVERAGE_BLOCKED: BANK_NOT_CONFIGURED
+[BANK-QA] BANK-007 assertions OK: CASH + BANK_TRANSFER settles order; HTTP 201
+[BANK-QA] BANK-010 assertions OK: Same key returns HTTP 201 cached payment; no duplication
+[BANK-QA] BANK-013 assertions OK: PAID order has no VietQR
+[BANK-QA] BANK-014 assertions OK: CASH and BANK_TRANSFER audits identify Cashier
+[BANK-QA] BANK-015 assertions OK: PAID order ERP aggregation matches payment methods
+[BANK-QA] BANK cleanup: table B51 AVAILABLE; order d749ae09-a70f-4723-b1cb-654b30046b93 CLOSED; no active owned tickets
+[BANK-QA] BANK summary: passed 11; failed 0; blocked 4; cleanup complete
+[BANK-QA] BANK final build verification OK
+  ✓  1 [chromium] › test_playwright_version\api-bank-transfer-vietqr-isolated.spec.ts:885:7 › BANK_TRANSFER | VietQR Functional › BANK-001 to BANK-015 | Isolated payment lifecycle (4.6s)
+
+  1 passed (7.7s)
+Exit code: 0
+Staging SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
