@@ -1,0 +1,122 @@
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+
+
+====================================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.1.0                                                                         │
+  │ Browser:        Electron 146 (headless) (deprecated)                                           │
+  │ Node Version:   v24.18.0 (D:\Node_JS\node.exe)                                                 │
+  │ Specs:          1 found (des_qa_05_audit_version_isolated.cy.js)                               │
+  │ Searched:       D:\POS_SYSTEM_QA\qa\automation\Testing_POS\cypress\e2e\des_qa_05\des_qa_05_aud │
+  │                 it_version_isolated.cy.js                                                      │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  des_qa_05_audit_version_isolated.cy.js                                          (1 of 1)
+
+
+  DES-QA-05 | Actor Audit and Order Version
+[DES-QA-05] AUDIT role verified: waiter; staff 4a62287e-0ab9-4f9f-b916-fd11e2a891d9; outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def
+[DES-QA-05] AUDIT role verified: kitchen; staff e2394d05-8e0f-4727-a644-32787d84e769; outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def
+[DES-QA-05] AUDIT role verified: cashier; staff 0a194420-7307-43ad-90d5-bb0aa8cc953c; outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def
+[DES-QA-05] AUDIT role verified: supervisor; staff 54828e66-c70a-4749-8e61-c4bd993f60ae; outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def
+[DES-QA-05] AUDIT preflight OK: outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def; all four roles and Audit API verified
+[DES-QA-05] AUDIT reserved: B51; session 3992693b-9cbe-4e31-8767-bdc745c02702
+[DES-QA-05] AUDIT fixture: table B51; order 9f872b54-4b2e-4268-8455-6b39c76a2379; item 8ba639e9-91eb-4f16-afd8-18fc06bcecfc; versions 1 -> 2 -> 3
+[DES-QA-05] AUDIT actor verified: action ORDER_ITEM_START_COOKING; audit 7b46971c-dc5e-4252-b066-07f53509b2b3; actor e2394d05-8e0f-4727-a644-32787d84e769; role KITCHEN; entity 8ba639e9-91eb-4f16-afd8-18fc06bcecfc; created_at 2026-12-08T05:39:04.800140Z
+[DES-QA-05] KDS-AUDIT-001 assertions OK: table B51; order 9f872b54-4b2e-4268-8455-6b39c76a2379; item 8ba639e9-91eb-4f16-afd8-18fc06bcecfc; Start Cooking audit actor is Kitchen staff; exactly one audit; cleanup follows
+[DES-QA-05] AUDIT cleanup: B51 AVAILABLE; order 9f872b54-4b2e-4268-8455-6b39c76a2379 CLOSED
+    √ KDS-AUDIT-001 | Start Cooking actor (4481ms)
+[DES-QA-05] AUDIT reserved: B51; session a0ee8ef4-40ed-466a-b51e-b592bc3bc056
+[DES-QA-05] AUDIT fixture: table B51; order c345f28d-e6c5-4af8-95f7-13f74f5d6fa8; item 8b8f9570-a001-403f-a734-32e2abf48de9; versions 1 -> 2 -> 3
+[DES-QA-05] AUDIT actor verified: action ORDER_ITEM_MARKED_READY; audit da5e6bd8-7243-4fc5-a6e4-36cc2e3cf3b6; actor e2394d05-8e0f-4727-a644-32787d84e769; role KITCHEN; entity 8b8f9570-a001-403f-a734-32e2abf48de9; created_at 2026-12-08T05:39:06.255761Z
+[DES-QA-05] KDS-AUDIT-002 assertions OK: table B51; order c345f28d-e6c5-4af8-95f7-13f74f5d6fa8; item 8b8f9570-a001-403f-a734-32e2abf48de9; Mark-ready audit actor is Kitchen staff; exactly one audit; cleanup follows
+[DES-QA-05] AUDIT cleanup: B51 AVAILABLE; order c345f28d-e6c5-4af8-95f7-13f74f5d6fa8 CLOSED
+    √ KDS-AUDIT-002 | Mark-ready actor (1022ms)
+[DES-QA-05] AUDIT reserved: B51; session 55e02a3b-7d6c-4328-9c11-a5b2d8f1fcbb
+[DES-QA-05] AUDIT fixture: table B51; order b82d4efa-1cd1-4329-9818-dba691e6adad; item 0ba2b39a-faad-4314-8133-1d8ebd4b82a3; versions 1 -> 2 -> 3
+[DES-QA-05] AUDIT actor verified: action ORDER_ITEM_PICKED_UP; audit 4e9a570a-cd13-41b2-9554-cbbbe6b6d9c6; actor 4a62287e-0ab9-4f9f-b916-fd11e2a891d9; role WAITER; entity 0ba2b39a-faad-4314-8133-1d8ebd4b82a3; created_at 2026-12-08T05:39:07.921410Z
+[DES-QA-05] AUDIT actor verified: action ORDER_ITEM_SERVED; audit b440a86b-aa0a-4bc9-ab3d-ff424e4fe6ce; actor 4a62287e-0ab9-4f9f-b916-fd11e2a891d9; role WAITER; entity 0ba2b39a-faad-4314-8133-1d8ebd4b82a3; created_at 2026-12-08T05:39:08.121733Z
+[DES-QA-05] KDS-AUDIT-003 assertions OK: table B51; order b82d4efa-1cd1-4329-9818-dba691e6adad; item 0ba2b39a-faad-4314-8133-1d8ebd4b82a3; Pickup and Served audit actors are Waiter staff; cleanup follows
+[DES-QA-05] AUDIT cleanup: B51 AVAILABLE; order b82d4efa-1cd1-4329-9818-dba691e6adad CLOSED
+    √ KDS-AUDIT-003 | Pickup and Served actor (1474ms)
+[DES-QA-05] AUDIT reserved: B51; session f48aeab6-4b25-4b23-a27d-df26ddb80c5e
+[DES-QA-05] AUDIT fixture: table B51; order 2dbb0f09-bae8-4329-9b81-2a53ccda255a; item ee8f9148-b2eb-43fc-9d19-19201dd79f39; versions 1 -> 2 -> 3
+[DES-QA-05] AUDIT actor verified: action ORDER_ITEM_REFIRED; audit 6dad32f3-0a5f-4796-af30-a0c113e629ca; actor 54828e66-c70a-4749-8e61-c4bd993f60ae; role SUPERVISOR; entity ee8f9148-b2eb-43fc-9d19-19201dd79f39; created_at 2026-12-08T05:39:09.834611Z
+[DES-QA-05] KDS-AUDIT-004 assertions OK: table B51; order 2dbb0f09-bae8-4329-9b81-2a53ccda255a; item ee8f9148-b2eb-43fc-9d19-19201dd79f39; Refire audit actor is Supervisor staff; exactly one audit; cleanup follows
+[DES-QA-05] AUDIT cleanup: B51 AVAILABLE; order 2dbb0f09-bae8-4329-9b81-2a53ccda255a CLOSED
+    √ KDS-AUDIT-004 | Refire actor (1836ms)
+[DES-QA-05] AUDIT reserved: B51; session 82c10abe-bf0e-44c4-8517-0c3e9870e021
+[DES-QA-05] AUDIT fixture: table B51; order 98d4681a-dfa4-478b-aef8-1f68089c5c76; item 12ab4855-eb2f-48a7-b166-b489a8bddbeb; versions 1 -> 2 -> 3
+[DES-QA-05] AUDIT actor verified: action ORDER_ITEM_MARKED_READY; audit 61bfea82-410d-447c-942c-10b60733d27b; actor e2394d05-8e0f-4727-a644-32787d84e769; role KITCHEN; entity 12ab4855-eb2f-48a7-b166-b489a8bddbeb; created_at 2026-12-08T05:39:11.469538Z
+[DES-QA-05] KDS-AUDIT-005 assertions OK: table B51; order 98d4681a-dfa4-478b-aef8-1f68089c5c76; item 12ab4855-eb2f-48a7-b166-b489a8bddbeb; same key replay HTTP 200; no duplicate audit or state change; cleanup follows
+[DES-QA-05] AUDIT cleanup: B51 AVAILABLE; order 98d4681a-dfa4-478b-aef8-1f68089c5c76 CLOSED
+    √ KDS-AUDIT-005 | Idempotent replay audit uniqueness (1662ms)
+[DES-QA-05] AUDIT reserved: B51; session ced6a45c-3617-4d9f-8723-731bb1451f93
+[DES-QA-05] AUDIT fixture: table B51; order 3538c644-296a-44d1-ac00-8c8d47e3df24; item 8281bb81-95fe-4c36-ad20-adc0420c3a10; versions 1 -> 2 -> 3
+[DES-QA-05] KDS-AUDIT-006 assertions OK: table B51; order 3538c644-296a-44d1-ac00-8c8d47e3df24; item 8281bb81-95fe-4c36-ad20-adc0420c3a10; Waiter HTTP 403; no successful Start Cooking audit; state unchanged; cleanup follows
+[DES-QA-05] AUDIT cleanup: B51 AVAILABLE; order 3538c644-296a-44d1-ac00-8c8d47e3df24 CLOSED
+    √ KDS-AUDIT-006 | Denied action creates no business audit (2502ms)
+[DES-QA-05] AUDIT reserved: B51; session 409fe526-8e2f-4f42-9f39-b3fd3414dfef
+[DES-QA-05] AUDIT fixture: table B51; order dc0a542d-544c-4d4f-af9f-12a3d36517a3; item c3b076d1-d202-4ba9-8cc2-ce9e75fbdd42; versions 1 -> 2 -> 3
+[DES-QA-05] VERSION verified: order dc0a542d-544c-4d4f-af9f-12a3d36517a3; version 3; actor 4a62287e-0ab9-4f9f-b916-fd11e2a891d9; role WAITER; item status SENT
+[DES-QA-05] VERSION verified: order dc0a542d-544c-4d4f-af9f-12a3d36517a3; version 4; actor 54828e66-c70a-4749-8e61-c4bd993f60ae; role SUPERVISOR; item status REFIRED
+[DES-QA-05] KDS-VER-001 assertions OK: table B51; order dc0a542d-544c-4d4f-af9f-12a3d36517a3; item c3b076d1-d202-4ba9-8cc2-ce9e75fbdd42; versions 1 -> 2 -> 3 -> 4; lifecycle unchanged; Send and Refire snapshot actors verified; cleanup follows
+[DES-QA-05] AUDIT cleanup: B51 AVAILABLE; order dc0a542d-544c-4d4f-af9f-12a3d36517a3 CLOSED
+    √ KDS-VER-001 | Order version and snapshot lifecycle (3048ms)
+[DES-QA-05] AUDIT reserved: B51; session dfbf91bd-5904-4c22-88a1-f78a56b53ac8
+[DES-QA-05] AUDIT fixture: table B51; order d3b3d0b7-7b73-4fe1-ade5-acfed014a12b; item 7492d206-5ac4-4cbc-8b39-433e39adb572; versions 1 -> 2 -> 3
+[DES-QA-05] KDS-VER-002 assertions OK: table B51; order d3b3d0b7-7b73-4fe1-ade5-acfed014a12b; item 7492d206-5ac4-4cbc-8b39-433e39adb572; stale Expected Version HTTP 409; current_version 3; order, queue, version and add-item audit unchanged; cleanup follows
+[DES-QA-05] AUDIT cleanup: B51 AVAILABLE; order d3b3d0b7-7b73-4fe1-ade5-acfed014a12b CLOSED
+    √ KDS-VER-002 | Stale Expected Version conflict (2023ms)
+
+
+  8 passing (21s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        8                                                                                │
+  │ Passing:      8                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        true                                                                             │
+  │ Duration:     21 seconds                                                                       │
+  │ Spec Ran:     des_qa_05_audit_version_isolated.cy.js                                           │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Video)
+
+  -  Video output: D:\POS_SYSTEM_QA\qa\automation\Testing_POS\cypress\videos\des_qa_05_audit_version_isolated.cy.js.mp4
+
+
+====================================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ √  des_qa_05_audit_version_isolated.cy      00:21        8        8        -        -        - │
+  │    .js                                                                                         │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    √  All specs passed!                        00:21        8        8        -        -        -
+
+Exit code: 0
+Staging SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
