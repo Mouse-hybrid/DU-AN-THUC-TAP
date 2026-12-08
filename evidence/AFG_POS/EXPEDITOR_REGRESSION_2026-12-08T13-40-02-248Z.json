@@ -1,0 +1,106 @@
+{
+  "suite": "Expeditor Frontend Regression",
+  "source_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "environment": "LOCALHOST_MOCK_API",
+  "service_worker": "blocked",
+  "staging_business_mutations": 0,
+  "unexpected_writes": 0,
+  "external_requests_blocked": 0,
+  "websocket_upgrade_attempts": 4,
+  "expo_get_requests": 6,
+  "source_stable": true,
+  "cleanup_complete": true,
+  "results": {
+    "EXPO-001": {
+      "status": "PASS",
+      "description": "Empty state",
+      "elapsed_ms": 55,
+      "details": {
+        "table_cards": 0,
+        "empty_state": true
+      }
+    },
+    "EXPO-002": {
+      "status": "PASS",
+      "description": "IN_PROGRESS rendering",
+      "elapsed_ms": 65,
+      "details": {
+        "state": "IN_PROGRESS",
+        "ready_count": 0,
+        "total": 2
+      }
+    },
+    "EXPO-003": {
+      "status": "PASS",
+      "description": "PARTIAL_READY rendering",
+      "elapsed_ms": 3,
+      "details": {
+        "state": "PARTIAL_READY",
+        "ready_count": 1,
+        "total": 2
+      }
+    },
+    "EXPO-004": {
+      "status": "PASS",
+      "description": "ALL_READY rendering",
+      "elapsed_ms": 15,
+      "details": {
+        "state": "ALL_READY",
+        "ready_count": 2,
+        "total": 2
+      }
+    },
+    "EXPO-005": {
+      "status": "PASS",
+      "description": "Priority and item rendering",
+      "elapsed_ms": 124,
+      "details": {
+        "response_order_preserved": true,
+        "priority_badges": true,
+        "quantity_rendered": true,
+        "note_rendered": true,
+        "screenshot": "EXPEDITOR_STATES_PRIORITY_2026-12-08T13-40-02-248Z.png"
+      }
+    },
+    "EXPO-006": {
+      "status": "PASS",
+      "description": "Initial error and stale data retention",
+      "elapsed_ms": 206,
+      "details": {
+        "stale_notice": true,
+        "retained_cards": 4,
+        "initial_error_state": true,
+        "screenshot": "EXPEDITOR_STALE_DATA_2026-12-08T13-40-02-248Z.png"
+      }
+    },
+    "EXPO-007": {
+      "status": "PASS",
+      "description": "Manual refresh recovery",
+      "elapsed_ms": 62,
+      "details": {
+        "recovery_http": 200,
+        "table_cards": 1,
+        "error_cleared": true
+      }
+    },
+    "EXPO-008": {
+      "status": "PASS",
+      "description": "Polling while WebSocket is unavailable",
+      "elapsed_ms": 5470,
+      "details": {
+        "polling_observed": true,
+        "elapsed_ms": 5401,
+        "automatic_get_requests": 1,
+        "manual_refresh": false,
+        "websocket_available": false,
+        "screenshot": "EXPEDITOR_POLLING_FALLBACK_2026-12-08T13-40-02-248Z.png"
+      }
+    }
+  },
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "blocked": 0
+  },
+  "accepted": true
+}

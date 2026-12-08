@@ -1,0 +1,25 @@
+Expeditor Staging Read-only Regression
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+Anonymous HTTP: 401
+EXPO-API-001: PASS
+Authorized role: SUPERVISOR
+QA outlet verified: True
+EXPO-API-002: PASS
+Expeditor HTTP: 200
+Table session groups: 0
+Empty response: valid
+EXPO-API-003..005: BLOCKED_NO_ACTIVE_ITEMS
+
+===== EXPEDITOR STAGING RESULT =====
+EXPO-API-001: PASS
+EXPO-API-002: PASS
+EXPO-API-003: BLOCKED
+EXPO-API-004: BLOCKED
+EXPO-API-005: BLOCKED
+PASS: 2/5
+FAIL: 0
+BLOCKED: 3
+Business mutation requests: 0
+Build stable: True
+Accepted: False
+Evidence: D:\POS_SYSTEM_QA\evidence\AFG_POS\EXPEDITOR_STAGING_READONLY_20261208-205735.log

@@ -1,0 +1,33 @@
+Expeditor Backend Regression V2
+Source SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+Python: Python 3.11.9
+Database: isolated SQLite in-memory
+Environment isolation: VERIFIED
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.7.0 -- D:\POS_QA_PY_ENV_55ee116d\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\POS_FRONTEND_QA_55ee116d\backend
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/test_kds_thu_gon.py::test_expeditor_groups_by_table PASSED         [ 50%]
+tests/test_kds_thu_gon.py::test_expeditor_permission PASSED              [100%]
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\POS_SYSTEM_QA\evidence\AFG_POS\EXPEDITOR_BACKEND_REGRESSION_V2_20261208-205401.xml -
+======================== 2 passed, 1 warning in 3.21s =========================
+Pytest exit code: 0
+Process environment restored: True
+Source SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Source stable: True
+Staging business mutations: 0
+Tests: 2
+Failures: 0
+Errors: 0
+Skipped: 0
+EXPEDITOR BACKEND REGRESSION PASS 2/2
