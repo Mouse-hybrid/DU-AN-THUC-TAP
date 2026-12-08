@@ -1,0 +1,360 @@
+{
+  "testcase": "QA-LAY-016",
+  "runner_version": "V3",
+  "fixture_detection": "DYNAMIC",
+  "app_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "outlet_id": "e18cd918-24e9-41b0-b733-1eb4e1ac4def",
+  "browser_service_workers": "blocked",
+  "stage": "COMPLETED",
+  "result": "PASSED",
+  "fixture": {
+    "table_id": "9eda8d8c-5b1c-4d65-b864-2654e13dc799",
+    "table_code": "B61",
+    "area_id": "9d2b5dfa-f157-49b1-b103-5b9ce6ddebac",
+    "area_name": "QA-LAY-016-UI-20261208",
+    "seats": 2
+  },
+  "patch_attempts": 1,
+  "forwarded_patches": 1,
+  "unexpected_writes": 0,
+  "server_commit_confirmed": true,
+  "response_aborted": true,
+  "browser_reconciled": true,
+  "error_notification": true,
+  "navigation_after_armed": false,
+  "foreign_layout_unchanged": true,
+  "build_stable": true,
+  "cleanup": "PENDING_MANUAL",
+  "timeline": [
+    {
+      "seq": 1,
+      "at": "2026-12-08T13:07:25.470Z",
+      "kind": "STAGE",
+      "name": "STAGING_PREFLIGHT"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-08T13:07:25.648Z",
+      "kind": "STAGING_PREFLIGHT_OK",
+      "sha": "55ee116d203d9738048d9078721115c3ddf353c7"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-08T13:07:25.649Z",
+      "kind": "STAGE",
+      "name": "OPEN_BROWSER"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-08T13:07:25.908Z",
+      "kind": "STAGE",
+      "name": "WAITING_FOR_MANUAL_LOGIN"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-08T13:07:29.927Z",
+      "kind": "LOGIN_REQUEST_DETECTED"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-08T13:07:30.720Z",
+      "kind": "LOGIN_HTTP",
+      "status": 200,
+      "token_received": true
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-08T13:07:31.112Z",
+      "kind": "STAGE",
+      "name": "VERIFY_ROLE_AND_OUTLET"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-08T13:07:31.148Z",
+      "kind": "SUPERVISOR_VERIFIED",
+      "outlet_id": "e18cd918-24e9-41b0-b733-1eb4e1ac4def"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-08T13:07:31.149Z",
+      "kind": "STAGE",
+      "name": "DETECT_DYNAMIC_FIXTURE"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-08T13:07:31.342Z",
+      "kind": "DYNAMIC_FIXTURE_DETECTED",
+      "table_id": "9eda8d8c-5b1c-4d65-b864-2654e13dc799",
+      "table_code": "B61",
+      "area_id": "9d2b5dfa-f157-49b1-b103-5b9ce6ddebac",
+      "area_name": "QA-LAY-016-UI-20261208",
+      "seats": 2,
+      "start": {
+        "pos_x": 0,
+        "pos_y": 1
+      },
+      "target": {
+        "pos_x": 0,
+        "pos_y": 2
+      }
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-08T13:07:31.589Z",
+      "kind": "STAGE",
+      "name": "WAIT_FOR_LOGIN_REDIRECT"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-08T13:07:31.590Z",
+      "kind": "STAGE",
+      "name": "OPEN_ADMIN_LAYOUT"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-08T13:07:31.770Z",
+      "kind": "STAGE",
+      "name": "SELECT_QA_AREA"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-08T13:07:31.889Z",
+      "kind": "QA_AREA_SELECTED"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-08T13:07:31.889Z",
+      "kind": "STAGE",
+      "name": "VERIFY_TABLE_LOCATOR"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-08T13:07:31.889Z",
+      "kind": "LOCATOR_EXPECTED",
+      "accessible_name": "Bàn vuông / chữ nhật B61, 2 chỗ",
+      "scope": "layout_canvas"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-08T13:07:31.917Z",
+      "kind": "STAGE",
+      "name": "SELECT_OWNED_TABLE"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-08T13:07:32.183Z",
+      "kind": "UI_FIXTURE_READY",
+      "table_code": "B61",
+      "accessible_name": "Bàn vuông / chữ nhật B61, 2 chỗ",
+      "position": {
+        "pos_x": 0,
+        "pos_y": 1
+      },
+      "selected": true
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-08T13:07:32.184Z",
+      "kind": "STAGE",
+      "name": "WAITING_FOR_MANUAL_MOVE"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-08T13:07:32.184Z",
+      "kind": "ARMED",
+      "table_code": "B61",
+      "start": {
+        "pos_x": 0,
+        "pos_y": 1
+      },
+      "target": {
+        "pos_x": 0,
+        "pos_y": 2
+      }
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-08T13:07:42.815Z",
+      "kind": "PATCH_ATTEMPT",
+      "number": 1,
+      "table_code": "B61",
+      "path": "/api/v1/tables/9eda8d8c-5b1c-4d65-b864-2654e13dc799"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-08T13:07:43.096Z",
+      "kind": "PATCH_FORWARDED",
+      "table_id": "9eda8d8c-5b1c-4d65-b864-2654e13dc799",
+      "target": {
+        "pos_x": 0,
+        "pos_y": 2
+      }
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-08T13:07:43.288Z",
+      "kind": "SERVER_COMMIT_CONFIRMED",
+      "http": 200,
+      "position": {
+        "pos_x": 0,
+        "pos_y": 2
+      }
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-08T13:07:43.290Z",
+      "kind": "RESPONSE_ABORT_INITIATED"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-08T13:07:43.293Z",
+      "kind": "RESPONSE_ABORTED"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-08T13:07:43.296Z",
+      "kind": "BROWSER_GET_STARTED"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-08T13:07:43.330Z",
+      "kind": "ERROR_TOAST",
+      "expected_message_visible": true
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-08T13:07:43.345Z",
+      "kind": "BROWSER_GET_COMPLETED",
+      "start_seq": 26,
+      "http": 200,
+      "table_code": "B61",
+      "position": {
+        "pos_x": 0,
+        "pos_y": 2
+      }
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-08T13:07:43.471Z",
+      "kind": "BROWSER_GET_STARTED"
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-08T13:07:43.520Z",
+      "kind": "BROWSER_GET_COMPLETED",
+      "start_seq": 29,
+      "http": 200,
+      "table_code": "B61",
+      "position": {
+        "pos_x": 0,
+        "pos_y": 2
+      }
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-08T13:07:44.170Z",
+      "kind": "STAGE",
+      "name": "VERIFY_BROWSER_RECONCILIATION"
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-08T13:07:44.182Z",
+      "kind": "STAGE",
+      "name": "VERIFY_NO_AUTOMATIC_RETRY"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-08T13:07:49.197Z",
+      "kind": "STAGE",
+      "name": "VERIFY_SERVER_AND_AUDIT"
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-08T13:07:49.459Z",
+      "kind": "STAGE",
+      "name": "SAVE_EVIDENCE"
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-08T13:07:49.516Z",
+      "kind": "AFTER_COMMIT_ASSERTIONS_OK",
+      "table_code": "B61",
+      "attempts": 1,
+      "forwarded": 1,
+      "browser_get": true,
+      "ui_position": {
+        "pos_x": 0,
+        "pos_y": 2
+      },
+      "error_notification": true,
+      "update_audits": 1
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-08T13:07:50.006Z",
+      "kind": "STAGE",
+      "name": "COMPLETED"
+    }
+  ],
+  "build_before": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "start_position": {
+    "pos_x": 0,
+    "pos_y": 1
+  },
+  "target_position": {
+    "pos_x": 0,
+    "pos_y": 2
+  },
+  "before": {
+    "id": "9eda8d8c-5b1c-4d65-b864-2654e13dc799",
+    "code": "B61",
+    "area_id": "9d2b5dfa-f157-49b1-b103-5b9ce6ddebac",
+    "seats": 2,
+    "shape": "RECT",
+    "rotated": false,
+    "pos_x": 0,
+    "pos_y": 1,
+    "merged_into_table_id": null
+  },
+  "server_http": 200,
+  "server_after_commit": {
+    "id": "9eda8d8c-5b1c-4d65-b864-2654e13dc799",
+    "code": "B61",
+    "area_id": "9d2b5dfa-f157-49b1-b103-5b9ce6ddebac",
+    "seats": 2,
+    "shape": "RECT",
+    "rotated": false,
+    "pos_x": 0,
+    "pos_y": 2,
+    "merged_into_table_id": null
+  },
+  "ui_position_after_recovery": {
+    "pos_x": 0,
+    "pos_y": 2
+  },
+  "final_server_position": {
+    "id": "9eda8d8c-5b1c-4d65-b864-2654e13dc799",
+    "code": "B61",
+    "area_id": "9d2b5dfa-f157-49b1-b103-5b9ce6ddebac",
+    "seats": 2,
+    "shape": "RECT",
+    "rotated": false,
+    "pos_x": 0,
+    "pos_y": 2,
+    "merged_into_table_id": null
+  },
+  "additional_update_audits": 1,
+  "screenshot": "QA_LAY_016_AFTER_COMMIT_V3_2026-12-08T13-07-25-470Z.png",
+  "build_after": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "final_observed_fixture": {
+    "id": "9eda8d8c-5b1c-4d65-b864-2654e13dc799",
+    "code": "B61",
+    "area_id": "9d2b5dfa-f157-49b1-b103-5b9ce6ddebac",
+    "seats": 2,
+    "shape": "RECT",
+    "rotated": false,
+    "pos_x": 0,
+    "pos_y": 2,
+    "merged_into_table_id": null
+  }
+}
