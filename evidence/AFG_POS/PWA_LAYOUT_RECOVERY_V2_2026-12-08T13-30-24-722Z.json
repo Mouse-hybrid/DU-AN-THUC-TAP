@@ -1,0 +1,312 @@
+{
+  "testcase": "PWA-REC-001",
+  "runner_version": "V2",
+  "source_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "environment": "LOCALHOST_MOCK_API",
+  "fault_type": "RESPONSE_BODY_TRUNCATION",
+  "stage": "SAVE_EVIDENCE",
+  "result": "PASS",
+  "service_worker_controlled": true,
+  "browser_patch_attempts": 1,
+  "mock_patch_attempts": 1,
+  "mock_commits": 1,
+  "patch_headers_received": true,
+  "response_dropped": true,
+  "browser_patch_failed": true,
+  "network_get_after_commit": 1,
+  "sw_get_after_commit": true,
+  "error_notification": true,
+  "outbox_empty": true,
+  "final_ui_position": {
+    "pos_x": 2,
+    "pos_y": 3
+  },
+  "final_cached_position": {
+    "pos_x": 2,
+    "pos_y": 3
+  },
+  "final_mock_server_position": {
+    "pos_x": 2,
+    "pos_y": 3
+  },
+  "unexpected_writes": 0,
+  "staging_business_mutations": 0,
+  "mock_server_error": false,
+  "source_stable": true,
+  "cleanup_complete": true,
+  "assertions": {
+    "SW_CONTROLLING": "PASS",
+    "RESPONSE_BODY_FAILURE": "PASS",
+    "SINGLE_BROWSER_PATCH": "PASS",
+    "SINGLE_SERVER_PATCH": "PASS",
+    "SINGLE_MOCK_COMMIT": "PASS",
+    "NETWORK_RECONCILIATION": "PASS",
+    "SERVICE_WORKER_RECONCILIATION": "PASS",
+    "ERROR_NOTIFICATION": "PASS",
+    "UI_POSITION": "PASS",
+    "CACHE_POSITION": "PASS",
+    "SERVER_POSITION": "PASS",
+    "OUTBOX_EMPTY": "PASS",
+    "NO_UNEXPECTED_WRITES": "PASS",
+    "BUSINESS_STATE_UNCHANGED": "PASS"
+  },
+  "timeline": [
+    {
+      "seq": 1,
+      "at": "2026-12-08T13:30:24.723Z",
+      "kind": "STAGE",
+      "name": "PREFLIGHT"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-08T13:30:24.791Z",
+      "kind": "LOCAL_SERVER_READY",
+      "origin": "http://127.0.0.1:50134"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-08T13:30:24.909Z",
+      "kind": "STAGE",
+      "name": "ACTIVATE_SERVICE_WORKER"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-08T13:30:25.103Z",
+      "kind": "SERVICE_WORKER_CONTROLLING"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-08T13:30:25.103Z",
+      "kind": "STAGE",
+      "name": "SEED_LOCAL_AUTH"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-08T13:30:25.125Z",
+      "kind": "STAGE",
+      "name": "VERIFY_BASELINE"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-08T13:30:25.198Z",
+      "kind": "BASELINE_VERIFIED",
+      "ui": {
+        "pos_x": 2,
+        "pos_y": 2
+      },
+      "cache": {
+        "pos_x": 2,
+        "pos_y": 2
+      },
+      "mock_server": {
+        "pos_x": 2,
+        "pos_y": 2
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-08T13:30:25.198Z",
+      "kind": "STAGE",
+      "name": "AFTER_COMMIT_FAULT"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-08T13:30:25.242Z",
+      "kind": "FAULT_ARMED"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-08T13:30:25.246Z",
+      "kind": "MOCK_PATCH_RECEIVED",
+      "attempt": 1
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-08T13:30:25.246Z",
+      "kind": "MOCK_SERVER_COMMIT",
+      "position": {
+        "pos_x": 2,
+        "pos_y": 3
+      },
+      "commits": 1
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-08T13:30:25.247Z",
+      "kind": "PARTIAL_RESPONSE_SENT",
+      "declared_bytes": 345,
+      "sent_bytes": 12
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-08T13:30:25.248Z",
+      "kind": "BROWSER_PATCH_ATTEMPT",
+      "attempt": 1
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-08T13:30:25.258Z",
+      "kind": "BROWSER_PATCH_HEADERS_RECEIVED",
+      "status": 200
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-08T13:30:25.459Z",
+      "kind": "RESPONSE_BODY_TRUNCATED",
+      "headers_confirmed": true
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-08T13:30:25.460Z",
+      "kind": "STAGE",
+      "name": "OBSERVE_RECOVERY"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-08T13:30:25.464Z",
+      "kind": "BROWSER_PATCH_BODY_FAILURE",
+      "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-08T13:30:25.466Z",
+      "kind": "NETWORK_GET_AFTER_FAULT",
+      "position": {
+        "pos_x": 2,
+        "pos_y": 3
+      }
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-08T13:30:25.474Z",
+      "kind": "SW_RECOVERY_GET_VERIFIED",
+      "position": {
+        "pos_x": 2,
+        "pos_y": 3
+      }
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-08T13:30:30.628Z",
+      "kind": "STAGE",
+      "name": "ASSERT_RESULTS"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-08T13:30:30.630Z",
+      "kind": "ASSERTION",
+      "name": "SW_CONTROLLING",
+      "status": "PASS"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-08T13:30:30.632Z",
+      "kind": "ASSERTION",
+      "name": "RESPONSE_BODY_FAILURE",
+      "status": "PASS"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-08T13:30:30.639Z",
+      "kind": "ASSERTION",
+      "name": "SINGLE_BROWSER_PATCH",
+      "status": "PASS"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-08T13:30:30.643Z",
+      "kind": "ASSERTION",
+      "name": "SINGLE_SERVER_PATCH",
+      "status": "PASS"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-08T13:30:30.645Z",
+      "kind": "ASSERTION",
+      "name": "SINGLE_MOCK_COMMIT",
+      "status": "PASS"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-08T13:30:30.647Z",
+      "kind": "ASSERTION",
+      "name": "NETWORK_RECONCILIATION",
+      "status": "PASS"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-08T13:30:30.650Z",
+      "kind": "ASSERTION",
+      "name": "SERVICE_WORKER_RECONCILIATION",
+      "status": "PASS"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-08T13:30:30.653Z",
+      "kind": "ASSERTION",
+      "name": "ERROR_NOTIFICATION",
+      "status": "PASS"
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-08T13:30:30.664Z",
+      "kind": "ASSERTION",
+      "name": "UI_POSITION",
+      "status": "PASS"
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-08T13:30:30.665Z",
+      "kind": "ASSERTION",
+      "name": "CACHE_POSITION",
+      "status": "PASS"
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-08T13:30:30.668Z",
+      "kind": "ASSERTION",
+      "name": "SERVER_POSITION",
+      "status": "PASS"
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-08T13:30:30.673Z",
+      "kind": "ASSERTION",
+      "name": "OUTBOX_EMPTY",
+      "status": "PASS"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-08T13:30:30.676Z",
+      "kind": "ASSERTION",
+      "name": "NO_UNEXPECTED_WRITES",
+      "status": "PASS"
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-08T13:30:30.678Z",
+      "kind": "ASSERTION",
+      "name": "BUSINESS_STATE_UNCHANGED",
+      "status": "PASS"
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-08T13:30:30.681Z",
+      "kind": "STAGE",
+      "name": "SAVE_EVIDENCE"
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-08T13:30:30.870Z",
+      "kind": "ASSERTIONS_COMPLETED",
+      "passed": 14,
+      "failed": 0,
+      "result": "PASS"
+    }
+  ],
+  "observed_error_message": "Mất kết nối khi lưu. Đã tải lại sơ đồ từ máy chủ, xem lại rồi thử lại nếu cần.\n×",
+  "screenshot": "PWA_LAYOUT_RECOVERY_V2_2026-12-08T13-30-24-722Z.png",
+  "assertions_passed": 14,
+  "assertions_failed": 0,
+  "accepted": true
+}

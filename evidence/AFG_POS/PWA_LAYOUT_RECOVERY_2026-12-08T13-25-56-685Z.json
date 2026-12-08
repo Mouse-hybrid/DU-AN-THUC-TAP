@@ -1,0 +1,165 @@
+{
+  "testcase": "PWA-REC-001",
+  "source_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "environment": "LOCALHOST_MOCK_API",
+  "result": "FAIL",
+  "stage": "AFTER_COMMIT_FAULT",
+  "service_worker_controlled": true,
+  "browser_patch_attempts": 1,
+  "mock_patch_attempts": 2,
+  "mock_commits": 1,
+  "unexpected_writes": 0,
+  "response_dropped": true,
+  "network_get_after_commit": 1,
+  "sw_get_after_commit": true,
+  "error_notification": false,
+  "outbox_empty": false,
+  "source_stable": true,
+  "staging_business_mutations": 0,
+  "cleanup_complete": true,
+  "timeline": [
+    {
+      "seq": 1,
+      "at": "2026-12-08T13:25:56.685Z",
+      "kind": "STAGE",
+      "name": "PREFLIGHT"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-08T13:25:56.758Z",
+      "kind": "LOCAL_SERVER_READY",
+      "origin": "http://127.0.0.1:51316"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-08T13:25:56.758Z",
+      "kind": "STAGE",
+      "name": "START_BROWSER"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-08T13:25:56.878Z",
+      "kind": "STAGE",
+      "name": "ACTIVATE_SERVICE_WORKER"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-08T13:25:57.075Z",
+      "kind": "SERVICE_WORKER_CONTROLLING"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-08T13:25:57.075Z",
+      "kind": "STAGE",
+      "name": "SEED_LOCAL_AUTH"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-08T13:25:57.101Z",
+      "kind": "STAGE",
+      "name": "VERIFY_INITIAL_LAYOUT"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-08T13:25:57.183Z",
+      "kind": "BASELINE_VERIFIED",
+      "ui": {
+        "pos_x": 2,
+        "pos_y": 2
+      },
+      "cache": {
+        "pos_x": 2,
+        "pos_y": 2
+      },
+      "mock_server": {
+        "pos_x": 2,
+        "pos_y": 2
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-08T13:25:57.184Z",
+      "kind": "STAGE",
+      "name": "AFTER_COMMIT_FAULT"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-08T13:25:57.222Z",
+      "kind": "FAULT_ARMED"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-08T13:25:57.230Z",
+      "kind": "MOCK_PATCH_RECEIVED",
+      "attempt": 1
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-08T13:25:57.232Z",
+      "kind": "MOCK_SERVER_COMMIT",
+      "position": {
+        "pos_x": 2,
+        "pos_y": 3
+      },
+      "commits": 1
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-08T13:25:57.232Z",
+      "kind": "PATCH_RESPONSE_DROPPED"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-08T13:25:57.233Z",
+      "kind": "MOCK_PATCH_RECEIVED",
+      "attempt": 2
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-08T13:25:57.233Z",
+      "kind": "ADDITIONAL_PATCH_REJECTED"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-08T13:25:57.234Z",
+      "kind": "BROWSER_PATCH_ATTEMPT",
+      "attempt": 1
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-08T13:25:57.237Z",
+      "kind": "NETWORK_GET_AFTER_COMMIT",
+      "position": {
+        "pos_x": 2,
+        "pos_y": 3
+      }
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-08T13:25:57.240Z",
+      "kind": "SW_RECOVERY_GET_VERIFIED",
+      "position": {
+        "pos_x": 2,
+        "pos_y": 3
+      }
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-08T13:25:57.260Z",
+      "kind": "PWA_RECOVERY_NOT_PASSED",
+      "stage": "AFTER_COMMIT_FAULT",
+      "result": "FAIL",
+      "reason": "Expected error notification not observed"
+    }
+  ],
+  "initial_ui_position": {
+    "pos_x": 2,
+    "pos_y": 2
+  },
+  "initial_cached_position": {
+    "pos_x": 2,
+    "pos_y": 2
+  },
+  "failure_reason": "Expected error notification not observed",
+  "accepted": false
+}

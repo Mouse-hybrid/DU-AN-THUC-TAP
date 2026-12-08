@@ -1,0 +1,76 @@
+{
+  "suite": "PWA Runtime Cache Regression",
+  "source_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "environment": "LOCALHOST_MOCK_API",
+  "real_generated_service_worker": true,
+  "staging_business_mutations": 0,
+  "local_api_write_attempts": 0,
+  "source_stable": true,
+  "cleanup_complete": true,
+  "results": {
+    "PWA-CACHE-001": {
+      "status": "PASS",
+      "description": "Offline App Shell from precache",
+      "details": {
+        "status": 200,
+        "from_service_worker": true,
+        "app_rendered": true
+      }
+    },
+    "PWA-CACHE-002": {
+      "status": "PASS",
+      "description": "NetworkFirst retrieves newer API data",
+      "details": {
+        "first_revision": 1,
+        "fresh_revision": 2,
+        "network_verified": true
+      }
+    },
+    "PWA-CACHE-003": {
+      "status": "PASS",
+      "description": "GET fallback when network fails",
+      "details": {
+        "cached_revision": 2,
+        "network_unavailable": true
+      }
+    },
+    "PWA-CACHE-004": {
+      "status": "PASS",
+      "description": "Menu Image CacheFirst",
+      "details": {
+        "image_bytes": 1577,
+        "repeated_network_requests": 0,
+        "offline_image_available": true
+      }
+    },
+    "PWA-CACHE-005": {
+      "status": "PASS",
+      "description": "Sensitive API responses excluded",
+      "details": {
+        "endpoints_checked": [
+          "/api/v1/customers",
+          "/api/v1/staff",
+          "/api/v1/audit-logs"
+        ],
+        "cached_sensitive_responses": 0
+      }
+    },
+    "PWA-CACHE-006": {
+      "status": "PASS",
+      "description": "Logout deletes auth and API cache",
+      "details": {
+        "auth_cleared": true,
+        "permissions_cleared": true,
+        "api_cache_deleted": true,
+        "redirected_to_login": true
+      }
+    }
+  },
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "blocked": 0,
+    "pending": 0
+  },
+  "accepted": true
+}
