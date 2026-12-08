@@ -1,0 +1,77 @@
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+
+
+====================================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.1.0                                                                         │
+  │ Browser:        Electron 146 (headless) (deprecated)                                           │
+  │ Node Version:   v24.18.0 (D:\Node_JS\node.exe)                                                 │
+  │ Specs:          1 found (des_qa_05_lifecycle_isolated.cy.js)                                   │
+  │ Searched:       D:\POS_SYSTEM_QA\qa\automation\Testing_POS\cypress\e2e\des_qa_05\des_qa_05_lif │
+  │                 ecycle_isolated.cy.js                                                          │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  des_qa_05_lifecycle_isolated.cy.js                                              (1 of 1)
+
+
+  DES-QA-05 | isolated Kitchen lifecycle
+    - DES05-TC-012 / TC_API_12_001 | SENT/QUEUED to PREPARING/IN_PROGRESS
+[DES-QA-05] DES05 lifecycle fixture: table B51; order 65a417e9-2f93-4e56-8a26-d4d97df27766; item 2a22c79a-1311-4d8a-b2b5-23dcbf270816; station 202d7e31-6edb-4706-a26c-c392a67da0bb
+[DES-QA-05] API-KDS-NEW-001 assertions OK: table B51; order 65a417e9-2f93-4e56-8a26-d4d97df27766; item 2a22c79a-1311-4d8a-b2b5-23dcbf270816; ticket 43b7ae5e-5daa-4d7c-8399-73f3ee52e877; queued_at 2026-12-08T04:13:49.285524Z; started_at 2026-12-08T04:13:49.285524Z; done_at 2026-12-08T04:13:49.567835Z; SENT/QUEUED -> READY/DONE; started_at equals queued_at; repeat mark-ready HTTP 409; queue unchanged; cleanup follows
+[DES-QA-05] DES05 lifecycle cleanup: B51 AVAILABLE; order 65a417e9-2f93-4e56-8a26-d4d97df27766 CLOSED
+    √ API-KDS-NEW-001 | Direct SENT/QUEUED to READY/DONE (4973ms)
+    - DES05-TC-013 | PREPARING/IN_PROGRESS to READY/DONE
+    - DES05-TC-014 | READY to PICKED_UP to SERVED with Waiter role
+    - DES05-TC-015 | SERVED cannot go backward to PREPARING
+
+
+  1 passing (5s)
+  4 pending
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        5                                                                                │
+  │ Passing:      1                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      4                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        true                                                                             │
+  │ Duration:     5 seconds                                                                        │
+  │ Spec Ran:     des_qa_05_lifecycle_isolated.cy.js                                               │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Video)
+
+  -  Video output: D:\POS_SYSTEM_QA\qa\automation\Testing_POS\cypress\videos\des_qa_05_lifecycle_isolated.cy.js.mp4
+
+
+====================================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ √  des_qa_05_lifecycle_isolated.cy.js       00:05        5        1        -        4        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    √  All specs passed!                        00:05        5        1        -        4        -
+
+Exit code: 0
+Staging SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
