@@ -1,0 +1,27 @@
+QA-LAY-016 Isolated Layout API Regression
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+
+Running 1 test using 1 worker
+
+[LAYOUT-QA] LAYOUT preflight OK: SHA 55ee116d203d9738048d9078721115c3ddf353c7; outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def; Supervisor verified
+[LAYOUT-QA] LAYOUT run ID: 2562366c-bedb-4215-bdce-e0edf86e49ca
+[LAYOUT-QA] LAYOUT fixture planned: area QA-LAY-016-2562366c-bedb-4215-bdce-e0edf86e49ca; table QA16-2562366c-bed
+[LAYOUT-QA] LAYOUT area created: 6f04bfff-dc83-4847-bd19-24f73d11250c
+[LAYOUT-QA] LAYOUT fixture created: table QA16-2562366c-bed; table ID 59b0a8fa-2e58-4030-addb-bd6bae8a7e2a; area ID 6f04bfff-dc83-4847-bd19-24f73d11250c; position (2,2)
+[LAYOUT-QA] LAYOUT persistence: table 59b0a8fa-2e58-4030-addb-bd6bae8a7e2a; (2,2) -> (3,2); independent GET verified
+[LAYOUT-QA] LAY-016-API-001 assertions OK: PATCH 200; independent GET and audit verified
+[LAYOUT-QA] LAYOUT semantic idempotency: same key and new key; same coordinates; zero additional update audits
+[LAYOUT-QA] LAY-016-API-002 assertions OK: Two repeated PATCH requests are no-op updates
+[LAYOUT-QA] LAYOUT integrity: AVAILABLE; no open session; no current orders; existing layouts unchanged
+[LAYOUT-QA] LAY-016-API-003 assertions OK: Table identity and empty business state preserved
+[LAYOUT-QA] LAYOUT table cleanup verified: 59b0a8fa-2e58-4030-addb-bd6bae8a7e2a
+[LAYOUT-QA] LAYOUT cleanup: table QA16-2562366c-bed inactive; area QA-LAY-016-2562366c-bedb-4215-bdce-e0edf86e49ca inactive; owned fixture removed
+[LAYOUT-QA] LAYOUT foreign inventory unchanged
+[LAYOUT-QA] LAYOUT summary: passed 3; failed 0; cleanup complete
+[LAYOUT-QA] LAYOUT final build verification OK
+  ✓  1 [chromium] › test_playwright_version\api-layout-recovery-isolated.spec.ts:817:7 › QA-LAY-016 | Isolated Layout API › LAY-016-API-001 to 003 | Position and state integrity (2.4s)
+
+  1 passed (3.9s)
+Exit code: 0
+Staging SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
