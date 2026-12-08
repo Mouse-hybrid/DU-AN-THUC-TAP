@@ -1,0 +1,51 @@
+ERP Sales Functional Lifecycle
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+
+Running 2 tests using 1 worker
+
+[ERP-QA] ERP role verified: waiter
+[ERP-QA] ERP role verified: kitchen
+[ERP-QA] ERP role verified: cashier
+[ERP-QA] ERP role verified: supervisor
+[ERP-QA] ERP FUNCTIONAL preflight OK: SHA 55ee116d203d9738048d9078721115c3ddf353c7; outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def; all roles verified
+[ERP-QA] ERP reserved: table B51; session 3bc667ee-f478-4221-af3c-b8747f8dffce
+[ERP-QA] ERP fixture: table B51; order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; two active lines, one VOIDED line; BILLING
+[ERP-QA] ERP-009 assertions OK: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; BILLING order excluded from ERP
+[ERP-QA] ERP-009-PARTIAL assertions OK: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; Partially paid BILLING order excluded
+[ERP-QA] ERP paid checkpoint: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; date 2026-12-08; status PAID; sale present true; fixture total 178200.00
+[ERP-QA] ERP-010 assertions OK: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; PAID sale present with correct identity and total
+[ERP-QA] ERP-014 assertions OK: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; two CASH payments aggregated correctly
+[ERP-QA] ERP-015 assertions OK: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; VOIDED line excluded; active item quantity and amount correct
+[ERP-QA] ERP-016 assertions OK: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; subtotal, discount, service charge, tax and total match Order Detail
+[ERP-QA] ERP closed checkpoint: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; date 2026-12-08; status CLOSED; sale before close true; sale after close false; payment records preserved
+[ERP-QA] ERP-011 ASSERTIONS FAIL: order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2; ERP_REVENUE_RETENTION: paid sale disappeared after CLOSED
+[ERP-QA] ERP cleanup: B51 AVAILABLE; order 03d81c22-ce3d-47ed-ab4f-39f47743d0f2 CLOSED; no active owned kitchen tickets
+[ERP-QA] ERP functional summary: passed 6; failed 1; cleanup complete
+[ERP-QA] ERP final build verification OK
+  ✘  1 [chromium] › test_playwright_version\api-erp-sales-isolated.spec.ts:851:7 › ERP Sales | Functional Lifecycle › ERP Functional | Six checkpoints through PAID and CLOSED (3.3s)
+  -  2 [chromium] › test_playwright_version\api-erp-sales-isolated.spec.ts:1295:8 › ERP Sales | Functional Lifecycle › ERP-013 | Cross-outlet Isolation - BLOCKED_NO_SECOND_OUTLET
+
+
+  1) [chromium] › test_playwright_version\api-erp-sales-isolated.spec.ts:851:7 › ERP Sales | Functional Lifecycle › ERP Functional | Six checkpoints through PAID and CLOSED
+
+    Error: ERP_FUNCTIONAL_ASSERTIONS_FAILED: ERP-011
+
+      1282 |
+      1283 |       if (failed.length > 0) {
+    > 1284 |         throw new Error(
+           |               ^
+      1285 |           `ERP_FUNCTIONAL_ASSERTIONS_FAILED: ${failed.join(', ')}`,
+      1286 |         );
+      1287 |       }
+        at D:\POS_SYSTEM_QA\qa\automation\Testing_POS\test_playwright_version\api-erp-sales-isolated.spec.ts:1284:15
+
+    Error Context: test-results\api-erp-sales-isolated-ERP-fe675-nts-through-PAID-and-CLOSED-chromium\error-context.md
+
+    Error Context: test-results\api-erp-sales-isolated-ERP-fe675-nts-through-PAID-and-CLOSED-chromium\error-context.md
+
+  1 failed
+    [chromium] › test_playwright_version\api-erp-sales-isolated.spec.ts:851:7 › ERP Sales | Functional Lifecycle › ERP Functional | Six checkpoints through PAID and CLOSED
+  1 skipped
+Exit code: 1
+Staging SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
