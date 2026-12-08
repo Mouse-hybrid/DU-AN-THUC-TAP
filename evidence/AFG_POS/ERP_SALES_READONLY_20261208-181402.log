@@ -1,0 +1,33 @@
+ERP Sales Read-only Regression
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+Health: ok
+
+Running 8 tests using 1 worker
+
+[ERP-QA] ERP role verified: waiter
+[ERP-QA] ERP role verified: cashier
+[ERP-QA] ERP role verified: supervisor
+[ERP-QA] ERP preflight OK: SHA 55ee116d203d9738048d9078721115c3ddf353c7; outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def; roles verified; read-only business API
+[ERP-QA] ERP-001 assertions OK: Supervisor AUDIT_READ; HTTP 200
+  ✓  1 [chromium] › test_playwright_version\api-erp-sales-readonly.spec.ts:609:7 › ERP Sales | Read-only Regression › ERP-001 | Supervisor can read ERP Sales (141ms)
+[ERP-QA] ERP-002 assertions OK: Waiter lacks AUDIT_READ; HTTP 403; no sales exposed
+  ✓  2 [chromium] › test_playwright_version\api-erp-sales-readonly.spec.ts:626:7 › ERP Sales | Read-only Regression › ERP-002 | Waiter denied ERP Sales (64ms)
+[ERP-QA] ERP-003 assertions OK: Cashier lacks AUDIT_READ; HTTP 403; no sales exposed
+  ✓  3 [chromium] › test_playwright_version\api-erp-sales-readonly.spec.ts:651:7 › ERP Sales | Read-only Regression › ERP-003 | Cashier denied ERP Sales (71ms)
+[ERP-QA] ERP-004 assertions OK: Authorization omitted; HTTP 401; no sales exposed
+  ✓  4 [chromium] › test_playwright_version\api-erp-sales-readonly.spec.ts:676:7 › ERP Sales | Read-only Regression › ERP-004 | ERP Sales requires JWT (20ms)
+[ERP-QA] ERP-005 row-level date coverage observed
+[ERP-QA] ERP-005 assertions OK: default UTC+7 date and explicit previous date verified
+  ✓  5 [chromium] › test_playwright_version\api-erp-sales-readonly.spec.ts:698:7 › ERP Sales | Read-only Regression › ERP-005 | Vietnam date and explicit date filter (150ms)
+[ERP-QA] ERP-006 assertions OK: invalid format and impossible date; HTTP 422
+  ✓  6 [chromium] › test_playwright_version\api-erp-sales-readonly.spec.ts:748:7 › ERP Sales | Read-only Regression › ERP-006 | Invalid date is rejected (79ms)
+[ERP-QA] ERP-007 assertions OK: ERP-012 structural PII checks included; response fields validated for available data
+  ✓  7 [chromium] › test_playwright_version\api-erp-sales-readonly.spec.ts:777:7 › ERP Sales | Read-only Regression › ERP-007 | Schema and customer PII field validation (291ms)
+[ERP-QA] ERP-008 assertions OK: order count, unique order IDs and exact decimal total verified
+[ERP-QA] ERP final build verification OK
+  ✓  8 [chromium] › test_playwright_version\api-erp-sales-readonly.spec.ts:836:7 › ERP Sales | Read-only Regression › ERP-008 | Revenue total and order count consistency (205ms)
+
+  8 passed (4.0s)
+Exit code: 0
+Staging SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
