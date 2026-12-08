@@ -1,0 +1,38 @@
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+
+Running 4 tests using 1 worker
+
+[DES-QA-05] CONCURRENCY role verified: waiter; staff 4a62287e-0ab9-4f9f-b916-fd11e2a891d9
+[DES-QA-05] CONCURRENCY role verified: kitchen; staff e2394d05-8e0f-4727-a644-32787d84e769
+[DES-QA-05] CONCURRENCY role verified: cashier; staff 0a194420-7307-43ad-90d5-bb0aa8cc953c
+[DES-QA-05] CONCURRENCY role verified: supervisor; staff 54828e66-c70a-4749-8e61-c4bd993f60ae
+[DES-QA-05] CONCURRENCY preflight OK: outlet e18cd918-24e9-41b0-b733-1eb4e1ac4def; all roles verified; two independent API contexts
+[DES-QA-05] CONCURRENCY reserved: B51; session ab091b18-8a5e-422d-9aab-c09a97cc6219
+[DES-QA-05] CONCURRENCY fixture: table B51; order 1c2818a7-f4d5-4368-99b4-dc9c9e590fbd; item 1163cdd0-a1df-4c9f-8bf6-3db1370970c8
+[DES-QA-05] CONCURRENCY pair: HTTP 200 + 200; same key true; elapsed 134 ms
+[DES-QA-05] KDS-CON-001 assertions OK: table B51; order 1c2818a7-f4d5-4368-99b4-dc9c9e590fbd; item 1163cdd0-a1df-4c9f-8bf6-3db1370970c8; HTTP 200 + 200; same response; one ticket; one audit; cleanup follows
+[DES-QA-05] CONCURRENCY cleanup: B51 AVAILABLE; order 1c2818a7-f4d5-4368-99b4-dc9c9e590fbd CLOSED
+  ✓  1 [chromium] › test_playwright_version\api-kds-concurrency-isolated.spec.ts:684:7 › DES-QA-05 | Concurrent Idempotency › KDS-CON-001 | Concurrent mark-ready with same key (3.6s)
+[DES-QA-05] CONCURRENCY reserved: B51; session be6fd264-9714-4718-9605-df135e0618fd
+[DES-QA-05] CONCURRENCY fixture: table B51; order 437fadbc-a05e-4f99-b9a7-c1879bf8fe74; item a65bccec-d1b5-436e-a546-2392c71ae4c3
+[DES-QA-05] CONCURRENCY pair: HTTP 409 + 200; same key false; elapsed 113 ms
+[DES-QA-05] KDS-CON-002 assertions OK: table B51; order 437fadbc-a05e-4f99-b9a7-c1879bf8fe74; item a65bccec-d1b5-436e-a546-2392c71ae4c3; HTTP 200 + 409; one successful transition; one audit; cleanup follows
+[DES-QA-05] CONCURRENCY cleanup: B51 AVAILABLE; order 437fadbc-a05e-4f99-b9a7-c1879bf8fe74 CLOSED
+  ✓  2 [chromium] › test_playwright_version\api-kds-concurrency-isolated.spec.ts:727:7 › DES-QA-05 | Concurrent Idempotency › KDS-CON-002 | Concurrent mark-ready with different keys (2.7s)
+[DES-QA-05] CONCURRENCY reserved: B51; session 43cdbea7-6596-4ea6-93c8-3ba8e71b8087
+[DES-QA-05] CONCURRENCY fixture: table B51; order 85e9b976-bebf-41b3-996c-d9bc6221fc36; item 5ef3ab81-2dc9-4352-8e7f-3335a41930f1
+[DES-QA-05] CONCURRENCY pair: HTTP 200 + 200; same key true; elapsed 109 ms
+[DES-QA-05] KDS-CON-003 assertions OK: table B51; order 85e9b976-bebf-41b3-996c-d9bc6221fc36; item 5ef3ab81-2dc9-4352-8e7f-3335a41930f1; HTTP 200 + 200; one ticket; one audit; one version increment; cleanup follows
+[DES-QA-05] CONCURRENCY cleanup: B51 AVAILABLE; order 85e9b976-bebf-41b3-996c-d9bc6221fc36 CLOSED
+  ✓  3 [chromium] › test_playwright_version\api-kds-concurrency-isolated.spec.ts:768:7 › DES-QA-05 | Concurrent Idempotency › KDS-CON-003 | Concurrent Send to Kitchen with same key (2.2s)
+[DES-QA-05] CONCURRENCY reserved: B51; session 5c559098-4b5d-4237-93f6-7656b56a4631
+[DES-QA-05] CONCURRENCY fixture: table B51; order 47e37dec-6b83-4521-85d8-07f39bc64a17; item 6ab32ca8-17ac-46d1-970c-7515d082bb5d
+[DES-QA-05] CONCURRENCY pair: HTTP 201 + 409; same key true; elapsed 93 ms
+[DES-QA-05] KDS-CON-004 assertions OK: table B51; order 47e37dec-6b83-4521-85d8-07f39bc64a17; item 6ab32ca8-17ac-46d1-970c-7515d082bb5d; HTTP 201 + 409; one added item; one version increment; winning quantity 1; no duplicate audit or ticket; cleanup follows
+[DES-QA-05] CONCURRENCY cleanup: B51 AVAILABLE; order 47e37dec-6b83-4521-85d8-07f39bc64a17 CLOSED
+  ✓  4 [chromium] › test_playwright_version\api-kds-concurrency-isolated.spec.ts:829:7 › DES-QA-05 | Concurrent Idempotency › KDS-CON-004 | Concurrent Add Items with different bodies (2.1s)
+
+  4 passed (14.0s)
+Exit code: 0
+Staging SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
