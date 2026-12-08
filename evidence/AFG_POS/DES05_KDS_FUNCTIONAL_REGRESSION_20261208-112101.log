@@ -1,0 +1,87 @@
+Staging SHA before: 55ee116d203d9738048d9078721115c3ddf353c7
+
+
+====================================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.1.0                                                                         │
+  │ Browser:        Electron 146 (headless) (deprecated)                                           │
+  │ Node Version:   v24.18.0 (D:\Node_JS\node.exe)                                                 │
+  │ Specs:          1 found (des_qa_05_lifecycle_isolated.cy.js)                                   │
+  │ Searched:       D:\POS_SYSTEM_QA\qa\automation\Testing_POS\cypress\e2e\des_qa_05\des_qa_05_lif │
+  │                 ecycle_isolated.cy.js                                                          │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Running:  des_qa_05_lifecycle_isolated.cy.js                                              (1 of 1)
+
+
+  DES-QA-05 | isolated Kitchen lifecycle
+    - DES05-TC-012 / TC_API_12_001 | SENT/QUEUED to PREPARING/IN_PROGRESS
+    - API-KDS-NEW-001 | Direct SENT/QUEUED to READY/DONE
+[DES-QA-05] DES05 lifecycle fixture: table B51; order 30565f94-07f6-4eb7-abdf-42721ccfedf0; item 0d7efa47-4582-431c-b539-68e2235f1d2d; station 202d7e31-6edb-4706-a26c-c392a67da0bb
+[DES-QA-05] API-KDS-NEW-002 assertions OK: table B51; order 30565f94-07f6-4eb7-abdf-42721ccfedf0; item 0d7efa47-4582-431c-b539-68e2235f1d2d; original ticket 563d19a0-244c-4d62-a3a6-bd9af5395f20; Refire ticket d67e9ebf-8225-41bd-9c89-4763d0374d2e; queued_at 2026-12-08T04:21:15.272917Z; started_at 2026-12-08T04:21:15.272917Z; done_at 2026-12-08T04:21:15.892605Z; REFIRED/QUEUED -> READY/DONE; priority RUSH; same item; two historical tickets; latest READY row only; SERVED again; cleanup follows
+[DES-QA-05] DES05 lifecycle cleanup: B51 AVAILABLE; order 30565f94-07f6-4eb7-abdf-42721ccfedf0 CLOSED
+    √ API-KDS-NEW-002 | REFIRED/QUEUED to READY/DONE (7008ms)
+[DES-QA-05] DES05 lifecycle fixture: table B51; order f8c896cf-3c0b-4f51-8c69-65b28b1d548e; item 4c9ce1b1-ee15-489f-85e6-08863adcd6e7; station 202d7e31-6edb-4706-a26c-c392a67da0bb
+[DES-QA-05] DES05-TC-013 assertions OK: order f8c896cf-3c0b-4f51-8c69-65b28b1d548e; item 4c9ce1b1-ee15-489f-85e6-08863adcd6e7; PREPARING/IN_PROGRESS -> READY/DONE; started_at preserved; cleanup follows
+[DES-QA-05] DES05 lifecycle cleanup: B51 AVAILABLE; order f8c896cf-3c0b-4f51-8c69-65b28b1d548e CLOSED
+    √ DES05-TC-013 | PREPARING/IN_PROGRESS to READY/DONE (3684ms)
+[DES-QA-05] DES05 lifecycle fixture: table B51; order 4d322233-e18a-4f66-a285-d70f40a97aab; item 03d178d4-52cf-420e-bb3f-f872b76fa8ae; station 202d7e31-6edb-4706-a26c-c392a67da0bb
+[DES-QA-05] DES05-TC-014 assertions OK: order 4d322233-e18a-4f66-a285-d70f40a97aab; item 03d178d4-52cf-420e-bb3f-f872b76fa8ae; READY -> PICKED_UP -> SERVED; ticket DONE; absent from READY queue; cleanup follows
+[DES-QA-05] DES05 lifecycle cleanup: B51 AVAILABLE; order 4d322233-e18a-4f66-a285-d70f40a97aab CLOSED
+    √ DES05-TC-014 | READY to PICKED_UP to SERVED with Waiter role (3493ms)
+[DES-QA-05] DES05 lifecycle fixture: table B51; order 9a5adbee-26b2-4d97-8465-64dc677d0dcc; item 3a60e3c0-8397-45b5-9f25-d1ea7c9c24c3; station 202d7e31-6edb-4706-a26c-c392a67da0bb
+[DES-QA-05] DES05-TC-015 assertions OK: order 9a5adbee-26b2-4d97-8465-64dc677d0dcc; item 3a60e3c0-8397-45b5-9f25-d1ea7c9c24c3; HTTP 409; item remains SERVED; queue unchanged; cleanup follows
+[DES-QA-05] DES05 lifecycle cleanup: B51 AVAILABLE; order 9a5adbee-26b2-4d97-8465-64dc677d0dcc CLOSED
+    √ DES05-TC-015 | SERVED cannot go backward to PREPARING (4668ms)
+
+
+  4 passing (20s)
+  2 pending
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        6                                                                                │
+  │ Passing:      4                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      2                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        true                                                                             │
+  │ Duration:     20 seconds                                                                       │
+  │ Spec Ran:     des_qa_05_lifecycle_isolated.cy.js                                               │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Video)
+
+  -  Video output: D:\POS_SYSTEM_QA\qa\automation\Testing_POS\cypress\videos\des_qa_05_lifecycle_isolated.cy.js.mp4
+
+
+====================================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ √  des_qa_05_lifecycle_isolated.cy.js       00:20        6        4        -        2        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    √  All specs passed!                        00:20        6        4        -        2        -
+
+Exit code: 0
+Staging SHA after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
