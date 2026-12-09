@@ -1,0 +1,2864 @@
+{
+  "suite": "LDK-12B.4 V2 KDS Actionability",
+  "source_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "environment": "LOCAL_FRONTEND_MOCK_API",
+  "results": {
+    "KR-001": "PASS",
+    "KR-002": "PASS",
+    "KR-003": "PASS",
+    "KR-004": "PASS",
+    "KR-005": "PASS",
+    "KR-006": "PASS",
+    "KR-007": "PASS",
+    "KR-008": "PASS",
+    "KR-009": "PASS"
+  },
+  "screenshots": [
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_mobile_ACTION_BEFORE.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_mobile_ACTION_AFTER.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_mobile_FULL.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_mobile_ALLERGY.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_tablet_ACTION_BEFORE.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_tablet_ACTION_AFTER.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_tablet_FULL.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_tablet_ALLERGY.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_desktop_ACTION_BEFORE.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_desktop_ACTION_AFTER.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_desktop_FULL.png",
+    "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z_desktop_ALLERGY.png"
+  ],
+  "scenarios": [
+    {
+      "label": "mobile",
+      "calls": [],
+      "queue_requests": [
+        {
+          "station_id": null,
+          "ready": false
+        }
+      ],
+      "initial_rows": [
+        {
+          "id": "cf7c6434-828c-47ff-b08b-7f8371d6bc31",
+          "order_id": "9a10e12a-2591-4bdc-9b58-99b3ec0d11ab",
+          "item_id": "78e7fa5d-80b3-4af3-a3f4-7a04e3339d00",
+          "table": "QA-A",
+          "quantity": 2,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "RUSH"
+        },
+        {
+          "id": "5b69b63e-d96a-4807-acf2-f003deb5181d",
+          "order_id": "f238e321-1412-421c-b400-749fa1de0132",
+          "item_id": "14ca33c4-be2f-4853-a0bc-a8945fd86461",
+          "table": "QA-B",
+          "quantity": 1,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "VIP"
+        },
+        {
+          "id": "500a0fa7-71d4-464b-8e3d-b42045b0cd3a",
+          "order_id": "ebfd228b-fa39-45e5-9c7b-64869f7a8beb",
+          "item_id": "9a16c41e-5417-4969-b76c-8906939854d0",
+          "table": "QA-A",
+          "quantity": 1,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "ALLERGY"
+        },
+        {
+          "id": "9efdacd4-a386-416f-91d3-47215f8f28de",
+          "order_id": "ebfd228b-fa39-45e5-9c7b-64869f7a8beb",
+          "item_id": "23943f21-e25d-4d73-9d31-4ef00f210fbd",
+          "table": "QA-A",
+          "quantity": 3,
+          "station": "a8a3a8e2-d99a-4819-bb04-3662e7319526",
+          "priority": "NORMAL"
+        }
+      ],
+      "final_rows": [
+        {
+          "id": "cf7c6434-828c-47ff-b08b-7f8371d6bc31",
+          "item_id": "78e7fa5d-80b3-4af3-a3f4-7a04e3339d00",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "5b69b63e-d96a-4807-acf2-f003deb5181d",
+          "item_id": "14ca33c4-be2f-4853-a0bc-a8945fd86461",
+          "table": "QA-B",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "500a0fa7-71d4-464b-8e3d-b42045b0cd3a",
+          "item_id": "9a16c41e-5417-4969-b76c-8906939854d0",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "9efdacd4-a386-416f-91d3-47215f8f28de",
+          "item_id": "23943f21-e25d-4d73-9d31-4ef00f210fbd",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        }
+      ],
+      "unique_request_keys": 0
+    },
+    {
+      "label": "tablet",
+      "calls": [],
+      "queue_requests": [
+        {
+          "station_id": null,
+          "ready": false
+        }
+      ],
+      "initial_rows": [
+        {
+          "id": "cf7c6434-828c-47ff-b08b-7f8371d6bc31",
+          "order_id": "9a10e12a-2591-4bdc-9b58-99b3ec0d11ab",
+          "item_id": "78e7fa5d-80b3-4af3-a3f4-7a04e3339d00",
+          "table": "QA-A",
+          "quantity": 2,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "RUSH"
+        },
+        {
+          "id": "5b69b63e-d96a-4807-acf2-f003deb5181d",
+          "order_id": "f238e321-1412-421c-b400-749fa1de0132",
+          "item_id": "14ca33c4-be2f-4853-a0bc-a8945fd86461",
+          "table": "QA-B",
+          "quantity": 1,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "VIP"
+        },
+        {
+          "id": "500a0fa7-71d4-464b-8e3d-b42045b0cd3a",
+          "order_id": "ebfd228b-fa39-45e5-9c7b-64869f7a8beb",
+          "item_id": "9a16c41e-5417-4969-b76c-8906939854d0",
+          "table": "QA-A",
+          "quantity": 1,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "ALLERGY"
+        },
+        {
+          "id": "9efdacd4-a386-416f-91d3-47215f8f28de",
+          "order_id": "ebfd228b-fa39-45e5-9c7b-64869f7a8beb",
+          "item_id": "23943f21-e25d-4d73-9d31-4ef00f210fbd",
+          "table": "QA-A",
+          "quantity": 3,
+          "station": "a8a3a8e2-d99a-4819-bb04-3662e7319526",
+          "priority": "NORMAL"
+        }
+      ],
+      "final_rows": [
+        {
+          "id": "cf7c6434-828c-47ff-b08b-7f8371d6bc31",
+          "item_id": "78e7fa5d-80b3-4af3-a3f4-7a04e3339d00",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "5b69b63e-d96a-4807-acf2-f003deb5181d",
+          "item_id": "14ca33c4-be2f-4853-a0bc-a8945fd86461",
+          "table": "QA-B",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "500a0fa7-71d4-464b-8e3d-b42045b0cd3a",
+          "item_id": "9a16c41e-5417-4969-b76c-8906939854d0",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "9efdacd4-a386-416f-91d3-47215f8f28de",
+          "item_id": "23943f21-e25d-4d73-9d31-4ef00f210fbd",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        }
+      ],
+      "unique_request_keys": 0
+    },
+    {
+      "label": "desktop",
+      "calls": [],
+      "queue_requests": [
+        {
+          "station_id": null,
+          "ready": false
+        }
+      ],
+      "initial_rows": [
+        {
+          "id": "cf7c6434-828c-47ff-b08b-7f8371d6bc31",
+          "order_id": "9a10e12a-2591-4bdc-9b58-99b3ec0d11ab",
+          "item_id": "78e7fa5d-80b3-4af3-a3f4-7a04e3339d00",
+          "table": "QA-A",
+          "quantity": 2,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "RUSH"
+        },
+        {
+          "id": "5b69b63e-d96a-4807-acf2-f003deb5181d",
+          "order_id": "f238e321-1412-421c-b400-749fa1de0132",
+          "item_id": "14ca33c4-be2f-4853-a0bc-a8945fd86461",
+          "table": "QA-B",
+          "quantity": 1,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "VIP"
+        },
+        {
+          "id": "500a0fa7-71d4-464b-8e3d-b42045b0cd3a",
+          "order_id": "ebfd228b-fa39-45e5-9c7b-64869f7a8beb",
+          "item_id": "9a16c41e-5417-4969-b76c-8906939854d0",
+          "table": "QA-A",
+          "quantity": 1,
+          "station": "1722680d-87eb-43ca-a2f8-5c3b9a8c3f0a",
+          "priority": "ALLERGY"
+        },
+        {
+          "id": "9efdacd4-a386-416f-91d3-47215f8f28de",
+          "order_id": "ebfd228b-fa39-45e5-9c7b-64869f7a8beb",
+          "item_id": "23943f21-e25d-4d73-9d31-4ef00f210fbd",
+          "table": "QA-A",
+          "quantity": 3,
+          "station": "a8a3a8e2-d99a-4819-bb04-3662e7319526",
+          "priority": "NORMAL"
+        }
+      ],
+      "final_rows": [
+        {
+          "id": "cf7c6434-828c-47ff-b08b-7f8371d6bc31",
+          "item_id": "78e7fa5d-80b3-4af3-a3f4-7a04e3339d00",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "5b69b63e-d96a-4807-acf2-f003deb5181d",
+          "item_id": "14ca33c4-be2f-4853-a0bc-a8945fd86461",
+          "table": "QA-B",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "500a0fa7-71d4-464b-8e3d-b42045b0cd3a",
+          "item_id": "9a16c41e-5417-4969-b76c-8906939854d0",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "9efdacd4-a386-416f-91d3-47215f8f28de",
+          "item_id": "23943f21-e25d-4d73-9d31-4ef00f210fbd",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        }
+      ],
+      "unique_request_keys": 0
+    }
+  ],
+  "errors": [],
+  "external_requests_blocked": 0,
+  "unexpected_api_requests": 0,
+  "staging_mutations": 0,
+  "source_stable": true,
+  "cleanup": true,
+  "priority_header_review": null,
+  "accepted": true,
+  "qa_sha": "e54961c07850c3c955bcfeb41b963e396401c6dd",
+  "viewport_results": [
+    {
+      "profile": "mobile",
+      "width": 375,
+      "height": 812,
+      "content_verified": true,
+      "geometry": {
+        "note": {
+          "width": 203,
+          "height": 189,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 375,
+          "viewport_width": 375
+        },
+        "priority": {
+          "width": 56,
+          "height": 20,
+          "font_size": "12px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 375,
+          "viewport_width": 375
+        },
+        "eta": {
+          "width": 85,
+          "height": 21,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 375,
+          "viewport_width": 375
+        },
+        "heading": {
+          "width": 203,
+          "height": 24,
+          "font_size": "16px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 375,
+          "viewport_width": 375
+        }
+      },
+      "geometry_issues": [],
+      "detail_tab_steps": 12,
+      "action_tab_steps": 2,
+      "actionability": {
+        "before": {
+          "rect": {
+            "x": 34,
+            "y": 675,
+            "width": 307,
+            "height": 48
+          },
+          "center": {
+            "x": 187.5,
+            "y": 699,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": true,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ARTICLE",
+                "id": null,
+                "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "SECTION",
+                "id": null,
+                "class_name": "nova-kds-board",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "MAIN",
+                "id": null,
+                "class_name": "nova-content nova-content--fit nova-content--fill",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "clipped_center": {
+            "x": 187.5,
+            "y": 699,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": true,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ARTICLE",
+                "id": null,
+                "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "SECTION",
+                "id": null,
+                "class_name": "nova-kds-board",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "MAIN",
+                "id": null,
+                "class_name": "nova-content nova-content--fit nova-content--fill",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "viewport": {
+            "width": 375,
+            "height": 812,
+            "scroll_x": 0,
+            "scroll_y": 483,
+            "device_pixel_ratio": 1,
+            "visual_scale": 1
+          },
+          "focused": true,
+          "ancestors": [
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-kds-ticket-footer",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 72,
+              "scroll_height": 72,
+              "rect": {
+                "x": 34,
+                "y": 651,
+                "width": 307,
+                "height": 72
+              }
+            },
+            {
+              "tag": "ARTICLE",
+              "id": null,
+              "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 676,
+              "scroll_height": 676,
+              "rect": {
+                "x": 16,
+                "y": 61,
+                "width": 343,
+                "height": 680
+              }
+            },
+            {
+              "tag": "SECTION",
+              "id": null,
+              "class_name": "nova-kds-board",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 987,
+              "scroll_height": 987,
+              "rect": {
+                "x": 16,
+                "y": 61,
+                "width": 343,
+                "height": 987
+              }
+            },
+            {
+              "tag": "MAIN",
+              "id": null,
+              "class_name": "nova-content nova-content--fit nova-content--fill",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1432,
+              "scroll_height": 1432,
+              "rect": {
+                "x": 0,
+                "y": -368,
+                "width": 375,
+                "height": 1432
+              }
+            },
+            {
+              "tag": "FIELDSET",
+              "id": null,
+              "class_name": "nova-offline-lock",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1432,
+              "scroll_height": 1432,
+              "rect": {
+                "x": 0,
+                "y": -368,
+                "width": 375,
+                "height": 1432
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-main",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1547,
+              "scroll_height": 1547,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1547
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-shell nova-app-shell--pos",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1623,
+              "scroll_height": 1623,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1623
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "root",
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1623,
+              "scroll_height": 1623,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1623
+              }
+            },
+            {
+              "tag": "BODY",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1623,
+              "scroll_height": 1623,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1623
+              }
+            },
+            {
+              "tag": "HTML",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 483,
+              "scroll_left": 0,
+              "client_height": 812,
+              "scroll_height": 1623,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1623
+              }
+            }
+          ]
+        },
+        "trial_passed": true,
+        "trial_error": null,
+        "after": {
+          "rect": {
+            "x": 34,
+            "y": 675,
+            "width": 307,
+            "height": 48
+          },
+          "center": {
+            "x": 187.5,
+            "y": 699,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": true,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ARTICLE",
+                "id": null,
+                "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "SECTION",
+                "id": null,
+                "class_name": "nova-kds-board",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "MAIN",
+                "id": null,
+                "class_name": "nova-content nova-content--fit nova-content--fill",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "clipped_center": {
+            "x": 187.5,
+            "y": 699,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": true,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ARTICLE",
+                "id": null,
+                "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "SECTION",
+                "id": null,
+                "class_name": "nova-kds-board",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "MAIN",
+                "id": null,
+                "class_name": "nova-content nova-content--fit nova-content--fill",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "viewport": {
+            "width": 375,
+            "height": 812,
+            "scroll_x": 0,
+            "scroll_y": 483,
+            "device_pixel_ratio": 1,
+            "visual_scale": 1
+          },
+          "focused": true,
+          "ancestors": [
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-kds-ticket-footer",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 72,
+              "scroll_height": 72,
+              "rect": {
+                "x": 34,
+                "y": 651,
+                "width": 307,
+                "height": 72
+              }
+            },
+            {
+              "tag": "ARTICLE",
+              "id": null,
+              "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 676,
+              "scroll_height": 676,
+              "rect": {
+                "x": 16,
+                "y": 61,
+                "width": 343,
+                "height": 680
+              }
+            },
+            {
+              "tag": "SECTION",
+              "id": null,
+              "class_name": "nova-kds-board",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 987,
+              "scroll_height": 987,
+              "rect": {
+                "x": 16,
+                "y": 61,
+                "width": 343,
+                "height": 987
+              }
+            },
+            {
+              "tag": "MAIN",
+              "id": null,
+              "class_name": "nova-content nova-content--fit nova-content--fill",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1432,
+              "scroll_height": 1432,
+              "rect": {
+                "x": 0,
+                "y": -368,
+                "width": 375,
+                "height": 1432
+              }
+            },
+            {
+              "tag": "FIELDSET",
+              "id": null,
+              "class_name": "nova-offline-lock",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1432,
+              "scroll_height": 1432,
+              "rect": {
+                "x": 0,
+                "y": -368,
+                "width": 375,
+                "height": 1432
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-main",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1547,
+              "scroll_height": 1547,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1547
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-shell nova-app-shell--pos",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1623,
+              "scroll_height": 1623,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1623
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "root",
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1623,
+              "scroll_height": 1623,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1623
+              }
+            },
+            {
+              "tag": "BODY",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1623,
+              "scroll_height": 1623,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1623
+              }
+            },
+            {
+              "tag": "HTML",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 483,
+              "scroll_left": 0,
+              "client_height": 812,
+              "scroll_height": 1623,
+              "rect": {
+                "x": 0,
+                "y": -483,
+                "width": 375,
+                "height": 1623
+              }
+            }
+          ]
+        },
+        "classification": "ACTIONABLE"
+      },
+      "action_unobscured": true,
+      "action_trial_passed": true,
+      "keyboard_verified": true,
+      "business_action_triggered": false
+    },
+    {
+      "profile": "tablet",
+      "width": 768,
+      "height": 1024,
+      "content_verified": true,
+      "geometry": {
+        "note": {
+          "width": 220,
+          "height": 189,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 768,
+          "viewport_width": 768
+        },
+        "priority": {
+          "width": 56,
+          "height": 20,
+          "font_size": "12px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 768,
+          "viewport_width": 768
+        },
+        "eta": {
+          "width": 85,
+          "height": 21,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 768,
+          "viewport_width": 768
+        },
+        "heading": {
+          "width": 220,
+          "height": 24,
+          "font_size": "16px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 768,
+          "viewport_width": 768
+        }
+      },
+      "geometry_issues": [],
+      "detail_tab_steps": 12,
+      "action_tab_steps": 2,
+      "actionability": {
+        "before": {
+          "rect": {
+            "x": 34,
+            "y": 971,
+            "width": 324,
+            "height": 48
+          },
+          "center": {
+            "x": 196,
+            "y": 995,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": false,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "A",
+                "id": null,
+                "class_name": "nova-nav-item",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "NAV",
+                "id": null,
+                "class_name": "nova-nav",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ASIDE",
+                "id": null,
+                "class_name": "nova-sidebar",
+                "role": null,
+                "position": "fixed",
+                "pointer_events": "auto",
+                "z_index": "40"
+              },
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "clipped_center": {
+            "x": 196,
+            "y": 995,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": false,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "A",
+                "id": null,
+                "class_name": "nova-nav-item",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "NAV",
+                "id": null,
+                "class_name": "nova-nav",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ASIDE",
+                "id": null,
+                "class_name": "nova-sidebar",
+                "role": null,
+                "position": "fixed",
+                "pointer_events": "auto",
+                "z_index": "40"
+              },
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "viewport": {
+            "width": 768,
+            "height": 1024,
+            "scroll_x": 0,
+            "scroll_y": 0,
+            "device_pixel_ratio": 1,
+            "visual_scale": 1
+          },
+          "focused": true,
+          "ancestors": [
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-kds-ticket-footer",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 72,
+              "scroll_height": 72,
+              "rect": {
+                "x": 34,
+                "y": 947,
+                "width": 324,
+                "height": 72
+              }
+            },
+            {
+              "tag": "ARTICLE",
+              "id": null,
+              "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 676,
+              "scroll_height": 676,
+              "rect": {
+                "x": 16,
+                "y": 357,
+                "width": 360,
+                "height": 680
+              }
+            },
+            {
+              "tag": "SECTION",
+              "id": null,
+              "class_name": "nova-kds-board",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 680,
+              "scroll_height": 680,
+              "rect": {
+                "x": 16,
+                "y": 357,
+                "width": 736,
+                "height": 680
+              }
+            },
+            {
+              "tag": "MAIN",
+              "id": null,
+              "class_name": "nova-content nova-content--fit nova-content--fill",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 981,
+              "scroll_height": 981,
+              "rect": {
+                "x": 0,
+                "y": 72,
+                "width": 768,
+                "height": 981
+              }
+            },
+            {
+              "tag": "FIELDSET",
+              "id": null,
+              "class_name": "nova-offline-lock",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 981,
+              "scroll_height": 981,
+              "rect": {
+                "x": 0,
+                "y": 72,
+                "width": 768,
+                "height": 981
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-main",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1053,
+              "scroll_height": 1053,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 768,
+                "height": 1053
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-shell nova-app-shell--pos",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1129,
+              "scroll_height": 1129,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 768,
+                "height": 1129
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "root",
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1129,
+              "scroll_height": 1129,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 768,
+                "height": 1129
+              }
+            },
+            {
+              "tag": "BODY",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1129,
+              "scroll_height": 1129,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 768,
+                "height": 1129
+              }
+            },
+            {
+              "tag": "HTML",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1024,
+              "scroll_height": 1129,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 768,
+                "height": 1129
+              }
+            }
+          ]
+        },
+        "trial_passed": true,
+        "trial_error": null,
+        "after": {
+          "rect": {
+            "x": 34,
+            "y": 866,
+            "width": 324,
+            "height": 48
+          },
+          "center": {
+            "x": 196,
+            "y": 890,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": true,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ARTICLE",
+                "id": null,
+                "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "SECTION",
+                "id": null,
+                "class_name": "nova-kds-board",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "MAIN",
+                "id": null,
+                "class_name": "nova-content nova-content--fit nova-content--fill",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "clipped_center": {
+            "x": 196,
+            "y": 890,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": true,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ARTICLE",
+                "id": null,
+                "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "SECTION",
+                "id": null,
+                "class_name": "nova-kds-board",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "MAIN",
+                "id": null,
+                "class_name": "nova-content nova-content--fit nova-content--fill",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "viewport": {
+            "width": 768,
+            "height": 1024,
+            "scroll_x": 0,
+            "scroll_y": 105,
+            "device_pixel_ratio": 1,
+            "visual_scale": 1
+          },
+          "focused": true,
+          "ancestors": [
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-kds-ticket-footer",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 72,
+              "scroll_height": 72,
+              "rect": {
+                "x": 34,
+                "y": 842,
+                "width": 324,
+                "height": 72
+              }
+            },
+            {
+              "tag": "ARTICLE",
+              "id": null,
+              "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 676,
+              "scroll_height": 676,
+              "rect": {
+                "x": 16,
+                "y": 252,
+                "width": 360,
+                "height": 680
+              }
+            },
+            {
+              "tag": "SECTION",
+              "id": null,
+              "class_name": "nova-kds-board",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 680,
+              "scroll_height": 680,
+              "rect": {
+                "x": 16,
+                "y": 252,
+                "width": 736,
+                "height": 680
+              }
+            },
+            {
+              "tag": "MAIN",
+              "id": null,
+              "class_name": "nova-content nova-content--fit nova-content--fill",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 981,
+              "scroll_height": 981,
+              "rect": {
+                "x": 0,
+                "y": -33,
+                "width": 768,
+                "height": 981
+              }
+            },
+            {
+              "tag": "FIELDSET",
+              "id": null,
+              "class_name": "nova-offline-lock",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 981,
+              "scroll_height": 981,
+              "rect": {
+                "x": 0,
+                "y": -33,
+                "width": 768,
+                "height": 981
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-main",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1053,
+              "scroll_height": 1053,
+              "rect": {
+                "x": 0,
+                "y": -105,
+                "width": 768,
+                "height": 1053
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-shell nova-app-shell--pos",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1129,
+              "scroll_height": 1129,
+              "rect": {
+                "x": 0,
+                "y": -105,
+                "width": 768,
+                "height": 1129
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "root",
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1129,
+              "scroll_height": 1129,
+              "rect": {
+                "x": 0,
+                "y": -105,
+                "width": 768,
+                "height": 1129
+              }
+            },
+            {
+              "tag": "BODY",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 1129,
+              "scroll_height": 1129,
+              "rect": {
+                "x": 0,
+                "y": -105,
+                "width": 768,
+                "height": 1129
+              }
+            },
+            {
+              "tag": "HTML",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 105,
+              "scroll_left": 0,
+              "client_height": 1024,
+              "scroll_height": 1129,
+              "rect": {
+                "x": 0,
+                "y": -105,
+                "width": 768,
+                "height": 1129
+              }
+            }
+          ]
+        },
+        "classification": "INITIAL_CENTER_HIT_RECOVERED"
+      },
+      "action_unobscured": true,
+      "action_trial_passed": true,
+      "keyboard_verified": true,
+      "business_action_triggered": false
+    },
+    {
+      "profile": "desktop",
+      "width": 1366,
+      "height": 768,
+      "content_verified": true,
+      "geometry": {
+        "note": {
+          "width": 174,
+          "height": 231,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 1366,
+          "viewport_width": 1366
+        },
+        "priority": {
+          "width": 56,
+          "height": 20,
+          "font_size": "12px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 1366,
+          "viewport_width": 1366
+        },
+        "eta": {
+          "width": 85,
+          "height": 21,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 1366,
+          "viewport_width": 1366
+        },
+        "heading": {
+          "width": 174,
+          "height": 24,
+          "font_size": "16px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 1366,
+          "viewport_width": 1366
+        }
+      },
+      "geometry_issues": [],
+      "detail_tab_steps": 12,
+      "action_tab_steps": 2,
+      "actionability": {
+        "before": {
+          "rect": {
+            "x": 50,
+            "y": 686,
+            "width": 277.5,
+            "height": 48
+          },
+          "center": {
+            "x": 188.75,
+            "y": 710,
+            "inside_viewport": true,
+            "target": {
+              "tag": "A",
+              "id": null,
+              "class_name": "nova-nav-item",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": false,
+            "stack": [
+              {
+                "tag": "A",
+                "id": null,
+                "class_name": "nova-nav-item",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "NAV",
+                "id": null,
+                "class_name": "nova-nav",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ASIDE",
+                "id": null,
+                "class_name": "nova-sidebar",
+                "role": null,
+                "position": "fixed",
+                "pointer_events": "auto",
+                "z_index": "40"
+              },
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "clipped_center": {
+            "x": 188.75,
+            "y": 710,
+            "inside_viewport": true,
+            "target": {
+              "tag": "A",
+              "id": null,
+              "class_name": "nova-nav-item",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": false,
+            "stack": [
+              {
+                "tag": "A",
+                "id": null,
+                "class_name": "nova-nav-item",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "NAV",
+                "id": null,
+                "class_name": "nova-nav",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ASIDE",
+                "id": null,
+                "class_name": "nova-sidebar",
+                "role": null,
+                "position": "fixed",
+                "pointer_events": "auto",
+                "z_index": "40"
+              },
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "viewport": {
+            "width": 1366,
+            "height": 768,
+            "scroll_x": 0,
+            "scroll_y": 0,
+            "device_pixel_ratio": 1,
+            "visual_scale": 1
+          },
+          "focused": true,
+          "ancestors": [
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-kds-ticket-footer",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 72,
+              "scroll_height": 72,
+              "rect": {
+                "x": 50,
+                "y": 662,
+                "width": 277.5,
+                "height": 72
+              }
+            },
+            {
+              "tag": "ARTICLE",
+              "id": null,
+              "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 805,
+              "scroll_height": 805,
+              "rect": {
+                "x": 32,
+                "y": -57,
+                "width": 313.5,
+                "height": 809
+              }
+            },
+            {
+              "tag": "SECTION",
+              "id": null,
+              "class_name": "nova-kds-board",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "auto",
+              "overflow_y": "auto",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 325,
+              "scroll_left": 0,
+              "client_height": 492,
+              "scroll_height": 817,
+              "rect": {
+                "x": 28,
+                "y": 264,
+                "width": 1310,
+                "height": 492
+              }
+            },
+            {
+              "tag": "MAIN",
+              "id": null,
+              "class_name": "nova-content nova-content--fit nova-content--fill",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 696,
+              "scroll_height": 696,
+              "rect": {
+                "x": 0,
+                "y": 72,
+                "width": 1366,
+                "height": 696
+              }
+            },
+            {
+              "tag": "FIELDSET",
+              "id": null,
+              "class_name": "nova-offline-lock",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 696,
+              "scroll_height": 696,
+              "rect": {
+                "x": 0,
+                "y": 72,
+                "width": 1366,
+                "height": 696
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-main",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 768,
+              "scroll_height": 768,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 1366,
+                "height": 768
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-shell nova-app-shell--pos",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 844,
+              "scroll_height": 844,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 1366,
+                "height": 844
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "root",
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 844,
+              "scroll_height": 844,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 1366,
+                "height": 844
+              }
+            },
+            {
+              "tag": "BODY",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 844,
+              "scroll_height": 844,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 1366,
+                "height": 844
+              }
+            },
+            {
+              "tag": "HTML",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 768,
+              "scroll_height": 844,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 1366,
+                "height": 844
+              }
+            }
+          ]
+        },
+        "trial_passed": true,
+        "trial_error": null,
+        "after": {
+          "rect": {
+            "x": 50,
+            "y": 610,
+            "width": 277.5,
+            "height": 48
+          },
+          "center": {
+            "x": 188.75,
+            "y": 634,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": true,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ARTICLE",
+                "id": null,
+                "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "SECTION",
+                "id": null,
+                "class_name": "nova-kds-board",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "MAIN",
+                "id": null,
+                "class_name": "nova-content nova-content--fit nova-content--fill",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "clipped_center": {
+            "x": 188.75,
+            "y": 634,
+            "inside_viewport": true,
+            "target": {
+              "tag": "SPAN",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto"
+            },
+            "target_matches_button": true,
+            "stack": [
+              {
+                "tag": "SPAN",
+                "id": null,
+                "class_name": null,
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "BUTTON",
+                "id": null,
+                "class_name": "nova-button nova-button--primary nova-kds-action nova-button--full",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "class_name": "nova-kds-ticket-footer",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "ARTICLE",
+                "id": null,
+                "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "SECTION",
+                "id": null,
+                "class_name": "nova-kds-board",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              },
+              {
+                "tag": "MAIN",
+                "id": null,
+                "class_name": "nova-content nova-content--fit nova-content--fill",
+                "role": null,
+                "position": "static",
+                "pointer_events": "auto",
+                "z_index": "auto"
+              }
+            ]
+          },
+          "viewport": {
+            "width": 1366,
+            "height": 768,
+            "scroll_x": 0,
+            "scroll_y": 76,
+            "device_pixel_ratio": 1,
+            "visual_scale": 1
+          },
+          "focused": true,
+          "ancestors": [
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-kds-ticket-footer",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 72,
+              "scroll_height": 72,
+              "rect": {
+                "x": 50,
+                "y": 586,
+                "width": 277.5,
+                "height": 72
+              }
+            },
+            {
+              "tag": "ARTICLE",
+              "id": null,
+              "class_name": "nova-kds-ticket nova-kds-ticket--normal",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 805,
+              "scroll_height": 805,
+              "rect": {
+                "x": 32,
+                "y": -133,
+                "width": 313.5,
+                "height": 809
+              }
+            },
+            {
+              "tag": "SECTION",
+              "id": null,
+              "class_name": "nova-kds-board",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "auto",
+              "overflow_y": "auto",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 325,
+              "scroll_left": 0,
+              "client_height": 492,
+              "scroll_height": 817,
+              "rect": {
+                "x": 28,
+                "y": 188,
+                "width": 1310,
+                "height": 492
+              }
+            },
+            {
+              "tag": "MAIN",
+              "id": null,
+              "class_name": "nova-content nova-content--fit nova-content--fill",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 696,
+              "scroll_height": 696,
+              "rect": {
+                "x": 0,
+                "y": -4,
+                "width": 1366,
+                "height": 696
+              }
+            },
+            {
+              "tag": "FIELDSET",
+              "id": null,
+              "class_name": "nova-offline-lock",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 696,
+              "scroll_height": 696,
+              "rect": {
+                "x": 0,
+                "y": -4,
+                "width": 1366,
+                "height": 696
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-main",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 768,
+              "scroll_height": 768,
+              "rect": {
+                "x": 0,
+                "y": -76,
+                "width": 1366,
+                "height": 768
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": null,
+              "class_name": "nova-app-shell nova-app-shell--pos",
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 844,
+              "scroll_height": 844,
+              "rect": {
+                "x": 0,
+                "y": -76,
+                "width": 1366,
+                "height": 844
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "root",
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 844,
+              "scroll_height": 844,
+              "rect": {
+                "x": 0,
+                "y": -76,
+                "width": 1366,
+                "height": 844
+              }
+            },
+            {
+              "tag": "BODY",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 0,
+              "scroll_left": 0,
+              "client_height": 844,
+              "scroll_height": 844,
+              "rect": {
+                "x": 0,
+                "y": -76,
+                "width": 1366,
+                "height": 844
+              }
+            },
+            {
+              "tag": "HTML",
+              "id": null,
+              "class_name": null,
+              "role": null,
+              "position": "static",
+              "pointer_events": "auto",
+              "z_index": "auto",
+              "overflow_x": "visible",
+              "overflow_y": "visible",
+              "transform": "none",
+              "zoom": "1",
+              "scroll_top": 76,
+              "scroll_left": 0,
+              "client_height": 768,
+              "scroll_height": 844,
+              "rect": {
+                "x": 0,
+                "y": -76,
+                "width": 1366,
+                "height": 844
+              }
+            }
+          ]
+        },
+        "classification": "INITIAL_CENTER_HIT_RECOVERED"
+      },
+      "action_unobscured": true,
+      "action_trial_passed": true,
+      "keyboard_verified": true,
+      "business_action_triggered": false
+    }
+  ],
+  "findings": [
+    {
+      "testcase": "QA-KDS-020",
+      "profile": "tablet",
+      "type": "INITIAL_CENTER_HIT_RECOVERED",
+      "original_center_target": {
+        "tag": "SPAN",
+        "id": null,
+        "class_name": null,
+        "role": null,
+        "position": "static",
+        "pointer_events": "auto",
+        "z_index": "auto"
+      },
+      "final_center_target": {
+        "tag": "SPAN",
+        "id": null,
+        "class_name": null,
+        "role": null,
+        "position": "static",
+        "pointer_events": "auto",
+        "z_index": "auto"
+      },
+      "clipped_center_passed": true
+    },
+    {
+      "testcase": "QA-KDS-020",
+      "profile": "desktop",
+      "type": "INITIAL_CENTER_HIT_RECOVERED",
+      "original_center_target": {
+        "tag": "A",
+        "id": null,
+        "class_name": "nova-nav-item",
+        "role": null,
+        "position": "static",
+        "pointer_events": "auto",
+        "z_index": "auto"
+      },
+      "final_center_target": {
+        "tag": "SPAN",
+        "id": null,
+        "class_name": null,
+        "role": null,
+        "position": "static",
+        "pointer_events": "auto",
+        "z_index": "auto"
+      },
+      "clipped_center_passed": true
+    }
+  ],
+  "full_case_passed": false,
+  "partial_cases": [
+    "QA-KDS-020"
+  ],
+  "coverage": "LOCAL_KDS_RESPONSIVE_ALLERGY",
+  "passed": 9,
+  "failed": 0,
+  "blocked": 0
+}

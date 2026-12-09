@@ -1,0 +1,448 @@
+{
+  "suite": "LDK-12B.4 KDS Responsive Allergy",
+  "source_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "environment": "LOCAL_FRONTEND_MOCK_API",
+  "results": {
+    "KR-001": "PASS",
+    "KR-002": "PASS",
+    "KR-003": "PASS",
+    "KR-004": "PASS",
+    "KR-005": "PASS",
+    "KR-006": "FAIL",
+    "KR-007": "PASS",
+    "KR-008": "PASS",
+    "KR-009": "FAIL"
+  },
+  "screenshots": [
+    "LDK12B4_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-35-04-735Z_mobile_FULL.png",
+    "LDK12B4_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-35-04-735Z_mobile_ALLERGY.png",
+    "LDK12B4_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-35-04-735Z_tablet_FULL.png",
+    "LDK12B4_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-35-04-735Z_tablet_ALLERGY.png",
+    "LDK12B4_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-35-04-735Z_desktop_FULL.png",
+    "LDK12B4_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-35-04-735Z_desktop_ALLERGY.png"
+  ],
+  "scenarios": [
+    {
+      "label": "mobile",
+      "calls": [],
+      "queue_requests": [
+        {
+          "station_id": null,
+          "ready": false
+        }
+      ],
+      "initial_rows": [
+        {
+          "id": "3165f5dd-6217-4290-b381-e32c58be360f",
+          "order_id": "a1d13dec-6fef-41c3-9865-24e926d14740",
+          "item_id": "ebac3746-77aa-4c5f-a436-33d65b128211",
+          "table": "QA-A",
+          "quantity": 2,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "RUSH"
+        },
+        {
+          "id": "1dfc186d-f656-4575-bb55-cb6c0367c153",
+          "order_id": "4c38c4f5-d428-4c85-9d41-75db5c7f0909",
+          "item_id": "cace4dae-62d8-47c5-aa75-5cb349f18b94",
+          "table": "QA-B",
+          "quantity": 1,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "VIP"
+        },
+        {
+          "id": "2c88e11f-c613-4562-af46-1aadfa4bf168",
+          "order_id": "68b900b7-647d-4631-9d69-21f2791fac7e",
+          "item_id": "e3617782-90fc-495c-abb7-41cde4d1532c",
+          "table": "QA-A",
+          "quantity": 1,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "ALLERGY"
+        },
+        {
+          "id": "b94fc8f5-9fa6-48d3-9293-3149a8e6c507",
+          "order_id": "68b900b7-647d-4631-9d69-21f2791fac7e",
+          "item_id": "26a0681a-a5ff-4116-8be6-9259995345a4",
+          "table": "QA-A",
+          "quantity": 3,
+          "station": "72481192-8ffb-48ba-84b0-480087924cce",
+          "priority": "NORMAL"
+        }
+      ],
+      "final_rows": [
+        {
+          "id": "3165f5dd-6217-4290-b381-e32c58be360f",
+          "item_id": "ebac3746-77aa-4c5f-a436-33d65b128211",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "1dfc186d-f656-4575-bb55-cb6c0367c153",
+          "item_id": "cace4dae-62d8-47c5-aa75-5cb349f18b94",
+          "table": "QA-B",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "2c88e11f-c613-4562-af46-1aadfa4bf168",
+          "item_id": "e3617782-90fc-495c-abb7-41cde4d1532c",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "b94fc8f5-9fa6-48d3-9293-3149a8e6c507",
+          "item_id": "26a0681a-a5ff-4116-8be6-9259995345a4",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        }
+      ],
+      "unique_request_keys": 0
+    },
+    {
+      "label": "tablet",
+      "calls": [],
+      "queue_requests": [
+        {
+          "station_id": null,
+          "ready": false
+        }
+      ],
+      "initial_rows": [
+        {
+          "id": "3165f5dd-6217-4290-b381-e32c58be360f",
+          "order_id": "a1d13dec-6fef-41c3-9865-24e926d14740",
+          "item_id": "ebac3746-77aa-4c5f-a436-33d65b128211",
+          "table": "QA-A",
+          "quantity": 2,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "RUSH"
+        },
+        {
+          "id": "1dfc186d-f656-4575-bb55-cb6c0367c153",
+          "order_id": "4c38c4f5-d428-4c85-9d41-75db5c7f0909",
+          "item_id": "cace4dae-62d8-47c5-aa75-5cb349f18b94",
+          "table": "QA-B",
+          "quantity": 1,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "VIP"
+        },
+        {
+          "id": "2c88e11f-c613-4562-af46-1aadfa4bf168",
+          "order_id": "68b900b7-647d-4631-9d69-21f2791fac7e",
+          "item_id": "e3617782-90fc-495c-abb7-41cde4d1532c",
+          "table": "QA-A",
+          "quantity": 1,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "ALLERGY"
+        },
+        {
+          "id": "b94fc8f5-9fa6-48d3-9293-3149a8e6c507",
+          "order_id": "68b900b7-647d-4631-9d69-21f2791fac7e",
+          "item_id": "26a0681a-a5ff-4116-8be6-9259995345a4",
+          "table": "QA-A",
+          "quantity": 3,
+          "station": "72481192-8ffb-48ba-84b0-480087924cce",
+          "priority": "NORMAL"
+        }
+      ],
+      "final_rows": [
+        {
+          "id": "3165f5dd-6217-4290-b381-e32c58be360f",
+          "item_id": "ebac3746-77aa-4c5f-a436-33d65b128211",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "1dfc186d-f656-4575-bb55-cb6c0367c153",
+          "item_id": "cace4dae-62d8-47c5-aa75-5cb349f18b94",
+          "table": "QA-B",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "2c88e11f-c613-4562-af46-1aadfa4bf168",
+          "item_id": "e3617782-90fc-495c-abb7-41cde4d1532c",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "b94fc8f5-9fa6-48d3-9293-3149a8e6c507",
+          "item_id": "26a0681a-a5ff-4116-8be6-9259995345a4",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        }
+      ],
+      "unique_request_keys": 0
+    },
+    {
+      "label": "desktop",
+      "calls": [],
+      "queue_requests": [
+        {
+          "station_id": null,
+          "ready": false
+        }
+      ],
+      "initial_rows": [
+        {
+          "id": "3165f5dd-6217-4290-b381-e32c58be360f",
+          "order_id": "a1d13dec-6fef-41c3-9865-24e926d14740",
+          "item_id": "ebac3746-77aa-4c5f-a436-33d65b128211",
+          "table": "QA-A",
+          "quantity": 2,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "RUSH"
+        },
+        {
+          "id": "1dfc186d-f656-4575-bb55-cb6c0367c153",
+          "order_id": "4c38c4f5-d428-4c85-9d41-75db5c7f0909",
+          "item_id": "cace4dae-62d8-47c5-aa75-5cb349f18b94",
+          "table": "QA-B",
+          "quantity": 1,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "VIP"
+        },
+        {
+          "id": "2c88e11f-c613-4562-af46-1aadfa4bf168",
+          "order_id": "68b900b7-647d-4631-9d69-21f2791fac7e",
+          "item_id": "e3617782-90fc-495c-abb7-41cde4d1532c",
+          "table": "QA-A",
+          "quantity": 1,
+          "station": "05e5bf9d-08fb-45b3-a3b9-b03657915c1c",
+          "priority": "ALLERGY"
+        },
+        {
+          "id": "b94fc8f5-9fa6-48d3-9293-3149a8e6c507",
+          "order_id": "68b900b7-647d-4631-9d69-21f2791fac7e",
+          "item_id": "26a0681a-a5ff-4116-8be6-9259995345a4",
+          "table": "QA-A",
+          "quantity": 3,
+          "station": "72481192-8ffb-48ba-84b0-480087924cce",
+          "priority": "NORMAL"
+        }
+      ],
+      "final_rows": [
+        {
+          "id": "3165f5dd-6217-4290-b381-e32c58be360f",
+          "item_id": "ebac3746-77aa-4c5f-a436-33d65b128211",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "1dfc186d-f656-4575-bb55-cb6c0367c153",
+          "item_id": "cace4dae-62d8-47c5-aa75-5cb349f18b94",
+          "table": "QA-B",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "2c88e11f-c613-4562-af46-1aadfa4bf168",
+          "item_id": "e3617782-90fc-495c-abb7-41cde4d1532c",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        },
+        {
+          "id": "b94fc8f5-9fa6-48d3-9293-3149a8e6c507",
+          "item_id": "26a0681a-a5ff-4116-8be6-9259995345a4",
+          "table": "QA-A",
+          "status": "QUEUED",
+          "item_status": "SENT"
+        }
+      ],
+      "unique_request_keys": 0
+    }
+  ],
+  "errors": [
+    {
+      "id": "KR-006",
+      "reason": "ACTION_OBSCURED"
+    },
+    {
+      "id": "KR-009",
+      "reason": "ACTION_OBSCURED"
+    }
+  ],
+  "external_requests_blocked": 0,
+  "unexpected_api_requests": 0,
+  "staging_mutations": 0,
+  "source_stable": true,
+  "cleanup": true,
+  "priority_header_review": null,
+  "accepted": false,
+  "qa_sha": "e54961c07850c3c955bcfeb41b963e396401c6dd",
+  "viewport_results": [
+    {
+      "profile": "mobile",
+      "width": 375,
+      "height": 812,
+      "content_verified": true,
+      "geometry": {
+        "note": {
+          "width": 203,
+          "height": 189,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 375,
+          "viewport_width": 375
+        },
+        "priority": {
+          "width": 56,
+          "height": 20,
+          "font_size": "12px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 375,
+          "viewport_width": 375
+        },
+        "eta": {
+          "width": 85,
+          "height": 21,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 375,
+          "viewport_width": 375
+        },
+        "heading": {
+          "width": 203,
+          "height": 24,
+          "font_size": "16px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 375,
+          "viewport_width": 375
+        }
+      },
+      "geometry_issues": [],
+      "detail_tab_steps": 12,
+      "action_tab_steps": 2,
+      "action_unobscured": true,
+      "keyboard_verified": true,
+      "business_action_triggered": false
+    },
+    {
+      "profile": "tablet",
+      "width": 768,
+      "height": 1024,
+      "content_verified": true,
+      "geometry": {
+        "note": {
+          "width": 220,
+          "height": 189,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 768,
+          "viewport_width": 768
+        },
+        "priority": {
+          "width": 56,
+          "height": 20,
+          "font_size": "12px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 768,
+          "viewport_width": 768
+        },
+        "eta": {
+          "width": 85,
+          "height": 21,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 768,
+          "viewport_width": 768
+        },
+        "heading": {
+          "width": 220,
+          "height": 24,
+          "font_size": "16px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 768,
+          "viewport_width": 768
+        }
+      },
+      "geometry_issues": [],
+      "detail_tab_steps": 12,
+      "action_tab_steps": 2
+    },
+    {
+      "profile": "desktop",
+      "width": 1366,
+      "height": 768,
+      "content_verified": true,
+      "geometry": {
+        "note": {
+          "width": 174,
+          "height": 231,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 1366,
+          "viewport_width": 1366
+        },
+        "priority": {
+          "width": 56,
+          "height": 20,
+          "font_size": "12px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 1366,
+          "viewport_width": 1366
+        },
+        "eta": {
+          "width": 85,
+          "height": 21,
+          "font_size": "14px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 1366,
+          "viewport_width": 1366
+        },
+        "heading": {
+          "width": 174,
+          "height": 24,
+          "font_size": "16px",
+          "horizontal_overflow": false,
+          "text_fits_element": true,
+          "in_horizontal_viewport": true,
+          "document_width": 1366,
+          "viewport_width": 1366
+        }
+      },
+      "geometry_issues": [],
+      "detail_tab_steps": 12,
+      "action_tab_steps": 2
+    }
+  ],
+  "findings": [],
+  "full_case_passed": false,
+  "partial_cases": [
+    "QA-KDS-020"
+  ],
+  "coverage": "LOCAL_KDS_RESPONSIVE_ALLERGY",
+  "passed": 7,
+  "failed": 2,
+  "blocked": 0
+}
