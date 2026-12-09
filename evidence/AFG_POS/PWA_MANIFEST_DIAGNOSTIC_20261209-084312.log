@@ -1,0 +1,37 @@
+﻿===== PWA MANIFEST DIAGNOSTIC =====
+Build before: 55ee116d203d9738048d9078721115c3ddf353c7
+Manifest HTTP: 200
+Content-Type: application/octet-stream
+Cache-Control: no-cache
+Content type in PowerShell: System.Byte[]
+
+===== ACTUAL MANIFEST =====
+{"name":"NOVA POS","short_name":"NOVA POS","description":"Bán hàng tại nhà hàng: bàn, gọi món, bếp, thanh toán.","start_url":"/","display":"standalone","background_color":"#ffffff","theme_color":"#147d6f","lang":"vi","scope":"/","icons":[{"src":"/icons/pwa-192.png","sizes":"192x192","type":"image/png"},{"src":"/icons/pwa-512.png","sizes":"512x512","type":"image/png"},{"src":"/icons/pwa-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+
+
+===== EXPECTED VS ACTUAL =====
+Actual name: [NOVA POS]
+Actual short name: [NOVA POS]
+Actual display: [standalone]
+Actual start URL: [/]
+Actual language: [vi]
+Actual icon count: 3
+
+Name: PASS
+Short name: PASS
+Display: PASS
+Start URL: PASS
+Language: PASS
+Icon count: PASS
+Icon 192: PASS
+Icon 512: PASS
+Maskable icon: PASS
+
+===== MANIFEST DIAGNOSTIC RESULT =====
+Assertions passed: 9/9
+Assertions failed: 0
+Original criteria matched: True
+Build after: 55ee116d203d9738048d9078721115c3ddf353c7
+Build stable: True
+Business mutation requests: 0
+Evidence: D:\POS_SYSTEM_QA\evidence\AFG_POS\PWA_MANIFEST_DIAGNOSTIC_20261209-084312.log

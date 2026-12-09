@@ -1,0 +1,23 @@
+PWA Staging Deployment Preflight
+Build before: 55ee116d203d9738048d9078721115c3ddf353c7
+Manifest name:
+Manifest display:
+Manifest icons: 1
+SW HTTP: 200
+SW Content-Type: application/javascript
+SW bytes: 2311
+Register SW HTTP: 200
+Register SW Content-Type: application/javascript
+API cache defined: True
+Menu image cache defined: True
+Registration script detected: True
+Build after: 55ee116d203d9738048d9078721115c3ddf353c7
+
+===== PWA STAGING PREFLIGHT RESULT =====
+PWA-STG-001: FAIL
+PWA-STG-002: PASS
+PASS: 1/2
+Build stable: True
+Business mutation requests: 0
+Accepted: False
+Evidence: D:\POS_SYSTEM_QA\evidence\AFG_POS\PWA_STAGING_PREFLIGHT_20261209-083417.log

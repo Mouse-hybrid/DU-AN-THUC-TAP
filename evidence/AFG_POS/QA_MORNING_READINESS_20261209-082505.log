@@ -1,0 +1,95 @@
+===== QA MORNING READINESS =====
+Date: 2026-12-09 08:25:05
+Baseline APP: 55ee116d203d9738048d9078721115c3ddf353c7
+Baseline QA: 767fa4953d0863e4f94992bc96b0fa3d4c73a2b0
+Local branch: ONLY_TESTING
+Local QA SHA: 767fa4953d0863e4f94992bc96b0fa3d4c73a2b0
+Staged file count: 0
+Working tree change count: 413
+READY-001: PASS | Correct QA branch; working tree preserved
+Remote MAIN: 55ee116d203d9738048d9078721115c3ddf353c7
+Remote QA: 767fa4953d0863e4f94992bc96b0fa3d4c73a2b0
+MAIN changed since baseline: False
+QA changed since baseline: False
+Local QA matches remote: True
+Remote branch inventory:
+767fa4953d0863e4f94992bc96b0fa3d4c73a2b0	refs/heads/ONLY_TESTING
+b3b95feacbfb609ca20b3143beca31b24eb63ca5	refs/heads/chore/backend-bootstrap
+733311188c904d4d52c6d92d12f40fe0ab831023	refs/heads/ci/frontend-pipeline
+e12e9d11791c398a0def105475bdb5fd89ccccbf	refs/heads/docs/qa-test-pack
+505be3f5d29c0decd18bc5f03a53cbba85bdb01a	refs/heads/feat/auto-deploy-staging
+9dcc59bb3a0ee3819993630e24d7c98bc7867953	refs/heads/feat/fe-support-apis
+01c328acb3d53f2766c1d5aa8597f883686206ca	refs/heads/feat/global-exception-handler
+cce090caf01bd7976f8ab5aea179bcc821bd3c7b	refs/heads/feat/jwt-auth-rbac-vertical-slice
+fdc9fe2f8edb7810f60627857b0eb69a832d567d	refs/heads/feat/kitchen-realtime
+f48ecaad3e85fe6d86e8e65dd3c9a1ae4bb609ac	refs/heads/feat/menu-and-kitchen-lifecycle
+9c762b87d1835692dbe1b63fd9655d5d5850cbec	refs/heads/feat/mock-ui-v1
+9b00dfb1d28d4895d263ab8368e5109a11529671	refs/heads/feat/order-item-modify-openapi
+150dff41f1b70313e7fcdb2696e60553a5928811	refs/heads/feat/staging-foundation
+332ce1c16796611c8f2ae83c46091f91ac500546	refs/heads/fix/ci-token-permissions
+7d2f24e3cbb7d85ae280d7da2c22eaac05463075	refs/heads/fix/dockerfile-copy-scripts
+aa6a2129663516315a6636a81fd7ac649ccedb51	refs/heads/fix/loi-vat-truoc-golive
+9156abe0bdcc3d750fb6af610b015109768afd6a	refs/heads/fix/nginx-websocket
+4bc144c8dcba7e88a08bc636e8dd38081f7d4a1d	refs/heads/fix/pytest-security
+55ee116d203d9738048d9078721115c3ddf353c7	refs/heads/main
+fd4772fe68a0297a20cfa39db3150de2335ba799	refs/heads/qa/evening-review-20261203
+e02fb217ef1f9fed930d1052689e4a6b657fe325	refs/heads/qa/kds-suggested-20261203
+7c825619b314955709b148038b60f4a756657adb	refs/heads/qa/layout-004-005-20261202
+4d16fb02df37176daa11d0dd4f074f584e42678f	refs/heads/qa/layout-overlap-010-20261203
+dde11a34b25ab930a1d068cc011e35032debfa70	refs/heads/qa/layout-recovery-016-20261202
+8376fbce4ea38163bbdf781c2e47429942752917	refs/heads/qa/sit-cd-preflight
+3d9f34dcb7a834cde046ded2902de1fb938e81d9	refs/heads/qa/sit-gate-negative-probes
+2744852f2a78050057b6193629cfb08da01addb4	refs/heads/qa/uat-readiness-20261129
+READY-002: PASS | Remote refs retrieved; changes require review
+Staging SHA: 55ee116d203d9738048d9078721115c3ddf353c7
+Health: ok
+Readiness: ready
+Database: connected
+Staging changed: False
+Staging matches MAIN: True
+READY-003: PASS | Health and DB readiness verified
+GET contract present: /api/v1/auth/me
+GET contract present: /api/v1/outlet/settings
+GET contract present: /api/v1/erp/sales
+GET contract present: /api/v1/kitchen/expeditor
+GET contract present: /api/v1/tables
+READY-004: PASS | Required GET routes exist
+Runner available: test_playwright_version\api-erp-sales-isolated.spec.ts
+Runner available: test_playwright_version\api-bank-transfer-vietqr-isolated.spec.ts
+Runner available: test_playwright_version\api-layout-recovery-isolated.spec.ts
+Runner available: scripts\qa_pwa_cache_regression.mjs
+Runner available: scripts\qa_pwa_layout_recovery.mjs
+Runner available: scripts\qa_expeditor_regression.mjs
+Node: v24.18.0
+READY-005: PASS | Existing runners available
+Supervisor verified: True
+QA outlet verified: True
+AUDIT_READ: True
+OUTLET_SETTINGS: True
+TABLE_LAYOUT_MANAGE: True
+READY-006: PASS | Supervisor and approved QA outlet verified
+Bank configuration present: False
+READY-007: BLOCKED | BANK_CONFIG_NOT_READY
+Expeditor active groups: 1
+READY-008: PASS | Active data available for read-only assertions
+
+===== MORNING READINESS RESULT =====
+READY-001: PASS
+READY-002: PASS
+READY-003: PASS
+READY-004: PASS
+READY-005: PASS
+READY-006: PASS
+READY-007: BLOCKED
+READY-008: PASS
+PASS: 7/8
+BLOCKED: 1
+Core readiness: True
+Bank configured: False
+Expeditor groups: 1
+Build stable: True
+Business mutation requests: 0
+ERP second outlet: MANUAL_APPROVAL_REQUIRED
+ERP fix: GITHUB_AND_DEPLOY_REVIEW_REQUIRED
+Write tests authorized: False
+Evidence: D:\POS_SYSTEM_QA\evidence\AFG_POS\QA_MORNING_READINESS_20261209-082505.log

@@ -1,0 +1,386 @@
+{
+  "suite": "Chromium HTTP Transport Replay Investigation",
+  "environment": "LOCALHOST_STANDALONE_FETCH",
+  "product_application_loaded": false,
+  "service_worker": "blocked",
+  "trials_per_scenario": 3,
+  "staging_business_mutations": 0,
+  "unexpected_writes": 0,
+  "trials": [
+    {
+      "scenario": "TR-001",
+      "trial": 1,
+      "connection": "WARM",
+      "fault": "PRE_HEADERS",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 2,
+      "mock_commits": 1,
+      "first_patch_reused_socket": true,
+      "warm_socket_reused": true,
+      "headers_observed": false,
+      "fault_injected": true,
+      "duplicate_payload_identical": true,
+      "duplicate_key_identical": true,
+      "browser_result": {
+        "calls": 1,
+        "response_status": 409,
+        "body_received": true
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:15.692Z",
+          "socket_id": 1,
+          "socket_previous_requests": 2,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        },
+        {
+          "attempt": 2,
+          "timestamp": "2026-12-09T01:32:15.693Z",
+          "socket_id": 2,
+          "socket_previous_requests": 0,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "REPLAY_OBSERVED"
+    },
+    {
+      "scenario": "TR-001",
+      "trial": 2,
+      "connection": "WARM",
+      "fault": "PRE_HEADERS",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 2,
+      "mock_commits": 1,
+      "first_patch_reused_socket": true,
+      "warm_socket_reused": true,
+      "headers_observed": false,
+      "fault_injected": true,
+      "duplicate_payload_identical": true,
+      "duplicate_key_identical": true,
+      "browser_result": {
+        "calls": 1,
+        "response_status": 409,
+        "body_received": true
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:16.274Z",
+          "socket_id": 1,
+          "socket_previous_requests": 2,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        },
+        {
+          "attempt": 2,
+          "timestamp": "2026-12-09T01:32:16.274Z",
+          "socket_id": 2,
+          "socket_previous_requests": 0,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "REPLAY_OBSERVED"
+    },
+    {
+      "scenario": "TR-001",
+      "trial": 3,
+      "connection": "WARM",
+      "fault": "PRE_HEADERS",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 2,
+      "mock_commits": 1,
+      "first_patch_reused_socket": true,
+      "warm_socket_reused": true,
+      "headers_observed": false,
+      "fault_injected": true,
+      "duplicate_payload_identical": true,
+      "duplicate_key_identical": true,
+      "browser_result": {
+        "calls": 1,
+        "response_status": 409,
+        "body_received": true
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:16.849Z",
+          "socket_id": 1,
+          "socket_previous_requests": 2,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        },
+        {
+          "attempt": 2,
+          "timestamp": "2026-12-09T01:32:16.849Z",
+          "socket_id": 2,
+          "socket_previous_requests": 0,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "REPLAY_OBSERVED"
+    },
+    {
+      "scenario": "TR-002",
+      "trial": 1,
+      "connection": "FRESH",
+      "fault": "PRE_HEADERS",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 1,
+      "mock_commits": 1,
+      "first_patch_reused_socket": false,
+      "warm_socket_reused": false,
+      "headers_observed": false,
+      "fault_injected": true,
+      "duplicate_payload_identical": null,
+      "duplicate_key_identical": null,
+      "browser_result": {
+        "calls": 1,
+        "response_status": null,
+        "body_received": false,
+        "error_name": "TypeError"
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:17.415Z",
+          "socket_id": 2,
+          "socket_previous_requests": 0,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "NO_REPLAY_OBSERVED"
+    },
+    {
+      "scenario": "TR-002",
+      "trial": 2,
+      "connection": "FRESH",
+      "fault": "PRE_HEADERS",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 1,
+      "mock_commits": 1,
+      "first_patch_reused_socket": false,
+      "warm_socket_reused": false,
+      "headers_observed": false,
+      "fault_injected": true,
+      "duplicate_payload_identical": null,
+      "duplicate_key_identical": null,
+      "browser_result": {
+        "calls": 1,
+        "response_status": null,
+        "body_received": false,
+        "error_name": "TypeError"
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:17.986Z",
+          "socket_id": 2,
+          "socket_previous_requests": 0,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "NO_REPLAY_OBSERVED"
+    },
+    {
+      "scenario": "TR-002",
+      "trial": 3,
+      "connection": "FRESH",
+      "fault": "PRE_HEADERS",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 1,
+      "mock_commits": 1,
+      "first_patch_reused_socket": false,
+      "warm_socket_reused": false,
+      "headers_observed": false,
+      "fault_injected": true,
+      "duplicate_payload_identical": null,
+      "duplicate_key_identical": null,
+      "browser_result": {
+        "calls": 1,
+        "response_status": null,
+        "body_received": false,
+        "error_name": "TypeError"
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:18.544Z",
+          "socket_id": 2,
+          "socket_previous_requests": 0,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "NO_REPLAY_OBSERVED"
+    },
+    {
+      "scenario": "TR-003",
+      "trial": 1,
+      "connection": "WARM",
+      "fault": "BODY_TRUNCATION",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 1,
+      "mock_commits": 1,
+      "first_patch_reused_socket": true,
+      "warm_socket_reused": true,
+      "headers_observed": true,
+      "fault_injected": true,
+      "duplicate_payload_identical": null,
+      "duplicate_key_identical": null,
+      "browser_result": {
+        "calls": 1,
+        "response_status": 200,
+        "body_received": false,
+        "error_name": "TypeError"
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:19.106Z",
+          "socket_id": 1,
+          "socket_previous_requests": 2,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "NO_REPLAY_OBSERVED"
+    },
+    {
+      "scenario": "TR-003",
+      "trial": 2,
+      "connection": "WARM",
+      "fault": "BODY_TRUNCATION",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 1,
+      "mock_commits": 1,
+      "first_patch_reused_socket": true,
+      "warm_socket_reused": true,
+      "headers_observed": true,
+      "fault_injected": true,
+      "duplicate_payload_identical": null,
+      "duplicate_key_identical": null,
+      "browser_result": {
+        "calls": 1,
+        "response_status": 200,
+        "body_received": false,
+        "error_name": "TypeError"
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:19.822Z",
+          "socket_id": 1,
+          "socket_previous_requests": 2,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "NO_REPLAY_OBSERVED"
+    },
+    {
+      "scenario": "TR-003",
+      "trial": 3,
+      "connection": "WARM",
+      "fault": "BODY_TRUNCATION",
+      "fetch_calls": 1,
+      "browser_patch_events": 1,
+      "server_patch_attempts": 1,
+      "mock_commits": 1,
+      "first_patch_reused_socket": true,
+      "warm_socket_reused": true,
+      "headers_observed": true,
+      "fault_injected": true,
+      "duplicate_payload_identical": null,
+      "duplicate_key_identical": null,
+      "browser_result": {
+        "calls": 1,
+        "response_status": 200,
+        "body_received": false,
+        "error_name": "TypeError"
+      },
+      "service_worker_controlled": false,
+      "unexpected_writes": 0,
+      "cleanup": true,
+      "requests": [
+        {
+          "attempt": 1,
+          "timestamp": "2026-12-09T01:32:20.561Z",
+          "socket_id": 1,
+          "socket_previous_requests": 2,
+          "body_hash": "49d3acf72a68469ec65fd0126e5d0d9df0cbe067b4174186d89f92f7d9ed7ddc",
+          "expected_probe_key": true
+        }
+      ],
+      "verdict": "NO_REPLAY_OBSERVED"
+    }
+  ],
+  "chromium_version": "153.0.8010.12",
+  "browser_cleanup": true,
+  "summary": [
+    {
+      "scenario": "TR-001",
+      "connection": "WARM",
+      "fault": "PRE_HEADERS",
+      "replay": 3,
+      "no_replay": 0,
+      "blocked": 0
+    },
+    {
+      "scenario": "TR-002",
+      "connection": "FRESH",
+      "fault": "PRE_HEADERS",
+      "replay": 0,
+      "no_replay": 3,
+      "blocked": 0
+    },
+    {
+      "scenario": "TR-003",
+      "connection": "WARM",
+      "fault": "BODY_TRUNCATION",
+      "replay": 0,
+      "no_replay": 3,
+      "blocked": 0
+    }
+  ],
+  "transport_replay_independently_observed": true,
+  "accepted": true
+}

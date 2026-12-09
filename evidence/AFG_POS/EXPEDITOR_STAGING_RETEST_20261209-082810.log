@@ -1,0 +1,23 @@
+Expeditor Staging Targeted Retest
+Baseline application: 55ee116d203d9738048d9078721115c3ddf353c7
+Build before: 55ee116d203d9738048d9078721115c3ddf353c7
+QA outlet verified: True
+Authorized role: SUPERVISOR
+Active table session groups: 0
+Execution stopped at: EXPEDITOR_SNAPSHOT
+Preflight or snapshot unavailable; review required
+Build after: 55ee116d203d9738048d9078721115c3ddf353c7
+
+===== EXPEDITOR TARGETED RETEST =====
+EXPO-API-003: BLOCKED
+EXPO-API-004: BLOCKED
+EXPO-API-005: BLOCKED
+Groups: 0
+Items: 0
+PASS: 0/3
+FAIL: 0
+BLOCKED: 3
+Business mutation requests: 0
+Build stable: True
+Accepted: False
+Evidence: D:\POS_SYSTEM_QA\evidence\AFG_POS\EXPEDITOR_STAGING_RETEST_20261209-082810.log

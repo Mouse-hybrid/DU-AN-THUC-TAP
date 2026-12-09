@@ -1,0 +1,118 @@
+{
+  "suite": "PWA Staging Recovery",
+  "fault_type": "APPLICATION_FETCH_REJECTION_AFTER_HTTP_200",
+  "transport_socket_drop": false,
+  "expected_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "area_name": "QA-PWA-REC-2e2407a3",
+  "table_code": "PWA-2e2407a3",
+  "area_id": "b7a13c22-5dcb-4dab-972f-dbd9d93d1ff2",
+  "table_id": "d014be8f-0e4e-46d6-b2ae-713aba273156",
+  "stage": "CLEANUP",
+  "results": {
+    "PWA-STG-005": "BLOCKED",
+    "PWA-STG-006": "BLOCKED"
+  },
+  "service_worker_controlled": true,
+  "patch_attempts": 2,
+  "intercepted_patch_requests": 0,
+  "server_commit_confirmed": false,
+  "simulated_response_loss": false,
+  "sw_reconciliation": false,
+  "error_notification": false,
+  "final_ui_position": null,
+  "final_cached_position": null,
+  "final_server_position": null,
+  "outbox_empty": null,
+  "update_audits": null,
+  "unexpected_writes": 0,
+  "foreign_layout_unchanged": true,
+  "build_stable": true,
+  "cleanup": "PASS",
+  "accepted": false,
+  "timeline": [
+    {
+      "at": "2026-12-09T01:55:51.109Z",
+      "kind": "PREFLIGHT_PASS"
+    },
+    {
+      "at": "2026-12-09T01:55:51.112Z",
+      "kind": "STAGE",
+      "name": "CREATE_QA_AREA"
+    },
+    {
+      "at": "2026-12-09T01:55:51.260Z",
+      "kind": "FIXTURE_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/areas",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T01:55:51.306Z",
+      "kind": "STAGE",
+      "name": "CREATE_QA_TABLE"
+    },
+    {
+      "at": "2026-12-09T01:55:51.383Z",
+      "kind": "FIXTURE_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T01:55:51.534Z",
+      "kind": "OWNED_FIXTURE_READY",
+      "area_id": "b7a13c22-5dcb-4dab-972f-dbd9d93d1ff2",
+      "table_id": "d014be8f-0e4e-46d6-b2ae-713aba273156",
+      "table_code": "PWA-2e2407a3"
+    },
+    {
+      "at": "2026-12-09T01:55:51.535Z",
+      "kind": "STAGE",
+      "name": "START_PWA_BROWSER"
+    },
+    {
+      "at": "2026-12-09T01:55:52.576Z",
+      "kind": "STAGE",
+      "name": "VERIFY_INITIAL_LAYOUT"
+    },
+    {
+      "at": "2026-12-09T01:56:09.231Z",
+      "kind": "NOT_ACCEPTED",
+      "stage": "VERIFY_INITIAL_LAYOUT",
+      "reason": "BLOCKED_PREEXISTING_TOAST"
+    },
+    {
+      "at": "2026-12-09T01:56:09.721Z",
+      "kind": "STAGE",
+      "name": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T01:56:10.022Z",
+      "kind": "FIXTURE_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/d014be8f-0e4e-46d6-b2ae-713aba273156",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T01:56:10.111Z",
+      "kind": "TABLE_CLEANUP_VERIFIED"
+    },
+    {
+      "at": "2026-12-09T01:56:10.280Z",
+      "kind": "FIXTURE_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/areas/b7a13c22-5dcb-4dab-972f-dbd9d93d1ff2",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T01:56:10.334Z",
+      "kind": "AREA_CLEANUP_VERIFIED"
+    }
+  ],
+  "build_before": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "failure_stage": "VERIFY_INITIAL_LAYOUT",
+  "failure_reason": "BLOCKED_PREEXISTING_TOAST",
+  "browser_cleanup": true,
+  "build_after": "55ee116d203d9738048d9078721115c3ddf353c7"
+}
