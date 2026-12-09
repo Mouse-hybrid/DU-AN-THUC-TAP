@@ -1,0 +1,475 @@
+{
+  "suite": "LDK-07C.4B Boundary and Collision",
+  "qa_sha": "ba612f44bea72aeaccddb63e1433177c4115f641",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "LAYOUT_BOUNDARY_COMPLETED_WITH_FINDINGS",
+  "checks": {
+    "LB-001": "PASS",
+    "LB-002": "PASS",
+    "LB-003": "PASS",
+    "LB-004": "PASS",
+    "LB-005": "PASS",
+    "LB-006": "PASS",
+    "LB-007": "FINDING",
+    "LB-008": "PASS",
+    "LB-009": "PASS",
+    "LB-010": "PASS"
+  },
+  "observations": {
+    "LB-001": {
+      "all_qa3_tables_available": true,
+      "isolated_area": true,
+      "baseline_hash": "5efd8e27185f03eb552aae828414920024f6556445e35e9034af4ea52e9eb9fa",
+      "audit_count": 13
+    },
+    "LB-002": {
+      "direction": "LEFT",
+      "geometry": {
+        "start": {
+          "x": 308,
+          "y": 394
+        },
+        "end": {
+          "x": 254,
+          "y": 394
+        },
+        "canvas": {
+          "left": 260,
+          "right": 1220,
+          "top": 346,
+          "bottom": 922
+        }
+      },
+      "outside_drop_verified": true,
+      "browser_write_delta": 0,
+      "audit_delta": 0,
+      "original_position_preserved": true
+    },
+    "LB-003": {
+      "direction": "RIGHT",
+      "geometry": {
+        "start": {
+          "x": 308,
+          "y": 394
+        },
+        "end": {
+          "x": 1226,
+          "y": 394
+        },
+        "canvas": {
+          "left": 260,
+          "right": 1220,
+          "top": 346,
+          "bottom": 922
+        }
+      },
+      "outside_drop_verified": true,
+      "browser_write_delta": 0,
+      "audit_delta": 0,
+      "original_position_preserved": true
+    },
+    "LB-004": {
+      "direction": "TOP",
+      "geometry": {
+        "start": {
+          "x": 308,
+          "y": 394
+        },
+        "end": {
+          "x": 308,
+          "y": 340
+        },
+        "canvas": {
+          "left": 260,
+          "right": 1220,
+          "top": 346,
+          "bottom": 922
+        }
+      },
+      "outside_drop_verified": true,
+      "browser_write_delta": 0,
+      "audit_delta": 0,
+      "original_position_preserved": true
+    },
+    "LB-005": {
+      "direction": "BOTTOM",
+      "geometry": {
+        "start": {
+          "x": 308,
+          "y": 394
+        },
+        "end": {
+          "x": 308,
+          "y": 928
+        },
+        "canvas": {
+          "left": 260,
+          "right": 1220,
+          "top": 346,
+          "bottom": 922
+        }
+      },
+      "outside_drop_verified": true,
+      "browser_write_delta": 0,
+      "audit_delta": 0,
+      "original_position_preserved": true
+    },
+    "LB-006": {
+      "negative_x_http": 422,
+      "negative_y_http": 422,
+      "snapshots_unchanged": true
+    },
+    "LB-007": {
+      "outside_x_http": 200,
+      "outside_y_http": 200,
+      "outside_x_outcome": "OUTSIDE_AREA_ACCEPTED_AND_RESTORED",
+      "outside_y_outcome": "OUTSIDE_AREA_ACCEPTED_AND_RESTORED",
+      "snapshots_restored": true
+    },
+    "LB-008": {
+      "exact_overlap_http": 409,
+      "partial_overlap_http": 409,
+      "both_rejected": true,
+      "physical_merge_tested": false,
+      "snapshots_unchanged": true
+    },
+    "LB-009": {
+      "technical_characterization_completed": true,
+      "outside_area_rejected_all": false,
+      "collision_rejected_all": true,
+      "findings": 2,
+      "rfi_03_independently_verified": false,
+      "touching_edge_tested": false,
+      "ui_merge_policy_tested": false
+    },
+    "LB-010": {
+      "final_snapshot_restored": true,
+      "independent_context_verified": true,
+      "audit_delta": 4,
+      "screenshots": 6,
+      "browser_cleanup": true
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "LDK07C4B_2026-12-09T14-51-51-305Z_LB_BASELINE.png",
+    "LDK07C4B_2026-12-09T14-51-51-305Z_LB_LEFT_OUTSIDE.png",
+    "LDK07C4B_2026-12-09T14-51-51-305Z_LB_RIGHT_OUTSIDE.png",
+    "LDK07C4B_2026-12-09T14-51-51-305Z_LB_TOP_OUTSIDE.png",
+    "LDK07C4B_2026-12-09T14-51-51-305Z_LB_BOTTOM_OUTSIDE.png",
+    "LDK07C4B_2026-12-09T14-51-51-305Z_LB_FINAL_INDEPENDENT.png"
+  ],
+  "writes": [],
+  "login_attempts": 1,
+  "read_requests": 113,
+  "browser_patch_attempts": 0,
+  "unexpected_browser_writes": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "layout_restored": true,
+  "snapshots_unchanged": true,
+  "audit_verified": true,
+  "browser_cleanup": true,
+  "operator_attested_approval": true,
+  "approval_reference": "ticket",
+  "full_case_passed": false,
+  "accepted": true,
+  "api_patch_attempts": 8,
+  "api_probes": [
+    {
+      "checkpoint": "LB-006",
+      "operation": "NEGATIVE_X",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": -1,
+        "pos_y": 0
+      },
+      "status": 422,
+      "outcome": "EXPECTED_REJECTION",
+      "snapshot_unchanged": true,
+      "audit_delta": 0
+    },
+    {
+      "checkpoint": "LB-006",
+      "operation": "NEGATIVE_Y",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": -1
+      },
+      "status": 422,
+      "outcome": "EXPECTED_REJECTION",
+      "snapshot_unchanged": true,
+      "audit_delta": 0
+    },
+    {
+      "checkpoint": "LB-007",
+      "operation": "OUTSIDE_AREA_X",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 20,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "OUTSIDE_AREA_ACCEPTED_AND_RESTORED",
+      "server_mutation_confirmed": true,
+      "restored": true,
+      "audit_delta": 2
+    },
+    {
+      "checkpoint": "LB-007",
+      "operation": "RESTORE_CONFIRMED_MUTATION",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "BASELINE_RESTORED"
+    },
+    {
+      "checkpoint": "LB-007",
+      "operation": "OUTSIDE_AREA_Y",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 12
+      },
+      "status": 200,
+      "outcome": "OUTSIDE_AREA_ACCEPTED_AND_RESTORED",
+      "server_mutation_confirmed": true,
+      "restored": true,
+      "audit_delta": 2
+    },
+    {
+      "checkpoint": "LB-007",
+      "operation": "RESTORE_CONFIRMED_MUTATION",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "BASELINE_RESTORED"
+    },
+    {
+      "checkpoint": "LB-008",
+      "operation": "COLLISION_EXACT",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 409,
+      "outcome": "EXPECTED_REJECTION",
+      "snapshot_unchanged": true,
+      "audit_delta": 0
+    },
+    {
+      "checkpoint": "LB-008",
+      "operation": "COLLISION_ONE_COLUMN",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+        "pos_x": 1,
+        "pos_y": 0
+      },
+      "status": 409,
+      "outcome": "EXPECTED_REJECTION",
+      "snapshot_unchanged": true,
+      "audit_delta": 0
+    }
+  ],
+  "findings": [
+    {
+      "id": "LAYOUT_API_OUTSIDE_AREA_ACCEPTED",
+      "operation": "OUTSIDE_AREA_X",
+      "http_status": 200,
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 20,
+        "pos_y": 0
+      },
+      "server_mutation_confirmed": true,
+      "policy_status": "RFI_LDK_03_PENDING"
+    },
+    {
+      "id": "LAYOUT_API_OUTSIDE_AREA_ACCEPTED",
+      "operation": "OUTSIDE_AREA_Y",
+      "http_status": 200,
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 12
+      },
+      "server_mutation_confirmed": true,
+      "policy_status": "RFI_LDK_03_PENDING"
+    }
+  ],
+  "ui_boundary_results": [
+    {
+      "direction": "LEFT",
+      "geometry": {
+        "start": {
+          "x": 308,
+          "y": 394
+        },
+        "end": {
+          "x": 254,
+          "y": 394
+        },
+        "canvas": {
+          "left": 260,
+          "right": 1220,
+          "top": 346,
+          "bottom": 922
+        }
+      },
+      "outside_drop_verified": true,
+      "browser_write_delta": 0,
+      "audit_delta": 0,
+      "original_position_preserved": true
+    },
+    {
+      "direction": "RIGHT",
+      "geometry": {
+        "start": {
+          "x": 308,
+          "y": 394
+        },
+        "end": {
+          "x": 1226,
+          "y": 394
+        },
+        "canvas": {
+          "left": 260,
+          "right": 1220,
+          "top": 346,
+          "bottom": 922
+        }
+      },
+      "outside_drop_verified": true,
+      "browser_write_delta": 0,
+      "audit_delta": 0,
+      "original_position_preserved": true
+    },
+    {
+      "direction": "TOP",
+      "geometry": {
+        "start": {
+          "x": 308,
+          "y": 394
+        },
+        "end": {
+          "x": 308,
+          "y": 340
+        },
+        "canvas": {
+          "left": 260,
+          "right": 1220,
+          "top": 346,
+          "bottom": 922
+        }
+      },
+      "outside_drop_verified": true,
+      "browser_write_delta": 0,
+      "audit_delta": 0,
+      "original_position_preserved": true
+    },
+    {
+      "direction": "BOTTOM",
+      "geometry": {
+        "start": {
+          "x": 308,
+          "y": 394
+        },
+        "end": {
+          "x": 308,
+          "y": 928
+        },
+        "canvas": {
+          "left": 260,
+          "right": 1220,
+          "top": 346,
+          "bottom": 922
+        }
+      },
+      "outside_drop_verified": true,
+      "browser_write_delta": 0,
+      "audit_delta": 0,
+      "original_position_preserved": true
+    }
+  ],
+  "rfi_03_independently_verified": false,
+  "physical_merge_tested": false,
+  "service_worker_enabled": false,
+  "full_case_candidates": [],
+  "partial_cases": [
+    "QA-LAY-009",
+    "QA-LAY-010"
+  ],
+  "fixture": {
+    "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+    "table_code": "Q3-3",
+    "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "area_name": "Sân vườn",
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "cols": 20,
+    "rows": 12,
+    "footprint": {
+      "w": 2,
+      "h": 2
+    },
+    "collision_reference": {
+      "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+      "table_code": "Q3-1",
+      "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "footprint": {
+        "w": 2,
+        "h": 2
+      }
+    }
+  },
+  "boundary_api_rejected_all": false,
+  "collision_api_rejected_all": true,
+  "screenshot_manifest_verified": true,
+  "reconciliation": {
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "current": {
+      "x": 0,
+      "y": 0
+    },
+    "original_area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "current_area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "original_seats": 2,
+    "current_seats": 2,
+    "table_status": "AVAILABLE",
+    "current_session_id": null,
+    "layout_restored": true
+  },
+  "passed": 9,
+  "failed": 0,
+  "blocked": 0,
+  "finding_checkpoints": 1,
+  "audit_delta": 4,
+  "coverage": "STAGING_LAYOUT_BOUNDARY_COLLISION_CHARACTERIZATION"
+}
