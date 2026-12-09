@@ -1,0 +1,90 @@
+{
+  "suite": "LDK-07C.3 Layout Touch Responsive",
+  "qa_sha": "cb34a4ed02a8aff4aa65a2aa412a7e11f2d880e8",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "STOPPED_BEFORE_WRITE",
+  "checks": {
+    "LT-001": "PASS",
+    "LT-002": "FAIL",
+    "LT-003": "BLOCKED",
+    "LT-004": "BLOCKED",
+    "LT-005": "BLOCKED",
+    "LT-006": "BLOCKED",
+    "LT-007": "BLOCKED",
+    "LT-008": "BLOCKED",
+    "LT-009": "BLOCKED",
+    "LT-010": "BLOCKED"
+  },
+  "observations": {
+    "LT-001": {
+      "table_available": true,
+      "isolated_area": true,
+      "baseline_hash": "5efd8e27185f03eb552aae828414920024f6556445e35e9034af4ea52e9eb9fa",
+      "audit_count": 5
+    }
+  },
+  "errors": [
+    {
+      "checkpoint": "LT-002",
+      "reason": "TOUCH_SCROLL_DID_NOT_MOVE"
+    }
+  ],
+  "screenshots": [],
+  "writes": [],
+  "login_attempts": 1,
+  "read_requests": 11,
+  "browser_patch_attempts": 0,
+  "unexpected_browser_writes": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "layout_restored": true,
+  "snapshots_unchanged": true,
+  "audit_verified": false,
+  "browser_cleanup": true,
+  "operator_attested_approval": true,
+  "approval_reference": "reference",
+  "full_case_passed": false,
+  "accepted": false,
+  "viewport_results": [],
+  "physical_device_tested": false,
+  "service_worker_enabled": false,
+  "fixture": {
+    "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+    "table_code": "Q3-3",
+    "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "area_name": "Sân vườn",
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "seats": 2,
+    "shape": "RECT"
+  },
+  "reconciliation": {
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "current": {
+      "x": 0,
+      "y": 0
+    },
+    "table_status": "AVAILABLE",
+    "current_session_id": null,
+    "layout_restored": true
+  },
+  "passed": 1,
+  "failed": 1,
+  "blocked": 8,
+  "coverage": "NOT_FULLY_ACCEPTED",
+  "full_case_candidates": [],
+  "touch_drag_count": 0,
+  "mouse_drag_count": 0,
+  "coverage_limitations": [
+    "CHROMIUM_TOUCH_EMULATION_ONLY",
+    "NO_PHYSICAL_MOBILE_DEVICE",
+    "SERVICE_WORKER_BLOCKED"
+  ]
+}

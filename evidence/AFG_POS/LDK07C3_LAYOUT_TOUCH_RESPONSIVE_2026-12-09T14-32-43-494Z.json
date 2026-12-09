@@ -1,0 +1,801 @@
+{
+  "suite": "LDK-07C.3 Layout Touch Responsive",
+  "qa_sha": "cb34a4ed02a8aff4aa65a2aa412a7e11f2d880e8",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "LAYOUT_TOUCH_RESPONSIVE_COMPLETED",
+  "checks": {
+    "LT-001": "PASS",
+    "LT-002": "PASS",
+    "LT-003": "PASS",
+    "LT-004": "PASS",
+    "LT-005": "PASS",
+    "LT-006": "PASS",
+    "LT-007": "PASS",
+    "LT-008": "PASS",
+    "LT-009": "PASS",
+    "LT-010": "PASS"
+  },
+  "observations": {
+    "LT-001": {
+      "table_available": true,
+      "isolated_area": true,
+      "baseline_hash": "5efd8e27185f03eb552aae828414920024f6556445e35e9034af4ea52e9eb9fa",
+      "audit_count": 5
+    },
+    "LT-002": {
+      "profile": "mobile",
+      "selection": {
+        "selected": true,
+        "pointer_type": "touch",
+        "accidental_edit_dialog": false
+      },
+      "scrolling": {
+        "required": true,
+        "status": "PASS",
+        "actual_scroll_verified": true,
+        "axis": "horizontal",
+        "before": 0,
+        "after": 115,
+        "delta": 115,
+        "trusted_touch_verified": true,
+        "unintended_write": false,
+        "method": "NATIVE_CDP_TOUCH_SEQUENCE"
+      },
+      "viewport": {
+        "width": 375,
+        "height": 812,
+        "touch_points": 1,
+        "room_width": 432,
+        "layout_horizontal_range": 121,
+        "page_vertical_range": 1058
+      }
+    },
+    "LT-003": {
+      "profile": "mobile",
+      "trusted_pointer": true,
+      "pointer_type": "touch",
+      "scale": 0.45,
+      "saved_position": {
+        "x": 2,
+        "y": 1
+      },
+      "reload_persisted": true
+    },
+    "LT-004": {
+      "profile": "mobile",
+      "real_pointer_type": "touch",
+      "original_restored": true,
+      "persisted_after_reload": true,
+      "audit_delta_cumulative": 2
+    },
+    "LT-005": {
+      "profile": "tablet",
+      "selection": {
+        "selected": true,
+        "pointer_type": "touch",
+        "accidental_edit_dialog": false
+      },
+      "scrolling": {
+        "required": true,
+        "status": "PASS",
+        "actual_scroll_verified": true,
+        "axis": "vertical",
+        "before": 0,
+        "after": 115,
+        "delta": 115,
+        "trusted_touch_verified": true,
+        "unintended_write": false,
+        "method": "NATIVE_CDP_TOUCH_SEQUENCE"
+      },
+      "viewport": {
+        "width": 768,
+        "height": 1024,
+        "touch_points": 1,
+        "room_width": 616,
+        "layout_horizontal_range": 0,
+        "page_vertical_range": 720
+      }
+    },
+    "LT-006": {
+      "profile": "tablet",
+      "trusted_pointer": true,
+      "pointer_type": "touch",
+      "scale": 0.6416666666666667,
+      "saved_position": {
+        "x": 2,
+        "y": 1
+      },
+      "reload_persisted": true
+    },
+    "LT-007": {
+      "profile": "tablet",
+      "real_pointer_type": "touch",
+      "original_restored": true,
+      "persisted_after_reload": true,
+      "audit_delta_cumulative": 4
+    },
+    "LT-008": {
+      "profile": "desktop",
+      "real_pointer_type": "mouse",
+      "original_restored": true,
+      "persisted_after_reload": true,
+      "audit_delta_cumulative": 6
+    },
+    "LT-009": {
+      "viewport_profiles": 3,
+      "touch_drags": 4,
+      "mouse_drags": 2,
+      "coordinate_conversions": 6,
+      "actual_touch_scroll_verified": true
+    },
+    "LT-010": {
+      "viewport_profiles": 3,
+      "successful_layout_patches": 6,
+      "audit_delta": 6,
+      "screenshots": 10,
+      "layout_restored": true,
+      "independent_context_verified": true,
+      "browser_cleanup": true
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_mobile_BASELINE.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_mobile_MOVED.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_mobile_RESTORED.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_tablet_BASELINE.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_tablet_MOVED.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_tablet_RESTORED.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_desktop_BASELINE.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_desktop_MOVED.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_desktop_RESTORED.png",
+    "LDK07C3_2026-12-09T14-32-43-494Z_LT_FINAL_INDEPENDENT.png"
+  ],
+  "writes": [
+    {
+      "checkpoint": "LT-003",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 2,
+        "pos_y": 1
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "pointer_type": "touch",
+      "trusted_pointer_verified": true,
+      "scale": 0.45,
+      "calculated_position": {
+        "x": 2,
+        "y": 1
+      },
+      "persisted_position": {
+        "x": 2,
+        "y": 1
+      },
+      "scroll_offset": {
+        "page_x": 0,
+        "page_y": 0,
+        "layout_x": 0,
+        "layout_y": 0
+      }
+    },
+    {
+      "checkpoint": "LT-004",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "pointer_type": "touch",
+      "trusted_pointer_verified": true,
+      "scale": 0.45,
+      "calculated_position": {
+        "x": 0,
+        "y": 0
+      },
+      "persisted_position": {
+        "x": 0,
+        "y": 0
+      },
+      "scroll_offset": {
+        "page_x": 0,
+        "page_y": 0,
+        "layout_x": 0,
+        "layout_y": 0
+      }
+    },
+    {
+      "checkpoint": "LT-006",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 2,
+        "pos_y": 1
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "pointer_type": "touch",
+      "trusted_pointer_verified": true,
+      "scale": 0.6416666666666667,
+      "calculated_position": {
+        "x": 2,
+        "y": 1
+      },
+      "persisted_position": {
+        "x": 2,
+        "y": 1
+      },
+      "scroll_offset": {
+        "page_x": 0,
+        "page_y": 54,
+        "layout_x": 0,
+        "layout_y": 0
+      }
+    },
+    {
+      "checkpoint": "LT-007",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "pointer_type": "touch",
+      "trusted_pointer_verified": true,
+      "scale": 0.6416666666666667,
+      "calculated_position": {
+        "x": 0,
+        "y": 0
+      },
+      "persisted_position": {
+        "x": 0,
+        "y": 0
+      },
+      "scroll_offset": {
+        "page_x": 0,
+        "page_y": 0,
+        "layout_x": 0,
+        "layout_y": 0
+      }
+    },
+    {
+      "checkpoint": "LT-008",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 2,
+        "pos_y": 1
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "pointer_type": "mouse",
+      "trusted_pointer_verified": true,
+      "scale": 0.8104166666666667,
+      "calculated_position": {
+        "x": 2,
+        "y": 1
+      },
+      "persisted_position": {
+        "x": 2,
+        "y": 1
+      },
+      "scroll_offset": {
+        "page_x": 0,
+        "page_y": 0,
+        "layout_x": 0,
+        "layout_y": 0
+      }
+    },
+    {
+      "checkpoint": "LT-008",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "pointer_type": "mouse",
+      "trusted_pointer_verified": true,
+      "scale": 0.8104166666666667,
+      "calculated_position": {
+        "x": 0,
+        "y": 0
+      },
+      "persisted_position": {
+        "x": 0,
+        "y": 0
+      },
+      "scroll_offset": {
+        "page_x": 0,
+        "page_y": 0,
+        "layout_x": 0,
+        "layout_y": 0
+      }
+    }
+  ],
+  "login_attempts": 1,
+  "read_requests": 84,
+  "browser_patch_attempts": 6,
+  "unexpected_browser_writes": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "layout_restored": true,
+  "snapshots_unchanged": true,
+  "audit_verified": true,
+  "browser_cleanup": true,
+  "operator_attested_approval": true,
+  "approval_reference": "reference",
+  "full_case_passed": false,
+  "accepted": true,
+  "viewport_results": [
+    {
+      "profile": "mobile",
+      "viewport": {
+        "width": 375,
+        "height": 812,
+        "touch_points": 1,
+        "room_width": 432,
+        "layout_horizontal_range": 121,
+        "page_vertical_range": 1058
+      },
+      "selection": {
+        "selected": true,
+        "pointer_type": "touch",
+        "accidental_edit_dialog": false
+      },
+      "scrolling": {
+        "required": true,
+        "status": "PASS",
+        "actual_scroll_verified": true,
+        "axis": "horizontal",
+        "before": 0,
+        "after": 115,
+        "delta": 115,
+        "trusted_touch_verified": true,
+        "unintended_write": false,
+        "method": "NATIVE_CDP_TOUCH_SEQUENCE"
+      },
+      "original": {
+        "x": 0,
+        "y": 0
+      },
+      "target": {
+        "x": 2,
+        "y": 1
+      },
+      "moved": true,
+      "restored": true,
+      "move_scale": 0.45,
+      "move_pointer_type": "touch",
+      "reload_persisted": true,
+      "restore_scale": 0.45,
+      "restore_pointer_type": "touch"
+    },
+    {
+      "profile": "tablet",
+      "viewport": {
+        "width": 768,
+        "height": 1024,
+        "touch_points": 1,
+        "room_width": 616,
+        "layout_horizontal_range": 0,
+        "page_vertical_range": 720
+      },
+      "selection": {
+        "selected": true,
+        "pointer_type": "touch",
+        "accidental_edit_dialog": false
+      },
+      "scrolling": {
+        "required": true,
+        "status": "PASS",
+        "actual_scroll_verified": true,
+        "axis": "vertical",
+        "before": 0,
+        "after": 115,
+        "delta": 115,
+        "trusted_touch_verified": true,
+        "unintended_write": false,
+        "method": "NATIVE_CDP_TOUCH_SEQUENCE"
+      },
+      "original": {
+        "x": 0,
+        "y": 0
+      },
+      "target": {
+        "x": 2,
+        "y": 1
+      },
+      "moved": true,
+      "restored": true,
+      "move_scale": 0.6416666666666667,
+      "move_pointer_type": "touch",
+      "reload_persisted": true,
+      "restore_scale": 0.6416666666666667,
+      "restore_pointer_type": "touch"
+    },
+    {
+      "profile": "desktop",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "touch_points": 0,
+        "room_width": 778,
+        "layout_horizontal_range": 0,
+        "page_vertical_range": 429
+      },
+      "selection": {
+        "selected": true,
+        "pointer_type": "mouse",
+        "accidental_edit_dialog": false
+      },
+      "scrolling": {
+        "required": false,
+        "status": "DESKTOP_POINTER_PROFILE",
+        "actual_scroll_verified": false
+      },
+      "original": {
+        "x": 0,
+        "y": 0
+      },
+      "target": {
+        "x": 2,
+        "y": 1
+      },
+      "moved": true,
+      "restored": true,
+      "move_scale": 0.8104166666666667,
+      "move_pointer_type": "mouse",
+      "reload_persisted": true,
+      "restore_scale": 0.8104166666666667,
+      "restore_pointer_type": "mouse"
+    }
+  ],
+  "physical_device_tested": false,
+  "service_worker_enabled": false,
+  "fixture": {
+    "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+    "table_code": "Q3-3",
+    "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "area_name": "Sân vườn",
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "seats": 2,
+    "shape": "RECT"
+  },
+  "runner_revision": "V2_NATIVE_TOUCH_SCROLL",
+  "touch_scroll_preflight": [
+    {
+      "profile": "mobile",
+      "geometry": {
+        "width": 375,
+        "height": 812,
+        "touch_points": 1,
+        "room_width": 432,
+        "layout_horizontal_range": 121,
+        "page_vertical_range": 1058
+      },
+      "selection": {
+        "selected": true,
+        "pointer_type": "touch",
+        "accidental_edit_dialog": false
+      },
+      "scrolling": {
+        "required": true,
+        "status": "PASS",
+        "actual_scroll_verified": true,
+        "axis": "horizontal",
+        "before": 0,
+        "after": 115,
+        "delta": 115,
+        "trusted_touch_verified": true,
+        "unintended_write": false,
+        "method": "NATIVE_CDP_TOUCH_SEQUENCE"
+      },
+      "safe_drag_target": {
+        "x": 2,
+        "y": 1
+      }
+    },
+    {
+      "profile": "tablet",
+      "geometry": {
+        "width": 768,
+        "height": 1024,
+        "touch_points": 1,
+        "room_width": 616,
+        "layout_horizontal_range": 0,
+        "page_vertical_range": 720
+      },
+      "selection": {
+        "selected": true,
+        "pointer_type": "touch",
+        "accidental_edit_dialog": false
+      },
+      "scrolling": {
+        "required": true,
+        "status": "PASS",
+        "actual_scroll_verified": true,
+        "axis": "vertical",
+        "before": 0,
+        "after": 115,
+        "delta": 115,
+        "trusted_touch_verified": true,
+        "unintended_write": false,
+        "method": "NATIVE_CDP_TOUCH_SEQUENCE"
+      },
+      "safe_drag_target": {
+        "x": 2,
+        "y": 1
+      }
+    }
+  ],
+  "scroll_diagnostics": [
+    {
+      "profile": "mobile",
+      "checkpoint": "LT-002",
+      "diagnostic": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "horizontal_range": 121,
+        "vertical_range": 1058,
+        "wrapper_overflow_x": "auto",
+        "wrapper_overflow_y": "auto",
+        "wrapper_touch_action": "auto",
+        "canvas_touch_action": "auto",
+        "canvas_transform": "matrix(0.45, 0, 0, 0.45, 0, 0)",
+        "touch_points": 1
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "plan": {
+            "axis": "horizontal",
+            "start": {
+              "x": 216,
+              "y": 593
+            },
+            "end": {
+              "x": 86,
+              "y": 593
+            }
+          },
+          "before": {
+            "layout_x": 0,
+            "layout_y": 0,
+            "page_x": 0,
+            "page_y": 0
+          },
+          "after": {
+            "layout_x": 115,
+            "layout_y": 0,
+            "page_x": 0,
+            "page_y": 0
+          },
+          "delta": 115,
+          "trusted_touch_start": true,
+          "pointer_events": 4
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "tablet",
+      "checkpoint": "LT-005",
+      "diagnostic": {
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "horizontal_range": 0,
+        "vertical_range": 720,
+        "wrapper_overflow_x": "auto",
+        "wrapper_overflow_y": "auto",
+        "wrapper_touch_action": "auto",
+        "canvas_touch_action": "auto",
+        "canvas_transform": "matrix(0.641667, 0, 0, 0.641667, 0, 0)",
+        "touch_points": 1
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "plan": {
+            "axis": "vertical",
+            "start": {
+              "x": 416,
+              "y": 550
+            },
+            "end": {
+              "x": 416,
+              "y": 420
+            }
+          },
+          "before": {
+            "layout_x": 0,
+            "layout_y": 0,
+            "page_x": 0,
+            "page_y": 0
+          },
+          "after": {
+            "layout_x": 0,
+            "layout_y": 0,
+            "page_x": 0,
+            "page_y": 115
+          },
+          "delta": 115,
+          "trusted_touch_start": true,
+          "pointer_events": 4
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "mobile",
+      "checkpoint": "LT-002",
+      "diagnostic": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "horizontal_range": 121,
+        "vertical_range": 1058,
+        "wrapper_overflow_x": "auto",
+        "wrapper_overflow_y": "auto",
+        "wrapper_touch_action": "auto",
+        "canvas_touch_action": "auto",
+        "canvas_transform": "matrix(0.45, 0, 0, 0.45, 0, 0)",
+        "touch_points": 1
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "plan": {
+            "axis": "horizontal",
+            "start": {
+              "x": 216,
+              "y": 593
+            },
+            "end": {
+              "x": 86,
+              "y": 593
+            }
+          },
+          "before": {
+            "layout_x": 0,
+            "layout_y": 0,
+            "page_x": 0,
+            "page_y": 0
+          },
+          "after": {
+            "layout_x": 115,
+            "layout_y": 0,
+            "page_x": 0,
+            "page_y": 0
+          },
+          "delta": 115,
+          "trusted_touch_start": true,
+          "pointer_events": 4
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "tablet",
+      "checkpoint": "LT-005",
+      "diagnostic": {
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "horizontal_range": 0,
+        "vertical_range": 720,
+        "wrapper_overflow_x": "auto",
+        "wrapper_overflow_y": "auto",
+        "wrapper_touch_action": "auto",
+        "canvas_touch_action": "auto",
+        "canvas_transform": "matrix(0.641667, 0, 0, 0.641667, 0, 0)",
+        "touch_points": 1
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "plan": {
+            "axis": "vertical",
+            "start": {
+              "x": 416,
+              "y": 550
+            },
+            "end": {
+              "x": 416,
+              "y": 420
+            }
+          },
+          "before": {
+            "layout_x": 0,
+            "layout_y": 0,
+            "page_x": 0,
+            "page_y": 0
+          },
+          "after": {
+            "layout_x": 0,
+            "layout_y": 0,
+            "page_x": 0,
+            "page_y": 115
+          },
+          "delta": 115,
+          "trusted_touch_start": true,
+          "pointer_events": 4
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "touch_scroll_preflight_passed": true,
+  "touch_scroll_verified": true,
+  "screenshot_manifest_verified": true,
+  "reconciliation": {
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "current": {
+      "x": 0,
+      "y": 0
+    },
+    "table_status": "AVAILABLE",
+    "current_session_id": null,
+    "layout_restored": true
+  },
+  "passed": 10,
+  "failed": 0,
+  "blocked": 0,
+  "coverage": "STAGING_LAYOUT_TOUCH_RESPONSIVE",
+  "full_case_candidates": [
+    "QA-LAY-017"
+  ],
+  "touch_drag_count": 4,
+  "mouse_drag_count": 2,
+  "coverage_limitations": [
+    "CHROMIUM_TOUCH_EMULATION_ONLY",
+    "NO_PHYSICAL_MOBILE_DEVICE",
+    "SERVICE_WORKER_BLOCKED"
+  ]
+}
