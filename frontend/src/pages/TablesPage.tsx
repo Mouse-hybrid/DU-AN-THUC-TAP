@@ -30,6 +30,9 @@ type StatusFilter = "ALL" | "READY_ITEMS" | TableStatus;
 type ViewMode = "map" | "list";
 type PickAction = "transfer" | "merge" | "split";
 
+/** Chiều cao dải bàn chưa xếp (khớp .nova-content--fit .nova-map-tray trong CSS) cộng lề trên. */
+const MAP_TRAY_HEIGHT = 156;
+
 const PICK_ACTIONS: { action: PickAction; label: string; hint: string }[] = [
   { action: "transfer", label: "Chuyển bàn", hint: "Chọn bàn đang phục vụ cần chuyển" },
   { action: "merge", label: "Gộp bàn", hint: "Khách ngồi ghép nhiều bàn: gộp về một đơn, một bill" },
@@ -258,13 +261,14 @@ export function TablesPage() {
   const mapArea = sortedAreas.find((area) => area.id === mapAreaId) ?? sortedAreas[0];
   const mapCols = mapArea?.cols ?? FLOOR_COLS;
   const mapRows = mapArea?.rows ?? FLOOR_ROWS;
-  const [fitRef, mapScale] = useFitScale(mapCols * FLOOR_CELL);
   const statusMatches = useCallback(
     (table: TableDashboardItem) => filter === "ALL" || (filter === "READY_ITEMS" ? table.ready_items > 0 : table.status === filter),
     [filter],
   );
   const mapPlaced = tables.filter((table) => table.area_id === mapArea?.id && table.pos_x != null && table.pos_y != null);
   const mapUnplaced = tables.filter((table) => !mapArea || ((table.area_id === mapArea.id || !table.area_id) && (table.pos_x == null || table.pos_y == null)));
+  // Dải "Chưa xếp trên mặt bằng" cao cố định (một hàng, cuộn ngang) nên trừ sẵn chỗ cho nó khi co mặt bằng.
+  const [fitRef, mapScale] = useFitScale(mapCols * FLOOR_CELL, 0.45, mapRows * FLOOR_CELL, mapUnplaced.length > 0 ? 24 + MAP_TRAY_HEIGHT : 24);
 
   function startOpen(table: TableDashboardItem, guests: number) {
     setGuestCount(guests);
@@ -383,12 +387,11 @@ export function TablesPage() {
 
   return (
     <AppShell>
-      <main className="nova-content">
+      <main className="nova-content nova-content--fit">
         <div className="nova-page-toolbar">
           <div className="nova-page-heading">
             <p className="nova-eyebrow">POS · Quản lý bàn</p>
             <h1>Sơ đồ bàn</h1>
-            <p>Chọn bàn trống để mở phiên phục vụ mới.</p>
           </div>
           <div className="nova-toolbar-actions">
             <div className="nova-field nova-field--compact">
@@ -465,6 +468,7 @@ export function TablesPage() {
         ) : null}
         {state === "ready" && view === "map" && tables.length > 0 ? (
           <section className="nova-map" aria-label="Sơ đồ bàn theo mặt bằng">
+            <div className="nova-map-bar">
             {sortedAreas.length > 0 ? (
               <div className="nova-layout-tabs" role="tablist" aria-label="Khu vực">
                 {sortedAreas.map((area) => (
@@ -494,6 +498,7 @@ export function TablesPage() {
                 <li key={item.tone}><i className={`nova-floor-dot nova-floor-dot--${item.tone}`} aria-hidden="true" />{item.label}</li>
               ))}
             </ul>
+            </div>
             {pickAction ? (
               <div className="nova-map-pick" role="status">
                 <strong>{PICK_ACTIONS.find((entry) => entry.action === pickAction)?.hint}</strong>
@@ -561,6 +566,7 @@ export function TablesPage() {
                     type="button"
                     className={`nova-quick-action${pickAction === entry.action ? " nova-quick-action--active" : ""}`}
                     aria-pressed={pickAction === entry.action}
+                    title={entry.hint}
                     onClick={() => setPickAction((current) => (current === entry.action ? null : entry.action))}
                   >
                     <strong>{entry.label}</strong>

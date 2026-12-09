@@ -72,7 +72,7 @@ export function ExpeditorPage() {
 
   return (
     <AppShell>
-      <main className="nova-content">
+      <main className="nova-content nova-content--fit nova-content--fill">
         <div className="nova-page-toolbar">
           <div className="nova-page-heading">
             <p className="nova-eyebrow">KDS · Điều phối</p>
