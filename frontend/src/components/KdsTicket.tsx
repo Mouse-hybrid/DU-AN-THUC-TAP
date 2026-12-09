@@ -10,7 +10,7 @@ import { StatusBadge } from "./StatusBadge";
 type KitchenQueueEntry = KitchenQueueResponse[number];
 
 interface KdsTicketProps {
-  /** Các món cùng một đơn (cùng bàn) trong bộ lọc hiện tại. */
+  /** Các món cùng một bàn (có thể thuộc nhiều đơn) trong bộ lọc hiện tại. */
   entries: KitchenQueueEntry[];
   stationNames: ReadonlyMap<string, string>;
   /** Có thì hiện nút "Món xong" cho cả bàn (07/12: bỏ bước Bắt đầu nấu). */
@@ -53,13 +53,14 @@ export function KdsTicket({ entries, stationNames, actionable, busy, canAct, onD
   const waited = waits.length ? formatMinutes(Math.max(...waits)) : "—";
   const ready = first.item_status === "READY";
   const dishes = entries.reduce((sum, entry) => sum + entry.quantity, 0);
+  const orders = new Set(entries.map((entry) => entry.order_id)).size;
 
   return (
     <article className={`nova-kds-ticket nova-kds-ticket--${worst.sla_status.toLowerCase()}`} data-testid="kds-table-card">
       <header className="nova-kds-ticket-header">
         <div className="nova-kds-ticket-id">
           <strong className="nova-kds-table"><span className="nova-visually-hidden">Bàn </span>{first.table_code}</strong>
-          <span className="nova-kds-order-code">#{ticketCode(first.table_code, first.order_id)}</span>
+          <span className="nova-kds-order-code">{orders > 1 ? `${orders} đơn` : `#${ticketCode(first.table_code, first.order_id)}`}</span>
           {priority ? (
             <span className={`nova-kds-priority nova-kds-priority--${topPriority.toLowerCase()}`} data-testid="kds-priority">{priority}</span>
           ) : null}

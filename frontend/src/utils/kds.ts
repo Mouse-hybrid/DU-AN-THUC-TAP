@@ -22,6 +22,17 @@ export function etaLabel(etaAt: string | null | undefined): string | null {
   return `Xong ~${time}`;
 }
 
+/** Gom món theo bàn thành từng thẻ (một bàn có thể có nhiều đơn), giữ thứ tự xuất hiện đầu tiên của bàn. */
+export function groupByTable<T extends { table_code: string }>(entries: readonly T[]): T[][] {
+  const groups = new Map<string, T[]>();
+  for (const entry of entries) {
+    const list = groups.get(entry.table_code);
+    if (list) list.push(entry);
+    else groups.set(entry.table_code, [entry]);
+  }
+  return [...groups.values()];
+}
+
 /** Mã phiếu tạm hiển thị trên phiếu bếp: "B4-1A2B" (backend chưa có mã phiếu riêng). */
 export function ticketCode(tableCode: string, orderId: string): string {
   return `${tableCode}-${orderShortCode(orderId)}`;

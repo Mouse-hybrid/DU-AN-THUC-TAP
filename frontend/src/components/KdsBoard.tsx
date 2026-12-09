@@ -1,4 +1,5 @@
 import type { KitchenQueueResponse, KitchenStationResponse } from "../api/kitchen";
+import { groupByTable } from "../utils/kds";
 import { KdsTicket } from "./KdsTicket";
 import { StateCard } from "./StateCard";
 
@@ -10,22 +11,11 @@ interface KdsBoardProps {
   /** Thẻ của bàn có nút "Món xong" không (tab Sẵn sàng thì không). */
   actionable: boolean;
   canAct: boolean;
-  busyOrderIds: ReadonlySet<string>;
+  busyTables: ReadonlySet<string>;
   onDone: (entries: KitchenQueueEntry[]) => void;
 }
 
-/** Gom món cùng đơn thành 1 thẻ, giữ thứ tự xuất hiện đầu tiên (đã sắp theo giờ vào bếp/độ trễ). */
-function groupByOrder(entries: KitchenQueueResponse): KitchenQueueEntry[][] {
-  const groups = new Map<string, KitchenQueueEntry[]>();
-  for (const entry of entries) {
-    const list = groups.get(entry.order_id);
-    if (list) list.push(entry);
-    else groups.set(entry.order_id, [entry]);
-  }
-  return [...groups.values()];
-}
-
-export function KdsBoard({ entries, stations, actionable, canAct, busyOrderIds, onDone }: KdsBoardProps) {
+export function KdsBoard({ entries, stations, actionable, canAct, busyTables, onDone }: KdsBoardProps) {
   const stationNames = new Map(stations.map((station) => [station.id, station.name]));
 
   if (entries.length === 0) {
@@ -34,14 +24,14 @@ export function KdsBoard({ entries, stations, actionable, canAct, busyOrderIds, 
 
   return (
     <section className="nova-kds-board" aria-live="polite">
-      {groupByOrder(entries).map((group) => (
+      {groupByTable(entries).map((group) => (
         <KdsTicket
-          key={group[0]!.order_id}
+          key={group[0]!.table_code}
           entries={group}
           stationNames={stationNames}
           actionable={actionable}
           canAct={canAct}
-          busy={busyOrderIds.has(group[0]!.order_id)}
+          busy={busyTables.has(group[0]!.table_code)}
           onDone={onDone}
         />
       ))}

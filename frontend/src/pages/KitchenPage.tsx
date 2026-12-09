@@ -73,7 +73,7 @@ export function KitchenPage() {
   const [stale, setStale] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<FlashMessage | null>(null);
-  const [busyOrderIds, setBusyOrderIds] = useState<Set<string>>(() => new Set());
+  const [busyTables, setBusyTables] = useState<Set<string>>(() => new Set());
   const loadedKeys = useRef(new Set<string>());
   const loadsInFlight = useRef(new Set<string>());
   const activeKeyRef = useRef(queueKey(activeTab, stationId));
@@ -158,12 +158,12 @@ export function KitchenPage() {
 
   const activeStations = useMemo(() => stations.filter((station) => station.is_active), [stations]);
 
-  /** "Món xong" cho cả bàn: đánh dấu xong lần lượt từng món của đơn trong bộ lọc hiện tại. */
-  async function markOrderDone(group: KitchenQueueEntry[]) {
-    const orderId = group[0]?.order_id;
-    if (!orderId || actionInFlight.current.has(orderId)) return;
-    actionInFlight.current.add(orderId);
-    setBusyOrderIds((current) => new Set(current).add(orderId));
+  /** "Món xong" cho cả bàn: đánh dấu xong lần lượt từng món của bàn (mọi đơn) trong bộ lọc hiện tại. */
+  async function markTableDone(group: KitchenQueueEntry[]) {
+    const tableCode = group[0]?.table_code;
+    if (!tableCode || actionInFlight.current.has(tableCode)) return;
+    actionInFlight.current.add(tableCode);
+    setBusyTables((current) => new Set(current).add(tableCode));
     let done = 0;
     try {
       for (const entry of group) {
@@ -177,10 +177,10 @@ export function KitchenPage() {
       setToast({ message: prefix + actionErrorMessage(actionError), type: "error" });
     } finally {
       await loadQueue(activeTab, stationId, true);
-      actionInFlight.current.delete(orderId);
-      setBusyOrderIds((current) => {
+      actionInFlight.current.delete(tableCode);
+      setBusyTables((current) => {
         const next = new Set(current);
-        next.delete(orderId);
+        next.delete(tableCode);
         return next;
       });
     }
@@ -319,8 +319,8 @@ export function KitchenPage() {
             stations={stations}
             actionable={tabConfig.actionable}
             canAct={canAct}
-            busyOrderIds={busyOrderIds}
-            onDone={(group) => void markOrderDone(group)}
+            busyTables={busyTables}
+            onDone={(group) => void markTableDone(group)}
           />
         ) : null}
       </main>
