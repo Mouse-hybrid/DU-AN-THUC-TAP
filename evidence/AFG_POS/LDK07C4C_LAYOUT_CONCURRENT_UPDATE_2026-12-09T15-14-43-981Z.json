@@ -1,0 +1,358 @@
+{
+  "suite": "LDK-07C.4C Concurrent Update",
+  "qa_sha": "ccb26c96a124e39a105ec5a41f09f74c624eb47a",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "CONCURRENT_UPDATE_COMPLETED_WITH_FINDINGS",
+  "checks": {
+    "CU-001": "PASS",
+    "CU-002": "PASS",
+    "CU-003": "PASS",
+    "CU-004": "PASS",
+    "CU-005": "FINDING",
+    "CU-006": "FINDING",
+    "CU-007": "PASS",
+    "CU-008": "PASS",
+    "CU-009": "PASS",
+    "CU-010": "PASS"
+  },
+  "observations": {
+    "CU-001": {
+      "baseline_hash": "5efd8e27185f03eb552aae828414920024f6556445e35e9034af4ea52e9eb9fa",
+      "audit_count": 17,
+      "safe_targets": {
+        "x1": 3,
+        "x2": 5,
+        "y": 3
+      }
+    },
+    "CU-002": {
+      "independent_browser_contexts": true,
+      "independent_identities": false
+    },
+    "CU-003": {
+      "both_clients_read_baseline": true,
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "CU-004": {
+      "http_status": 200,
+      "position": {
+        "x": 3,
+        "y": 0
+      }
+    },
+    "CU-005": {
+      "first_http": 200,
+      "second_http": 200,
+      "final_position": {
+        "x": 5,
+        "y": 0
+      },
+      "classification": "STALE_INTENT_ACCEPTED_LAST_WRITE_WINS",
+      "policy_confirmed": false
+    },
+    "CU-006": {
+      "statuses": [
+        200,
+        200
+      ],
+      "final_position": {
+        "x": 3,
+        "y": 0
+      },
+      "audit_order": [
+        "B",
+        "A"
+      ],
+      "classification": "SERIALIZED_LAST_WRITE_WINS",
+      "policy_confirmed": false
+    },
+    "CU-007": {
+      "statuses": [
+        200,
+        200
+      ],
+      "final_position": {
+        "x": 3,
+        "y": 3
+      },
+      "both_updates_preserved": true,
+      "audit_order": [
+        "A",
+        "B"
+      ]
+    },
+    "CU-008": {
+      "all_api_outcomes_reconciled": true,
+      "audit_delta": 9
+    },
+    "CU-009": {
+      "both_contexts_reloaded": true,
+      "both_positions_restored": true
+    },
+    "CU-010": {
+      "screenshots": 6,
+      "browser_cleanup": true
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "LDK07C4C_2026-12-09T15-14-43-981Z_CU_BASELINE_A.png",
+    "LDK07C4C_2026-12-09T15-14-43-981Z_CU_BASELINE_B.png",
+    "LDK07C4C_2026-12-09T15-14-43-981Z_CU_DIFFERENT_FIELDS_A.png",
+    "LDK07C4C_2026-12-09T15-14-43-981Z_CU_DIFFERENT_FIELDS_B.png",
+    "LDK07C4C_2026-12-09T15-14-43-981Z_CU_FINAL_A.png",
+    "LDK07C4C_2026-12-09T15-14-43-981Z_CU_FINAL_B.png"
+  ],
+  "writes": [],
+  "login_attempts": 1,
+  "read_requests": 91,
+  "browser_patch_attempts": 0,
+  "unexpected_browser_writes": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "layout_restored": true,
+  "snapshots_unchanged": true,
+  "audit_verified": true,
+  "browser_cleanup": true,
+  "operator_attested_approval": true,
+  "approval_reference": "ticket",
+  "full_case_passed": false,
+  "accepted": true,
+  "api_patch_attempts": 9,
+  "api_probes": [
+    {
+      "checkpoint": "CU-004",
+      "operation": "STALE_FIRST_A",
+      "client": "A",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_x": 3
+      },
+      "status": 200,
+      "outcome": "MUTATION_RECONCILED",
+      "started_at": "2026-12-09T15:15:00.662Z",
+      "completed_at": "2026-12-09T15:15:00.732Z"
+    },
+    {
+      "checkpoint": "CU-005",
+      "operation": "STALE_SECOND_B",
+      "client": "B",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_x": 5
+      },
+      "status": 200,
+      "outcome": "MUTATION_RECONCILED",
+      "started_at": "2026-12-09T15:15:01.226Z",
+      "completed_at": "2026-12-09T15:15:01.292Z"
+    },
+    {
+      "checkpoint": "CU-005",
+      "operation": "RESTORE_CONFIRMED_POSITION",
+      "client": "A",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "BASELINE_RESTORED",
+      "started_at": "2026-12-09T15:15:01.730Z",
+      "completed_at": "2026-12-09T15:15:01.798Z"
+    },
+    {
+      "checkpoint": "CU-006",
+      "operation": "SAME_FIELD_A",
+      "client": "A",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_x": 3
+      },
+      "status": 200,
+      "outcome": "MUTATION_RECONCILED",
+      "started_at": "2026-12-09T15:15:02.414Z",
+      "completed_at": "2026-12-09T15:15:02.490Z"
+    },
+    {
+      "checkpoint": "CU-006",
+      "operation": "SAME_FIELD_B",
+      "client": "B",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_x": 5
+      },
+      "status": 200,
+      "outcome": "MUTATION_RECONCILED",
+      "started_at": "2026-12-09T15:15:02.415Z",
+      "completed_at": "2026-12-09T15:15:02.476Z"
+    },
+    {
+      "checkpoint": "CU-006",
+      "operation": "RESTORE_CONFIRMED_POSITION",
+      "client": "A",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "BASELINE_RESTORED",
+      "started_at": "2026-12-09T15:15:03.019Z",
+      "completed_at": "2026-12-09T15:15:03.084Z"
+    },
+    {
+      "checkpoint": "CU-007",
+      "operation": "DIFFERENT_FIELDS_A",
+      "client": "A",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_x": 3
+      },
+      "status": 200,
+      "outcome": "MUTATION_RECONCILED",
+      "started_at": "2026-12-09T15:15:03.671Z",
+      "completed_at": "2026-12-09T15:15:03.731Z"
+    },
+    {
+      "checkpoint": "CU-007",
+      "operation": "DIFFERENT_FIELDS_B",
+      "client": "B",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_y": 3
+      },
+      "status": 200,
+      "outcome": "MUTATION_RECONCILED",
+      "started_at": "2026-12-09T15:15:03.672Z",
+      "completed_at": "2026-12-09T15:15:03.755Z"
+    },
+    {
+      "checkpoint": "CU-007",
+      "operation": "RESTORE_CONFIRMED_POSITION",
+      "client": "A",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "BASELINE_RESTORED",
+      "started_at": "2026-12-09T15:15:04.708Z",
+      "completed_at": "2026-12-09T15:15:04.765Z"
+    }
+  ],
+  "findings": [
+    {
+      "checkpoint": "CU-005",
+      "first_http": 200,
+      "second_http": 200,
+      "final_position": {
+        "x": 5,
+        "y": 0
+      },
+      "classification": "STALE_INTENT_ACCEPTED_LAST_WRITE_WINS",
+      "policy_confirmed": false
+    },
+    {
+      "checkpoint": "CU-006",
+      "statuses": [
+        200,
+        200
+      ],
+      "final_position": {
+        "x": 3,
+        "y": 0
+      },
+      "audit_order": [
+        "B",
+        "A"
+      ],
+      "classification": "SERIALIZED_LAST_WRITE_WINS",
+      "policy_confirmed": false
+    }
+  ],
+  "scenarios": {
+    "stale": {
+      "first_http": 200,
+      "second_http": 200,
+      "final_position": {
+        "x": 5,
+        "y": 0
+      },
+      "classification": "STALE_INTENT_ACCEPTED_LAST_WRITE_WINS",
+      "policy_confirmed": false
+    },
+    "same_field": {
+      "statuses": [
+        200,
+        200
+      ],
+      "final_position": {
+        "x": 3,
+        "y": 0
+      },
+      "audit_order": [
+        "B",
+        "A"
+      ],
+      "classification": "SERIALIZED_LAST_WRITE_WINS",
+      "policy_confirmed": false
+    },
+    "different_fields": {
+      "statuses": [
+        200,
+        200
+      ],
+      "final_position": {
+        "x": 3,
+        "y": 3
+      },
+      "both_updates_preserved": true,
+      "audit_order": [
+        "A",
+        "B"
+      ]
+    }
+  },
+  "full_case_candidates": [],
+  "independent_identities": false,
+  "ui_stale_save_tested": false,
+  "service_worker_enabled": false,
+  "fixture": {
+    "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+    "code": "Q3-3",
+    "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "targets": {
+      "x1": 3,
+      "x2": 5,
+      "y": 3
+    },
+    "cols": 20,
+    "rows": 12,
+    "footprint": {
+      "w": 2,
+      "h": 2
+    }
+  },
+  "screenshot_manifest_verified": true,
+  "final_position": {
+    "x": 0,
+    "y": 0
+  },
+  "final_audit_count": 26,
+  "passed": 8,
+  "failed": 0,
+  "blocked": 0,
+  "finding_checkpoints": 2,
+  "audit_delta": 9,
+  "coverage": "STAGING_CONCURRENT_API_UPDATE_CHARACTERIZATION"
+}
