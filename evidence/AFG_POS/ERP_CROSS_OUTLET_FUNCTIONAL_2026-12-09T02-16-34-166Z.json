@@ -1,0 +1,310 @@
+{
+  "testcase": "ERP-013",
+  "environment": "STAGING",
+  "runner_version": "V1",
+  "expected_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "outlet_a": "e18cd918-24e9-41b0-b733-1eb4e1ac4def",
+  "outlet_b": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "area_name": "QA-ERP-XO-b77c7ad4",
+  "table_code": "ERP-XO-b77c7ad4",
+  "area_id": "49565aa3-2619-403a-84af-ea3bb5c109bc",
+  "table_id": "2bdf58f1-d4f8-4713-8f3c-adbc1ceebb57",
+  "session_id": "328dfba1-19b7-40d2-a7c2-04d5db317e83",
+  "order_id": "77da9f05-0efd-4b8a-8475-a155931ef611",
+  "item_id": "6ab6ff0e-3019-4076-8838-841d70db5b10",
+  "payment_id": "0c595741-49c2-4a3f-a27a-ca8cd5ab02a2",
+  "stage": "CLEANUP",
+  "results": {
+    "ERP-XO-001": "PASS",
+    "ERP-XO-002": "PASS",
+    "ERP-XO-003": "PASS",
+    "ERP-XO-004": "PASS",
+    "ERP-XO-005": "PASS",
+    "ERP-XO-006": "PASS",
+    "ERP-XO-007": "PASS"
+  },
+  "orders_created": 1,
+  "payments_created": 1,
+  "outlet_a_business_mutations": 0,
+  "outlet_b_business_mutations": 15,
+  "unexpected_writes": 0,
+  "external_bank_transactions": 0,
+  "fixture_paid": true,
+  "fixture_closed": true,
+  "active_kitchen_tickets": 0,
+  "foreign_layout_unchanged": true,
+  "build_stable": true,
+  "cleanup": "PASS",
+  "uncertain_mutation": false,
+  "verdict": "PASS",
+  "accepted": true,
+  "timeline": [
+    {
+      "at": "2026-12-09T02:16:35.614Z",
+      "kind": "AUTH_VERIFIED",
+      "outlet": "A",
+      "role": "SUPERVISOR",
+      "verified": true
+    },
+    {
+      "at": "2026-12-09T02:16:36.755Z",
+      "kind": "AUTH_VERIFIED",
+      "outlet": "B",
+      "role": "SUPERVISOR",
+      "verified": true
+    },
+    {
+      "at": "2026-12-09T02:16:37.913Z",
+      "kind": "ERP_BASELINE",
+      "sales_a": 3,
+      "sales_b": 0
+    },
+    {
+      "at": "2026-12-09T02:16:37.914Z",
+      "kind": "CHECKPOINT",
+      "id": "ERP-XO-001",
+      "verdict": "PASS"
+    },
+    {
+      "at": "2026-12-09T02:16:37.915Z",
+      "kind": "CHECKPOINT",
+      "id": "ERP-XO-002",
+      "verdict": "PASS"
+    },
+    {
+      "at": "2026-12-09T02:16:39.559Z",
+      "kind": "STAGE",
+      "name": "CREATE_FIXTURE"
+    },
+    {
+      "at": "2026-12-09T02:16:39.656Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/areas",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:16:39.796Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:16:39.841Z",
+      "kind": "STAGE",
+      "name": "CREATE_ORDER"
+    },
+    {
+      "at": "2026-12-09T02:16:40.333Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables/2bdf58f1-d4f8-4713-8f3c-adbc1ceebb57/open-session",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:16:40.410Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:16:40.515Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/77da9f05-0efd-4b8a-8475-a155931ef611/items",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:16:40.517Z",
+      "kind": "STAGE",
+      "name": "KDS_LIFECYCLE"
+    },
+    {
+      "at": "2026-12-09T02:16:40.620Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/77da9f05-0efd-4b8a-8475-a155931ef611/send-to-kitchen",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:40.759Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/77da9f05-0efd-4b8a-8475-a155931ef611/items/6ab6ff0e-3019-4076-8838-841d70db5b10/mark-ready",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:40.846Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/77da9f05-0efd-4b8a-8475-a155931ef611/items/6ab6ff0e-3019-4076-8838-841d70db5b10/pickup",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:40.938Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/77da9f05-0efd-4b8a-8475-a155931ef611/items/6ab6ff0e-3019-4076-8838-841d70db5b10/served",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:41.124Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/77da9f05-0efd-4b8a-8475-a155931ef611/request-billing",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:41.125Z",
+      "kind": "STAGE",
+      "name": "CASH_PAYMENT"
+    },
+    {
+      "at": "2026-12-09T02:16:41.468Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/77da9f05-0efd-4b8a-8475-a155931ef611/payments",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:16:41.604Z",
+      "kind": "PAID_FIXTURE_VERIFIED",
+      "order_id": "77da9f05-0efd-4b8a-8475-a155931ef611",
+      "payment_method": "CASH",
+      "status": "PAID"
+    },
+    {
+      "at": "2026-12-09T02:16:41.604Z",
+      "kind": "STAGE",
+      "name": "VERIFY_ERP_ISOLATION"
+    },
+    {
+      "at": "2026-12-09T02:16:41.900Z",
+      "kind": "CHECKPOINT",
+      "id": "ERP-XO-003",
+      "verdict": "PASS",
+      "overlap_count": 0,
+      "fixture_in_owner_outlet": true
+    },
+    {
+      "at": "2026-12-09T02:16:41.991Z",
+      "kind": "A_CONTROL",
+      "owner_http": 200,
+      "cross_http": 404
+    },
+    {
+      "at": "2026-12-09T02:16:42.082Z",
+      "kind": "A_CONTROL",
+      "owner_http": 200,
+      "cross_http": 404
+    },
+    {
+      "at": "2026-12-09T02:16:42.175Z",
+      "kind": "A_CONTROL",
+      "owner_http": 200,
+      "cross_http": 404
+    },
+    {
+      "at": "2026-12-09T02:16:42.176Z",
+      "kind": "CHECKPOINT",
+      "id": "ERP-XO-004",
+      "verdict": "PASS"
+    },
+    {
+      "at": "2026-12-09T02:16:42.177Z",
+      "kind": "CHECKPOINT",
+      "id": "ERP-XO-005",
+      "verdict": "PASS"
+    },
+    {
+      "at": "2026-12-09T02:16:42.269Z",
+      "kind": "CHECKPOINT",
+      "id": "ERP-XO-006",
+      "verdict": "PASS"
+    },
+    {
+      "at": "2026-12-09T02:16:42.269Z",
+      "kind": "CHECKPOINT",
+      "id": "ERP-XO-007",
+      "verdict": "PASS",
+      "owner_http": 200,
+      "cross_http": 404
+    },
+    {
+      "at": "2026-12-09T02:16:42.270Z",
+      "kind": "ISOLATION_SNAPSHOT",
+      "sales_a": 3,
+      "sales_b": 1,
+      "overlap": 0,
+      "fixture_in_a": false,
+      "fixture_in_b": true,
+      "total_matched": true
+    },
+    {
+      "at": "2026-12-09T02:16:42.270Z",
+      "kind": "STAGE",
+      "name": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T02:16:42.430Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/77da9f05-0efd-4b8a-8475-a155931ef611/close",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:42.581Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables/2bdf58f1-d4f8-4713-8f3c-adbc1ceebb57/mark-clean",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:42.863Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/2bdf58f1-d4f8-4713-8f3c-adbc1ceebb57",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:42.900Z",
+      "kind": "TABLE_CLEANUP_VERIFIED"
+    },
+    {
+      "at": "2026-12-09T02:16:43.047Z",
+      "kind": "BUSINESS_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/areas/49565aa3-2619-403a-84af-ea3bb5c109bc",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:16:43.246Z",
+      "kind": "CLEANUP_PASS"
+    }
+  ],
+  "build_before": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "dates": [
+    "2026-12-09",
+    "2026-12-08",
+    "2026-12-07"
+  ],
+  "last_mutation": {
+    "method": "PATCH",
+    "path": "/api/v1/areas/49565aa3-2619-403a-84af-ea3bb5c109bc"
+  },
+  "fixture_total": "31700.00",
+  "sales_a": 3,
+  "sales_b": 1,
+  "overlapping_order_ids": 0,
+  "fixture_sale_in_a": false,
+  "fixture_sale_in_b": true,
+  "fixture_sale_total_matched": true,
+  "b_owner_http": 200,
+  "b_cross_http": 404,
+  "build_after": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "passed": 7,
+  "failed": 0,
+  "blocked": 0
+}

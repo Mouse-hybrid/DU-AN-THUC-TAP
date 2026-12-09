@@ -1,0 +1,898 @@
+{
+  "suite": "Expeditor Staging Functional Regression",
+  "runner_version": "V1",
+  "expected_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "area_name": "QA-EXPO-978470ea",
+  "area_id": "1a945cce-ca28-4d4d-81a5-2c1305c22e8a",
+  "fixtures": [
+    {
+      "label": "B",
+      "code": "EXPO-B-978470ea",
+      "x": 0,
+      "y": 0,
+      "priorities": [
+        "NORMAL"
+      ],
+      "expectedState": "IN_PROGRESS",
+      "expectedReady": 0,
+      "items": [
+        {
+          "id": "e5395520-a667-482c-861b-fe982db3923c",
+          "note": "EXPO-QA-978470ea-B-0",
+          "priority": "NORMAL",
+          "quantity": 1,
+          "expectedStatus": "READY",
+          "queuedAt": "2026-12-09T02:24:04.048932Z"
+        }
+      ],
+      "tableAttempted": true,
+      "tableId": "30274e65-641f-4ded-9787-9647525db5e8",
+      "sessionAttempted": true,
+      "sessionId": "941224dd-8c52-4190-b1fd-d89980151814",
+      "orderAttempted": true,
+      "orderId": "f5dfdbea-5599-4c7a-9cab-a86679671c66",
+      "oldestQueuedAt": 1796783044048,
+      "paymentId": "f80e13bf-38da-4d1c-98e4-7bb27e57a059",
+      "paymentTotal": "31700.00",
+      "paid": true,
+      "closed": true,
+      "inactive": true
+    },
+    {
+      "label": "C",
+      "code": "EXPO-C-978470ea",
+      "x": 3,
+      "y": 0,
+      "priorities": [
+        "NORMAL"
+      ],
+      "expectedState": "ALL_READY",
+      "expectedReady": 1,
+      "items": [
+        {
+          "id": "26f54166-641a-40ae-9746-04d1f52479cf",
+          "note": "EXPO-QA-978470ea-C-0",
+          "priority": "NORMAL",
+          "quantity": 1,
+          "expectedStatus": "READY",
+          "queuedAt": "2026-12-09T02:24:04.970144Z"
+        }
+      ],
+      "tableAttempted": true,
+      "tableId": "d8359744-917b-4ef5-a026-ee59ec035b04",
+      "sessionAttempted": true,
+      "sessionId": "dec87ce5-2c77-409c-b73e-0b8f6b35a253",
+      "orderAttempted": true,
+      "orderId": "12574e5c-8c99-498d-9b23-25d04b9351eb",
+      "oldestQueuedAt": 1796783044970,
+      "paymentId": "2e9dca03-7841-45e6-ad8f-7a048c083427",
+      "paymentTotal": "31700.00",
+      "paid": true,
+      "closed": true,
+      "inactive": true
+    },
+    {
+      "label": "A",
+      "code": "EXPO-A-978470ea",
+      "x": 0,
+      "y": 3,
+      "priorities": [
+        "NORMAL",
+        "ALLERGY",
+        "RUSH",
+        "VIP"
+      ],
+      "expectedState": "PARTIAL_READY",
+      "expectedReady": 1,
+      "items": [
+        {
+          "id": "3e440b87-19ba-4dc7-a468-63bb8de82f4a",
+          "note": "EXPO-QA-978470ea-A-0",
+          "priority": "NORMAL",
+          "quantity": 1,
+          "expectedStatus": "READY",
+          "queuedAt": "2026-12-09T02:24:05.940846Z"
+        },
+        {
+          "id": "bdd877f2-336c-470b-93a9-52ec8e7e69de",
+          "note": "EXPO-QA-978470ea-A-1",
+          "priority": "ALLERGY",
+          "quantity": 1,
+          "expectedStatus": "READY",
+          "queuedAt": "2026-12-09T02:24:05.940846Z"
+        },
+        {
+          "id": "711b9ded-23d1-4641-b14d-98b65fbaceb1",
+          "note": "EXPO-QA-978470ea-A-2",
+          "priority": "RUSH",
+          "quantity": 1,
+          "expectedStatus": "READY",
+          "queuedAt": "2026-12-09T02:24:05.940846Z"
+        },
+        {
+          "id": "9636cd58-8282-4390-b9cc-87e1d0906537",
+          "note": "EXPO-QA-978470ea-A-3",
+          "priority": "VIP",
+          "quantity": 1,
+          "expectedStatus": "READY",
+          "queuedAt": "2026-12-09T02:24:05.940846Z"
+        }
+      ],
+      "tableAttempted": true,
+      "tableId": "7655279c-f722-4a25-9d81-1e243f1c99aa",
+      "sessionAttempted": true,
+      "sessionId": "632ffd81-19f6-4b33-82da-75231f834a25",
+      "orderAttempted": true,
+      "orderId": "862ce58d-fcd7-44d4-8492-912c065ad768",
+      "oldestQueuedAt": 1796783045940,
+      "paymentId": "f32cb301-9912-4d7f-90fc-7c8c5a91ab64",
+      "paymentTotal": "126800.00",
+      "paid": true,
+      "closed": true,
+      "inactive": true
+    }
+  ],
+  "stage": "CLEANUP",
+  "results": {
+    "EXPO-API-003": "PASS",
+    "EXPO-API-004": "PASS",
+    "EXPO-API-005": "PASS"
+  },
+  "orders_created": 3,
+  "payments_created": 3,
+  "business_mutation_requests": 50,
+  "unexpected_writes": 0,
+  "external_bank_transactions": 0,
+  "owned_groups": 3,
+  "owned_items": 6,
+  "actual_group_order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "expected_group_order": [
+    "A",
+    "B",
+    "C"
+  ],
+  "active_fixture_kitchen_tickets": 0,
+  "remaining_expeditor_groups": 0,
+  "foreign_layout_unchanged": true,
+  "uncertain_mutation": false,
+  "build_stable": true,
+  "cleanup": "PASS",
+  "accepted": true,
+  "timeline": [
+    {
+      "at": "2026-12-09T02:24:00.788Z",
+      "kind": "STAGE",
+      "name": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-09T02:24:03.104Z",
+      "kind": "PREFLIGHT_PASS"
+    },
+    {
+      "at": "2026-12-09T02:24:03.105Z",
+      "kind": "STAGE",
+      "name": "CREATE_AREA"
+    },
+    {
+      "at": "2026-12-09T02:24:03.180Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/areas",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:03.239Z",
+      "kind": "STAGE",
+      "name": "CREATE_AND_SEND_FIXTURES"
+    },
+    {
+      "at": "2026-12-09T02:24:03.312Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:03.417Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables/30274e65-641f-4ded-9787-9647525db5e8/open-session",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:03.489Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:03.598Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/f5dfdbea-5599-4c7a-9cab-a86679671c66/items",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:03.721Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/f5dfdbea-5599-4c7a-9cab-a86679671c66/send-to-kitchen",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:03.771Z",
+      "kind": "FIXTURE_SENT",
+      "label": "B",
+      "table": "EXPO-B-978470ea",
+      "items": 1,
+      "oldest_queued_at": "2026-12-09T02:24:04.048Z"
+    },
+    {
+      "at": "2026-12-09T02:24:04.231Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:04.348Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables/d8359744-917b-4ef5-a026-ee59ec035b04/open-session",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:04.424Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:04.519Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/12574e5c-8c99-498d-9b23-25d04b9351eb/items",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:04.623Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/12574e5c-8c99-498d-9b23-25d04b9351eb/send-to-kitchen",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:04.670Z",
+      "kind": "FIXTURE_SENT",
+      "label": "C",
+      "table": "EXPO-C-978470ea",
+      "items": 1,
+      "oldest_queued_at": "2026-12-09T02:24:04.970Z"
+    },
+    {
+      "at": "2026-12-09T02:24:05.107Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:05.259Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables/7655279c-f722-4a25-9d81-1e243f1c99aa/open-session",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:05.330Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:05.457Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:05.616Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/send-to-kitchen",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:05.676Z",
+      "kind": "FIXTURE_SENT",
+      "label": "A",
+      "table": "EXPO-A-978470ea",
+      "items": 4,
+      "oldest_queued_at": "2026-12-09T02:24:05.940Z"
+    },
+    {
+      "at": "2026-12-09T02:24:06.085Z",
+      "kind": "STAGE",
+      "name": "PREPARE_EXPEDITOR_STATES"
+    },
+    {
+      "at": "2026-12-09T02:24:06.279Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/711b9ded-23d1-4641-b14d-98b65fbaceb1/mark-ready",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:06.544Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/12574e5c-8c99-498d-9b23-25d04b9351eb/items/26f54166-641a-40ae-9746-04d1f52479cf/mark-ready",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:06.810Z",
+      "kind": "STAGE",
+      "name": "VERIFY_EXPEDITOR"
+    },
+    {
+      "at": "2026-12-09T02:24:06.856Z",
+      "kind": "GROUP_CHECK",
+      "label": "B",
+      "expected_state": "IN_PROGRESS",
+      "actual_state": "IN_PROGRESS",
+      "expected_ready": 0,
+      "actual_ready": 0,
+      "expected_total": 1,
+      "actual_total": 1,
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.857Z",
+      "kind": "GROUP_CHECK",
+      "label": "C",
+      "expected_state": "ALL_READY",
+      "actual_state": "ALL_READY",
+      "expected_ready": 1,
+      "actual_ready": 1,
+      "expected_total": 1,
+      "actual_total": 1,
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.857Z",
+      "kind": "GROUP_CHECK",
+      "label": "A",
+      "expected_state": "PARTIAL_READY",
+      "actual_state": "PARTIAL_READY",
+      "expected_ready": 1,
+      "actual_ready": 1,
+      "expected_total": 4,
+      "actual_total": 4,
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.858Z",
+      "kind": "CHECKPOINT",
+      "id": "EXPO-API-003",
+      "verdict": "PASS"
+    },
+    {
+      "at": "2026-12-09T02:24:06.859Z",
+      "kind": "PRIORITY_CHECK",
+      "label": "B",
+      "expected_priorities": [
+        "NORMAL"
+      ],
+      "actual_priorities": [
+        "NORMAL"
+      ],
+      "top_priority": "NORMAL",
+      "independent_time_matched": true,
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.860Z",
+      "kind": "PRIORITY_CHECK",
+      "label": "C",
+      "expected_priorities": [
+        "NORMAL"
+      ],
+      "actual_priorities": [
+        "NORMAL"
+      ],
+      "top_priority": "NORMAL",
+      "independent_time_matched": true,
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.860Z",
+      "kind": "PRIORITY_CHECK",
+      "label": "A",
+      "expected_priorities": [
+        "RUSH",
+        "VIP",
+        "ALLERGY",
+        "NORMAL"
+      ],
+      "actual_priorities": [
+        "RUSH",
+        "VIP",
+        "ALLERGY",
+        "NORMAL"
+      ],
+      "top_priority": "RUSH",
+      "independent_time_matched": true,
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.861Z",
+      "kind": "CHECKPOINT",
+      "id": "EXPO-API-004",
+      "verdict": "PASS",
+      "expected_order": [
+        "A",
+        "B",
+        "C"
+      ],
+      "actual_order": [
+        "A",
+        "B",
+        "C"
+      ],
+      "tie_break_exercised": true,
+      "rush_group_sent_last": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.861Z",
+      "kind": "ITEM_DATA_CHECK",
+      "label": "B",
+      "priority": "NORMAL",
+      "status": "SENT",
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.862Z",
+      "kind": "ITEM_DATA_CHECK",
+      "label": "C",
+      "priority": "NORMAL",
+      "status": "READY",
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.862Z",
+      "kind": "ITEM_DATA_CHECK",
+      "label": "A",
+      "priority": "RUSH",
+      "status": "READY",
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.863Z",
+      "kind": "ITEM_DATA_CHECK",
+      "label": "A",
+      "priority": "VIP",
+      "status": "SENT",
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.863Z",
+      "kind": "ITEM_DATA_CHECK",
+      "label": "A",
+      "priority": "ALLERGY",
+      "status": "SENT",
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.863Z",
+      "kind": "ITEM_DATA_CHECK",
+      "label": "A",
+      "priority": "NORMAL",
+      "status": "SENT",
+      "matched": true
+    },
+    {
+      "at": "2026-12-09T02:24:06.864Z",
+      "kind": "CHECKPOINT",
+      "id": "EXPO-API-005",
+      "verdict": "PASS",
+      "unique_sessions": 3,
+      "unique_items": 6
+    },
+    {
+      "at": "2026-12-09T02:24:06.865Z",
+      "kind": "STAGE",
+      "name": "COMPLETE_APPROVED_LIFECYCLE"
+    },
+    {
+      "at": "2026-12-09T02:24:07.189Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/f5dfdbea-5599-4c7a-9cab-a86679671c66/items/e5395520-a667-482c-861b-fe982db3923c/mark-ready",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:07.744Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/f5dfdbea-5599-4c7a-9cab-a86679671c66/items/e5395520-a667-482c-861b-fe982db3923c/pickup",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:07.859Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/f5dfdbea-5599-4c7a-9cab-a86679671c66/items/e5395520-a667-482c-861b-fe982db3923c/served",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:08.096Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/f5dfdbea-5599-4c7a-9cab-a86679671c66/request-billing",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:08.451Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/f5dfdbea-5599-4c7a-9cab-a86679671c66/payments",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:08.946Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/f5dfdbea-5599-4c7a-9cab-a86679671c66/close",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:09.250Z",
+      "kind": "ORDER_LIFECYCLE_COMPLETE",
+      "label": "B",
+      "paid": true,
+      "closed": true,
+      "payment_method": "CASH"
+    },
+    {
+      "at": "2026-12-09T02:24:09.590Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/12574e5c-8c99-498d-9b23-25d04b9351eb/items/26f54166-641a-40ae-9746-04d1f52479cf/pickup",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:09.711Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/12574e5c-8c99-498d-9b23-25d04b9351eb/items/26f54166-641a-40ae-9746-04d1f52479cf/served",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:09.879Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/12574e5c-8c99-498d-9b23-25d04b9351eb/request-billing",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:10.195Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/12574e5c-8c99-498d-9b23-25d04b9351eb/payments",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:10.670Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/12574e5c-8c99-498d-9b23-25d04b9351eb/close",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:10.752Z",
+      "kind": "ORDER_LIFECYCLE_COMPLETE",
+      "label": "C",
+      "paid": true,
+      "closed": true,
+      "payment_method": "CASH"
+    },
+    {
+      "at": "2026-12-09T02:24:11.275Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/3e440b87-19ba-4dc7-a468-63bb8de82f4a/mark-ready",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:11.557Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/3e440b87-19ba-4dc7-a468-63bb8de82f4a/pickup",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:11.698Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/3e440b87-19ba-4dc7-a468-63bb8de82f4a/served",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:12.021Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/bdd877f2-336c-470b-93a9-52ec8e7e69de/mark-ready",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:12.370Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/bdd877f2-336c-470b-93a9-52ec8e7e69de/pickup",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:12.519Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/bdd877f2-336c-470b-93a9-52ec8e7e69de/served",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:12.759Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/711b9ded-23d1-4641-b14d-98b65fbaceb1/pickup",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:12.895Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/711b9ded-23d1-4641-b14d-98b65fbaceb1/served",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:13.279Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/9636cd58-8282-4390-b9cc-87e1d0906537/mark-ready",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:13.590Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/9636cd58-8282-4390-b9cc-87e1d0906537/pickup",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:13.757Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/items/9636cd58-8282-4390-b9cc-87e1d0906537/served",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:14.019Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/request-billing",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:14.342Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/payments",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:24:14.656Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/orders/862ce58d-fcd7-44d4-8492-912c065ad768/close",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:14.731Z",
+      "kind": "ORDER_LIFECYCLE_COMPLETE",
+      "label": "A",
+      "paid": true,
+      "closed": true,
+      "payment_method": "CASH"
+    },
+    {
+      "at": "2026-12-09T02:24:14.938Z",
+      "kind": "STAGE",
+      "name": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T02:24:15.354Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables/30274e65-641f-4ded-9787-9647525db5e8/mark-clean",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:15.511Z",
+      "kind": "MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/30274e65-641f-4ded-9787-9647525db5e8",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:15.580Z",
+      "kind": "TABLE_CLEANUP_PASS",
+      "label": "B",
+      "code": "EXPO-B-978470ea"
+    },
+    {
+      "at": "2026-12-09T02:24:16.207Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables/d8359744-917b-4ef5-a026-ee59ec035b04/mark-clean",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:16.333Z",
+      "kind": "MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/d8359744-917b-4ef5-a026-ee59ec035b04",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:16.380Z",
+      "kind": "TABLE_CLEANUP_PASS",
+      "label": "C",
+      "code": "EXPO-C-978470ea"
+    },
+    {
+      "at": "2026-12-09T02:24:16.695Z",
+      "kind": "MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables/7655279c-f722-4a25-9d81-1e243f1c99aa/mark-clean",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:16.842Z",
+      "kind": "MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/7655279c-f722-4a25-9d81-1e243f1c99aa",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:16.881Z",
+      "kind": "TABLE_CLEANUP_PASS",
+      "label": "A",
+      "code": "EXPO-A-978470ea"
+    },
+    {
+      "at": "2026-12-09T02:24:17.061Z",
+      "kind": "MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/areas/1a945cce-ca28-4d4d-81a5-2c1305c22e8a",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:24:17.111Z",
+      "kind": "CLEANUP_PASS"
+    }
+  ],
+  "build_before": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "selected_menu_item": {
+    "id": "bf725cac-a52a-4e15-97f1-a40c8514d291",
+    "price": "31700.00",
+    "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1"
+  },
+  "last_mutation": {
+    "method": "PATCH",
+    "path": "/api/v1/areas/1a945cce-ca28-4d4d-81a5-2c1305c22e8a"
+  },
+  "expeditor_snapshot": [
+    {
+      "table_session_id": "632ffd81-19f6-4b33-82da-75231f834a25",
+      "table_code": "EXPO-A-978470ea",
+      "state": "PARTIAL_READY",
+      "ready_count": 1,
+      "total": 4,
+      "top_priority": "RUSH",
+      "oldest_queued_at": "2026-12-09T02:24:05.940846Z",
+      "items": [
+        {
+          "order_id": "862ce58d-fcd7-44d4-8492-912c065ad768",
+          "order_item_id": "711b9ded-23d1-4641-b14d-98b65fbaceb1",
+          "menu_item_name": "QA P2QR002 unavailable 28798fef",
+          "quantity": 1,
+          "status": "READY",
+          "priority": "RUSH",
+          "note": "EXPO-QA-978470ea-A-2"
+        },
+        {
+          "order_id": "862ce58d-fcd7-44d4-8492-912c065ad768",
+          "order_item_id": "9636cd58-8282-4390-b9cc-87e1d0906537",
+          "menu_item_name": "QA P2QR002 unavailable 28798fef",
+          "quantity": 1,
+          "status": "SENT",
+          "priority": "VIP",
+          "note": "EXPO-QA-978470ea-A-3"
+        },
+        {
+          "order_id": "862ce58d-fcd7-44d4-8492-912c065ad768",
+          "order_item_id": "bdd877f2-336c-470b-93a9-52ec8e7e69de",
+          "menu_item_name": "QA P2QR002 unavailable 28798fef",
+          "quantity": 1,
+          "status": "SENT",
+          "priority": "ALLERGY",
+          "note": "EXPO-QA-978470ea-A-1"
+        },
+        {
+          "order_id": "862ce58d-fcd7-44d4-8492-912c065ad768",
+          "order_item_id": "3e440b87-19ba-4dc7-a468-63bb8de82f4a",
+          "menu_item_name": "QA P2QR002 unavailable 28798fef",
+          "quantity": 1,
+          "status": "SENT",
+          "priority": "NORMAL",
+          "note": "EXPO-QA-978470ea-A-0"
+        }
+      ]
+    },
+    {
+      "table_session_id": "941224dd-8c52-4190-b1fd-d89980151814",
+      "table_code": "EXPO-B-978470ea",
+      "state": "IN_PROGRESS",
+      "ready_count": 0,
+      "total": 1,
+      "top_priority": "NORMAL",
+      "oldest_queued_at": "2026-12-09T02:24:04.048932Z",
+      "items": [
+        {
+          "order_id": "f5dfdbea-5599-4c7a-9cab-a86679671c66",
+          "order_item_id": "e5395520-a667-482c-861b-fe982db3923c",
+          "menu_item_name": "QA P2QR002 unavailable 28798fef",
+          "quantity": 1,
+          "status": "SENT",
+          "priority": "NORMAL",
+          "note": "EXPO-QA-978470ea-B-0"
+        }
+      ]
+    },
+    {
+      "table_session_id": "dec87ce5-2c77-409c-b73e-0b8f6b35a253",
+      "table_code": "EXPO-C-978470ea",
+      "state": "ALL_READY",
+      "ready_count": 1,
+      "total": 1,
+      "top_priority": "NORMAL",
+      "oldest_queued_at": "2026-12-09T02:24:04.970144Z",
+      "items": [
+        {
+          "order_id": "12574e5c-8c99-498d-9b23-25d04b9351eb",
+          "order_item_id": "26f54166-641a-40ae-9746-04d1f52479cf",
+          "menu_item_name": "QA P2QR002 unavailable 28798fef",
+          "quantity": 1,
+          "status": "READY",
+          "priority": "NORMAL",
+          "note": "EXPO-QA-978470ea-C-0"
+        }
+      ]
+    }
+  ],
+  "equal_priority_distinct_time_exercised": true,
+  "build_after": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "paid_orders": 3,
+  "closed_orders": 3,
+  "deactivated_tables": 3,
+  "passed": 3,
+  "failed": 0,
+  "blocked": 0
+}

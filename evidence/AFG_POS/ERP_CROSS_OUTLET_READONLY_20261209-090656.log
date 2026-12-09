@@ -1,0 +1,45 @@
+﻿===== ERP-013 CROSS-OUTLET READONLY =====
+Build before: 55ee116d203d9738048d9078721115c3ddf353c7
+Outlet A authentication matched: True
+Outlet B authentication matched: True
+Distinct QA outlets verified: True
+Outlet A | Date 2026-12-09 | Sales count: 1
+Outlet B | Date 2026-12-09 | Sales count: 0
+Outlet A | Date 2026-12-08 | Sales count: 0
+Outlet B | Date 2026-12-08 | Sales count: 0
+Outlet A | Date 2026-12-07 | Sales count: 2
+Outlet B | Date 2026-12-07 | Sales count: 0
+Unique sales A: 3
+Unique sales B: 0
+Overlapping order IDs: 0
+Direction A-to-B | Sample 1 | Owner HTTP: 200
+Direction A-to-B | Sample 1 | Cross HTTP: 404
+Direction A-to-B | Sample 2 | Owner HTTP: 200
+Direction A-to-B | Sample 2 | Cross HTTP: 404
+Direction A-to-B | Sample 3 | Owner HTTP: 200
+Direction A-to-B | Sample 3 | Cross HTTP: 404
+Samples from A: 3
+Samples from B: 0
+
+===== ERP CROSS-OUTLET RESULT =====
+ERP-XO-001: PASS
+ERP-XO-002: PASS
+ERP-XO-003: BLOCKED
+ERP-XO-004: PASS
+ERP-XO-005: PASS
+ERP-XO-006: BLOCKED
+ERP-XO-007: BLOCKED
+ERP-013: BLOCKED
+Reason: INSUFFICIENT_PAID_SALES
+PASS: 4/7
+FAIL: 0
+BLOCKED: 3
+Sales A: 3
+Sales B: 0
+Build stable: True
+Business mutation requests: 0
+Orders created: 0
+Payments created: 0
+Cleanup: NOT_REQUIRED
+Accepted: False
+Evidence: D:\POS_SYSTEM_QA\evidence\AFG_POS\ERP_CROSS_OUTLET_READONLY_20261209-090656.log
