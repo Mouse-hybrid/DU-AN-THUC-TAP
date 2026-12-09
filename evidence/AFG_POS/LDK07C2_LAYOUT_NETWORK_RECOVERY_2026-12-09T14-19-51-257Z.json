@@ -1,0 +1,213 @@
+{
+  "suite": "LDK-07C.2 Layout Network Recovery",
+  "qa_sha": "9340dfcd60d45fbd1f7ea1c2ace8418e8aed47c5",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "LAYOUT_NETWORK_RECOVERY_COMPLETED",
+  "checks": {
+    "LR-001": "PASS",
+    "LR-002": "PASS",
+    "LR-003": "PASS",
+    "LR-004": "PASS",
+    "LR-005": "PASS",
+    "LR-006": "PASS",
+    "LR-007": "PASS",
+    "LR-008": "PASS"
+  },
+  "observations": {
+    "LR-001": {
+      "table_available": true,
+      "isolated_area": true,
+      "baseline_hash": "5efd8e27185f03eb552aae828414920024f6556445e35e9034af4ea52e9eb9fa",
+      "audit_count": 3
+    },
+    "LR-002": {
+      "original": {
+        "x": 0,
+        "y": 0
+      },
+      "target": {
+        "x": 2,
+        "y": 1
+      },
+      "target_non_overlapping": true,
+      "actual_ui_loaded": true
+    },
+    "LR-003": {
+      "request_forwarded": false,
+      "client_received_response": false,
+      "warning_verified": true,
+      "automatic_get_verified": true,
+      "original_position_preserved": true,
+      "audit_delta": 0,
+      "blind_retry_observed": false
+    },
+    "LR-004": {
+      "upstream_http": 200,
+      "request_forwarded": true,
+      "client_received_response": false,
+      "warning_verified": true,
+      "automatic_get_verified": true,
+      "server_position_preserved": true,
+      "ui_api_consistent": true,
+      "manual_reload": false,
+      "blind_retry_observed": false,
+      "audit_delta": 1
+    },
+    "LR-005": {
+      "real_double_click": true,
+      "dialog_data_changed": false,
+      "patch_delta": 0,
+      "audit_delta": 0,
+      "duplicate_table_records": 0,
+      "changed_data_double_click_tested": false,
+      "position_autosave_has_save_button": false
+    },
+    "LR-006": {
+      "independent_context": true,
+      "recovered_position_verified": true,
+      "browser_patch_attempts": 2,
+      "forwarded_patch_attempts": 1,
+      "audit_delta": 1,
+      "blind_retry_observed": false
+    },
+    "LR-007": {
+      "restore_method": "REAL_UI_DRAG",
+      "original_restored": true,
+      "all_tables_preserved": true,
+      "browser_patch_attempts": 3,
+      "forwarded_patch_attempts": 2
+    },
+    "LR-008": {
+      "original_position_verified_after_reload": true,
+      "audit_delta": 2,
+      "snapshot_restored": true,
+      "screenshots": 7,
+      "browser_cleanup": true
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "LDK07C2_2026-12-09T14-19-51-257Z_LR-002_BASELINE.png",
+    "LDK07C2_2026-12-09T14-19-51-257Z_LR-003_BEFORE_SERVER.png",
+    "LDK07C2_2026-12-09T14-19-51-257Z_LR-004_AFTER_COMMIT.png",
+    "LDK07C2_2026-12-09T14-19-51-257Z_LR-005_DIALOG_BEFORE.png",
+    "LDK07C2_2026-12-09T14-19-51-257Z_LR-005_DIALOG_AFTER.png",
+    "LDK07C2_2026-12-09T14-19-51-257Z_LR-007_RESTORED.png",
+    "LDK07C2_2026-12-09T14-19-51-257Z_LR-008_FINAL_RELOAD.png"
+  ],
+  "writes": [
+    {
+      "checkpoint": "LR-003",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 2,
+        "pos_y": 1
+      },
+      "status": null,
+      "outcome": "DROPPED_BEFORE_SERVER",
+      "mode": "DROP_BEFORE_SERVER",
+      "forwarded": false,
+      "client_received_response": false,
+      "warning_verified": true,
+      "automatic_get_verified": true,
+      "api_ui_consistent": true,
+      "blind_retry_observed": false
+    },
+    {
+      "checkpoint": "LR-004",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 2,
+        "pos_y": 1
+      },
+      "status": 200,
+      "outcome": "DROPPED_AFTER_COMMIT",
+      "mode": "DROP_AFTER_COMMIT",
+      "forwarded": true,
+      "client_received_response": false,
+      "warning_verified": true,
+      "automatic_get_verified": true,
+      "api_ui_consistent": true,
+      "blind_retry_observed": false
+    },
+    {
+      "checkpoint": "LR-007",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "mode": "NORMAL",
+      "forwarded": true,
+      "client_received_response": true,
+      "api_ui_consistent": true,
+      "blind_retry_observed": false
+    }
+  ],
+  "login_attempts": 1,
+  "read_requests": 46,
+  "browser_patch_attempts": 3,
+  "unexpected_browser_writes": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "layout_restored": true,
+  "snapshots_unchanged": true,
+  "audit_verified": true,
+  "browser_cleanup": true,
+  "operator_attested_approval": true,
+  "approval_reference": "reference",
+  "full_case_passed": false,
+  "accepted": true,
+  "service_worker_enabled": false,
+  "pwa_outbox_tested": false,
+  "fixture": {
+    "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+    "table_code": "Q3-3",
+    "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "area_name": "Sân vườn",
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "seats": 2,
+    "shape": "RECT",
+    "target": {
+      "x": 2,
+      "y": 1
+    }
+  },
+  "screenshot_manifest_verified": true,
+  "reconciliation": {
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "current": {
+      "x": 0,
+      "y": 0
+    },
+    "table_status": "AVAILABLE",
+    "current_session_id": null,
+    "layout_restored": true
+  },
+  "passed": 8,
+  "failed": 0,
+  "blocked": 0,
+  "coverage": "STAGING_LAYOUT_UI_NETWORK_RECOVERY",
+  "full_case_candidates": [
+    "QA-LAY-016"
+  ],
+  "partial_cases": [
+    "QA-LAY-008"
+  ],
+  "forwarded_patch_attempts": 2,
+  "blind_retry_observed": false,
+  "recovery_scope": "BROWSER_FAULT_INJECTION_ON_LIVE_STAGING"
+}
