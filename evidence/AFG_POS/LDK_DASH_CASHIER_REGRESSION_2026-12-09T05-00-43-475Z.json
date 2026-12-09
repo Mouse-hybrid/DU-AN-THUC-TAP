@@ -1,0 +1,133 @@
+{
+  "suite": "LDK-05A Dashboard Cashier",
+  "source_sha": "4fc4d7ae2e024ed296508e7e53b092e4d3c16955",
+  "environment": "LOCAL_FRONTEND_MOCK_API",
+  "results": {
+    "CASHIER-011": "PASS",
+    "CASHIER-012": "PASS",
+    "CASHIER-013": "PASS",
+    "CASHIER-014": "PASS",
+    "CASHIER-015": "PASS"
+  },
+  "observations": [
+    {
+      "id": "CASHIER-011",
+      "total": 200000,
+      "paid": 90000,
+      "remaining": 110000,
+      "billing_orders": 1,
+      "exclusive_mock_bucket": "partially_paid",
+      "payment_link_verified": true
+    },
+    {
+      "id": "CASHIER-012",
+      "pending_amount": 110000,
+      "failed_amount": 110000,
+      "collected_before": 90000,
+      "collected_after": 90000,
+      "mock_payment_state": "FAILED"
+    },
+    {
+      "id": "CASHIER-013",
+      "repeated_refreshes": 3,
+      "collected_before": 200000,
+      "collected_after": 200000,
+      "billing_orders": 0,
+      "actual_callback_replay_tested": false
+    },
+    {
+      "id": "CASHIER-014",
+      "cash_collected": 90000,
+      "vnpay_collected": 110000,
+      "cash_refunded": 20000,
+      "vnpay_refunded": 10000,
+      "gross": 200000,
+      "refunded": 30000,
+      "net": 170000,
+      "cash_expected": 70000
+    },
+    {
+      "id": "CASHIER-015",
+      "original_total": 315000,
+      "discount_percent": 10,
+      "discounted_total": 283500,
+      "restored_total": 315000,
+      "collected_unchanged": true,
+      "net_unchanged": true,
+      "document_reload": false,
+      "refresh_mechanism": "BROWSER_POLLING",
+      "actual_discount_tested": false
+    }
+  ],
+  "findings": [
+    {
+      "id": "LDK-DASH-CASHIER-PARTIAL",
+      "status": "MOCK_ONLY",
+      "actual_cash_payment_tested": false,
+      "actual_ledger_tested": false
+    },
+    {
+      "id": "LDK-DASH-CASHIER-VNPAY",
+      "status": "MOCK_ONLY",
+      "actual_sandbox_payment_tested": false,
+      "actual_signed_return_tested": false
+    },
+    {
+      "id": "LDK-DASH-CASHIER-REPLAY",
+      "status": "MOCK_ONLY",
+      "repeated_snapshot_verified": true,
+      "actual_vnpay_callback_tested": false,
+      "actual_callback_replay_tested": false,
+      "actual_ledger_tested": false
+    },
+    {
+      "id": "LDK-DASH-CASHIER-REFUND",
+      "status": "NEEDS_CONTRACT_REVIEW",
+      "rfi": "RFI-LDK-07",
+      "frontend_mock_reconciliation_verified": true,
+      "actual_refund_tested": false,
+      "actual_backend_period_tested": false
+    },
+    {
+      "id": "LDK-DASH-CASHIER-DISCOUNT",
+      "status": "MOCK_ONLY",
+      "polling_refresh_verified": true,
+      "actual_apply_remove_discount_tested": false,
+      "actual_payment_panel_tested": false,
+      "actual_ledger_tested": false,
+      "actual_realtime_tested": false
+    }
+  ],
+  "screenshots": [
+    "LDK_DASH_CASHIER_REGRESSION_2026-12-09T05-00-43-475Z_PARTIAL_PAYMENT.png",
+    "LDK_DASH_CASHIER_REGRESSION_2026-12-09T05-00-43-475Z_VNPAY_PENDING.png",
+    "LDK_DASH_CASHIER_REGRESSION_2026-12-09T05-00-43-475Z_VNPAY_FAILED.png",
+    "LDK_DASH_CASHIER_REGRESSION_2026-12-09T05-00-43-475Z_SUCCESS_REPEATED_SNAPSHOT.png",
+    "LDK_DASH_CASHIER_REGRESSION_2026-12-09T05-00-43-475Z_REFUND_RECONCILIATION.png",
+    "LDK_DASH_CASHIER_REGRESSION_2026-12-09T05-00-43-475Z_DISCOUNT_APPLIED.png",
+    "LDK_DASH_CASHIER_REGRESSION_2026-12-09T05-00-43-475Z_DISCOUNT_REMOVED.png"
+  ],
+  "errors": [],
+  "dashboard_requests": 12,
+  "document_requests": 5,
+  "unexpected_api_requests": 0,
+  "external_requests_blocked": 0,
+  "browser_write_attempts": 0,
+  "websocket_connections_intercepted": 7,
+  "staging_mutations": 0,
+  "actual_cash_payment_tested": false,
+  "actual_vnpay_callback_tested": false,
+  "actual_callback_replay_tested": false,
+  "actual_refund_tested": false,
+  "actual_discount_tested": false,
+  "actual_ledger_tested": false,
+  "actual_realtime_tested": false,
+  "source_stable": true,
+  "cleanup": true,
+  "accepted": true,
+  "passed": 5,
+  "failed": 0,
+  "blocked": 0,
+  "screenshot_manifest_matched": true,
+  "coverage": "PASSED_BRANCH_ONLY"
+}

@@ -1,0 +1,270 @@
+{
+  "suite": "LDK-05B Dashboard Common",
+  "source_sha": "4fc4d7ae2e024ed296508e7e53b092e4d3c16955",
+  "environment": "LOCAL_FRONTEND_MOCK_API",
+  "results": {
+    "COMMON-016": "PASS",
+    "COMMON-017": "PASS",
+    "COMMON-018": "PASS"
+  },
+  "observations": [
+    {
+      "id": "COMMON-016",
+      "role": "WAITER",
+      "allowed_views": [
+        "waiter"
+      ],
+      "requested_views": [
+        "waiter"
+      ],
+      "frontend_permission_check": "PASS"
+    },
+    {
+      "id": "COMMON-016",
+      "role": "KITCHEN",
+      "allowed_views": [
+        "kitchen"
+      ],
+      "requested_views": [
+        "kitchen"
+      ],
+      "frontend_permission_check": "PASS"
+    },
+    {
+      "id": "COMMON-016",
+      "role": "CASHIER",
+      "allowed_views": [
+        "cashier"
+      ],
+      "requested_views": [
+        "cashier"
+      ],
+      "frontend_permission_check": "PASS"
+    },
+    {
+      "id": "COMMON-016",
+      "role": "SUPERVISOR",
+      "allowed_views": [
+        "waiter",
+        "kitchen",
+        "cashier"
+      ],
+      "requested_views": [
+        "waiter",
+        "kitchen",
+        "cashier"
+      ],
+      "frontend_permission_check": "PASS"
+    },
+    {
+      "id": "COMMON-017",
+      "loading_verified": true,
+      "initial_500_verified": true,
+      "empty_verified": true,
+      "stale_value_preserved": 90000,
+      "reconnected_value": 120000,
+      "repeated_events": 3,
+      "document_reload": false,
+      "transport": "MOCK_WEBSOCKET"
+    },
+    {
+      "id": "COMMON-018",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "previous_day_start": "2026-12-08T17:00:00.000Z",
+      "next_day_start": "2026-12-09T17:00:00.000Z",
+      "collected_before_midnight": 90000,
+      "collected_after_midnight": 0,
+      "viewport_results": [
+        {
+          "width": 375,
+          "viewport": 375,
+          "document_width": 360,
+          "horizontal_overflow": false
+        },
+        {
+          "width": 768,
+          "viewport": 768,
+          "document_width": 753,
+          "horizontal_overflow": false
+        },
+        {
+          "width": 1366,
+          "viewport": 1366,
+          "document_width": 1351,
+          "horizontal_overflow": false
+        }
+      ],
+      "browser_clock_only": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "LDK-DASH-COMMON-RBAC",
+      "status": "NEEDS_CONTRACT_REVIEW",
+      "rfi": "RFI-LDK-04",
+      "default_permission_matrix_tested": true,
+      "mock_403_ui_tested": true,
+      "actual_backend_rbac_tested": false,
+      "actual_cross_outlet_tested": false
+    },
+    {
+      "id": "LDK-DASH-COMMON-RECOVERY",
+      "status": "MOCK_ONLY",
+      "mocked_websocket_reconnect_verified": true,
+      "actual_network_offline_tested": false,
+      "actual_staging_websocket_tested": false,
+      "actual_backend_event_tested": false
+    },
+    {
+      "id": "LDK-DASH-COMMON-PERIOD",
+      "status": "NEEDS_CONTRACT_REVIEW",
+      "rfi": "RFI-LDK-07",
+      "actual_backend_period_tested": false,
+      "actual_shift_filter_tested": false,
+      "cashier_viewports_tested": [
+        375,
+        768,
+        1366
+      ],
+      "waiter_kitchen_responsive_tested": false,
+      "mock_midnight_snapshot_tested": true
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_ROLE_WAITER.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_ROLE_KITCHEN.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_ROLE_CASHIER.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_ROLE_SUPERVISOR.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_FORBIDDEN_403.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_LOADING.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_INITIAL_ERROR.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_EMPTY.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_STALE_DATA.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_RECONNECTED.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_MIDNIGHT_BEFORE.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_MIDNIGHT_AFTER.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_VIEWPORT_375.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_VIEWPORT_768.png",
+    "LDK_DASH_COMMON_REGRESSION_2026-12-09T11-16-07-568Z_VIEWPORT_1366.png"
+  ],
+  "dashboard_requests": 19,
+  "dashboard_request_history": [
+    {
+      "role": "WAITER",
+      "view": "waiter",
+      "status": 200
+    },
+    {
+      "role": "KITCHEN",
+      "view": "kitchen",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "SUPERVISOR",
+      "view": "waiter",
+      "status": 200
+    },
+    {
+      "role": "SUPERVISOR",
+      "view": "kitchen",
+      "status": 200
+    },
+    {
+      "role": "SUPERVISOR",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "SUPERVISOR",
+      "view": "waiter",
+      "status": 200
+    },
+    {
+      "role": "SUPERVISOR",
+      "view": "kitchen",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 403
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 500
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 500
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    },
+    {
+      "role": "CASHIER",
+      "view": "cashier",
+      "status": 200
+    }
+  ],
+  "document_requests": 7,
+  "unexpected_api_requests": 0,
+  "external_requests_blocked": 0,
+  "browser_write_attempts": 0,
+  "mocked_websocket_connections": 13,
+  "mocked_websocket_reconnections": 1,
+  "staging_mutations": 0,
+  "actual_backend_rbac_tested": false,
+  "actual_cross_outlet_tested": false,
+  "actual_staging_websocket_tested": false,
+  "actual_backend_period_tested": false,
+  "os_clock_changes": 0,
+  "server_clock_changes": 0,
+  "source_stable": true,
+  "cleanup": true,
+  "accepted": true,
+  "passed": 3,
+  "failed": 0,
+  "blocked": 0,
+  "screenshot_manifest_matched": true,
+  "coverage": "PASSED_BRANCH_ONLY"
+}
