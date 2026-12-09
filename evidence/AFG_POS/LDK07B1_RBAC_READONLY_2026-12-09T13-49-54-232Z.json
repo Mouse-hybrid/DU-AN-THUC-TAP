@@ -1,0 +1,457 @@
+{
+  "suite": "LDK-07B.1 RBAC Read-only Audit",
+  "qa_sha": "ba19dc8e182022e4f0879e03e15c0ac749f2ccc2",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "status": "RBAC_READONLY_COMPLETED",
+  "checks": {
+    "RB-001": "PASS",
+    "RB-002": "PASS",
+    "RB-003": "PASS",
+    "RB-004": "PASS",
+    "RB-005": "PASS",
+    "RB-006": "PASS",
+    "RB-007": "PASS",
+    "RB-008": "PASS",
+    "RB-009": "PASS",
+    "RB-010": "PASS"
+  },
+  "observations": {
+    "RB-001": {
+      "build_verified": true,
+      "read_only": true
+    },
+    "RB-002": {
+      "accounts_verified": 6,
+      "qa2_outlet_id": "24dbd1db-2419-4d53-9826-8a386a363c93",
+      "qa3_outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "identities": [
+        {
+          "account": "qa3_admin",
+          "role": "SUPERVISOR",
+          "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+          "relevant_permissions": [
+            "SERVE_FOOD",
+            "VIEW_KDS",
+            "PROCESS_PAYMENT",
+            "TABLE_LAYOUT_MANAGE",
+            "MENU_WRITE"
+          ]
+        },
+        {
+          "account": "qa3_waiter",
+          "role": "WAITER",
+          "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+          "relevant_permissions": [
+            "SERVE_FOOD"
+          ]
+        },
+        {
+          "account": "qa3_kitchen",
+          "role": "KITCHEN",
+          "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+          "relevant_permissions": [
+            "VIEW_KDS"
+          ]
+        },
+        {
+          "account": "qa3_cashier",
+          "role": "CASHIER",
+          "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+          "relevant_permissions": [
+            "PROCESS_PAYMENT"
+          ]
+        },
+        {
+          "account": "qa2_admin",
+          "role": "SUPERVISOR",
+          "outlet_id": "24dbd1db-2419-4d53-9826-8a386a363c93",
+          "relevant_permissions": [
+            "SERVE_FOOD",
+            "VIEW_KDS",
+            "PROCESS_PAYMENT",
+            "TABLE_LAYOUT_MANAGE",
+            "MENU_WRITE"
+          ]
+        },
+        {
+          "account": "qa2_cashier",
+          "role": "CASHIER",
+          "outlet_id": "24dbd1db-2419-4d53-9826-8a386a363c93",
+          "relevant_permissions": [
+            "PROCESS_PAYMENT"
+          ]
+        }
+      ]
+    },
+    "RB-003": {
+      "effective_permissions_verified": 6,
+      "defaults_matched": true,
+      "overrides_observed": 0,
+      "role_configuration_modified": false
+    },
+    "menu_scope_diagnostic": {
+      "qa2_menu_count": 1,
+      "qa3_menu_count": 82,
+      "qa2_category_count": 1,
+      "qa3_category_count": 12,
+      "qa2_station_count": 1,
+      "qa3_station_count": 11,
+      "shared_menu_ids": 0,
+      "shared_category_ids": 0,
+      "shared_station_ids": 0,
+      "invalid_menu_references": 0,
+      "known_qa3_menu_in_qa2": false,
+      "known_qa3_menu_present": true
+    },
+    "RB-004": {
+      "qa2_tables": 1,
+      "qa3_tables": 3,
+      "qa2_menu_items": 1,
+      "qa3_menu_items": 82,
+      "shared_table_ids": 0,
+      "shared_area_ids": 0,
+      "snapshot_hashes": {
+        "qa2": "d5af13b383db81319711f5955a1ac51eebf2cf610b06bb5ed318f1ed79ef86fa",
+        "qa3": "58e66c510028e840f1fcd400830cc90d6a804035a61ec008a3767ee5c24cbbaf"
+      }
+    },
+    "RB-005": {
+      "matrix_checks": 18,
+      "allowed": 10,
+      "denied": 8,
+      "foreign_dashboard_references": 0
+    },
+    "RB-006": {
+      "account_checks": 6,
+      "selected_views": [
+        {
+          "account": "qa3_admin",
+          "view": "waiter"
+        },
+        {
+          "account": "qa3_waiter",
+          "view": "waiter"
+        },
+        {
+          "account": "qa3_kitchen",
+          "view": "kitchen"
+        },
+        {
+          "account": "qa3_cashier",
+          "view": "cashier"
+        },
+        {
+          "account": "qa2_admin",
+          "view": "waiter"
+        },
+        {
+          "account": "qa2_cashier",
+          "view": "cashier"
+        }
+      ]
+    },
+    "RB-007": {
+      "allowed_own_table_details": 6,
+      "denied_foreign_table_details": 10,
+      "both_outlet_directions_tested": true
+    },
+    "RB-008": {
+      "foreign_area_filters": 68,
+      "foreign_tables_returned": 0,
+      "qa2_has_areas": true
+    },
+    "RB-009": {
+      "query_scope_checks": 10,
+      "results": [
+        {
+          "account": "qa3_admin",
+          "view": "waiter",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa3_admin",
+          "view": "kitchen",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa3_admin",
+          "view": "cashier",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa3_waiter",
+          "view": "waiter",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa3_kitchen",
+          "view": "kitchen",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa3_cashier",
+          "view": "cashier",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa2_admin",
+          "view": "waiter",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa2_admin",
+          "view": "kitchen",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa2_admin",
+          "view": "cashier",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        },
+        {
+          "account": "qa2_cashier",
+          "view": "cashier",
+          "foreign_outlet_query_ignored": true,
+          "own_counters_preserved": true
+        }
+      ],
+      "scope_changed": false
+    },
+    "RB-010": {
+      "qa2_snapshot_unchanged": true,
+      "qa3_snapshot_unchanged": true,
+      "before": {
+        "qa2": "d5af13b383db81319711f5955a1ac51eebf2cf610b06bb5ed318f1ed79ef86fa",
+        "qa3": "58e66c510028e840f1fcd400830cc90d6a804035a61ec008a3767ee5c24cbbaf"
+      },
+      "after": {
+        "qa2": "d5af13b383db81319711f5955a1ac51eebf2cf610b06bb5ed318f1ed79ef86fa",
+        "qa3": "58e66c510028e840f1fcd400830cc90d6a804035a61ec008a3767ee5c24cbbaf"
+      },
+      "business_writes": 0
+    }
+  },
+  "errors": [],
+  "findings": [
+    {
+      "type": "QA2_MENU_FIXTURE_DRIFT",
+      "expected_seed_menu_count": 0,
+      "actual_menu_count": 1,
+      "shared_menu_ids": 0,
+      "isolation_checks_passed": true,
+      "product_defect_confirmed": false,
+      "empty_menu_seed_test_passed": false,
+      "separate_fixture_review_required": true
+    }
+  ],
+  "dashboard_matrix": [
+    {
+      "account": "qa3_admin",
+      "role": "SUPERVISOR",
+      "outlet": "QA3",
+      "view": "waiter",
+      "permission": "SERVE_FOOD",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_admin",
+      "role": "SUPERVISOR",
+      "outlet": "QA3",
+      "view": "kitchen",
+      "permission": "VIEW_KDS",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_admin",
+      "role": "SUPERVISOR",
+      "outlet": "QA3",
+      "view": "cashier",
+      "permission": "PROCESS_PAYMENT",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_waiter",
+      "role": "WAITER",
+      "outlet": "QA3",
+      "view": "waiter",
+      "permission": "SERVE_FOOD",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_waiter",
+      "role": "WAITER",
+      "outlet": "QA3",
+      "view": "kitchen",
+      "permission": "VIEW_KDS",
+      "expected_http": 403,
+      "actual_http": 403,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_waiter",
+      "role": "WAITER",
+      "outlet": "QA3",
+      "view": "cashier",
+      "permission": "PROCESS_PAYMENT",
+      "expected_http": 403,
+      "actual_http": 403,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_kitchen",
+      "role": "KITCHEN",
+      "outlet": "QA3",
+      "view": "waiter",
+      "permission": "SERVE_FOOD",
+      "expected_http": 403,
+      "actual_http": 403,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_kitchen",
+      "role": "KITCHEN",
+      "outlet": "QA3",
+      "view": "kitchen",
+      "permission": "VIEW_KDS",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_kitchen",
+      "role": "KITCHEN",
+      "outlet": "QA3",
+      "view": "cashier",
+      "permission": "PROCESS_PAYMENT",
+      "expected_http": 403,
+      "actual_http": 403,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_cashier",
+      "role": "CASHIER",
+      "outlet": "QA3",
+      "view": "waiter",
+      "permission": "SERVE_FOOD",
+      "expected_http": 403,
+      "actual_http": 403,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_cashier",
+      "role": "CASHIER",
+      "outlet": "QA3",
+      "view": "kitchen",
+      "permission": "VIEW_KDS",
+      "expected_http": 403,
+      "actual_http": 403,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa3_cashier",
+      "role": "CASHIER",
+      "outlet": "QA3",
+      "view": "cashier",
+      "permission": "PROCESS_PAYMENT",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa2_admin",
+      "role": "SUPERVISOR",
+      "outlet": "QA2",
+      "view": "waiter",
+      "permission": "SERVE_FOOD",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa2_admin",
+      "role": "SUPERVISOR",
+      "outlet": "QA2",
+      "view": "kitchen",
+      "permission": "VIEW_KDS",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa2_admin",
+      "role": "SUPERVISOR",
+      "outlet": "QA2",
+      "view": "cashier",
+      "permission": "PROCESS_PAYMENT",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa2_cashier",
+      "role": "CASHIER",
+      "outlet": "QA2",
+      "view": "waiter",
+      "permission": "SERVE_FOOD",
+      "expected_http": 403,
+      "actual_http": 403,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa2_cashier",
+      "role": "CASHIER",
+      "outlet": "QA2",
+      "view": "kitchen",
+      "permission": "VIEW_KDS",
+      "expected_http": 403,
+      "actual_http": 403,
+      "verdict": "PASS"
+    },
+    {
+      "account": "qa2_cashier",
+      "role": "CASHIER",
+      "outlet": "QA2",
+      "view": "cashier",
+      "permission": "PROCESS_PAYMENT",
+      "expected_http": 200,
+      "actual_http": 200,
+      "verdict": "PASS"
+    }
+  ],
+  "login_attempts": 6,
+  "read_requests": 166,
+  "business_write_attempts": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "snapshots_unchanged": true,
+  "permission_defaults_matched": true,
+  "actual_write_denial_tested": false,
+  "ui_guard_tested": false,
+  "full_case_passed": false,
+  "accepted": true,
+  "qa2_empty_menu_seed_verified": false,
+  "menu_isolation_verified": true,
+  "passed": 10,
+  "failed": 0,
+  "blocked": 0,
+  "coverage": "STAGING_RBAC_CROSS_OUTLET_READONLY",
+  "full_case_candidates": []
+}
