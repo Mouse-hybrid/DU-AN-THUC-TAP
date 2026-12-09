@@ -1,0 +1,68 @@
+===== LDK-02B KDS PREP SUPPLEMENT =====
+Source SHA: 55ee116d203d9738048d9078721115c3ddf353c7
+Environment: LOCAL_ISOLATED
+Staging business mutations: 0
+tests/test_ldk_kds_prep_supplement.py::test_kds_001_exact_34_15_minutes
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[null]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[zero]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[negative]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[alphabetic]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[empty]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[above-max]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_valid_boundaries[min-valid]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_valid_boundaries[max-valid]
+tests/test_ldk_kds_prep_supplement.py::test_kds_003_old_34_new_30_with_audit_and_eta
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+10 tests collected in 0.07s
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.7.0 -- D:\POS_QA_PY_ENV_55ee116d\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\POS_FRONTEND_QA_55ee116d\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 10 items
+
+tests/test_ldk_kds_prep_supplement.py::test_kds_001_exact_34_15_minutes PASSED [ 10%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[null] PASSED [ 20%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[zero] PASSED [ 30%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[negative] PASSED [ 40%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[alphabetic] PASSED [ 50%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[empty] PASSED [ 60%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_invalid_create_and_patch[above-max] PASSED [ 70%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_valid_boundaries[min-valid] PASSED [ 80%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_002_valid_boundaries[max-valid] PASSED [ 90%]
+tests/test_ldk_kds_prep_supplement.py::test_kds_003_old_34_new_30_with_audit_and_eta PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_PREP_SUPPLEMENT_20261209-101201.xml -
+======================= 10 passed, 1 warning in 16.24s ========================
+test_kds_001_: 1/1; Matched=True
+test_kds_002_: 8/8; Matched=True
+test_kds_003_: 1/1; Matched=True
+
+===== LDK-02B KDS PREP SUPPLEMENT RESULT =====
+Expected total: 10
+Actual total: 10
+PASS: 10
+FAIL: 0
+SKIPPED: 0
+Group counts matched: True
+Duplicate test identities: 0
+Source stable: True
+Staging business mutations: 0
+Temporary test removed: True
+Exit code: 0
+Accepted: True
+Evidence log: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_PREP_SUPPLEMENT_20261209-101201.log
+Evidence XML: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_PREP_SUPPLEMENT_20261209-101201.xml

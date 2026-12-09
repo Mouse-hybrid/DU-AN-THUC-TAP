@@ -1,0 +1,130 @@
+===== LDK-02 KDS ETA BACKEND =====
+Source SHA: 55ee116d203d9738048d9078721115c3ddf353c7
+Environment: LOCAL_ISOLATED
+Staging business mutations: 0
+Expected total: 38
+
+===== TEST COLLECTION =====
+tests/test_kitchen_plan.py::test_single_ticket_starts_now
+tests/test_kitchen_plan.py::test_same_order_same_station_slow_dish_first
+tests/test_kitchen_plan.py::test_starter_cooks_now_and_does_not_wait_for_main
+tests/test_kitchen_plan.py::test_starters_of_three_tables_batch_now
+tests/test_kitchen_plan.py::test_dessert_starts_after_mains_of_any_station
+tests/test_kitchen_plan.py::test_other_station_does_not_delay
+tests/test_kitchen_plan.py::test_in_progress_counts_but_is_not_returned
+tests/test_kitchen_plan.py::test_batch_same_dish_across_orders
+tests/test_kitchen_plan.py::test_orders_sorted_by_latest_start_across_orders
+tests/test_kitchen_plan.py::test_batch_window_splits_late_ticket
+tests/test_kitchen_plan.py::test_empty
+tests/test_kitchen_plan.py::test_queue_query_count_does_not_grow_with_tickets
+tests/test_kitchen_plan.py::test_queue_orders_slow_dish_first_with_suggested_start
+tests/test_kitchen_plan.py::test_queue_starter_course_is_not_delayed
+tests/test_kitchen_plan.py::test_menu_course_rejects_null_and_unknown
+tests/test_kitchen_plan.py::test_prep_snapshot_survives_menu_edit_and_eta
+tests/test_kitchen_plan.py::test_eta_waits_for_suggested_start
+tests/test_kitchen_plan.py::test_queue_returns_menu_image
+tests/test_kitchen_plan.py::test_start_cooking_keeps_plan_for_queued_tab
+tests/test_kitchen_plan.py::test_same_dish_two_tables_is_batched
+tests/test_kitchen_plan.py::test_rush_stays_on_top
+tests/test_kitchen_plan.py::test_batched_entries_list_tables
+tests/test_kitchen_plan.py::test_batch_window_is_max_2_prep_boundary
+tests/test_kitchen_plan.py::test_batch_never_mixes_station_or_dish
+tests/test_kitchen_plan.py::test_batch_tables_ignore_blank_and_dedupe
+tests/test_kitchen_plan.py::test_vip_above_normal_below_rush
+tests/test_menu_write.py::test_create_menu_item_forbidden_for_waiter
+tests/test_menu_write.py::test_create_menu_item_requires_idempotency_key
+tests/test_menu_write.py::test_create_menu_item_success_and_replay
+tests/test_menu_write.py::test_create_menu_item_rejects_nonpositive_price
+tests/test_menu_write.py::test_create_menu_item_unknown_station
+tests/test_menu_write.py::test_patch_menu_item
+tests/test_menu_write.py::test_patch_menu_item_empty_body_and_forbidden
+tests/test_menu_write.py::test_patch_menu_item_not_found
+tests/test_menu_write.py::test_prep_minutes_default_create_and_patch
+tests/test_migration_0025.py::test_upgrade_downgrade_roundtrip
+tests/test_migration_0025.py::test_0026_snapshot_column_roundtrip
+tests/test_migration_0025.py::test_revision_chain
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+38 tests collected in 0.74s
+
+===== TEST EXECUTION =====
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.7.0 -- D:\POS_QA_PY_ENV_55ee116d\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\POS_FRONTEND_QA_55ee116d\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 38 items
+
+tests/test_kitchen_plan.py::test_single_ticket_starts_now PASSED         [  2%]
+tests/test_kitchen_plan.py::test_same_order_same_station_slow_dish_first PASSED [  5%]
+tests/test_kitchen_plan.py::test_starter_cooks_now_and_does_not_wait_for_main PASSED [  7%]
+tests/test_kitchen_plan.py::test_starters_of_three_tables_batch_now PASSED [ 10%]
+tests/test_kitchen_plan.py::test_dessert_starts_after_mains_of_any_station PASSED [ 13%]
+tests/test_kitchen_plan.py::test_other_station_does_not_delay PASSED     [ 15%]
+tests/test_kitchen_plan.py::test_in_progress_counts_but_is_not_returned PASSED [ 18%]
+tests/test_kitchen_plan.py::test_batch_same_dish_across_orders PASSED    [ 21%]
+tests/test_kitchen_plan.py::test_orders_sorted_by_latest_start_across_orders PASSED [ 23%]
+tests/test_kitchen_plan.py::test_batch_window_splits_late_ticket PASSED  [ 26%]
+tests/test_kitchen_plan.py::test_empty PASSED                            [ 28%]
+tests/test_kitchen_plan.py::test_queue_query_count_does_not_grow_with_tickets PASSED [ 31%]
+tests/test_kitchen_plan.py::test_queue_orders_slow_dish_first_with_suggested_start PASSED [ 34%]
+tests/test_kitchen_plan.py::test_queue_starter_course_is_not_delayed PASSED [ 36%]
+tests/test_kitchen_plan.py::test_menu_course_rejects_null_and_unknown PASSED [ 39%]
+tests/test_kitchen_plan.py::test_prep_snapshot_survives_menu_edit_and_eta PASSED [ 42%]
+tests/test_kitchen_plan.py::test_eta_waits_for_suggested_start PASSED    [ 44%]
+tests/test_kitchen_plan.py::test_queue_returns_menu_image PASSED         [ 47%]
+tests/test_kitchen_plan.py::test_start_cooking_keeps_plan_for_queued_tab PASSED [ 50%]
+tests/test_kitchen_plan.py::test_same_dish_two_tables_is_batched PASSED  [ 52%]
+tests/test_kitchen_plan.py::test_rush_stays_on_top PASSED                [ 55%]
+tests/test_kitchen_plan.py::test_batched_entries_list_tables PASSED      [ 57%]
+tests/test_kitchen_plan.py::test_batch_window_is_max_2_prep_boundary PASSED [ 60%]
+tests/test_kitchen_plan.py::test_batch_never_mixes_station_or_dish PASSED [ 63%]
+tests/test_kitchen_plan.py::test_batch_tables_ignore_blank_and_dedupe PASSED [ 65%]
+tests/test_kitchen_plan.py::test_vip_above_normal_below_rush PASSED      [ 68%]
+tests/test_menu_write.py::test_create_menu_item_forbidden_for_waiter PASSED [ 71%]
+tests/test_menu_write.py::test_create_menu_item_requires_idempotency_key PASSED [ 73%]
+tests/test_menu_write.py::test_create_menu_item_success_and_replay PASSED [ 76%]
+tests/test_menu_write.py::test_create_menu_item_rejects_nonpositive_price PASSED [ 78%]
+tests/test_menu_write.py::test_create_menu_item_unknown_station PASSED   [ 81%]
+tests/test_menu_write.py::test_patch_menu_item PASSED                    [ 84%]
+tests/test_menu_write.py::test_patch_menu_item_empty_body_and_forbidden PASSED [ 86%]
+tests/test_menu_write.py::test_patch_menu_item_not_found PASSED          [ 89%]
+tests/test_menu_write.py::test_prep_minutes_default_create_and_patch PASSED [ 92%]
+tests/test_migration_0025.py::test_upgrade_downgrade_roundtrip PASSED    [ 94%]
+tests/test_migration_0025.py::test_0026_snapshot_column_roundtrip PASSED [ 97%]
+tests/test_migration_0025.py::test_revision_chain PASSED                 [100%]
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_ETA_BACKEND_20261209-100731.xml -
+======================= 38 passed, 1 warning in 27.44s ========================
+
+===== SUITE VERIFICATION =====
+test_kitchen_plan: 26/26; Matched=True
+test_menu_write: 9/9; Matched=True
+test_migration_0025: 3/3; Matched=True
+
+===== LDK-02 KDS ETA BACKEND RESULT =====
+Expected total: 38
+Actual total: 38
+PASS: 38
+FAIL: 0
+SKIPPED: 0
+Suite counts matched: True
+Duplicate test identities: 0
+Source stable: True
+Staging business mutations: 0
+Exit code: 0
+Accepted: True
+Evidence log: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_ETA_BACKEND_20261209-100731.log
+Evidence XML: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_ETA_BACKEND_20261209-100731.xml

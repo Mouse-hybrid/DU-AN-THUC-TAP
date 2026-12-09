@@ -1,0 +1,97 @@
+{
+  "suite": "LDK-02C Menu UI Validation",
+  "testcase": "QA-KDS-002",
+  "environment": "STAGING",
+  "expected_sha": "4fc4d7ae2e024ed296508e7e53b092e4d3c16955",
+  "invalid_results": [
+    {
+      "label": "empty",
+      "value": "",
+      "validation_visible": true,
+      "write_attempts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "label": "zero",
+      "value": "0",
+      "validation_visible": true,
+      "write_attempts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "label": "negative",
+      "value": "-1",
+      "validation_visible": true,
+      "write_attempts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "label": "alphabetic",
+      "value": "abc",
+      "validation_visible": true,
+      "write_attempts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "label": "fraction",
+      "value": "1.5",
+      "validation_visible": true,
+      "write_attempts": 0,
+      "verdict": "PASS"
+    },
+    {
+      "label": "above-max",
+      "value": "241",
+      "validation_visible": true,
+      "write_attempts": 0,
+      "verdict": "PASS"
+    }
+  ],
+  "valid_results": [
+    {
+      "minutes": 1,
+      "validation_cleared": true,
+      "submitted": false,
+      "verdict": "PASS"
+    },
+    {
+      "minutes": 15,
+      "validation_cleared": true,
+      "submitted": false,
+      "verdict": "PASS"
+    },
+    {
+      "minutes": 34,
+      "validation_cleared": true,
+      "submitted": false,
+      "verdict": "PASS"
+    },
+    {
+      "minutes": 239,
+      "validation_cleared": true,
+      "submitted": false,
+      "verdict": "PASS"
+    },
+    {
+      "minutes": 240,
+      "validation_cleared": true,
+      "submitted": false,
+      "verdict": "PASS"
+    }
+  ],
+  "screenshots": [
+    "LDK_KDS_MENU_VALIDATION_2026-12-09T03-17-17-022Z_INVALID_241.png",
+    "LDK_KDS_MENU_VALIDATION_2026-12-09T03-17-17-022Z_VALID_240.png"
+  ],
+  "browser_write_attempts": 0,
+  "forwarded_business_writes": 0,
+  "menu_unchanged": true,
+  "build_stable": true,
+  "cleanup": "NOT_REQUIRED",
+  "verdict": "PASS_CANDIDATE",
+  "accepted": true,
+  "build_before": "4fc4d7ae2e024ed296508e7e53b092e4d3c16955",
+  "default_minutes": 10,
+  "form_discarded": true,
+  "build_after": "4fc4d7ae2e024ed296508e7e53b092e4d3c16955"
+}

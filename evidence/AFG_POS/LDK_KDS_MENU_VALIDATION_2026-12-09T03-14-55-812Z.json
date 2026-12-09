@@ -1,0 +1,17 @@
+{
+  "suite": "LDK-02C Menu UI Validation",
+  "testcase": "QA-KDS-002",
+  "environment": "STAGING",
+  "expected_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "invalid_results": [],
+  "valid_results": [],
+  "screenshots": [],
+  "browser_write_attempts": 0,
+  "forwarded_business_writes": 0,
+  "menu_unchanged": false,
+  "build_stable": false,
+  "cleanup": "NOT_REQUIRED",
+  "verdict": "BLOCKED",
+  "accepted": false,
+  "failure_reason": "BLOCKED_BUILD_CHANGED"
+}
