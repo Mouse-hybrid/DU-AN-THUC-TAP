@@ -1,0 +1,138 @@
+{
+  "suite": "LDK-09 Dashboard Ledger Read-only",
+  "environment": "QA3_STAGING_READ_ONLY",
+  "qa_sha": "a6babff17c4e7c88b390c296f38cf00dd26b0496",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "historical_evidence": "evidence/AFG_POS/LDK_KDS_STAGING_FUNCTIONAL_V2_2026-12-09T15-44-17-517Z.json",
+  "checks": {
+    "DG-001": "PASS",
+    "DG-002": "PASS",
+    "DG-003": "PASS",
+    "DG-004": "PASS",
+    "DG-005": "PASS",
+    "DG-006": "PASS",
+    "DG-007": "PASS",
+    "DG-008": "PASS",
+    "DG-009": "PASS",
+    "DG-010": "PASS"
+  },
+  "observations": {
+    "DG-001": {
+      "roles_verified": 3,
+      "own_view_verified": true,
+      "foreign_blocks_null": true,
+      "cross_outlet_retest_performed": false
+    },
+    "DG-002": {
+      "tables": 3,
+      "serving": 0,
+      "billing": 0,
+      "cleaning": 0,
+      "nonempty_serving_branch": false
+    },
+    "DG-003": {
+      "ready_lines": 0,
+      "billing_tables": 0,
+      "list_ids_unique": true,
+      "active_ready_branch": false,
+      "pickup_served_performed": false
+    },
+    "DG-004": {
+      "queue_tickets": 0,
+      "workload": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "active_lifecycle_tested": false,
+      "nonempty_queue_branch": false
+    },
+    "DG-005": {
+      "stations_tested": 2,
+      "station_counts": [
+        0,
+        0
+      ],
+      "nonempty_station_branch": false,
+      "ui_station_filter_tested": false
+    },
+    "DG-006": {
+      "collected": "3198600.00",
+      "refunded": "0",
+      "net": "3198600.00",
+      "ledger_aggregation_verified": true,
+      "actual_refund_created": false
+    },
+    "DG-007": {
+      "cash_expected": "3198600.00",
+      "cash_formula_verified": true,
+      "shift_accounting_tested": false
+    },
+    "DG-008": {
+      "order_id": "5b644154-b32b-4ed0-b39f-25712f21c455",
+      "payment_id": "c9c37ae1-20de-4a54-b133-2d7823bd221c",
+      "order_status": "CLOSED",
+      "payment_count": 1,
+      "method": "CASH",
+      "amount": "20000.00",
+      "remaining": "0",
+      "replay_performed": false
+    },
+    "DG-009": {
+      "order_id": "b0132c9d-6ac8-410c-b16b-c368606cd03f",
+      "payment_id": "307fd552-c41e-4d75-95a1-d14a3e2597a0",
+      "order_status": "CLOSED",
+      "payment_count": 1,
+      "method": "CASH",
+      "amount": "10000.00",
+      "remaining": "0",
+      "replay_performed": false
+    },
+    "DG-010": {
+      "timezone": "UTC+7",
+      "roles_verified": 3,
+      "samples": [
+        {
+          "role": "waiter",
+          "day_start": "2026-12-08T17:00:00Z"
+        },
+        {
+          "role": "kitchen",
+          "day_start": "2026-12-08T17:00:00Z"
+        },
+        {
+          "role": "cashier",
+          "day_start": "2026-12-08T17:00:00Z"
+        }
+      ],
+      "midnight_transition_tested": false
+    }
+  },
+  "findings": [],
+  "errors": [],
+  "read_requests": 29,
+  "login_attempts": 3,
+  "business_write_attempts": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "full_case_passed": false,
+  "full_case_candidates": [],
+  "accepted": true,
+  "historical_evidence_sha256": "c550d0f17e68abd253b14682b8ff2699b40d551b56b61b28e3e2551b72b925f2",
+  "runner_sha256": "f877305ca13efc4347bc3124c5b0dbed78f9c7d2657fcbf817ceef6fc5a923cc",
+  "passed": 10,
+  "failed": 0,
+  "blocked": 0,
+  "coverage": "LIVE_READONLY_SNAPSHOT_AND_HISTORICAL_LEDGER",
+  "partial_cases": [
+    "QA-DASH-001",
+    "QA-DASH-002",
+    "QA-DASH-003",
+    "QA-DASH-006",
+    "QA-DASH-007",
+    "QA-DASH-013",
+    "QA-DASH-014",
+    "QA-DASH-018"
+  ]
+}
