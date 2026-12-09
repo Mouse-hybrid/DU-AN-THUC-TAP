@@ -1,0 +1,380 @@
+{
+  "suite": "LDK-07B.2 RBAC UI and Write Denial",
+  "qa_sha": "b24a9507704591501de6fa230cbe74f0a5cae1f1",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "status": "RBAC_UI_WRITE_DENIAL_COMPLETED",
+  "checks": {
+    "RW-001": "PASS",
+    "RW-002": "PASS",
+    "RW-003": "PASS",
+    "RW-004": "PASS",
+    "RW-005": "PASS",
+    "RW-006": "PASS",
+    "RW-007": "PASS",
+    "RW-008": "PASS",
+    "RW-009": "PASS",
+    "RW-010": "PASS"
+  },
+  "observations": {
+    "RW-001": {
+      "verified_accounts": 6,
+      "fixture_owned_by_qa_outlets": true,
+      "prior_rbac_evidence_verified": true,
+      "active_priority_fixture": false
+    },
+    "RW-002": {
+      "combinations": 6,
+      "results": [
+        {
+          "account": "qa3_admin",
+          "permission": "TABLE_LAYOUT_MANAGE",
+          "allowed": true,
+          "requested_path": "/admin/layout",
+          "final_path": "/admin/layout",
+          "verdict": "PASS"
+        },
+        {
+          "account": "qa3_waiter",
+          "permission": "TABLE_LAYOUT_MANAGE",
+          "allowed": false,
+          "requested_path": "/admin/layout",
+          "final_path": "/tables",
+          "verdict": "PASS"
+        },
+        {
+          "account": "qa3_kitchen",
+          "permission": "TABLE_LAYOUT_MANAGE",
+          "allowed": false,
+          "requested_path": "/admin/layout",
+          "final_path": "/kitchen",
+          "verdict": "PASS"
+        },
+        {
+          "account": "qa3_cashier",
+          "permission": "TABLE_LAYOUT_MANAGE",
+          "allowed": false,
+          "requested_path": "/admin/layout",
+          "final_path": "/cashier",
+          "verdict": "PASS"
+        },
+        {
+          "account": "qa2_admin",
+          "permission": "TABLE_LAYOUT_MANAGE",
+          "allowed": true,
+          "requested_path": "/admin/layout",
+          "final_path": "/admin/layout",
+          "verdict": "PASS"
+        },
+        {
+          "account": "qa2_cashier",
+          "permission": "TABLE_LAYOUT_MANAGE",
+          "allowed": false,
+          "requested_path": "/admin/layout",
+          "final_path": "/cashier",
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "RW-003": {
+      "combinations": 4,
+      "results": [
+        {
+          "account": "qa3_admin",
+          "permission": "MENU_WRITE",
+          "allowed": true,
+          "requested_path": "/admin/menu/4e190566-e761-410d-9a3f-1a995ce2ddde/edit",
+          "final_path": "/admin/menu/4e190566-e761-410d-9a3f-1a995ce2ddde/edit",
+          "verdict": "PASS"
+        },
+        {
+          "account": "qa3_waiter",
+          "permission": "MENU_WRITE",
+          "allowed": false,
+          "requested_path": "/admin/menu/4e190566-e761-410d-9a3f-1a995ce2ddde/edit",
+          "final_path": "/tables",
+          "verdict": "PASS"
+        },
+        {
+          "account": "qa3_kitchen",
+          "permission": "MENU_WRITE",
+          "allowed": false,
+          "requested_path": "/admin/menu/4e190566-e761-410d-9a3f-1a995ce2ddde/edit",
+          "final_path": "/kitchen",
+          "verdict": "PASS"
+        },
+        {
+          "account": "qa3_cashier",
+          "permission": "MENU_WRITE",
+          "allowed": false,
+          "requested_path": "/admin/menu/4e190566-e761-410d-9a3f-1a995ce2ddde/edit",
+          "final_path": "/cashier",
+          "verdict": "PASS"
+        }
+      ]
+    },
+    "RW-004": {
+      "accounts": 6,
+      "views_verified": 10,
+      "results": [
+        {
+          "account": "qa3_admin",
+          "allowed_views": [
+            "waiter",
+            "kitchen",
+            "cashier"
+          ],
+          "verified_views": [
+            "waiter",
+            "kitchen",
+            "cashier"
+          ],
+          "unauthorized_tabs_visible": false
+        },
+        {
+          "account": "qa3_waiter",
+          "allowed_views": [
+            "waiter"
+          ],
+          "verified_views": [
+            "waiter"
+          ],
+          "unauthorized_tabs_visible": false
+        },
+        {
+          "account": "qa3_kitchen",
+          "allowed_views": [
+            "kitchen"
+          ],
+          "verified_views": [
+            "kitchen"
+          ],
+          "unauthorized_tabs_visible": false
+        },
+        {
+          "account": "qa3_cashier",
+          "allowed_views": [
+            "cashier"
+          ],
+          "verified_views": [
+            "cashier"
+          ],
+          "unauthorized_tabs_visible": false
+        },
+        {
+          "account": "qa2_admin",
+          "allowed_views": [
+            "waiter",
+            "kitchen",
+            "cashier"
+          ],
+          "verified_views": [
+            "waiter",
+            "kitchen",
+            "cashier"
+          ],
+          "unauthorized_tabs_visible": false
+        },
+        {
+          "account": "qa2_cashier",
+          "allowed_views": [
+            "cashier"
+          ],
+          "verified_views": [
+            "cashier"
+          ],
+          "unauthorized_tabs_visible": false
+        }
+      ]
+    },
+    "reconciliation": {
+      "before": {
+        "inventory": {
+          "qa2": "d5af13b383db81319711f5955a1ac51eebf2cf610b06bb5ed318f1ed79ef86fa",
+          "qa3": "58e66c510028e840f1fcd400830cc90d6a804035a61ec008a3767ee5c24cbbaf",
+          "historical_order": "120353331e8d55acbe3dbfdf9db548d0d6ef88b6937309a8f29cb80efed03c67"
+        },
+        "audit": {
+          "qa2": 1,
+          "qa3": 235
+        }
+      },
+      "after": {
+        "inventory": {
+          "qa2": "d5af13b383db81319711f5955a1ac51eebf2cf610b06bb5ed318f1ed79ef86fa",
+          "qa3": "58e66c510028e840f1fcd400830cc90d6a804035a61ec008a3767ee5c24cbbaf",
+          "historical_order": "120353331e8d55acbe3dbfdf9db548d0d6ef88b6937309a8f29cb80efed03c67"
+        },
+        "audit": {
+          "qa2": 1,
+          "qa3": 235
+        }
+      },
+      "snapshots_unchanged": true,
+      "audit_unchanged": true
+    },
+    "RW-005": {
+      "expected_403": 3,
+      "actual_403": 3
+    },
+    "RW-006": {
+      "both_directions_tested": true,
+      "expected_404": 2,
+      "actual_404": 2
+    },
+    "RW-007": {
+      "expected_403": 3,
+      "actual_403": 3,
+      "prep_minutes_payload": 15
+    },
+    "RW-008": {
+      "expected_http": 403,
+      "actual_http": 403,
+      "required_permission": "ORDER_WRITE",
+      "historical_order_only": true,
+      "active_order_priority_tested": false,
+      "deadline_write_tested": false
+    },
+    "RW-009": {
+      "snapshots_unchanged": true,
+      "audit_unchanged": true,
+      "denied_requests": 9,
+      "successful_business_writes": 0
+    },
+    "RW-010": {
+      "screenshots": 16,
+      "negative_requests": 9,
+      "browser_cleanup": true,
+      "build_stable": true
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-002_qa3_admin.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-002_qa3_waiter.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-002_qa3_kitchen.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-002_qa3_cashier.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-002_qa2_admin.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-002_qa2_cashier.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-003_qa3_admin.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-003_qa3_waiter.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-003_qa3_kitchen.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-003_qa3_cashier.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-004_qa3_admin.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-004_qa3_waiter.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-004_qa3_kitchen.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-004_qa3_cashier.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-004_qa2_admin.png",
+    "LDK07B2_2026-12-09T14-01-37-395Z_RW-004_qa2_cashier.png"
+  ],
+  "negative_requests": [
+    {
+      "checkpoint": "RW-005",
+      "operation": "LAYOUT_ROLE_DENIAL",
+      "account": "qa3_waiter",
+      "expected_http": 403,
+      "actual_http": 403,
+      "outcome": "EXPECTED_DENIAL"
+    },
+    {
+      "checkpoint": "RW-005",
+      "operation": "LAYOUT_ROLE_DENIAL",
+      "account": "qa3_kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "outcome": "EXPECTED_DENIAL"
+    },
+    {
+      "checkpoint": "RW-005",
+      "operation": "LAYOUT_ROLE_DENIAL",
+      "account": "qa3_cashier",
+      "expected_http": 403,
+      "actual_http": 403,
+      "outcome": "EXPECTED_DENIAL"
+    },
+    {
+      "checkpoint": "RW-006",
+      "operation": "QA2_TO_QA3_LAYOUT_DENIAL",
+      "account": "qa2_admin",
+      "expected_http": 404,
+      "actual_http": 404,
+      "outcome": "EXPECTED_DENIAL"
+    },
+    {
+      "checkpoint": "RW-006",
+      "operation": "QA3_TO_QA2_LAYOUT_DENIAL",
+      "account": "qa3_admin",
+      "expected_http": 404,
+      "actual_http": 404,
+      "outcome": "EXPECTED_DENIAL"
+    },
+    {
+      "checkpoint": "RW-007",
+      "operation": "MENU_DURATION_ROLE_DENIAL",
+      "account": "qa3_waiter",
+      "expected_http": 403,
+      "actual_http": 403,
+      "outcome": "EXPECTED_DENIAL"
+    },
+    {
+      "checkpoint": "RW-007",
+      "operation": "MENU_DURATION_ROLE_DENIAL",
+      "account": "qa3_kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "outcome": "EXPECTED_DENIAL"
+    },
+    {
+      "checkpoint": "RW-007",
+      "operation": "MENU_DURATION_ROLE_DENIAL",
+      "account": "qa3_cashier",
+      "expected_http": 403,
+      "actual_http": 403,
+      "outcome": "EXPECTED_DENIAL"
+    },
+    {
+      "checkpoint": "RW-008",
+      "operation": "KITCHEN_PRIORITY_DENIAL",
+      "account": "qa3_kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "outcome": "EXPECTED_DENIAL"
+    }
+  ],
+  "login_attempts": 6,
+  "read_requests": 81,
+  "negative_write_attempts": 9,
+  "successful_unexpected_writes": 0,
+  "unexpected_browser_writes": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "snapshots_unchanged": true,
+  "audit_unchanged": true,
+  "browser_cleanup": true,
+  "operator_attested_approval": true,
+  "approval_reference": "referencce",
+  "rfi_04_independently_verified": false,
+  "full_case_passed": false,
+  "accepted": true,
+  "fixture": {
+    "qa2_table_id": "c09d7aef-945f-4752-8e9e-f7f02d310808",
+    "qa3_table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "menu_id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+    "historical_order_id": "07c465e0-c832-47f3-b0df-4438cffe1061",
+    "historical_item_id": "ec09d6fa-4deb-4f0f-a500-1c009a693d07",
+    "historical_order_status": "CLOSED"
+  },
+  "screenshot_manifest_verified": true,
+  "passed": 10,
+  "failed": 0,
+  "blocked": 0,
+  "coverage": "STAGING_RBAC_UI_AND_WRITE_DENIAL",
+  "full_case_candidates": [
+    "QA-LAY-013",
+    "QA-LAY-014",
+    "QA-DASH-016"
+  ],
+  "partial_cases": [
+    "QA-KDS-017"
+  ]
+}
