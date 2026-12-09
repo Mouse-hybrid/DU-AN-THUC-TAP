@@ -157,7 +157,8 @@ function WaiterFloor({ data, refreshKey }: { data: WaiterDashboard; refreshKey: 
   const mapArea = areas.find((area) => area.id === areaId) ?? areas[0];
   const cols = mapArea?.cols ?? FLOOR_COLS;
   const rows = mapArea?.rows ?? FLOOR_ROWS;
-  const [fitRef, scale] = useFitScale(cols * FLOOR_CELL, 0.3);
+  // 44 = lề trang + lề dưới thẻ "Sơ đồ bàn"
+  const [fitRef, scale] = useFitScale(cols * FLOOR_CELL, 0.3, rows * FLOOR_CELL, 44);
   const readyByTable = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of data.ready_list) counts.set(item.table_id, (counts.get(item.table_id) ?? 0) + item.quantity);
@@ -204,6 +205,7 @@ function WaiterFloor({ data, refreshKey }: { data: WaiterDashboard; refreshKey: 
   return (
     <>
       {failed ? <p className="nova-dash-note" role="alert">Chưa cập nhật được sơ đồ, đang hiện dữ liệu lần trước.</p> : null}
+      <div className="nova-map-bar">
       {areas.length > 1 ? (
         <div className="nova-layout-tabs" role="tablist" aria-label="Tầng">
           {areas.map((area) => (
@@ -225,6 +227,7 @@ function WaiterFloor({ data, refreshKey }: { data: WaiterDashboard; refreshKey: 
           <li key={item.tone}><i className={`nova-floor-dot nova-floor-dot--${item.tone}`} aria-hidden="true" />{item.label}</li>
         ))}
       </ul>
+      </div>
       {mapArea ? (
         <div className="nova-layout-scroll" ref={fitRef}>
           <div style={{ width: cols * FLOOR_CELL * scale, height: rows * FLOOR_CELL * scale }}>
@@ -757,7 +760,7 @@ export function DashboardPage() {
         </div>
       }
     >
-      <main className="nova-content">
+      <main className="nova-content nova-content--fit nova-content--fill">
         <div className="nova-page-toolbar">
           <div className="nova-page-heading">
             <p className="nova-eyebrow">Tổng quan theo vai trò</p>
@@ -765,6 +768,22 @@ export function DashboardPage() {
             {data ? <p>Cập nhật lúc {formatShortDateTime(data.generated_at)}</p> : null}
           </div>
           <div className="nova-toolbar-actions">
+            {allowed.length > 1 ? (
+              <div className="nova-kds-tabs" role="tablist" aria-label="Chọn view">
+                {allowed.map((v) => (
+                  <button
+                    key={v}
+                    className={`nova-kds-tab${view === v ? " nova-kds-tab--active" : ""}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === v}
+                    onClick={() => setSelected(v)}
+                  >
+                    {VIEW_LABEL[v]}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <Button
               variant="secondary"
               type="button"
@@ -778,23 +797,6 @@ export function DashboardPage() {
             </Button>
           </div>
         </div>
-
-        {allowed.length > 1 ? (
-          <div className="nova-kds-tabs" role="tablist" aria-label="Chọn view">
-            {allowed.map((v) => (
-              <button
-                key={v}
-                className={`nova-kds-tab${view === v ? " nova-kds-tab--active" : ""}`}
-                type="button"
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => setSelected(v)}
-              >
-                {VIEW_LABEL[v]}
-              </button>
-            ))}
-          </div>
-        ) : null}
 
         {body}
       </main>

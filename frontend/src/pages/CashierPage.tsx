@@ -38,7 +38,7 @@ export function CashierPage() {
 
   return (
     <AppShell topbar={<div><p className="nova-topbar-label">NOVA POS</p><strong>Thu ngân</strong></div>}>
-      <main className="nova-content nova-cashier">
+      <main className="nova-content nova-content--fit nova-content--fill nova-cashier">
         <section className="nova-cashier-list" aria-labelledby="nova-cashier-title">
           <div className="nova-section-heading">
             <h1 id="nova-cashier-title">Chờ thanh toán</h1>

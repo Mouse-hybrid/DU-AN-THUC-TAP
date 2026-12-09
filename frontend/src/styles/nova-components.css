@@ -4407,3 +4407,58 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-dash-ready-row > .nova-dash-row { flex: 1 1 auto; min-width: 0; }
 .nova-dash-serve { flex: 0 0 auto; min-height: 40px; padding: 0 14px; }
 .nova-dash-served { margin: 0 0 var(--nova-space-2); color: var(--nova-color-primary-deep); font-weight: 700; }
+
+/* ---- Màn vừa một trang (09/12): màn thao tác hằng ngày không bắt người dùng cuộn dọc ---- */
+/* Lề và khoảng cách gọn hơn; phần chính (mặt bằng, bảng) co theo chỗ còn lại (useFitScale). */
+.nova-content--fit { padding-top: var(--nova-space-4); padding-bottom: var(--nova-space-4); }
+.nova-content--fit .nova-page-toolbar { margin-bottom: var(--nova-space-3); gap: var(--nova-space-3); }
+.nova-content--fit .nova-table-stats { gap: var(--nova-space-2); margin-bottom: var(--nova-space-3); }
+.nova-content--fit .nova-table-stat { padding: var(--nova-space-2) var(--nova-space-3); }
+.nova-content--fit .nova-table-stat > strong { width: 34px; height: 34px; font-size: var(--nova-font-size-md, 1.125rem); }
+/* Tab tầng, tóm tắt tầng và chú thích màu chung một hàng */
+.nova-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nova-space-2) var(--nova-space-4); margin-bottom: var(--nova-space-2); }
+.nova-map-bar > .nova-layout-tabs, .nova-map-bar > .nova-layout-summary, .nova-map-bar > .nova-floor-legend { margin: 0; }
+.nova-map-bar > .nova-floor-legend { gap: var(--nova-space-1, 4px) var(--nova-space-3); font-size: 12px; }
+/* Mặt bằng co theo chiều cao thì nằm giữa khung thay vì dạt trái */
+.nova-map-workspace .nova-layout-scroll > div { margin-inline: auto; }
+/* Cột thao tác nhanh gọn lại cho bằng chiều cao mặt bằng: gợi ý dài hiện ở thanh chọn bàn khi bấm, và ở tooltip */
+.nova-content--fit .nova-layout-side { gap: var(--nova-space-2); }
+.nova-content--fit .nova-quick-card { padding: var(--nova-space-3); }
+.nova-content--fit .nova-quick-card .nova-readonly-note,
+.nova-content--fit .nova-quick-action small { display: none; }
+.nova-content--fit .nova-quick-action { min-height: 40px; align-content: center; }
+/* Màn 901–1280px: giữ cột thao tác bên cạnh mặt bằng; xếp xuống dưới sẽ lại phải cuộn */
+@media (min-width: 901px) and (max-width: 1280px) {
+  .nova-content--fit .nova-map-workspace { grid-template-columns: minmax(0, 1fr) 220px; }
+  .nova-content--fit .nova-map-workspace > .nova-layout-side { grid-template-columns: minmax(0, 1fr); }
+}
+/* Ô thống kê một hàng từ 1100px; dòng phụ "trên N bàn" bỏ cho gọn (tổng số bàn đã có ở tab tầng) */
+@media (min-width: 1100px) {
+  .nova-content--fit .nova-table-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.nova-content--fit .nova-table-stat small { display: none; }
+.nova-content--fit .nova-table-stat span { white-space: normal; line-height: 1.25; }
+/* Tab vai trò đặt cạnh nút Làm mới */
+.nova-content--fit .nova-toolbar-actions > .nova-kds-tabs { margin: 0; }
+.nova-content--fit .nova-dash-kpis { margin-bottom: var(--nova-space-3); }
+.nova-content--fit .nova-dash-kpis .nova-stat-card { padding: var(--nova-space-2) var(--nova-space-3); }
+/* Tổng quan: lưới chiếm hết chiều cao còn lại, mỗi cột tự cuộn khi danh sách dài (72px = thanh trên) */
+@media (min-width: 901px) {
+  .nova-content--fill { display: flex; flex-direction: column; height: calc(100dvh - 72px); }
+  .nova-content--fill > * { flex: 0 0 auto; }
+  .nova-content--fill > .nova-dash-grid { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  .nova-content--fill .nova-dash-col { min-height: 0; overflow-y: auto; align-content: start; }
+}
+/* Bếp, Điều phối: khung phiếu chiếm phần còn lại và tự cuộn; lề nhỏ để viền, bóng phiếu không bị cắt */
+@media (min-width: 901px) {
+  .nova-content--fill > .nova-kds-board,
+  .nova-content--fill > .nova-expo-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; padding: 4px; margin: -4px; }
+  /* Thu ngân: hai cột (bàn chờ, đơn đang chọn) cuộn riêng */
+  .nova-cashier.nova-content--fill { display: grid; align-items: stretch; }
+  .nova-cashier.nova-content--fill > * { min-height: 0; overflow-y: auto; }
+}
+/* Dải bàn chưa xếp: một hàng cao cố định, cuộn ngang (chiều cao khớp MAP_TRAY_HEIGHT trong TablesPage) */
+@media (min-width: 900px) {
+  .nova-content--fit .nova-map-tray { height: 140px; margin-top: var(--nova-space-4); overflow: hidden; }
+  .nova-content--fit .nova-map-tray .nova-layout-tray { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--nova-space-2); }
+}
