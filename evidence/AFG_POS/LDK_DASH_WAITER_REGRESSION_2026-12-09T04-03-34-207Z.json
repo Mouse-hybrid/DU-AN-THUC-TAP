@@ -1,0 +1,179 @@
+{
+  "suite": "LDK-04A Dashboard Waiter",
+  "source_sha": "4fc4d7ae2e024ed296508e7e53b092e4d3c16955",
+  "environment": "LOCAL_FRONTEND_MOCK_API",
+  "results": {
+    "WAITER-001": "PASS",
+    "WAITER-002": "PASS",
+    "WAITER-003": "PASS",
+    "WAITER-004": "PASS",
+    "WAITER-005": "PASS"
+  },
+  "observations": [
+    {
+      "type": "COUNTERS",
+      "serving": 0,
+      "ready_lines": 0,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 1,
+      "ready_lines": 0,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 1,
+      "ready_lines": 0,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 0,
+      "ready_lines": 0,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 1,
+      "ready_lines": 1,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 1,
+      "ready_lines": 0,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 2,
+      "ready_lines": 0,
+      "billing_tables": 2,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 2,
+      "ready_lines": 0,
+      "billing_tables": 2,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 2,
+      "ready_lines": 1,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 2,
+      "ready_lines": 1,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 1,
+      "ready_lines": 1,
+      "billing_tables": 0,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 2,
+      "ready_lines": 1,
+      "billing_tables": 1,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 2,
+      "ready_lines": 1,
+      "billing_tables": 1,
+      "verdict": "PASS"
+    },
+    {
+      "type": "COUNTERS",
+      "serving": 2,
+      "ready_lines": 1,
+      "billing_tables": 1,
+      "verdict": "PASS"
+    }
+  ],
+  "mock_action_calls": [
+    {
+      "action": "pickup",
+      "order_id": "39845d57-d27f-43c6-8830-aae4daaaa1b1",
+      "item_id": "a5fbc1fa-a0a5-4033-a505-b4b65b9f1f60",
+      "has_idempotency_key": true,
+      "result": "PICKED_UP"
+    },
+    {
+      "action": "served",
+      "order_id": "39845d57-d27f-43c6-8830-aae4daaaa1b1",
+      "item_id": "a5fbc1fa-a0a5-4033-a505-b4b65b9f1f60",
+      "has_idempotency_key": true,
+      "result": "SERVED"
+    }
+  ],
+  "dashboard_requests": 14,
+  "table_detail_requests": [
+    "24967301-925d-49fa-930e-7c151f5aff12",
+    "24967301-925d-49fa-930e-7c151f5aff12",
+    "062043f4-94fd-434b-86fd-8625320f71cc"
+  ],
+  "screenshots": [
+    "LDK_DASH_WAITER_REGRESSION_2026-12-09T04-03-34-207Z_TABLE_OPEN.png",
+    "LDK_DASH_WAITER_REGRESSION_2026-12-09T04-03-34-207Z_READY_QUANTITY.png",
+    "LDK_DASH_WAITER_REGRESSION_2026-12-09T04-03-34-207Z_SERVED_REFRESH.png",
+    "LDK_DASH_WAITER_REGRESSION_2026-12-09T04-03-34-207Z_BILLING.png",
+    "LDK_DASH_WAITER_REGRESSION_2026-12-09T04-03-34-207Z_TRANSFER_MERGE.png",
+    "LDK_DASH_WAITER_REGRESSION_2026-12-09T04-03-34-207Z_NAVIGATION_BACK.png"
+  ],
+  "findings": [
+    {
+      "testcase": "QA-DASH-003",
+      "coverage": "BRANCH_ONLY",
+      "actual_pos_qr_request_creation_tested": false
+    },
+    {
+      "testcase": "QA-DASH-004",
+      "coverage": "BRANCH_ONLY",
+      "actual_transfer_merge_api_tested": false
+    },
+    {
+      "id": "LDK-DASH-WAITER-KPI-FILTER",
+      "testcase": "QA-DASH-005",
+      "status": "NEEDS_CONTRACT_REVIEW",
+      "actual_targets": {
+        "Món chờ mang ra": "/tables",
+        "Bàn chờ thanh toán": "/tables"
+      },
+      "dedicated_filter_present": false,
+      "detail_navigation_passed": true
+    }
+  ],
+  "errors": [],
+  "external_requests_blocked": 0,
+  "unexpected_api_requests": 0,
+  "unexpected_write_attempts": 0,
+  "staging_mutations": 0,
+  "actual_transfer_merge_tested": false,
+  "actual_pos_qr_billing_tested": false,
+  "source_stable": true,
+  "cleanup": true,
+  "accepted": true,
+  "passed": 5,
+  "failed": 0,
+  "blocked": 0,
+  "screenshot_manifest_matched": true
+}
