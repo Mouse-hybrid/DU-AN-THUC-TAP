@@ -1,0 +1,130 @@
+===== LDK-03A KDS SLA BACKEND =====
+Source SHA: 55ee116d203d9738048d9078721115c3ddf353c7
+Environment: LOCAL_ISOLATED
+Expected total: 35
+PostgreSQL suite: NOT_SELECTED
+Staging business mutations: 0
+Server clock changes: 0
+
+===== TEST COLLECTION =====
+tests/test_kitchen_lifecycle.py::test_start_cooking_forbidden_for_waiter
+tests/test_kitchen_lifecycle.py::test_mark_ready_skips_start_cooking
+tests/test_kitchen_lifecycle.py::test_full_kitchen_lifecycle_marks_order_served
+tests/test_kitchen_lifecycle.py::test_start_cooking_is_idempotent_same_key
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[0-NORMAL]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[7.9-NORMAL]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[8-WARNING]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[12-DELAYED]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[15-CRITICAL]
+tests/test_fe_support_apis.py::test_compute_sla_not_started_is_normal
+tests/test_fe_support_apis.py::test_compute_sla_queued_counts_from_queued_at
+tests/test_fe_support_apis.py::test_kitchen_queue_delayed_only
+tests/test_audit_api.py::test_audit_shows_kitchen_actor_for_start_cooking
+tests/test_audit_api.py::test_refire_audit_and_versions_show_supervisor
+tests/test_audit_api.py::test_audit_and_versions_are_supervisor_only
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-before-1s-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-before-1s-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-exact-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-exact-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-after-1s-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-after-1s-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-before-1s-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-before-1s-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-exact-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-exact-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-after-1s-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-after-1s-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-before-1s-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-before-1s-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-exact-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-exact-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-after-1s-QUEUED]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-after-1s-IN_PROGRESS]
+tests/test_ldk_kds_sla_boundary.py::test_inactive_ticket_stops_sla[DONE]
+tests/test_ldk_kds_sla_boundary.py::test_inactive_ticket_stops_sla[CANCELLED]
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+35 tests collected in 0.10s
+
+===== TEST EXECUTION =====
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.7.0 -- D:\POS_QA_PY_ENV_55ee116d\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\POS_FRONTEND_QA_55ee116d\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 35 items
+
+tests/test_kitchen_lifecycle.py::test_start_cooking_forbidden_for_waiter PASSED [  2%]
+tests/test_kitchen_lifecycle.py::test_mark_ready_skips_start_cooking PASSED [  5%]
+tests/test_kitchen_lifecycle.py::test_full_kitchen_lifecycle_marks_order_served PASSED [  8%]
+tests/test_kitchen_lifecycle.py::test_start_cooking_is_idempotent_same_key PASSED [ 11%]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[0-NORMAL] PASSED [ 14%]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[7.9-NORMAL] PASSED [ 17%]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[8-WARNING] PASSED [ 20%]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[12-DELAYED] PASSED [ 22%]
+tests/test_fe_support_apis.py::test_compute_sla_thresholds[15-CRITICAL] PASSED [ 25%]
+tests/test_fe_support_apis.py::test_compute_sla_not_started_is_normal PASSED [ 28%]
+tests/test_fe_support_apis.py::test_compute_sla_queued_counts_from_queued_at PASSED [ 31%]
+tests/test_fe_support_apis.py::test_kitchen_queue_delayed_only PASSED    [ 34%]
+tests/test_audit_api.py::test_audit_shows_kitchen_actor_for_start_cooking PASSED [ 37%]
+tests/test_audit_api.py::test_refire_audit_and_versions_show_supervisor PASSED [ 40%]
+tests/test_audit_api.py::test_audit_and_versions_are_supervisor_only PASSED [ 42%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-before-1s-QUEUED] PASSED [ 45%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-before-1s-IN_PROGRESS] PASSED [ 48%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-exact-QUEUED] PASSED [ 51%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-exact-IN_PROGRESS] PASSED [ 54%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-after-1s-QUEUED] PASSED [ 57%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[warning-after-1s-IN_PROGRESS] PASSED [ 60%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-before-1s-QUEUED] PASSED [ 62%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-before-1s-IN_PROGRESS] PASSED [ 65%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-exact-QUEUED] PASSED [ 68%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-exact-IN_PROGRESS] PASSED [ 71%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-after-1s-QUEUED] PASSED [ 74%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[delayed-after-1s-IN_PROGRESS] PASSED [ 77%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-before-1s-QUEUED] PASSED [ 80%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-before-1s-IN_PROGRESS] PASSED [ 82%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-exact-QUEUED] PASSED [ 85%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-exact-IN_PROGRESS] PASSED [ 88%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-after-1s-QUEUED] PASSED [ 91%]
+tests/test_ldk_kds_sla_boundary.py::test_sla_exact_second_boundaries[critical-after-1s-IN_PROGRESS] PASSED [ 94%]
+tests/test_ldk_kds_sla_boundary.py::test_inactive_ticket_stops_sla[DONE] PASSED [ 97%]
+tests/test_ldk_kds_sla_boundary.py::test_inactive_ticket_stops_sla[CANCELLED] PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_SLA_BACKEND_20261209-104134.xml -
+======================= 35 passed, 1 warning in 12.86s ========================
+
+===== SUITE VERIFICATION =====
+test_kitchen_lifecycle: 4/4; Matched=True
+test_fe_support_apis: 8/8; Matched=True
+test_audit_api: 3/3; Matched=True
+test_ldk_kds_sla_boundary: 20/20; Matched=True
+
+===== LDK-03A KDS SLA BACKEND RESULT =====
+Expected total: 35
+Actual total: 35
+PASS: 35
+FAIL: 0
+SKIPPED: 0
+Suite counts matched: True
+Duplicate test identities: 0
+Source stable: True
+Temporary test removed: True
+PostgreSQL suite: NOT_SELECTED
+Staging business mutations: 0
+Server clock changes: 0
+Exit code: 0
+Accepted: True
+Evidence log: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_SLA_BACKEND_20261209-104134.log
+Evidence XML: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_SLA_BACKEND_20261209-104134.xml

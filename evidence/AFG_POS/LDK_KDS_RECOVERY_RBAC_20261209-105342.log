@@ -1,0 +1,171 @@
+===== LDK-03C RECOVERY RBAC =====
+Source SHA: 55ee116d203d9738048d9078721115c3ddf353c7
+Environment: LOCAL_ISOLATED
+Expected total: 6
+PostgreSQL concurrency: NOT_SELECTED
+Staging business mutations: 0
+tests/test_ldk_kds_recovery_rbac.py::test_kds_017_menu_duration_denied[kitchen]
+tests/test_ldk_kds_recovery_rbac.py::test_kds_017_menu_duration_denied[waiter]
+tests/test_ldk_kds_recovery_rbac.py::test_kds_017_menu_duration_denied[cashier]
+tests/test_ldk_kds_recovery_rbac.py::test_kds_017_kitchen_priority_denied
+tests/test_ldk_kds_recovery_rbac.py::test_kds_018_priority_stale_read_replay
+tests/test_ldk_kds_recovery_rbac.py::test_kds_016_recall_refire_history
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 tests collected in 0.07s
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.7.0 -- D:\POS_QA_PY_ENV_55ee116d\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\POS_FRONTEND_QA_55ee116d\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 6 items
+
+tests/test_ldk_kds_recovery_rbac.py::test_kds_017_menu_duration_denied[kitchen] 2026-12-09 10:53:46,550 INFO app.access request
+2026-12-09 10:53:46,722 INFO app.access request
+2026-12-09 10:53:46,892 INFO app.access request
+2026-12-09 10:53:47,060 INFO app.access request
+2026-12-09 10:53:47,073 INFO app.access request
+2026-12-09 10:53:47,083 INFO app.access request
+2026-12-09 10:53:47,099 INFO app.access request
+2026-12-09 10:53:47,109 INFO app.access request
+2026-12-09 10:53:47,117 INFO app.access request
+2026-12-09 10:53:47,121 INFO app.access request
+2026-12-09 10:53:47,126 INFO app.access request
+2026-12-09 10:53:47,132 INFO app.access request
+2026-12-09 10:53:47,135 INFO app.access request
+2026-12-09 10:53:47,140 INFO app.access request
+RBAC_MENU_DENIED role=kitchen http=403 snapshot_unchanged=true business_audit_delta=0
+PASSED
+tests/test_ldk_kds_recovery_rbac.py::test_kds_017_menu_duration_denied[waiter] 2026-12-09 10:53:47,999 INFO app.access request
+2026-12-09 10:53:48,168 INFO app.access request
+2026-12-09 10:53:48,335 INFO app.access request
+2026-12-09 10:53:48,505 INFO app.access request
+2026-12-09 10:53:48,514 INFO app.access request
+2026-12-09 10:53:48,523 INFO app.access request
+2026-12-09 10:53:48,537 INFO app.access request
+2026-12-09 10:53:48,547 INFO app.access request
+2026-12-09 10:53:48,556 INFO app.access request
+2026-12-09 10:53:48,562 INFO app.access request
+2026-12-09 10:53:48,567 INFO app.access request
+2026-12-09 10:53:48,572 INFO app.access request
+2026-12-09 10:53:48,575 INFO app.access request
+2026-12-09 10:53:48,582 INFO app.access request
+RBAC_MENU_DENIED role=waiter http=403 snapshot_unchanged=true business_audit_delta=0
+PASSED
+tests/test_ldk_kds_recovery_rbac.py::test_kds_017_menu_duration_denied[cashier] 2026-12-09 10:53:49,443 INFO app.access request
+2026-12-09 10:53:49,612 INFO app.access request
+2026-12-09 10:53:49,789 INFO app.access request
+2026-12-09 10:53:49,958 INFO app.access request
+2026-12-09 10:53:49,967 INFO app.access request
+2026-12-09 10:53:49,974 INFO app.access request
+2026-12-09 10:53:49,987 INFO app.access request
+2026-12-09 10:53:49,997 INFO app.access request
+2026-12-09 10:53:50,004 INFO app.access request
+2026-12-09 10:53:50,008 INFO app.access request
+2026-12-09 10:53:50,014 INFO app.access request
+2026-12-09 10:53:50,019 INFO app.access request
+2026-12-09 10:53:50,022 INFO app.access request
+2026-12-09 10:53:50,028 INFO app.access request
+RBAC_MENU_DENIED role=cashier http=403 snapshot_unchanged=true business_audit_delta=0
+PASSED
+tests/test_ldk_kds_recovery_rbac.py::test_kds_017_kitchen_priority_denied 2026-12-09 10:53:50,881 INFO app.access request
+2026-12-09 10:53:51,050 INFO app.access request
+2026-12-09 10:53:51,220 INFO app.access request
+2026-12-09 10:53:51,390 INFO app.access request
+2026-12-09 10:53:51,398 INFO app.access request
+2026-12-09 10:53:51,409 INFO app.access request
+2026-12-09 10:53:51,424 INFO app.access request
+2026-12-09 10:53:51,432 INFO app.access request
+2026-12-09 10:53:51,440 INFO app.access request
+2026-12-09 10:53:51,448 INFO app.access request
+2026-12-09 10:53:51,455 INFO app.access request
+2026-12-09 10:53:51,461 INFO app.access request
+RBAC_PRIORITY_DENIED role=kitchen http=403 priority=NORMAL snapshot_unchanged=true business_audit_delta=0
+PASSED
+tests/test_ldk_kds_recovery_rbac.py::test_kds_018_priority_stale_read_replay 2026-12-09 10:53:52,332 INFO app.access request
+2026-12-09 10:53:52,503 INFO app.access request
+2026-12-09 10:53:52,683 INFO app.access request
+2026-12-09 10:53:52,851 INFO app.access request
+2026-12-09 10:53:52,860 INFO app.access request
+2026-12-09 10:53:52,867 INFO app.access request
+2026-12-09 10:53:52,880 INFO app.access request
+2026-12-09 10:53:52,891 INFO app.access request
+2026-12-09 10:53:52,897 INFO app.access request
+2026-12-09 10:53:52,904 INFO app.access request
+2026-12-09 10:53:52,909 INFO app.access request
+2026-12-09 10:53:52,917 INFO app.access request
+2026-12-09 10:53:52,922 INFO app.access request
+2026-12-09 10:53:52,929 INFO app.access request
+2026-12-09 10:53:52,934 INFO app.access request
+2026-12-09 10:53:52,939 INFO app.access request
+2026-12-09 10:53:52,943 INFO app.access request
+2026-12-09 10:53:52,947 INFO app.access request
+2026-12-09 10:53:52,953 INFO app.access request
+2026-12-09 10:53:52,961 INFO app.access request
+PRIORITY_STALE_READ_DIAGNOSTIC version_before=3 version_after=3 first_http=200 second_http=200 replay_http=200 conflict_http=409 final_priority=VIP audit_count=2 ticket_count=1 execution=SEQUENTIAL concurrency_verified=false contract_review=REQUIRED
+PASSED
+tests/test_ldk_kds_recovery_rbac.py::test_kds_016_recall_refire_history 2026-12-09 10:53:53,819 INFO app.access request
+2026-12-09 10:53:53,991 INFO app.access request
+2026-12-09 10:53:54,160 INFO app.access request
+2026-12-09 10:53:54,327 INFO app.access request
+2026-12-09 10:53:54,335 INFO app.access request
+2026-12-09 10:53:54,344 INFO app.access request
+2026-12-09 10:53:54,357 INFO app.access request
+2026-12-09 10:53:54,365 INFO app.access request
+2026-12-09 10:53:54,372 INFO app.access request
+2026-12-09 10:53:54,381 INFO app.access request
+2026-12-09 10:53:54,391 INFO app.access request
+2026-12-09 10:53:54,396 INFO app.access request
+2026-12-09 10:53:54,405 INFO app.access request
+2026-12-09 10:53:54,412 INFO app.access request
+2026-12-09 10:53:54,420 INFO app.access request
+2026-12-09 10:53:54,424 INFO app.access request
+2026-12-09 10:53:54,434 INFO app.access request
+2026-12-09 10:53:54,438 INFO app.access request
+2026-12-09 10:53:54,445 INFO app.access request
+2026-12-09 10:53:54,453 INFO app.access request
+2026-12-09 10:53:54,459 INFO app.access request
+2026-12-09 10:53:54,466 INFO app.access request
+2026-12-09 10:53:54,474 INFO app.access request
+2026-12-09 10:53:54,478 INFO app.access request
+2026-12-09 10:53:54,482 INFO app.access request
+RECALL_REFIRE_HISTORY recall_same_ticket=true recall_started_at_preserved=true refire_new_ticket=true historical_ticket_unchanged=true refire_version_increment=1 refire_priority=RUSH historical_ticket_count=2 active_ticket_count=0 duplicate_ready_rows=0
+PASSED
+
+============================== warnings summary ===============================
+..\..\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37
+  D:\POS_QA_PY_ENV_55ee116d\Lib\site-packages\starlette\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_RECOVERY_RBAC_20261209-105342.xml -
+======================== 6 passed, 1 warning in 8.94s =========================
+
+===== GROUP VERIFICATION =====
+test_kds_016_: 1/1; Matched=True
+test_kds_017_: 4/4; Matched=True
+test_kds_018_: 1/1; Matched=True
+
+===== LDK-03C RECOVERY RBAC RESULT =====
+Expected total: 6
+Actual total: 6
+PASS: 6
+FAIL: 0
+SKIPPED: 0
+Group counts matched: True
+Duplicate test identities: 0
+Source stable: True
+Temporary test removed: True
+Priority concurrency: NOT_TESTED
+Priority stale read: SEQUENTIAL_DIAGNOSTIC
+Staging business mutations: 0
+Exit code: 0
+Accepted: True
+Evidence log: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_RECOVERY_RBAC_20261209-105342.log
+Evidence XML: D:\POS_SYSTEM_QA\evidence\AFG_POS\LDK_KDS_RECOVERY_RBAC_20261209-105342.xml
