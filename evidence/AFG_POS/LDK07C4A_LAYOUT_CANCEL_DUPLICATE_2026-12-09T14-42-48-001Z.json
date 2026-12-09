@@ -1,0 +1,187 @@
+{
+  "suite": "LDK-07C.4A Cancel and Duplicate Save",
+  "qa_sha": "14e092a6d2371027522b27e5581bbbc0b653664c",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "LAYOUT_CANCEL_DUPLICATE_COMPLETED",
+  "checks": {
+    "LE-001": "PASS",
+    "LE-002": "PASS",
+    "LE-003": "PASS",
+    "LE-004": "PASS",
+    "LE-005": "PASS",
+    "LE-006": "PASS",
+    "LE-007": "PASS",
+    "LE-008": "PASS"
+  },
+  "observations": {
+    "LE-001": {
+      "table_available": true,
+      "isolated_area": true,
+      "baseline_hash": "5efd8e27185f03eb552aae828414920024f6556445e35e9034af4ea52e9eb9fa",
+      "audit_count": 11
+    },
+    "LE-002": {
+      "cancel_method": "CANCEL_BUTTON",
+      "changed_draft_fields": [
+        "code",
+        "seats"
+      ],
+      "request_delta": 0,
+      "audit_delta": 0,
+      "original_values_preserved": true,
+      "draft_discarded_after_reopen": true,
+      "reload_verified": true
+    },
+    "LE-003": {
+      "cancel_method": "ESCAPE",
+      "changed_draft_fields": [
+        "code",
+        "seats"
+      ],
+      "request_delta": 0,
+      "audit_delta": 0,
+      "original_values_preserved": true,
+      "draft_discarded_after_reopen": true,
+      "reload_verified": true
+    },
+    "LE-004": {
+      "original_seats": 2,
+      "saved_seats": 4,
+      "real_double_click": true,
+      "response_delay_ms": 2000,
+      "busy_guard_verified": true,
+      "patch_delta": 1,
+      "duplicate_write_attempts": 0,
+      "duplicate_table_records": 0
+    },
+    "LE-005": {
+      "reload_persisted": true,
+      "independent_context": true,
+      "table_id_preserved": true,
+      "table_count_preserved": true,
+      "saved_seats": 4
+    },
+    "LE-006": {
+      "audit_delta": 1,
+      "patch_attempts": 1,
+      "duplicate_business_updates": 0
+    },
+    "LE-007": {
+      "original_seats_restored": true,
+      "actual_ui_restore": true,
+      "cumulative_patch_count": 2,
+      "audit_delta": 2
+    },
+    "LE-008": {
+      "cancel_scenarios": 2,
+      "changed_data_double_save_verified": true,
+      "audit_delta": 2,
+      "screenshots": 7,
+      "original_seats": 2,
+      "layout_restored": true,
+      "browser_cleanup": true
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "LDK07C4A_2026-12-09T14-42-48-001Z_LE_BASELINE.png",
+    "LDK07C4A_2026-12-09T14-42-48-001Z_LE_CANCEL_BUTTON_DRAFT.png",
+    "LDK07C4A_2026-12-09T14-42-48-001Z_LE_ESCAPE_DRAFT.png",
+    "LDK07C4A_2026-12-09T14-42-48-001Z_LE-004_DOUBLE_SAVE.png",
+    "LDK07C4A_2026-12-09T14-42-48-001Z_LE-005_INDEPENDENT.png",
+    "LDK07C4A_2026-12-09T14-42-48-001Z_LE-007_RESTORED.png",
+    "LDK07C4A_2026-12-09T14-42-48-001Z_LE-008_FINAL.png"
+  ],
+  "writes": [
+    {
+      "checkpoint": "LE-004",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "seats": 4
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "response_delay_ms": 2000,
+      "expected_seats": 4,
+      "duplicate_click": true
+    },
+    {
+      "checkpoint": "LE-007",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "seats": 2
+      },
+      "status": 200,
+      "outcome": "HTTP_200",
+      "expected_seats": 2,
+      "duplicate_click": false
+    }
+  ],
+  "login_attempts": 1,
+  "read_requests": 51,
+  "browser_patch_attempts": 2,
+  "unexpected_browser_writes": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "layout_restored": true,
+  "snapshots_unchanged": true,
+  "audit_verified": true,
+  "browser_cleanup": true,
+  "operator_attested_approval": true,
+  "approval_reference": "ticket",
+  "full_case_passed": false,
+  "accepted": true,
+  "changed_data_duplicate_save_tested": true,
+  "cancel_button_verified": true,
+  "escape_cancel_verified": true,
+  "rfi_03_independently_verified": false,
+  "position_autosave_has_save_button": false,
+  "service_worker_enabled": false,
+  "fixture": {
+    "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+    "table_code": "Q3-3",
+    "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "area_name": "Sân vườn",
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "seats": 2,
+    "shape": "RECT"
+  },
+  "busy_guard_verified": true,
+  "screenshot_manifest_verified": true,
+  "reconciliation": {
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "current": {
+      "x": 0,
+      "y": 0
+    },
+    "original_seats": 2,
+    "current_seats": 2,
+    "table_status": "AVAILABLE",
+    "current_session_id": null,
+    "layout_restored": true
+  },
+  "passed": 8,
+  "failed": 0,
+  "blocked": 0,
+  "coverage": "STAGING_LAYOUT_CANCEL_DUPLICATE_SAVE",
+  "full_case_candidates": [],
+  "partial_cases": [
+    "QA-LAY-006",
+    "QA-LAY-008"
+  ],
+  "coverage_limitations": [
+    "CANCEL_POLICY_RFI_LDK_03_NOT_VERIFIED",
+    "DOUBLE_SAVE_VERIFIED_ON_TABLE_EDIT_DIALOG",
+    "POSITION_DRAG_USES_AUTOSAVE",
+    "POSITION_SAVE_WORKFLOW_MAPPING_NOT_APPROVED",
+    "SERVICE_WORKER_BLOCKED"
+  ]
+}
