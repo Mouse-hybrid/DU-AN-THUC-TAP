@@ -1,0 +1,399 @@
+{
+  "suite": "LDK-01 Layout Functional",
+  "runner_version": "V1",
+  "expected_sha": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "environment": "STAGING",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "areas": [
+    {
+      "label": "A",
+      "name": "QA-LDK-A-0927d060",
+      "attempted": true,
+      "id": "22bce9c8-480d-4448-ac9b-09af1ce22e61",
+      "inactive": true
+    },
+    {
+      "label": "B",
+      "name": "QA-LDK-B-0927d060",
+      "attempted": true,
+      "id": "16f74a1b-cb7d-4e33-b493-4715dee246bc",
+      "inactive": true
+    }
+  ],
+  "tables": [
+    {
+      "label": "T1",
+      "code": "LDK-T1-0927d060",
+      "x": 2,
+      "y": 2,
+      "attempted": true,
+      "id": "9cb669da-8453-48fe-a716-5be1ecf5c2d2",
+      "inactive": true
+    },
+    {
+      "label": "T2",
+      "code": "LDK-T2-0927d060",
+      "x": 6,
+      "y": 4,
+      "attempted": true,
+      "id": "fa019c38-70f6-4d6f-a262-fb117129d1f8",
+      "inactive": true
+    }
+  ],
+  "results": {
+    "QA-LAY-002": "PASS_CANDIDATE",
+    "QA-LAY-007": "PASSED_BRANCH_ONLY",
+    "QA-LAY-008": "PASSED_BRANCH_ONLY",
+    "QA-LAY-011": "PASS_CANDIDATE",
+    "QA-LAY-018": "PASS_CANDIDATE"
+  },
+  "stage": "CLEANUP",
+  "screenshots": [
+    "LDK_LAYOUT_FUNCTIONAL_2026-12-09T02-57-37-073Z_LAY007_API_TRAY.png",
+    "LDK_LAYOUT_FUNCTIONAL_2026-12-09T02-57-37-073Z_LAY002_PLACED.png",
+    "LDK_LAYOUT_FUNCTIONAL_2026-12-09T02-57-37-073Z_LAY008_REPLAY.png",
+    "LDK_LAYOUT_FUNCTIONAL_2026-12-09T02-57-37-073Z_LAY011_TARGET_AREA.png",
+    "LDK_LAYOUT_FUNCTIONAL_2026-12-09T02-57-37-073Z_LAY018_RESTORED.png"
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-09T02:57:37.077Z",
+      "event": "STAGE",
+      "name": "PREFLIGHT"
+    },
+    {
+      "at": "2026-12-09T02:57:39.180Z",
+      "event": "PREFLIGHT_PASS"
+    },
+    {
+      "at": "2026-12-09T02:57:39.181Z",
+      "event": "STAGE",
+      "name": "CREATE_FIXTURES"
+    },
+    {
+      "at": "2026-12-09T02:57:39.276Z",
+      "event": "API_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/areas",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:57:39.415Z",
+      "event": "API_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/areas",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:57:39.560Z",
+      "event": "API_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:57:39.735Z",
+      "event": "API_MUTATION",
+      "method": "POST",
+      "path": "/api/v1/tables",
+      "status": 201
+    },
+    {
+      "at": "2026-12-09T02:57:39.955Z",
+      "event": "STAGE",
+      "name": "LAY007_API_UNPLACE"
+    },
+    {
+      "at": "2026-12-09T02:57:40.102Z",
+      "event": "API_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/9cb669da-8453-48fe-a716-5be1ecf5c2d2",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:40.251Z",
+      "event": "STAGE",
+      "name": "START_BROWSER"
+    },
+    {
+      "at": "2026-12-09T02:57:41.492Z",
+      "event": "CHECKPOINT",
+      "id": "QA-LAY-007",
+      "result": "PASSED_BRANCH_ONLY"
+    },
+    {
+      "at": "2026-12-09T02:57:41.492Z",
+      "event": "STAGE",
+      "name": "LAY002_DRAG_FROM_TRAY"
+    },
+    {
+      "at": "2026-12-09T02:57:42.295Z",
+      "event": "BROWSER_PATCH",
+      "action": "PLACE_FROM_TRAY",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:42.543Z",
+      "event": "BROWSER_ACTION_COMPLETE",
+      "name": "PLACE_FROM_TRAY",
+      "expected": {
+        "area_id": "22bce9c8-480d-4448-ac9b-09af1ce22e61",
+        "pos_x": 3,
+        "pos_y": 2
+      },
+      "patch_count": 1,
+      "audit_delta": [
+        {
+          "action": "TABLE_UPDATED",
+          "actor": "SUPERVISOR",
+          "payload": {
+            "pos_x": {
+              "before": 2,
+              "after": 3
+            }
+          }
+        },
+        {
+          "action": "TABLE_AREA_CHANGED",
+          "actor": "SUPERVISOR",
+          "payload": {
+            "from": null,
+            "to": "22bce9c8-480d-4448-ac9b-09af1ce22e61"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T02:57:43.075Z",
+      "event": "CHECKPOINT",
+      "id": "QA-LAY-002",
+      "result": "PASS_CANDIDATE"
+    },
+    {
+      "at": "2026-12-09T02:57:43.075Z",
+      "event": "STAGE",
+      "name": "LAY008_API_REPLAY"
+    },
+    {
+      "at": "2026-12-09T02:57:43.295Z",
+      "event": "API_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/9cb669da-8453-48fe-a716-5be1ecf5c2d2",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:43.353Z",
+      "event": "API_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/9cb669da-8453-48fe-a716-5be1ecf5c2d2",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:43.407Z",
+      "event": "API_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/9cb669da-8453-48fe-a716-5be1ecf5c2d2",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:43.929Z",
+      "event": "REPLAY_VERIFIED",
+      "requests": 3,
+      "additional_audits": 0
+    },
+    {
+      "at": "2026-12-09T02:57:43.930Z",
+      "event": "CHECKPOINT",
+      "id": "QA-LAY-008",
+      "result": "PASSED_BRANCH_ONLY"
+    },
+    {
+      "at": "2026-12-09T02:57:43.930Z",
+      "event": "STAGE",
+      "name": "LAY011_CROSS_AREA"
+    },
+    {
+      "at": "2026-12-09T02:57:44.493Z",
+      "event": "BROWSER_PATCH",
+      "action": "MOVE_A_TO_B",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:44.713Z",
+      "event": "BROWSER_ACTION_COMPLETE",
+      "name": "MOVE_A_TO_B",
+      "expected": {
+        "area_id": "16f74a1b-cb7d-4e33-b493-4715dee246bc",
+        "pos_x": 3,
+        "pos_y": 2
+      },
+      "patch_count": 1,
+      "audit_delta": [
+        {
+          "action": "TABLE_AREA_CHANGED",
+          "actor": "SUPERVISOR",
+          "payload": {
+            "from": "22bce9c8-480d-4448-ac9b-09af1ce22e61",
+            "to": "16f74a1b-cb7d-4e33-b493-4715dee246bc"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T02:57:45.238Z",
+      "event": "CHECKPOINT",
+      "id": "QA-LAY-011",
+      "result": "PASS_CANDIDATE"
+    },
+    {
+      "at": "2026-12-09T02:57:45.238Z",
+      "event": "STAGE",
+      "name": "LAY018_RESTORE_SNAPSHOT"
+    },
+    {
+      "at": "2026-12-09T02:57:45.803Z",
+      "event": "BROWSER_PATCH",
+      "action": "RESTORE_B_TO_A",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:46.035Z",
+      "event": "BROWSER_ACTION_COMPLETE",
+      "name": "RESTORE_B_TO_A",
+      "expected": {
+        "area_id": "22bce9c8-480d-4448-ac9b-09af1ce22e61",
+        "pos_x": 3,
+        "pos_y": 2
+      },
+      "patch_count": 1,
+      "audit_delta": [
+        {
+          "action": "TABLE_AREA_CHANGED",
+          "actor": "SUPERVISOR",
+          "payload": {
+            "from": "16f74a1b-cb7d-4e33-b493-4715dee246bc",
+            "to": "22bce9c8-480d-4448-ac9b-09af1ce22e61"
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T02:57:46.749Z",
+      "event": "BROWSER_PATCH",
+      "action": "RESTORE_ORIGINAL_POSITION",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:46.976Z",
+      "event": "BROWSER_ACTION_COMPLETE",
+      "name": "RESTORE_ORIGINAL_POSITION",
+      "expected": {
+        "area_id": "22bce9c8-480d-4448-ac9b-09af1ce22e61",
+        "pos_x": 2,
+        "pos_y": 2
+      },
+      "patch_count": 1,
+      "audit_delta": [
+        {
+          "action": "TABLE_UPDATED",
+          "actor": "SUPERVISOR",
+          "payload": {
+            "pos_x": {
+              "before": 3,
+              "after": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T02:57:47.597Z",
+      "event": "CHECKPOINT",
+      "id": "QA-LAY-018",
+      "result": "PASS_CANDIDATE"
+    },
+    {
+      "at": "2026-12-09T02:57:47.967Z",
+      "event": "STAGE",
+      "name": "CLEANUP"
+    },
+    {
+      "at": "2026-12-09T02:57:48.183Z",
+      "event": "API_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/9cb669da-8453-48fe-a716-5be1ecf5c2d2",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:48.440Z",
+      "event": "API_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/tables/fa019c38-70f6-4d6f-a262-fb117129d1f8",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:48.656Z",
+      "event": "API_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/areas/22bce9c8-480d-4448-ac9b-09af1ce22e61",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:48.845Z",
+      "event": "API_MUTATION",
+      "method": "PATCH",
+      "path": "/api/v1/areas/16f74a1b-cb7d-4e33-b493-4715dee246bc",
+      "status": 200
+    },
+    {
+      "at": "2026-12-09T02:57:48.890Z",
+      "event": "CLEANUP_PASS"
+    }
+  ],
+  "business_mutations": 16,
+  "browser_patch_requests": 4,
+  "unexpected_writes_blocked": 0,
+  "session_requests": 0,
+  "order_requests": 0,
+  "payment_requests": 0,
+  "snapshot_restored": true,
+  "control_table_unchanged": true,
+  "foreign_layout_unchanged": true,
+  "build_stable": true,
+  "cleanup": "PASS",
+  "uncertain_mutation": false,
+  "accepted": true,
+  "build_before": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "last_mutation": {
+    "method": "PATCH",
+    "path": "/api/v1/areas/16f74a1b-cb7d-4e33-b493-4715dee246bc"
+  },
+  "initial_t1": {
+    "id": "9cb669da-8453-48fe-a716-5be1ecf5c2d2",
+    "code": "LDK-T1-0927d060",
+    "area_id": "22bce9c8-480d-4448-ac9b-09af1ce22e61",
+    "seats": 2,
+    "shape": "RECT",
+    "rotated": false,
+    "pos_x": 2,
+    "pos_y": 2,
+    "merged_into_table_id": null
+  },
+  "initial_t2": {
+    "id": "fa019c38-70f6-4d6f-a262-fb117129d1f8",
+    "code": "LDK-T2-0927d060",
+    "area_id": "16f74a1b-cb7d-4e33-b493-4715dee246bc",
+    "seats": 2,
+    "shape": "RECT",
+    "rotated": false,
+    "pos_x": 6,
+    "pos_y": 4,
+    "merged_into_table_id": null
+  },
+  "functional_checks_completed": true,
+  "build_after": "55ee116d203d9738048d9078721115c3ddf353c7",
+  "deactivated_tables": 2,
+  "deactivated_areas": 2,
+  "candidates": 3,
+  "branch_passed": 2
+}

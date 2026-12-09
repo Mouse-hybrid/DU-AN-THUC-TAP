@@ -1,0 +1,25 @@
+﻿===== LDK-01 BACKEND GATE REVIEW V2 =====
+Review type: EXISTING_EVIDENCE_ONLY
+Expected source SHA: 55ee116d203d9738048d9078721115c3ddf353c7
+Original expected total: 57
+Corrected expected total: 61
+test_table_layout: 8/8; Matched=True
+test_areas: 9/9; Matched=True
+test_table_layout_lock: 44/44; Matched=True
+Total: 61
+PASS: 61
+FAIL: 0
+SKIPPED: 0
+Suite counts matched: True
+Duplicate test identities: 0
+Original source SHA matched: True
+Original source stable: True
+Original exit code valid: True
+Original zero staging mutations: True
+Original PASS count matched: True
+Original FAIL count matched: True
+Original SKIPPED count matched: True
+Original evidence preserved: True
+Tests rerun: 0
+Accepted: True
+Evidence: evidence/AFG_POS/LDK_LAYOUT_BACKEND_20261209-094922_GATE_REVIEW_V2.log
