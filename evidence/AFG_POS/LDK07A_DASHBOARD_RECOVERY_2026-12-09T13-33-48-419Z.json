@@ -1,0 +1,197 @@
+{
+  "suite": "LDK-07A Dashboard Recovery",
+  "qa_sha": "69f417617cb11d639911c311c5467daefec79c8b",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "checks": {
+    "DR-001": "PASS",
+    "DR-002": "PASS",
+    "DR-003": "PASS",
+    "DR-004": "PASS",
+    "DR-005": "PASS",
+    "DR-006": "PASS",
+    "DR-007": "PASS",
+    "DR-008": "PASS",
+    "DR-009": "PASS",
+    "DR-010": "PASS"
+  },
+  "observations": {
+    "preflight": {
+      "roles_verified": 3,
+      "tables_available": 3,
+      "staging_mutations_required": 0,
+      "previous_recovery_evidence": "LDK06E_SIT003_NETWORK_RECOVERY_2026-12-09T13-14-00-209Z.json"
+    },
+    "DR-001": {
+      "loading_visible": true,
+      "false_zero_kpis": false
+    },
+    "DR-002": {
+      "browser_injected_status": 500,
+      "initial_error_visible": true,
+      "false_zero_kpis": false
+    },
+    "DR-003": {
+      "empty_visible": true,
+      "collected": 0,
+      "data_source": "CONTROLLED_BROWSER_SNAPSHOT",
+      "actual_ledger_modified": false
+    },
+    "DR-004": {
+      "source": "REAL_STAGING_API",
+      "collected": "3168600.00",
+      "api_ui_consistent": true
+    },
+    "DR-005": {
+      "stale_warning_visible": true,
+      "previous_value": "3168600.00",
+      "displayed_value": "3168600.00",
+      "replaced_with_zero": false
+    },
+    "DR-006": {
+      "retry_successful": true,
+      "stale_warning_cleared": true,
+      "api_ui_consistent": true
+    },
+    "DR-007": {
+      "real_websocket": true,
+      "offline_verified": true,
+      "pong_verified": true,
+      "rest_resync_verified": true,
+      "manual_reload": false,
+      "new_business_mutation": false,
+      "missed_mutation_evidence": "SIT003 REC-009/010"
+    },
+    "DR-008": {
+      "role": "waiter",
+      "viewports": [
+        {
+          "viewport": 375,
+          "cards": 5,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        },
+        {
+          "viewport": 768,
+          "cards": 5,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        },
+        {
+          "viewport": 1366,
+          "cards": 5,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        }
+      ],
+      "backend_period_boundary_tested": false,
+      "shift_filter_tested": false
+    },
+    "DR-009": {
+      "role": "kitchen",
+      "viewports": [
+        {
+          "viewport": 375,
+          "cards": 5,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        },
+        {
+          "viewport": 768,
+          "cards": 5,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        },
+        {
+          "viewport": 1366,
+          "cards": 5,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        }
+      ],
+      "backend_period_boundary_tested": false,
+      "shift_filter_tested": false
+    },
+    "DR-010": {
+      "role": "cashier",
+      "viewports": [
+        {
+          "viewport": 375,
+          "cards": 4,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        },
+        {
+          "viewport": 768,
+          "cards": 4,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        },
+        {
+          "viewport": 1366,
+          "cards": 4,
+          "visible": true,
+          "document_horizontal_overflow": false,
+          "live_api_verified": true
+        }
+      ],
+      "backend_period_boundary_tested": false,
+      "shift_filter_tested": false
+    }
+  },
+  "screenshots": [
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-001_LOADING.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-002_INITIAL_500.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-003_EMPTY.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-004_LIVE_DATA.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-005_STALE_DATA.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-006_RETRY.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-007_RECONNECTED.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-008_waiter_375.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-008_waiter_768.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-008_waiter_1366.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-009_kitchen_375.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-009_kitchen_768.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-009_kitchen_1366.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-010_cashier_375.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-010_cashier_768.png",
+    "LDK07A_2026-12-09T13-33-48-419Z_DR-010_cashier_1366.png"
+  ],
+  "errors": [],
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "login_attempts": 3,
+  "live_dashboard_reads": 15,
+  "injected_500": 2,
+  "injected_empty": 1,
+  "business_write_attempts": 0,
+  "unexpected_browser_writes": 0,
+  "external_requests_blocked": 0,
+  "actual_websocket_verified": true,
+  "rest_resync_verified": true,
+  "fixture_unchanged": true,
+  "browser_cleanup": true,
+  "full_case_passed": false,
+  "accepted": true,
+  "status": "DASHBOARD_RECOVERY_COMPLETED",
+  "passed": 10,
+  "failed": 0,
+  "blocked": 0,
+  "screenshot_manifest_verified": true,
+  "coverage": "STAGING_DASHBOARD_RECOVERY_AND_RESPONSIVE",
+  "full_case_candidates": [
+    "QA-DASH-017"
+  ],
+  "partial_cases": [
+    "QA-DASH-018"
+  ]
+}
