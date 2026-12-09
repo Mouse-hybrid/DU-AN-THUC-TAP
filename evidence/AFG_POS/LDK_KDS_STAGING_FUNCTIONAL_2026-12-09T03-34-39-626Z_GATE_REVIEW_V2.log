@@ -1,0 +1,66 @@
+﻿===== LDK-02E GATE REVIEW V2 =====
+Review type: EXISTING_EVIDENCE_ONLY
+App SHA: 4fc4d7ae2e024ed296508e7e53b092e4d3c16955
+Original accepted: False
+Root cause: QA_RUNNER_SCREENSHOT_COUNT
+Original expected screenshots: 8
+Corrected expected screenshots: 9
+Actual verified screenshots: 9
+Original JSON preserved: True
+Original JSON SHA256: 82E3EBB668B861B894DE2BDB8FE5B256507F1578307D7C69B8CD39590573EA1D
+Runner syntax: PASS
+Full-case candidates: 4/4
+Branch-only passed: 1/1
+Mutation timeline: PASS 48/48
+Successful requests: 42
+Expected validation rejections: 6
+Mark-clean requests: 2
+CASH payments: 2
+Fixture cleanup: PASS
+Priority sync mechanism: POLLING
+WebSocket delivery tested: False
+Equal deadline full-case: Not established
+RFI-LDK-08/09: Not closed by this review
+Tests rerun: 0
+Additional staging mutations: 0
+Original gate rejected: True
+Expected SHA matched: True
+Build before matched: True
+Build after matched: True
+Build stable: True
+Correct outlet: True
+Full-case candidates: True
+Branch-only passed: True
+Failure reason absent: True
+Cleanup error absent: True
+Final verification error absent: True
+Browser cleanup warning absent: True
+Orders created: True
+Items created: True
+Payments created: True
+Business requests: True
+Successful requests: True
+Validation rejections: True
+Browser mutations forwarded: True
+Unexpected writes blocked: True
+External bank requests: True
+No uncertain mutation: True
+Foreign resources unchanged: True
+Foreign snapshot hashes matched: True
+Active owned tickets: True
+Deactivated tables: True
+Deactivated areas: True
+Deactivated menus: True
+Deactivated stations: True
+Cleanup PASS: True
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_MENU_34_SAVED.png: 12439424C45C28A1555DA5B6268387007EB968D5DCE90B42E48E157702A66E33
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_MENU_15_SAVED.png: 44AC158F2D5F5AA2D4E61F83923BABC7A28B5EF307472274302351FC4492463D
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_KDS002_BOUNDARY_240.png: BD841954E6279575464EFB76C85EFE0BE9C98C333ED4CB05D0305E09333E452F
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_KDS001_34_15.png: 7F6DCBDD5F4EBC0C745D5ED004DC9EE039ABCFDE897935BAAE3519819247FF34
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_KDS003_MENU_30.png: D20A27A8FB8B3398142300338DCC716D3FD8855DE557EE8D8AFC6E1F4011F094
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_KDS003_OLD34_NEW30.png: 43D81F756205A3CB212CB59113AAFE1B155AE86D381BC5605183AF1773DF1A41
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_KDS009_RELOAD_STABLE.png: 43D81F756205A3CB212CB59113AAFE1B155AE86D381BC5605183AF1773DF1A41
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_KDS006_RUSH_CONTEXT1.png: 26512DDDDD81496A38E0E197A6629EA334B20FE9FD2B6ACAEEC33887AF2EE51B
+PNG SHA256 LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_KDS006_RUSH_CONTEXT2.png: 26512DDDDD81496A38E0E197A6629EA334B20FE9FD2B6ACAEEC33887AF2EE51B
+Accepted: True
+Evidence: evidence/AFG_POS/LDK_KDS_STAGING_FUNCTIONAL_2026-12-09T03-34-39-626Z_GATE_REVIEW_V2.log
