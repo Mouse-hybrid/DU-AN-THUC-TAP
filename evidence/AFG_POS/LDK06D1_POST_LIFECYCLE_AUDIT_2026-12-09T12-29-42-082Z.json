@@ -1,0 +1,241 @@
+{
+  "suite": "LDK-06D.1 Post-Lifecycle Audit",
+  "environment": "QA3_STAGING_READ_ONLY",
+  "qa_sha": "61285a1b1d2ed7fbf741e8d93335a3abdb50418e",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "source_evidence": "LDK06_SIT001_LIFECYCLE_2026-12-09T12-19-05-066Z.json",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "checks": {
+    "AUD-001": "PASS",
+    "AUD-002": "PASS",
+    "AUD-003": "PASS",
+    "AUD-004": "PASS",
+    "AUD-005": "PASS",
+    "AUD-006": "PASS",
+    "AUD-007": "PASS"
+  },
+  "observations": {
+    "AUD-001": {
+      "order_status": "CLOSED",
+      "subtotal": "640000.00",
+      "total": "640000.00",
+      "amount_due": "0",
+      "items": [
+        {
+          "id": "a9ceea1f-4f1c-4f37-81a1-352a5682e60f",
+          "source": "POS",
+          "status": "SERVED",
+          "quantity": 1
+        },
+        {
+          "id": "34fa9337-0b23-48cd-8536-a47ea6865d6c",
+          "source": "QR",
+          "status": "SERVED",
+          "quantity": 1
+        }
+      ]
+    },
+    "AUD-002": {
+      "payment_id": "7eb858b9-79dc-4325-9c23-a068d6a89166",
+      "method": "CASH",
+      "status": "SUCCEEDED",
+      "amount": "640000.00",
+      "remaining": "0",
+      "payment_count": 1
+    },
+    "AUD-003": {
+      "active_owned_tickets": 0,
+      "cancelled_owned_tickets": 0,
+      "completed_tickets": [
+        {
+          "id": "03ef4c32-0c09-4647-b6ec-0883ef6316b9",
+          "item_id": "34fa9337-0b23-48cd-8536-a47ea6865d6c",
+          "status": "DONE",
+          "item_status": "SERVED",
+          "queued_at": "2026-12-09T12:20:44.066594Z",
+          "started_at": "2026-12-09T12:20:44.971406Z",
+          "done_at": "2026-12-09T12:20:45.689764Z"
+        },
+        {
+          "id": "8567f0c0-3456-4108-9645-f8188233482a",
+          "item_id": "a9ceea1f-4f1c-4f37-81a1-352a5682e60f",
+          "status": "DONE",
+          "item_status": "SERVED",
+          "queued_at": "2026-12-09T12:20:44.454176Z",
+          "started_at": "2026-12-09T12:20:45.277090Z",
+          "done_at": "2026-12-09T12:20:45.518557Z"
+        }
+      ]
+    },
+    "AUD-004": {
+      "table_code": "Q3-1",
+      "status": "AVAILABLE",
+      "active_session": null,
+      "layout_preserved": true,
+      "position": [
+        0,
+        0
+      ]
+    },
+    "AUD-005": {
+      "http_status": 409,
+      "current_qr_unavailable": true,
+      "old_public_token_tested": false,
+      "coverage": "CURRENT_QR_SESSION_ONLY"
+    },
+    "AUD-006": {
+      "matched_logs": 19,
+      "required_actions_verified": true,
+      "payment_id_verified": true,
+      "table_cleaned_verified": true,
+      "events": [
+        {
+          "action": "TABLE_SESSION_OPENED",
+          "entity_id": "d2f0bde1-76aa-43aa-8774-24588cd9c42f",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:42.955633Z"
+        },
+        {
+          "action": "ORDER_CREATED",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:43.189008Z"
+        },
+        {
+          "action": "ORDER_ITEMS_ADDED",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:43.409436Z"
+        },
+        {
+          "action": "QR_SESSION_ISSUED",
+          "entity_id": "d2f0bde1-76aa-43aa-8774-24588cd9c42f",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:43.617439Z"
+        },
+        {
+          "action": "ORDER_ITEMS_ADDED",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": null,
+          "created_at": "2026-12-09T12:20:44.066594Z"
+        },
+        {
+          "action": "ORDER_SENT_TO_KITCHEN",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": null,
+          "created_at": "2026-12-09T12:20:44.066594Z"
+        },
+        {
+          "action": "ORDER_SENT_TO_KITCHEN",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:44.454176Z"
+        },
+        {
+          "action": "ORDER_ITEM_START_COOKING",
+          "entity_id": "34fa9337-0b23-48cd-8536-a47ea6865d6c",
+          "actor": "qa3_kitchen",
+          "created_at": "2026-12-09T12:20:44.951574Z"
+        },
+        {
+          "action": "ORDER_ITEM_START_COOKING",
+          "entity_id": "a9ceea1f-4f1c-4f37-81a1-352a5682e60f",
+          "actor": "qa3_kitchen",
+          "created_at": "2026-12-09T12:20:45.250578Z"
+        },
+        {
+          "action": "ORDER_ITEM_MARKED_READY",
+          "entity_id": "a9ceea1f-4f1c-4f37-81a1-352a5682e60f",
+          "actor": "qa3_kitchen",
+          "created_at": "2026-12-09T12:20:45.498042Z"
+        },
+        {
+          "action": "ORDER_ITEM_MARKED_READY",
+          "entity_id": "34fa9337-0b23-48cd-8536-a47ea6865d6c",
+          "actor": "qa3_kitchen",
+          "created_at": "2026-12-09T12:20:45.666163Z"
+        },
+        {
+          "action": "ORDER_ITEM_PICKED_UP",
+          "entity_id": "a9ceea1f-4f1c-4f37-81a1-352a5682e60f",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:46.089073Z"
+        },
+        {
+          "action": "ORDER_ITEM_SERVED",
+          "entity_id": "a9ceea1f-4f1c-4f37-81a1-352a5682e60f",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:46.275542Z"
+        },
+        {
+          "action": "ORDER_ITEM_PICKED_UP",
+          "entity_id": "34fa9337-0b23-48cd-8536-a47ea6865d6c",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:46.462300Z"
+        },
+        {
+          "action": "ORDER_ITEM_SERVED",
+          "entity_id": "34fa9337-0b23-48cd-8536-a47ea6865d6c",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:46.652050Z"
+        },
+        {
+          "action": "ORDER_BILLING_REQUESTED",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": "qa3_waiter",
+          "created_at": "2026-12-09T12:20:47.040268Z"
+        },
+        {
+          "action": "PAYMENT_RECORDED",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": "qa3_cashier",
+          "created_at": "2026-12-09T12:20:47.633986Z"
+        },
+        {
+          "action": "ORDER_PAID",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": "qa3_cashier",
+          "created_at": "2026-12-09T12:20:47.633986Z"
+        },
+        {
+          "action": "ORDER_CLOSED",
+          "entity_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+          "actor": "qa3_cashier",
+          "created_at": "2026-12-09T12:20:48.088535Z"
+        }
+      ]
+    },
+    "AUD-007": {
+      "evidence_sha256": "8d50389b1508fd917d7ac0ccac8a3f82ed2dc113832253223222acd8e28f5061",
+      "source_runner_sha256": "a0749123f72eb7a74b5aac8498bd6c2c81403d6e065ea66af7537447dfefba42",
+      "source_checkpoints": 16,
+      "evidence_unchanged": true,
+      "business_write_requests": 0
+    }
+  },
+  "errors": [],
+  "login_attempts": 4,
+  "read_requests": 23,
+  "business_write_requests": 0,
+  "old_public_qr_token_tested": false,
+  "full_case_passed": false,
+  "accepted": true,
+  "fixture": {
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "table_code": "Q3-1",
+    "session_id": "d2f0bde1-76aa-43aa-8774-24588cd9c42f",
+    "order_id": "c9cfc4c8-1dfe-4777-97a5-8cbdf0087b1b",
+    "item_ids": [
+      "a9ceea1f-4f1c-4f37-81a1-352a5682e60f",
+      "34fa9337-0b23-48cd-8536-a47ea6865d6c"
+    ],
+    "payment_id": "7eb858b9-79dc-4325-9c23-a068d6a89166"
+  },
+  "passed": 7,
+  "failed": 0,
+  "blocked": 0,
+  "coverage": "POST_LIFECYCLE_READ_ONLY_AUDIT"
+}
