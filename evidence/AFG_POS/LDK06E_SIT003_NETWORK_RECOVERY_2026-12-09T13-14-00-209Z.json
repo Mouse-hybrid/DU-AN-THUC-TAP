@@ -1,0 +1,288 @@
+{
+  "suite": "QA-SIT-003 Network Recovery",
+  "qa_sha": "80f78683ece2615e5a89a405e2c94ff5e4abcea8",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "NETWORK_RECOVERY_COMPLETED",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "checks": {
+    "REC-001": "PASS",
+    "REC-002": "PASS",
+    "REC-003": "PASS",
+    "REC-004": "PASS",
+    "REC-005": "PASS",
+    "REC-006": "PASS",
+    "REC-007": "PASS",
+    "REC-008": "PASS",
+    "REC-009": "PASS",
+    "REC-010": "PASS",
+    "REC-011": "PASS",
+    "REC-012": "PASS"
+  },
+  "observations": {
+    "REC-001": {
+      "table": "Q3-1",
+      "original_position": {
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "target_position": {
+        "pos_x": 0,
+        "pos_y": 1
+      },
+      "menu_id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+      "price": "295000.00",
+      "prep_minutes": 15,
+      "roles_verified": 4
+    },
+    "REC-002": {
+      "upstream_status": 200,
+      "client_received_response": false
+    },
+    "REC-003": {
+      "server_committed": true,
+      "blind_retry_performed": false,
+      "layout_idempotency_supported": false,
+      "layout_restored": true,
+      "audit_update_delta": 2,
+      "ui_position_verified": true
+    },
+    "REC-004": {
+      "same_item_id": true,
+      "item_count": 1,
+      "version_preserved": true
+    },
+    "REC-005": {
+      "conflict_http_status": 409,
+      "item_count": 1,
+      "quantity_preserved": true
+    },
+    "REC-006": {
+      "upstream_status": 200,
+      "client_received_response": false,
+      "rest_reconciled_before_retry": true,
+      "ticket_id": "909218ae-4bfc-4513-8fc4-0b79741574ed"
+    },
+    "REC-007": {
+      "ticket_count": 1,
+      "same_ticket_id": true,
+      "version_preserved": true
+    },
+    "REC-008": {
+      "offline_contexts": 3,
+      "active_observer_sockets": 0
+    },
+    "REC-009": {
+      "server_item_status": "READY",
+      "server_ticket_status": "DONE",
+      "mutation_committed_during_outage": true,
+      "observers_missed_event": true
+    },
+    "REC-010": {
+      "reconnected_roles": 3,
+      "rest_resync_verified": true,
+      "missed_mutation_recovered": true,
+      "manual_page_reload": false,
+      "mocked_websocket": false
+    },
+    "REC-011": {
+      "upstream_status": 201,
+      "client_received_response": false,
+      "reconciled_before_retry": true,
+      "payment_id": "f44129d2-6d96-44d1-948c-d6fdfb371441",
+      "payment_count": 1,
+      "total": "295000.00",
+      "remaining": 0,
+      "duplicate_charge": false
+    },
+    "REC-012": {
+      "order_status": "CLOSED",
+      "tables_available": 3,
+      "active_queue": 0,
+      "payment_count": 1,
+      "duplicate_audit_actions": 0,
+      "layout_restored": true,
+      "payment_history_retained": true
+    }
+  },
+  "errors": [],
+  "mutations": [
+    {
+      "checkpoint": "REC-002",
+      "operation": "DROP_LAYOUT_RESPONSE",
+      "method": "PATCH",
+      "idempotency_key": null,
+      "status": "SERVER_ACCEPTED_CLIENT_RESPONSE_LOST",
+      "upstream_status": 200,
+      "client_received_response": false
+    },
+    {
+      "checkpoint": "REC-003",
+      "operation": "RESTORE_LAYOUT",
+      "method": "PATCH",
+      "idempotency_key": null,
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "REC-004",
+      "operation": "OPEN_SESSION",
+      "method": "POST",
+      "idempotency_key": "9f4e980d-c02b-43d7-8fb1-dcae558d618c",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "REC-004",
+      "operation": "CREATE_ORDER",
+      "method": "POST",
+      "idempotency_key": "d7b7f707-4155-4116-953f-ca1524f6009c",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "REC-004",
+      "operation": "ADD_ITEM",
+      "method": "POST",
+      "idempotency_key": "3ec2337f-2bce-4385-8c97-17ab913bd256",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "REC-004",
+      "operation": "REPLAY_SAME_ITEM_KEY",
+      "method": "POST",
+      "idempotency_key": "3ec2337f-2bce-4385-8c97-17ab913bd256",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "REC-005",
+      "operation": "REJECT_CHANGED_ITEM_PAYLOAD",
+      "method": "POST",
+      "idempotency_key": "3ec2337f-2bce-4385-8c97-17ab913bd256",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 409
+    },
+    {
+      "checkpoint": "REC-006",
+      "operation": "DROP_SEND_RESPONSE",
+      "method": "POST",
+      "idempotency_key": "cba98a07-4e4f-4a2a-939b-39f4d0b3a6df",
+      "status": "SERVER_ACCEPTED_CLIENT_RESPONSE_LOST",
+      "upstream_status": 200,
+      "client_received_response": false
+    },
+    {
+      "checkpoint": "REC-007",
+      "operation": "REPLAY_SEND_KEY",
+      "method": "POST",
+      "idempotency_key": "cba98a07-4e4f-4a2a-939b-39f4d0b3a6df",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "REC-009",
+      "operation": "MARK_READY_WHILE_OBSERVERS_OFFLINE",
+      "method": "POST",
+      "idempotency_key": "30c83efe-1c6b-4583-89d6-28a364dbf6ee",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "REC-011",
+      "operation": "PICKUP",
+      "method": "POST",
+      "idempotency_key": "0c06d7b7-e18c-4422-9c59-59586ab5ffd7",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "REC-011",
+      "operation": "SERVE",
+      "method": "POST",
+      "idempotency_key": "a749c9c9-923e-499b-9c0a-ee6d36c63a4e",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "REC-011",
+      "operation": "BILLING",
+      "method": "POST",
+      "idempotency_key": "b5a931c1-0968-4601-844a-e503bd04e263",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "REC-011",
+      "operation": "DROP_PAYMENT_RESPONSE",
+      "method": "POST",
+      "idempotency_key": "84f1f6fe-29e8-468e-9fd5-fb072e369013",
+      "status": "SERVER_ACCEPTED_CLIENT_RESPONSE_LOST",
+      "upstream_status": 201,
+      "client_received_response": false
+    },
+    {
+      "checkpoint": "REC-011",
+      "operation": "REPLAY_PAYMENT_KEY",
+      "method": "POST",
+      "idempotency_key": "84f1f6fe-29e8-468e-9fd5-fb072e369013",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "REC-012",
+      "operation": "CLOSE_ORDER",
+      "method": "POST",
+      "idempotency_key": "2fab6b6f-d938-477a-9531-b9a582c5ab50",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "REC-012",
+      "operation": "CLEAN_TABLE",
+      "method": "POST",
+      "idempotency_key": "6cecdd7a-e487-44ae-b6ae-5e7275fd8432",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    }
+  ],
+  "screenshots": [
+    "LDK06E_SIT003_2026-12-09T13-14-00-209Z_REC-003_MOVED_waiter.png",
+    "LDK06E_SIT003_2026-12-09T13-14-00-209Z_REC-003_RESTORED_waiter.png",
+    "LDK06E_SIT003_2026-12-09T13-14-00-209Z_REC-008_BEFORE_waiter.png",
+    "LDK06E_SIT003_2026-12-09T13-14-00-209Z_REC-008_BEFORE_kitchen.png",
+    "LDK06E_SIT003_2026-12-09T13-14-00-209Z_REC-008_BEFORE_cashier.png",
+    "LDK06E_SIT003_2026-12-09T13-14-00-209Z_REC-010_RECOVERED_waiter.png",
+    "LDK06E_SIT003_2026-12-09T13-14-00-209Z_REC-010_RECOVERED_kitchen.png",
+    "LDK06E_SIT003_2026-12-09T13-14-00-209Z_REC-010_RECOVERED_cashier.png"
+  ],
+  "fixture": {
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "table_code": "Q3-1",
+    "session_id": "428b4529-379a-449a-bfc7-64cb40a85764",
+    "order_id": "07c465e0-c832-47f3-b0df-4438cffe1061",
+    "item_id": "ec09d6fa-4deb-4f0f-a500-1c009a693d07",
+    "ticket_id": "909218ae-4bfc-4513-8fc4-0b79741574ed",
+    "payment_id": "f44129d2-6d96-44d1-948c-d6fdfb371441"
+  },
+  "login_attempts": 4,
+  "read_requests": 84,
+  "business_write_attempts": 17,
+  "unexpected_browser_writes": 0,
+  "approval_reference": "reference",
+  "operator_attested_approval": true,
+  "rfi_12_independently_verified": false,
+  "layout_restored": true,
+  "cleanup_verified": true,
+  "browser_cleanup": true,
+  "full_case_passed": false,
+  "accepted": true,
+  "passed": 12,
+  "failed": 0,
+  "blocked": 0,
+  "screenshot_manifest_verified": true,
+  "coverage": "NETWORK_RECOVERY_API_DASHBOARD_BRANCH_ONLY"
+}
