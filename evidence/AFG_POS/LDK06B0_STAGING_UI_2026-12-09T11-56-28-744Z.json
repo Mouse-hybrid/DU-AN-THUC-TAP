@@ -1,0 +1,80 @@
+{
+  "suite": "LDK-06B.0 Staging UI Regression",
+  "environment": "REAL_STAGING_READ_ONLY",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "qa_sha": "f5431aaa6b31c252dbb820f62d1ca498d3a404e6",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "preflight": "LDK06A_QA3_FINAL_PREFLIGHT_2026-12-09T11-50-12-767Z.json",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "results": {
+    "UI-001": "FAIL",
+    "UI-002": "FAIL",
+    "UI-003": "FAIL",
+    "UI-004": "FAIL",
+    "UI-005": "FAIL",
+    "UI-006": "FAIL",
+    "UI-007": "FAIL",
+    "UI-008": "FAIL",
+    "UI-009": "FAIL",
+    "UI-010": "FAIL"
+  },
+  "observations": [],
+  "screenshots": [],
+  "errors": [
+    {
+      "id": "UI-001",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Ph?c v?', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Ph?c v?', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Ph?c v?', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-002",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Ph?c v?', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Ph?c v?', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Ph?c v?', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-003",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Ph?c v?', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Ph?c v?', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Ph?c v?', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-004",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'B?p', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'B?p', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'B?p', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-005",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'B?p', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'B?p', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'B?p', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-006",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'B?p', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'B?p', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'B?p', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-007",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Thu ng?n', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Thu ng?n', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Thu ng?n', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-008",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Thu ng?n', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Thu ng?n', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Thu ng?n', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-009",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Thu ng?n', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'Thu ng?n', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Thu ng?n', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "UI-010",
+      "reason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'S? ?? nh? h?ng', exact: true })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: 'S? ?? nh? h?ng', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'S? ?? nh? h?ng', exact: true })\u001b[22m\n"
+    }
+  ],
+  "browser_write_attempts": 0,
+  "business_write_requests": 0,
+  "external_requests_blocked": 0,
+  "login_attempts": 4,
+  "cleanup": true,
+  "actual_business_lifecycle_tested": false,
+  "rfi_ldk_12_approval_verified": false,
+  "accepted": false,
+  "passed": 0,
+  "failed": 10,
+  "blocked": 0,
+  "screenshot_manifest_matched": false,
+  "coverage": "NOT_ACCEPTED"
+}

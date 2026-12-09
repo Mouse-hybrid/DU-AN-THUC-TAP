@@ -1,0 +1,243 @@
+{
+  "suite": "LDK-06A QA3 Readiness V2",
+  "run_id": "d0cbff1c-8468-4560-93ae-b7973bc6ce6d",
+  "environment": "STAGING_READ_ONLY",
+  "base_url": "https://staging.novapos.io.vn",
+  "qa_sha": "f5431aaa6b31c252dbb820f62d1ca498d3a404e6",
+  "expected_deployment_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "expected_outlet": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "previous_outlet": "e18cd918-24e9-41b0-b733-1eb4e1ac4def",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "checks": {
+    "PF-01": "PASS",
+    "PF-02": "PASS",
+    "PF-03": "PASS",
+    "PF-04": "PASS",
+    "PF-05": "PASS",
+    "PF-06": "PASS",
+    "PF-07": "FAIL",
+    "PF-08": "BLOCKED",
+    "PF-09": "PASS"
+  },
+  "roles": [
+    {
+      "role": "waiter",
+      "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "role_matched": true,
+      "outlet_matched": true,
+      "verified": true
+    },
+    {
+      "role": "kitchen",
+      "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "role_matched": true,
+      "outlet_matched": true,
+      "verified": true
+    },
+    {
+      "role": "cashier",
+      "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "role_matched": true,
+      "outlet_matched": true,
+      "verified": true
+    },
+    {
+      "role": "supervisor",
+      "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "role_matched": true,
+      "outlet_matched": true,
+      "verified": true
+    }
+  ],
+  "dashboard_matrix": [
+    {
+      "role": "waiter",
+      "view": "waiter",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "waiter",
+      "view": "kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "waiter",
+      "view": "cashier",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "kitchen",
+      "view": "waiter",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "kitchen",
+      "view": "kitchen",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "kitchen",
+      "view": "cashier",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "cashier",
+      "view": "waiter",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "cashier",
+      "view": "kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "cashier",
+      "view": "cashier",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "supervisor",
+      "view": "waiter",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "supervisor",
+      "view": "kitchen",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "supervisor",
+      "view": "cashier",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    }
+  ],
+  "observations": {
+    "deployment": {
+      "commit": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+      "built_at": "2026-12-09T07:32:26Z",
+      "environment": "staging"
+    },
+    "effective_permissions": {
+      "waiter": [
+        "ORDER_WRITE",
+        "SEND_TO_KITCHEN",
+        "REQUEST_BILLING",
+        "SERVE_FOOD",
+        "TABLE_OPEN",
+        "TABLE_MARK_CLEAN",
+        "TABLE_TRANSFER",
+        "QR_SESSION_MANAGE"
+      ],
+      "kitchen": [
+        "VIEW_KDS",
+        "KITCHEN_ACTION"
+      ],
+      "cashier": [
+        "ORDER_WRITE",
+        "SEND_TO_KITCHEN",
+        "REQUEST_BILLING",
+        "PROCESS_PAYMENT",
+        "TABLE_OPEN",
+        "QR_SESSION_MANAGE",
+        "CUSTOMER_ACCESS",
+        "REWARD_APPLY"
+      ],
+      "supervisor": [
+        "ORDER_WRITE",
+        "SEND_TO_KITCHEN",
+        "REQUEST_BILLING",
+        "PROCESS_PAYMENT",
+        "OVERRIDE",
+        "VIEW_KDS",
+        "KITCHEN_ACTION",
+        "SERVE_FOOD",
+        "TABLE_OPEN",
+        "TABLE_MARK_CLEAN",
+        "TABLE_TRANSFER",
+        "TABLE_LAYOUT_MANAGE",
+        "QR_SESSION_MANAGE",
+        "MENU_WRITE",
+        "AUDIT_READ",
+        "STAFF_MANAGE",
+        "CUSTOMER_ACCESS",
+        "REWARD_APPLY",
+        "LOYALTY_MANAGE",
+        "PAYMENT_REFUND",
+        "OUTLET_SETTINGS"
+      ]
+    },
+    "tables": {
+      "total": 3,
+      "status_counts": {
+        "AVAILABLE": 3
+      },
+      "available_candidates": 0,
+      "candidate_codes": [],
+      "reserved": 0
+    },
+    "menu": {
+      "available_candidates": 68,
+      "distinct_prep_minutes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        18,
+        20,
+        25,
+        30
+      ]
+    }
+  },
+  "errors": [
+    {
+      "gate": "PF-07",
+      "reason": "INSUFFICIENT_AVAILABLE_TABLE_CANDIDATES"
+    }
+  ],
+  "login_attempts": 4,
+  "business_write_requests": 0,
+  "fixtures_created": 0,
+  "fixtures_reserved": 0,
+  "rfi_ldk_11_approval_verified": false,
+  "rfi_ldk_12_approval_verified": false,
+  "staging_mutations": 0,
+  "technical_readiness": false,
+  "sit_write_authorized": false,
+  "accepted": false,
+  "passed": 7,
+  "failed": 1,
+  "blocked": 1
+}

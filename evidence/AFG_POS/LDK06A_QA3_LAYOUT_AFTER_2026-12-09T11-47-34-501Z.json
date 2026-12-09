@@ -1,0 +1,78 @@
+{
+  "phase": "AFTER",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "tables": [
+    {
+      "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+      "code": "Q3-1",
+      "status": "AVAILABLE",
+      "seats": 4,
+      "shape": "RECT",
+      "rotated": false,
+      "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+      "area_name": "Tầng 1",
+      "pos_x": 0,
+      "pos_y": 0,
+      "current_session_id": null,
+      "merged_into_table_id": null,
+      "ordered_items": 0,
+      "ready_items": 0
+    },
+    {
+      "id": "024f8dbd-b714-426d-bc65-f3794d744584",
+      "code": "Q3-2",
+      "status": "AVAILABLE",
+      "seats": 4,
+      "shape": "RECT",
+      "rotated": false,
+      "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+      "area_name": "Tầng 1",
+      "pos_x": 2,
+      "pos_y": 0,
+      "current_session_id": null,
+      "merged_into_table_id": null,
+      "ordered_items": 0,
+      "ready_items": 0
+    },
+    {
+      "id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "code": "Q3-3",
+      "status": "AVAILABLE",
+      "seats": 2,
+      "shape": "RECT",
+      "rotated": false,
+      "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+      "area_name": "Sân vườn",
+      "pos_x": 0,
+      "pos_y": 0,
+      "current_session_id": null,
+      "merged_into_table_id": null,
+      "ordered_items": 0,
+      "ready_items": 0
+    }
+  ],
+  "areas": [
+    {
+      "id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+      "name": "Tầng 1",
+      "cols": 20,
+      "rows": 12
+    },
+    {
+      "id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+      "name": "Sân vườn",
+      "cols": 20,
+      "rows": 12
+    }
+  ],
+  "errors": [],
+  "business_write_requests": 0,
+  "accepted": true,
+  "baseline": "LDK06A_QA3_LAYOUT_BEFORE_2026-12-09T11-41-00-296Z.json",
+  "table_identity_preserved": true,
+  "placement_verified": true,
+  "build_stable": true,
+  "placed_count": 3
+}

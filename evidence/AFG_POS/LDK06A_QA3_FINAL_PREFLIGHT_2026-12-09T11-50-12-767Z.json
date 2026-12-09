@@ -1,0 +1,261 @@
+{
+  "suite": "LDK-06A QA3 Final Preflight",
+  "run_id": "8ca7544e-3b1f-454b-83ff-62b4be278a1a",
+  "environment": "STAGING_READ_ONLY",
+  "qa_sha": "f5431aaa6b31c252dbb820f62d1ca498d3a404e6",
+  "expected_deployment_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "expected_outlet": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "layout_evidence": "LDK06A_QA3_LAYOUT_AFTER_2026-12-09T11-47-34-501Z.json",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "checks": {
+    "PF-01": "PASS",
+    "PF-02": "PASS",
+    "PF-03": "PASS",
+    "PF-04": "PASS",
+    "PF-05": "PASS",
+    "PF-06": "PASS",
+    "PF-07": "PASS",
+    "PF-08": "PASS",
+    "PF-09": "PASS"
+  },
+  "roles": [
+    {
+      "role": "waiter",
+      "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "permissions": [
+        "ORDER_WRITE",
+        "SEND_TO_KITCHEN",
+        "REQUEST_BILLING",
+        "SERVE_FOOD",
+        "TABLE_OPEN",
+        "TABLE_MARK_CLEAN",
+        "TABLE_TRANSFER",
+        "QR_SESSION_MANAGE"
+      ],
+      "verified": true
+    },
+    {
+      "role": "kitchen",
+      "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "permissions": [
+        "VIEW_KDS",
+        "KITCHEN_ACTION"
+      ],
+      "verified": true
+    },
+    {
+      "role": "cashier",
+      "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "permissions": [
+        "ORDER_WRITE",
+        "SEND_TO_KITCHEN",
+        "REQUEST_BILLING",
+        "PROCESS_PAYMENT",
+        "TABLE_OPEN",
+        "QR_SESSION_MANAGE",
+        "CUSTOMER_ACCESS",
+        "REWARD_APPLY"
+      ],
+      "verified": true
+    },
+    {
+      "role": "supervisor",
+      "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+      "permissions": [
+        "ORDER_WRITE",
+        "SEND_TO_KITCHEN",
+        "REQUEST_BILLING",
+        "PROCESS_PAYMENT",
+        "OVERRIDE",
+        "VIEW_KDS",
+        "KITCHEN_ACTION",
+        "SERVE_FOOD",
+        "TABLE_OPEN",
+        "TABLE_MARK_CLEAN",
+        "TABLE_TRANSFER",
+        "TABLE_LAYOUT_MANAGE",
+        "QR_SESSION_MANAGE",
+        "MENU_WRITE",
+        "AUDIT_READ",
+        "STAFF_MANAGE",
+        "CUSTOMER_ACCESS",
+        "REWARD_APPLY",
+        "LOYALTY_MANAGE",
+        "PAYMENT_REFUND",
+        "OUTLET_SETTINGS"
+      ],
+      "verified": true
+    }
+  ],
+  "dashboard_matrix": [
+    {
+      "role": "waiter",
+      "view": "waiter",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "waiter",
+      "view": "kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "waiter",
+      "view": "cashier",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "kitchen",
+      "view": "waiter",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "kitchen",
+      "view": "kitchen",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "kitchen",
+      "view": "cashier",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "cashier",
+      "view": "waiter",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "cashier",
+      "view": "kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "passed": true
+    },
+    {
+      "role": "cashier",
+      "view": "cashier",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "supervisor",
+      "view": "waiter",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "supervisor",
+      "view": "kitchen",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "role": "supervisor",
+      "view": "cashier",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    }
+  ],
+  "observations": {
+    "tables": [
+      {
+        "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+        "code": "Q3-1",
+        "area": "Tầng 1",
+        "seats": 4,
+        "status": "AVAILABLE",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "id": "024f8dbd-b714-426d-bc65-f3794d744584",
+        "code": "Q3-2",
+        "area": "Tầng 1",
+        "seats": 4,
+        "status": "AVAILABLE",
+        "x": 2,
+        "y": 0
+      },
+      {
+        "id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+        "code": "Q3-3",
+        "area": "Sân vườn",
+        "seats": 2,
+        "status": "AVAILABLE",
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "kitchen": {
+      "active_stations": 10,
+      "existing_queue": 0,
+      "mapped_menu": 68,
+      "distinct_prep_minutes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        18,
+        20,
+        25,
+        30
+      ]
+    },
+    "sit_menu_candidates": [
+      {
+        "id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+        "name": "Burger bò phô mai",
+        "price": "295000.00",
+        "course": "MAIN",
+        "prep_minutes": 15,
+        "station_id": "a42d26da-04e3-4523-ae46-40602efd1684"
+      },
+      {
+        "id": "3496b352-fd87-4916-807b-97e540199ef5",
+        "name": "Risotto nấm truffle",
+        "price": "345000.00",
+        "course": "MAIN",
+        "prep_minutes": 20,
+        "station_id": "a42d26da-04e3-4523-ae46-40602efd1684"
+      }
+    ]
+  },
+  "errors": [],
+  "login_attempts": 4,
+  "business_write_requests": 0,
+  "fixtures_created": 0,
+  "fixtures_reserved": 0,
+  "rfi_ldk_11_approval_verified": false,
+  "rfi_ldk_12_approval_verified": false,
+  "sit_write_authorized": false,
+  "technical_readiness": true,
+  "accepted": true,
+  "passed": 9,
+  "failed": 0,
+  "blocked": 0
+}

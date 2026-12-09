@@ -1,0 +1,203 @@
+{
+  "suite": "LDK-06B.0 Staging UI Regression V2",
+  "environment": "REAL_STAGING_READ_ONLY",
+  "qa_sha": "f5431aaa6b31c252dbb820f62d1ca498d3a404e6",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "previous_failure": "LDK06B0_STAGING_UI_2026-12-09T11-56-28-744Z.json",
+  "preflight": "LDK06A_QA3_FINAL_PREFLIGHT_2026-12-09T11-50-12-767Z.json",
+  "runner_fix": "UTF8_FILE_AND_UNICODE_ESCAPES",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "results": {
+    "UI-001": "PASS",
+    "UI-002": "PASS",
+    "UI-003": "PASS",
+    "UI-004": "PASS",
+    "UI-005": "PASS",
+    "UI-006": "PASS",
+    "UI-007": "PASS",
+    "UI-008": "PASS",
+    "UI-009": "PASS",
+    "UI-010": "PASS"
+  },
+  "observations": [
+    {
+      "id": "UI-001",
+      "role": "waiter",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 375,
+        "viewport_height": 812,
+        "document_width": 360,
+        "document_height": 1346,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-002",
+      "role": "waiter",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 768,
+        "viewport_height": 1024,
+        "document_width": 753,
+        "document_height": 1183,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-003",
+      "role": "waiter",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 1366,
+        "viewport_height": 768,
+        "document_width": 1351,
+        "document_height": 844,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-004",
+      "role": "kitchen",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 375,
+        "viewport_height": 812,
+        "document_width": 360,
+        "document_height": 1598,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-005",
+      "role": "kitchen",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 768,
+        "viewport_height": 1024,
+        "document_width": 753,
+        "document_height": 1347,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-006",
+      "role": "kitchen",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 1366,
+        "viewport_height": 768,
+        "document_width": 1351,
+        "document_height": 844,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-007",
+      "role": "cashier",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 375,
+        "viewport_height": 812,
+        "document_width": 360,
+        "document_height": 1498,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-008",
+      "role": "cashier",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 768,
+        "viewport_height": 1024,
+        "document_width": 753,
+        "document_height": 1232,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-009",
+      "role": "cashier",
+      "path": "/dashboard",
+      "actual_dashboard_api": true,
+      "exact_heading_verified": true,
+      "viewport": {
+        "viewport_width": 1366,
+        "viewport_height": 768,
+        "document_width": 1351,
+        "document_height": 844,
+        "horizontal_overflow": false,
+        "vertical_overflow": true
+      }
+    },
+    {
+      "id": "UI-010",
+      "role": "supervisor",
+      "path": "/admin/layout",
+      "area": "Tầng 1",
+      "visible_tables": [
+        "Q3-1",
+        "Q3-2"
+      ],
+      "layout_modified": false
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-001_waiter_375.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-002_waiter_768.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-003_waiter_1366.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-004_kitchen_375.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-005_kitchen_768.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-006_kitchen_1366.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-007_cashier_375.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-008_cashier_768.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-009_cashier_1366.png",
+    "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z_UI-010_admin_layout.png"
+  ],
+  "failure_screenshots": [],
+  "encoding_verified": true,
+  "dashboard_api_verified": 9,
+  "browser_write_attempts": 0,
+  "business_write_requests": 0,
+  "external_requests_blocked": 0,
+  "login_attempts": 4,
+  "cleanup": true,
+  "actual_business_lifecycle_tested": false,
+  "websocket_realtime_verified": false,
+  "rfi_ldk_12_approval_verified": false,
+  "accepted": true,
+  "passed": 10,
+  "failed": 0,
+  "blocked": 0,
+  "screenshot_manifest_matched": true,
+  "coverage": "STAGING_UI_BRANCH_ONLY"
+}

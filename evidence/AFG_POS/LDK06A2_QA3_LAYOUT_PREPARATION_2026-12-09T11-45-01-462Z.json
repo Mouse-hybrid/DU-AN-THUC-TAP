@@ -1,0 +1,133 @@
+{
+  "suite": "LDK-06A.2 QA3 Layout Preparation",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "baseline": "LDK06A_QA3_LAYOUT_BEFORE_2026-12-09T11-41-00-296Z.json",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "plan": [
+    {
+      "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+      "code": "Q3-1",
+      "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+      "area": "Tầng 1",
+      "seats": 4,
+      "from_x": null,
+      "from_y": null,
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 2
+    },
+    {
+      "id": "024f8dbd-b714-426d-bc65-f3794d744584",
+      "code": "Q3-2",
+      "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+      "area": "Tầng 1",
+      "seats": 4,
+      "from_x": null,
+      "from_y": null,
+      "x": 2,
+      "y": 0,
+      "width": 2,
+      "height": 2
+    },
+    {
+      "id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "code": "Q3-3",
+      "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+      "area": "Sân vườn",
+      "seats": 2,
+      "from_x": null,
+      "from_y": null,
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 2
+    }
+  ],
+  "writes": [
+    {
+      "code": "Q3-1",
+      "before": {
+        "x": null,
+        "y": null
+      },
+      "target": {
+        "x": 0,
+        "y": 0
+      },
+      "status": "VERIFIED"
+    },
+    {
+      "code": "Q3-2",
+      "before": {
+        "x": null,
+        "y": null
+      },
+      "target": {
+        "x": 2,
+        "y": 0
+      },
+      "status": "VERIFIED"
+    },
+    {
+      "code": "Q3-3",
+      "before": {
+        "x": null,
+        "y": null
+      },
+      "target": {
+        "x": 0,
+        "y": 0
+      },
+      "status": "VERIFIED"
+    }
+  ],
+  "business_write_attempts": 3,
+  "user_approved": true,
+  "fixtures_created": 0,
+  "sessions_created": 0,
+  "identity_preserved": true,
+  "placement_verified": true,
+  "rollback_to_null_supported": false,
+  "errors": [],
+  "status": "LAYOUT_PREPARED",
+  "accepted": true,
+  "final_tables": [
+    {
+      "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+      "code": "Q3-1",
+      "status": "AVAILABLE",
+      "seats": 4,
+      "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+      "area_name": "Tầng 1",
+      "pos_x": 0,
+      "pos_y": 0,
+      "has_session": false
+    },
+    {
+      "id": "024f8dbd-b714-426d-bc65-f3794d744584",
+      "code": "Q3-2",
+      "status": "AVAILABLE",
+      "seats": 4,
+      "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+      "area_name": "Tầng 1",
+      "pos_x": 2,
+      "pos_y": 0,
+      "has_session": false
+    },
+    {
+      "id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "code": "Q3-3",
+      "status": "AVAILABLE",
+      "seats": 2,
+      "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+      "area_name": "Sân vườn",
+      "pos_x": 0,
+      "pos_y": 0,
+      "has_session": false
+    }
+  ]
+}

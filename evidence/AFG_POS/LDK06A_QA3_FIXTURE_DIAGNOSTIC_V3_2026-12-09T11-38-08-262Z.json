@@ -1,0 +1,600 @@
+{
+  "suite": "LDK-06A QA3 Fixture Diagnostic V3",
+  "environment": "STAGING_READ_ONLY",
+  "qa_sha": "f5431aaa6b31c252dbb820f62d1ca498d3a404e6",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "expected_outlet": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "previous_evidence": "LDK06A_QA3_PREFLIGHT_V2_2026-12-09T11-36-04-991Z.json",
+  "previous_checks": {
+    "PF-01": "PASS",
+    "PF-02": "PASS",
+    "PF-03": "PASS",
+    "PF-04": "PASS",
+    "PF-05": "PASS",
+    "PF-06": "PASS",
+    "PF-07": "FAIL",
+    "PF-08": "BLOCKED",
+    "PF-09": "PASS"
+  },
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "roles": [
+    {
+      "role": "waiter",
+      "outlet_matched": true
+    },
+    {
+      "role": "kitchen",
+      "outlet_matched": true
+    }
+  ],
+  "tables": [
+    {
+      "code": "Q3-1",
+      "status": "AVAILABLE",
+      "seats": 4,
+      "has_session": false,
+      "has_area": true,
+      "has_position": false,
+      "eligible": false,
+      "rejection_reasons": [
+        "NO_LAYOUT_POSITION"
+      ]
+    },
+    {
+      "code": "Q3-2",
+      "status": "AVAILABLE",
+      "seats": 4,
+      "has_session": false,
+      "has_area": true,
+      "has_position": false,
+      "eligible": false,
+      "rejection_reasons": [
+        "NO_LAYOUT_POSITION"
+      ]
+    },
+    {
+      "code": "Q3-3",
+      "status": "AVAILABLE",
+      "seats": 2,
+      "has_session": false,
+      "has_area": true,
+      "has_position": false,
+      "eligible": false,
+      "rejection_reasons": [
+        "NO_LAYOUT_POSITION"
+      ]
+    }
+  ],
+  "available_candidates": [],
+  "menu_candidates": [
+    {
+      "name": "Baguette kèm bơ",
+      "price": "55000.00",
+      "course": "STARTER",
+      "prep_minutes": 2,
+      "station_name": "Bếp bánh mì"
+    },
+    {
+      "name": "Bia chai nhập khẩu",
+      "price": "95000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy bar"
+    },
+    {
+      "name": "Bia tươi (ly 330ml)",
+      "price": "85000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy bar"
+    },
+    {
+      "name": "Burger bò phô mai",
+      "price": "295000.00",
+      "course": "MAIN",
+      "prep_minutes": 15,
+      "station_name": "Bếp Âu"
+    },
+    {
+      "name": "Bánh Naan bơ tỏi",
+      "price": "65000.00",
+      "course": "MAIN",
+      "prep_minutes": 6,
+      "station_name": "Bếp Ấn"
+    },
+    {
+      "name": "Bánh mì bơ tỏi",
+      "price": "75000.00",
+      "course": "STARTER",
+      "prep_minutes": 5,
+      "station_name": "Bếp bánh mì"
+    },
+    {
+      "name": "Bánh mì pa-tê thịt nguội",
+      "price": "95000.00",
+      "course": "MAIN",
+      "prep_minutes": 4,
+      "station_name": "Bếp bánh mì"
+    },
+    {
+      "name": "Bánh sô-cô-la nhân chảy",
+      "price": "165000.00",
+      "course": "DESSERT",
+      "prep_minutes": 15,
+      "station_name": "Bếp bánh ngọt"
+    },
+    {
+      "name": "Bún thịt nướng",
+      "price": "165000.00",
+      "course": "MAIN",
+      "prep_minutes": 12,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Cappuccino",
+      "price": "85000.00",
+      "course": "STARTER",
+      "prep_minutes": 3,
+      "station_name": "Quầy đồ uống nhẹ"
+    },
+    {
+      "name": "Carpaccio bò",
+      "price": "265000.00",
+      "course": "STARTER",
+      "prep_minutes": 6,
+      "station_name": "Bếp lạnh"
+    },
+    {
+      "name": "Champagne (chai)",
+      "price": "3200000.00",
+      "course": "STARTER",
+      "prep_minutes": 2,
+      "station_name": "Quầy rượu vang"
+    },
+    {
+      "name": "Cheesecake chanh dây",
+      "price": "145000.00",
+      "course": "DESSERT",
+      "prep_minutes": 2,
+      "station_name": "Bếp bánh ngọt"
+    },
+    {
+      "name": "Chả giò hải sản",
+      "price": "135000.00",
+      "course": "STARTER",
+      "prep_minutes": 8,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Croissant bơ",
+      "price": "65000.00",
+      "course": "STARTER",
+      "prep_minutes": 3,
+      "station_name": "Bếp bánh mì"
+    },
+    {
+      "name": "Crème brûlée",
+      "price": "135000.00",
+      "course": "DESSERT",
+      "prep_minutes": 3,
+      "station_name": "Bếp bánh ngọt"
+    },
+    {
+      "name": "Cà ri cừu Rogan Josh",
+      "price": "345000.00",
+      "course": "MAIN",
+      "prep_minutes": 30,
+      "station_name": "Bếp Ấn"
+    },
+    {
+      "name": "Cá hồi xông khói",
+      "price": "285000.00",
+      "course": "STARTER",
+      "prep_minutes": 4,
+      "station_name": "Bếp lạnh"
+    },
+    {
+      "name": "Cá hồi áp chảo sốt bơ chanh",
+      "price": "455000.00",
+      "course": "MAIN",
+      "prep_minutes": 15,
+      "station_name": "Bếp Âu"
+    },
+    {
+      "name": "Cá kho tộ",
+      "price": "225000.00",
+      "course": "MAIN",
+      "prep_minutes": 25,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Cơm Biryani gà",
+      "price": "255000.00",
+      "course": "MAIN",
+      "prep_minutes": 20,
+      "station_name": "Bếp Ấn"
+    },
+    {
+      "name": "Cơm chiên Dương Châu",
+      "price": "165000.00",
+      "course": "MAIN",
+      "prep_minutes": 8,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Cơm sườn nướng mật ong",
+      "price": "175000.00",
+      "course": "MAIN",
+      "prep_minutes": 12,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Dimsum tổng hợp",
+      "price": "175000.00",
+      "course": "STARTER",
+      "prep_minutes": 12,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Espresso",
+      "price": "65000.00",
+      "course": "STARTER",
+      "prep_minutes": 2,
+      "station_name": "Quầy đồ uống nhẹ"
+    },
+    {
+      "name": "Gin tonic",
+      "price": "195000.00",
+      "course": "STARTER",
+      "prep_minutes": 2,
+      "station_name": "Quầy bar"
+    },
+    {
+      "name": "Gà Tandoori",
+      "price": "285000.00",
+      "course": "MAIN",
+      "prep_minutes": 25,
+      "station_name": "Bếp Ấn"
+    },
+    {
+      "name": "Gà Tikka Masala",
+      "price": "265000.00",
+      "course": "MAIN",
+      "prep_minutes": 18,
+      "station_name": "Bếp Ấn"
+    },
+    {
+      "name": "Gỏi ngó sen tôm thịt",
+      "price": "135000.00",
+      "course": "STARTER",
+      "prep_minutes": 3,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Kem vani (2 viên)",
+      "price": "95000.00",
+      "course": "DESSERT",
+      "prep_minutes": 2,
+      "station_name": "Bếp bánh ngọt"
+    },
+    {
+      "name": "Macaron (6 cái)",
+      "price": "185000.00",
+      "course": "DESSERT",
+      "prep_minutes": 1,
+      "station_name": "Bếp bánh ngọt"
+    },
+    {
+      "name": "Margarita",
+      "price": "205000.00",
+      "course": "STARTER",
+      "prep_minutes": 4,
+      "station_name": "Quầy bar"
+    },
+    {
+      "name": "Mojito",
+      "price": "195000.00",
+      "course": "STARTER",
+      "prep_minutes": 4,
+      "station_name": "Quầy bar"
+    },
+    {
+      "name": "Negroni",
+      "price": "225000.00",
+      "course": "STARTER",
+      "prep_minutes": 3,
+      "station_name": "Quầy bar"
+    },
+    {
+      "name": "Nem cuốn tôm thịt",
+      "price": "115000.00",
+      "course": "STARTER",
+      "prep_minutes": 3,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Nước khoáng 500ml",
+      "price": "55000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy đồ uống nhẹ"
+    },
+    {
+      "name": "Nước ngọt có gas",
+      "price": "45000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy đồ uống nhẹ"
+    },
+    {
+      "name": "Nước ép cam tươi",
+      "price": "95000.00",
+      "course": "STARTER",
+      "prep_minutes": 3,
+      "station_name": "Quầy đồ uống nhẹ"
+    },
+    {
+      "name": "Old Fashioned",
+      "price": "235000.00",
+      "course": "STARTER",
+      "prep_minutes": 4,
+      "station_name": "Quầy bar"
+    },
+    {
+      "name": "Pain au chocolat",
+      "price": "75000.00",
+      "course": "STARTER",
+      "prep_minutes": 3,
+      "station_name": "Bếp bánh mì"
+    },
+    {
+      "name": "Paneer Butter Masala",
+      "price": "225000.00",
+      "course": "MAIN",
+      "prep_minutes": 15,
+      "station_name": "Bếp Ấn"
+    },
+    {
+      "name": "QA P2QR002 unavailable 28798fef",
+      "price": "31700.00",
+      "course": "MAIN",
+      "prep_minutes": 10,
+      "station_name": "Bếp chính"
+    },
+    {
+      "name": "Risotto nấm truffle",
+      "price": "345000.00",
+      "course": "MAIN",
+      "prep_minutes": 20,
+      "station_name": "Bếp Âu"
+    },
+    {
+      "name": "Salad Caesar gà",
+      "price": "195000.00",
+      "course": "STARTER",
+      "prep_minutes": 5,
+      "station_name": "Bếp lạnh"
+    },
+    {
+      "name": "Salad Niçoise cá ngừ",
+      "price": "225000.00",
+      "course": "STARTER",
+      "prep_minutes": 6,
+      "station_name": "Bếp lạnh"
+    },
+    {
+      "name": "Salad bơ tôm",
+      "price": "215000.00",
+      "course": "STARTER",
+      "prep_minutes": 5,
+      "station_name": "Bếp lạnh"
+    },
+    {
+      "name": "Samosa rau củ",
+      "price": "95000.00",
+      "course": "STARTER",
+      "prep_minutes": 8,
+      "station_name": "Bếp Ấn"
+    },
+    {
+      "name": "Sandwich Club",
+      "price": "225000.00",
+      "course": "MAIN",
+      "prep_minutes": 8,
+      "station_name": "Bếp bánh mì"
+    },
+    {
+      "name": "Sinh tố bơ",
+      "price": "95000.00",
+      "course": "STARTER",
+      "prep_minutes": 4,
+      "station_name": "Quầy đồ uống nhẹ"
+    },
+    {
+      "name": "Sourdough nướng",
+      "price": "85000.00",
+      "course": "STARTER",
+      "prep_minutes": 4,
+      "station_name": "Bếp bánh mì"
+    },
+    {
+      "name": "Spaghetti Carbonara",
+      "price": "265000.00",
+      "course": "MAIN",
+      "prep_minutes": 12,
+      "station_name": "Bếp Âu"
+    },
+    {
+      "name": "Súp kem nấm",
+      "price": "145000.00",
+      "course": "STARTER",
+      "prep_minutes": 5,
+      "station_name": "Bếp Âu"
+    },
+    {
+      "name": "Sườn cừu nướng thảo mộc",
+      "price": "785000.00",
+      "course": "MAIN",
+      "prep_minutes": 25,
+      "station_name": "Bếp Âu"
+    },
+    {
+      "name": "Tart trái cây",
+      "price": "125000.00",
+      "course": "DESSERT",
+      "prep_minutes": 2,
+      "station_name": "Bếp bánh ngọt"
+    },
+    {
+      "name": "Thăn bò Úc sốt tiêu đen",
+      "price": "695000.00",
+      "course": "MAIN",
+      "prep_minutes": 15,
+      "station_name": "Bếp Âu"
+    },
+    {
+      "name": "Thịt kho trứng",
+      "price": "185000.00",
+      "course": "MAIN",
+      "prep_minutes": 25,
+      "station_name": "Bếp Á"
+    },
+    {
+      "name": "Tiramisu",
+      "price": "145000.00",
+      "course": "DESSERT",
+      "prep_minutes": 2,
+      "station_name": "Bếp bánh ngọt"
+    },
+    {
+      "name": "Trà Earl Grey",
+      "price": "75000.00",
+      "course": "STARTER",
+      "prep_minutes": 3,
+      "station_name": "Quầy đồ uống nhẹ"
+    },
+    {
+      "name": "Vang hồng Rosé (ly)",
+      "price": "205000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy rượu vang"
+    },
+    {
+      "name": "Vang nổ Prosecco (ly)",
+      "price": "245000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy rượu vang"
+    },
+    {
+      "name": "Vang trắng Chardonnay (ly)",
+      "price": "215000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy rượu vang"
+    },
+    {
+      "name": "Vang trắng Sauvignon Blanc (chai)",
+      "price": "1250000.00",
+      "course": "STARTER",
+      "prep_minutes": 2,
+      "station_name": "Quầy rượu vang"
+    },
+    {
+      "name": "Vang đỏ Cabernet Sauvignon (ly)",
+      "price": "225000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy rượu vang"
+    },
+    {
+      "name": "Vang đỏ Merlot (chai)",
+      "price": "1350000.00",
+      "course": "STARTER",
+      "prep_minutes": 2,
+      "station_name": "Quầy rượu vang"
+    },
+    {
+      "name": "Whisky (ly 40ml)",
+      "price": "245000.00",
+      "course": "STARTER",
+      "prep_minutes": 1,
+      "station_name": "Quầy bar"
+    },
+    {
+      "name": "Đĩa phô mai châu Âu",
+      "price": "425000.00",
+      "course": "STARTER",
+      "prep_minutes": 5,
+      "station_name": "Bếp lạnh"
+    },
+    {
+      "name": "Đĩa thịt nguội tổng hợp",
+      "price": "395000.00",
+      "course": "STARTER",
+      "prep_minutes": 5,
+      "station_name": "Bếp lạnh"
+    },
+    {
+      "name": "Đậu lăng Dal Makhani",
+      "price": "175000.00",
+      "course": "MAIN",
+      "prep_minutes": 12,
+      "station_name": "Bếp Ấn"
+    }
+  ],
+  "kitchen": {
+    "active_station_count": 10,
+    "station_names": [
+      "Bếp bánh mì",
+      "Bếp bánh ngọt",
+      "Bếp chính",
+      "Bếp lạnh",
+      "Bếp Á",
+      "Bếp Âu",
+      "Bếp Ấn",
+      "Quầy bar",
+      "Quầy rượu vang",
+      "Quầy đồ uống nhẹ"
+    ],
+    "existing_queue_count": 0,
+    "mapped_menu_count": 68,
+    "distinct_prep_minutes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      15,
+      18,
+      20,
+      25,
+      30
+    ],
+    "existing_queue_modified": false
+  },
+  "scenario_readiness": {
+    "QA-SIT-001": "BLOCKED_FIXTURE",
+    "QA-SIT-002": "BLOCKED_FIXTURE",
+    "QA-SIT-003": "BLOCKED_FIXTURE",
+    "QA-SIT-004": "PENDING_UAT_APPROVAL"
+  },
+  "pf07_original": "BLOCKED_FIXTURE",
+  "pf08": "PASS",
+  "login_attempts": 2,
+  "business_write_requests": 0,
+  "fixtures_created": 0,
+  "fixtures_reserved": 0,
+  "rfi_ldk_11_approval_verified": false,
+  "rfi_ldk_12_approval_verified": false,
+  "sit_write_authorized": false,
+  "diagnostic_accepted": true,
+  "errors": []
+}
