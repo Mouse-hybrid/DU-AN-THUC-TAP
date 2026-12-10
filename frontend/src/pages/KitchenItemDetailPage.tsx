@@ -338,7 +338,7 @@ export function KitchenItemDetailPage() {
                             accessibleLabel={`Hủy món ${item.menu_item_name}`}
                             disabled={cooking || overrides.busy}
                             needsNetwork
-                            onClick={() => overrides.request("void", order.id, item)}
+                            onClick={() => overrides.request("void", order.id, item, order.current_version)}
                           >
                             Hủy món
                           </Button>
@@ -351,7 +351,7 @@ export function KitchenItemDetailPage() {
                             accessibleLabel={`Làm lại món ${item.menu_item_name}`}
                             disabled={cooking || overrides.busy}
                             needsNetwork
-                            onClick={() => overrides.request("refire", order.id, item)}
+                            onClick={() => overrides.request("refire", order.id, item, order.current_version)}
                           >
                             Làm lại món
                           </Button>

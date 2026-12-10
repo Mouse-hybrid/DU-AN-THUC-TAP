@@ -59,7 +59,7 @@ export async function addMenuItemToOrder({ table, order, item, modifierOptionIds
       && (line.modifiers ?? []).length === 0,
   );
   if (order && sameLine) {
-    await updateItem(order.id, sameLine.id, { quantity: sameLine.quantity + 1 }, createIdempotencyKey());
+    await updateItem(order.id, sameLine.id, { quantity: sameLine.quantity + 1 }, createIdempotencyKey(), order.current_version);
     return getOrder(order.id);
   }
 
@@ -73,6 +73,7 @@ export async function addMenuItemToOrder({ table, order, item, modifierOptionIds
   const line = modifierOptionIds.length > 0
     ? { menu_item_id: item.id, quantity: 1, note: null, modifier_option_ids: modifierOptionIds }
     : { menu_item_id: item.id, quantity: 1, note: null };
-  await addItems(orderId, { items: [line] }, createIdempotencyKey());
+  // Đơn vừa tạo ở trên chưa có ai sửa nên không cần gửi phiên bản; đơn có sẵn thì gửi phiên bản đang thấy.
+  await addItems(orderId, { items: [line] }, createIdempotencyKey(), order?.current_version);
   return getOrder(orderId);
 }

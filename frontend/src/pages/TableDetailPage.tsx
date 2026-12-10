@@ -406,7 +406,7 @@ export function TableDetailPage() {
                                 onRemove={noopItemRemove}
                                 actions={(
                                   <>
-                                    {overrides.actionsFor(order.id, order.status, item)}
+                                    {overrides.actionsFor(order.id, order.status, item, order.current_version)}
                                     {item.status === "READY" || item.status === "PICKED_UP" ? (
                                       <PermissionGuard permission="SERVE_FOOD">
                                         <Button

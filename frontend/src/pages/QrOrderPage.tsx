@@ -351,7 +351,13 @@ export function QrOrderPage() {
             ))}
           </ul>
         )}
+        {placed && (Number(placed.discount_total) > 0 || Number(placed.service_charge) > 0 || Number(placed.tax_total) > 0)
+          ? <div className="nova-order-total" data-testid="qr-subtotal"><span>Tạm tính</span><strong>{formatVnd(placed.subtotal)}</strong></div>
+          : null}
         {placed && Number(placed.discount_total) > 0 ? <div className="nova-order-total"><span>Ưu đãi</span><strong>−{formatVnd(placed.discount_total)}</strong></div> : null}
+        {/* Phí phục vụ và VAT do quán cài ở Cài đặt cửa hàng; khách thấy trước khi yêu cầu thanh toán. */}
+        {placed && Number(placed.service_charge) > 0 ? <div className="nova-order-total" data-testid="qr-service-charge"><span>Phí phục vụ</span><strong>{formatVnd(placed.service_charge)}</strong></div> : null}
+        {placed && Number(placed.tax_total) > 0 ? <div className="nova-order-total" data-testid="qr-tax"><span>Thuế VAT</span><strong>{formatVnd(placed.tax_total)}</strong></div> : null}
         {placed ? <div className="nova-order-total"><span>Tổng</span><strong>{formatVnd(placed.total)}</strong></div> : null}
         {placed && placed.items.some((item) => item.status !== "CREATED" && item.status !== "VOIDED") ? (
           locked

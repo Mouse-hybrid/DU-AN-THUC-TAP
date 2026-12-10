@@ -51,12 +51,17 @@ Quyền thật nằm ở backend (`GET /auth/me` trả danh sách quyền); qu�
 
 ## 5. Việc còn tồn đọng
 
+Đã xong ở Pha 4:
+- `expected_version` cho mọi thao tác ghi lên đơn: thêm/sửa/xóa món, hủy món, làm lại món (cùng gửi bếp, tách bill). Dùng `withVersion()` trong `src/api/orders.ts`; đơn đã bị máy khác sửa thì backend trả 409, màn báo đúng câu "phiên bản" và tải lại đơn. Khi mất mạng, outbox bỏ query này như trước.
+- Trang QR của khách: hiện Tạm tính, Ưu đãi, Phí phục vụ, Thuế VAT, Tổng theo cài đặt cửa hàng.
+- Màn quản trị khu vực (Sơ đồ bàn), nhóm size/topping, quy tắc điểm và ưu đãi (PR #167).
+
 FE (đã có API, chưa làm):
-- `expected_version` cho thêm/sửa/xóa món, hủy món, làm lại món (hiện chỉ gửi bếp và tách bill).
-- Trang QR của khách: dòng phí/VAT và ô yêu cầu hóa đơn VAT (`PUT /public/qr/{token}/vat-request`).
 - Xem phiên bản đơn (`GET /orders/{id}/versions`).
-- Màn quản trị: khu vực, nhóm size/topping, quy tắc điểm và ưu đãi (chỉ có API, chưa có màn).
-- `GET /ops/metrics` (báo cáo giám sát), điều chỉnh điểm hội viên.
+- `GET /ops/metrics` (báo cáo giám sát).
+
+Chờ backend:
+- Ô yêu cầu hóa đơn VAT trên trang QR của khách: backend mới có `PUT /orders/{id}/vat-request` cho nhân viên, chưa có endpoint công khai `/public/qr/{token}/vat-request` (spec 003, T024).
 
 Chờ backend hoặc PO:
 - Khách tự thanh toán trên trang QR (chưa có API, chờ PO chốt).
@@ -68,3 +73,4 @@ Chờ backend hoặc PO:
 Kiểm thử:
 - Các bộ test E2E dùng backend giả từng chạy ở Pha 1, 2 (226 và 465 bước) đã không còn trong repo; chỉ có kiểm tra tay theo checklist `README.md`. Nên đưa test E2E vào repo nếu còn thời gian.
 - Toàn bộ Pha 3 mới chỉ thử trên backend giả, chưa thử với backend thật.
+- Pha 4 (11/12): đã thử với backend thật chạy local: hai máy cùng sửa một món thì máy sau nhận 409 "phiên bản", số lượng của máy trước được giữ; trang QR hiện đúng phí phục vụ 5% và VAT 8%. Unit test: `src/api/orders.test.ts`.

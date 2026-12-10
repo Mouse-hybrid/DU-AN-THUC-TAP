@@ -56,8 +56,17 @@ export function createOrder(body: CreateOrderRequest, idempotencyKey: string): P
   });
 }
 
-export function addItems(orderId: string, body: AddItemsRequest, idempotencyKey: string): Promise<AddItemsResponse> {
-  return apiRequest<AddItemsResponse, AddItemsRequest>(`/orders/${encodeURIComponent(orderId)}/items`, {
+/**
+ * Gắn `?expected_version=` vào đường dẫn khi biết phiên bản đơn máy này đang thấy.
+ * Đơn đã bị máy khác sửa thì backend trả 409 kèm current_version thay vì ghi đè.
+ * Khi mất mạng, outbox bỏ phần query này (đơn tạo offline chưa có phiên bản thật).
+ */
+export function withVersion(path: string, expectedVersion?: number): string {
+  return expectedVersion === undefined ? path : `${path}?expected_version=${expectedVersion}`;
+}
+
+export function addItems(orderId: string, body: AddItemsRequest, idempotencyKey: string, expectedVersion?: number): Promise<AddItemsResponse> {
+  return apiRequest<AddItemsResponse, AddItemsRequest>(withVersion(`/orders/${encodeURIComponent(orderId)}/items`, expectedVersion), {
     method: "POST",
     body,
     idempotencyKey,
@@ -69,24 +78,24 @@ export function updateItem(
   itemId: string,
   body: UpdateOrderItemRequest,
   idempotencyKey: string,
+  expectedVersion?: number,
 ): Promise<UpdateItemResponse> {
   return apiRequest<UpdateItemResponse, UpdateOrderItemRequest>(
-    `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}`,
+    withVersion(`/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}`, expectedVersion),
     { method: "PATCH", body, idempotencyKey },
   );
 }
 
-export function removeItem(orderId: string, itemId: string, idempotencyKey: string): Promise<RemoveItemResponse> {
+export function removeItem(orderId: string, itemId: string, idempotencyKey: string, expectedVersion?: number): Promise<RemoveItemResponse> {
   return apiRequest<RemoveItemResponse>(
-    `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}`,
+    withVersion(`/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}`, expectedVersion),
     { method: "DELETE", idempotencyKey },
   );
 }
 
 /** `expectedVersion`: phiên bản đơn máy này đang thấy; đơn đã bị máy khác sửa thì backend trả 409 kèm current_version. */
 export function sendToKitchen(orderId: string, idempotencyKey: string, expectedVersion?: number): Promise<SendToKitchenResponse> {
-  const query = expectedVersion === undefined ? "" : `?expected_version=${expectedVersion}`;
-  return apiRequest<SendToKitchenResponse>(`/orders/${encodeURIComponent(orderId)}/send-to-kitchen${query}`, {
+  return apiRequest<SendToKitchenResponse>(withVersion(`/orders/${encodeURIComponent(orderId)}/send-to-kitchen`, expectedVersion), {
     method: "POST",
     idempotencyKey,
   });
@@ -139,19 +148,26 @@ export function voidItem(
   body: VoidItemRequest,
   idempotencyKey: string,
   approvalToken?: string,
+  expectedVersion?: number,
 ): Promise<VoidItemResponse> {
   const headers = approvalHeaders(approvalToken);
   return apiRequest<VoidItemResponse, VoidItemRequest>(
-    `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/void`,
+    withVersion(`/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/void`, expectedVersion),
     { method: "POST", body, idempotencyKey, ...(headers ? { headers } : {}) },
   );
 }
 
 /** Làm lại món đã SERVED/PICKED_UP: món quay lại hàng chờ bếp. Chỉ SUPERVISOR. */
-export function refireItem(orderId: string, itemId: string, idempotencyKey: string, approvalToken?: string): Promise<RefireItemResponse> {
+export function refireItem(
+  orderId: string,
+  itemId: string,
+  idempotencyKey: string,
+  approvalToken?: string,
+  expectedVersion?: number,
+): Promise<RefireItemResponse> {
   const headers = approvalHeaders(approvalToken);
   return apiRequest<RefireItemResponse>(
-    `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/refire`,
+    withVersion(`/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/refire`, expectedVersion),
     { method: "POST", idempotencyKey, ...(headers ? { headers } : {}) },
   );
 }
@@ -164,8 +180,7 @@ export function splitOrder(
   idempotencyKey: string,
   expectedVersion?: number,
 ): Promise<SplitOrderResponse> {
-  const query = expectedVersion === undefined ? "" : `?expected_version=${expectedVersion}`;
-  return apiRequest<SplitOrderResponse, { items: { order_item_id: string; quantity: number }[] }>(`/orders/${encodeURIComponent(orderId)}/split${query}`, {
+  return apiRequest<SplitOrderResponse, { items: { order_item_id: string; quantity: number }[] }>(withVersion(`/orders/${encodeURIComponent(orderId)}/split`, expectedVersion), {
     method: "POST",
     body: { items },
     idempotencyKey,

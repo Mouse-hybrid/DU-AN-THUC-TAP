@@ -28,6 +28,8 @@ interface Pending {
   kind: OverrideKind;
   orderId: string;
   item: OrderItemDetail;
+  /** Phiên bản đơn màn đang thấy lúc mở hộp xác nhận; gửi kèm để không ghi đè thay đổi của máy khác. */
+  orderVersion?: number | undefined;
 }
 
 interface Options {
@@ -40,9 +42,9 @@ interface Options {
 
 export interface ItemOverrides {
   /** Nút Hủy món / Làm lại cho 1 dòng món; null nếu vai trò hoặc trạng thái không cho phép. */
-  actionsFor: (orderId: string, orderStatus: string, item: OrderItemDetail) => ReactNode;
+  actionsFor: (orderId: string, orderStatus: string, item: OrderItemDetail, orderVersion?: number) => ReactNode;
   /** Mở hộp xác nhận cho nút riêng của màn (ví dụ màn chi tiết món bếp); null/no-op nếu đang bận. */
-  request: (kind: OverrideKind, orderId: string, item: OrderItemDetail) => void;
+  request: (kind: OverrideKind, orderId: string, item: OrderItemDetail, orderVersion?: number) => void;
   /** Hộp xác nhận, đặt 1 lần trong JSX của màn. */
   dialog: ReactNode;
   busy: boolean;
@@ -50,6 +52,7 @@ export interface ItemOverrides {
 
 function inlineError(error: unknown): string {
   if (error instanceof ApiError && error.status === 409) {
+    if (error.serverDetail?.includes("phiên bản")) return `${error.serverDetail} Dữ liệu đã được tải lại.`;
     return "Trạng thái món vừa thay đổi nên chưa thể thực hiện. Dữ liệu đã được tải lại.";
   }
   return orderErrorMessage(error);
@@ -67,13 +70,13 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
   // Một khóa cho mỗi lần mở hộp xác nhận: bấm lại sau lỗi mạng không tạo thao tác thứ hai.
   const keyRef = useRef("");
 
-  const ask = useCallback((kind: OverrideKind, orderId: string, item: OrderItemDetail) => {
+  const ask = useCallback((kind: OverrideKind, orderId: string, item: OrderItemDetail, orderVersion?: number) => {
     if (running.current) return;
     keyRef.current = createIdempotencyKey();
     setReason("");
     setError("");
     setReasonError("");
-    setPending({ kind, orderId, item });
+    setPending({ kind, orderId, item, orderVersion });
   }, []);
 
   // Mở hộp hủy món thì đưa con trỏ vào ô lý do để nhập ngay.
@@ -100,7 +103,7 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
     running.current = true;
     setBusy(true);
     setError("");
-    const { kind, orderId, item } = pending;
+    const { kind, orderId, item, orderVersion } = pending;
     inFlight?.current.add(item.id);
     try {
       const key = keyRef.current;
@@ -112,8 +115,8 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
           summary: `${kind === "void" ? "Hủy" : "Làm lại"} món ${item.quantity} × ${item.menu_item_name}.`,
         },
         (token) => (kind === "void"
-          ? voidItem(orderId, item.id, { reason: reason.trim() }, key, token)
-          : refireItem(orderId, item.id, key, token)),
+          ? voidItem(orderId, item.id, { reason: reason.trim() }, key, token, orderVersion)
+          : refireItem(orderId, item.id, key, token, orderVersion)),
       );
       if (done === null) throw new ApprovalCancelled();
       setPending(null);
@@ -139,7 +142,7 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
   }
 
 
-  const actionsFor = (orderId: string, orderStatus: string, item: OrderItemDetail): ReactNode => {
+  const actionsFor = (orderId: string, orderStatus: string, item: OrderItemDetail, orderVersion?: number): ReactNode => {
     const kinds = overrideKindsFor(orderStatus, item.status);
     if (kinds.length === 0) return null;
     return kinds.map((kind) => (
@@ -151,7 +154,7 @@ export function useItemOverrides({ reload, notify, inFlight }: Options): ItemOve
         accessibleLabel={`${kind === "void" ? "Hủy món" : "Làm lại món"} ${item.menu_item_name}`}
         disabled={busy}
         needsNetwork
-        onClick={() => ask(kind, orderId, item)}
+        onClick={() => ask(kind, orderId, item, orderVersion)}
       >
         {kind === "void" ? "Hủy món" : "Làm lại"}
       </Button>
