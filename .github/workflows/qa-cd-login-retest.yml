@@ -1,0 +1,27 @@
+name: QA CD login retest
+on:
+  push:
+    branches: [qa/sit-cashier-login-route-20261210]
+    paths: [qa/automation/Testing_POS/scripts/cd-login-smoke.cjs, .github/workflows/qa-cd-login-retest.yml]
+permissions:
+  contents: read
+jobs:
+  login:
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 10
+    concurrency:
+      group: qa-cd-readonly-login
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa-login-${{ github.run_id }}
+      - name: Install test dependencies
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$GITHUB_WORKSPACE/qa-login-${{ github.run_id }}/qa/automation/Testing_POS:/suite" -w /suite -e npm_config_cache=/tmp/npm mcr.microsoft.com/playwright:v1.63.0-noble npm ci --ignore-scripts
+      - name: Verify three fresh QA3 logins against the deployed revision
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --shm-size=1g -e S2_STAGING_PIN -v "$GITHUB_WORKSPACE/qa-login-${{ github.run_id }}/qa/automation/Testing_POS:/suite:ro" -w /suite mcr.microsoft.com/playwright:v1.63.0-noble node scripts/cd-login-smoke.cjs
