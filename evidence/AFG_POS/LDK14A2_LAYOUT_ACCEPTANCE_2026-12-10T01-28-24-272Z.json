@@ -1,0 +1,73 @@
+{
+  "suite": "LDK-14A.2 Layout Acceptance",
+  "qa_sha": "72e05a73390c6973889d0f96f1e6c0906a594954",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "cases": {
+    "QA-LAY-014": "REVIEW_REQUIRED",
+    "QA-LAY-016": "TECHNICAL_PASS",
+    "QA-LAY-017": "TECHNICAL_PASS"
+  },
+  "evidence_review": {
+    "recovery": {
+      "file": "evidence/AFG_POS/LDK07C2_LAYOUT_NETWORK_RECOVERY_2026-12-09T14-19-51-257Z.json",
+      "sha256": "c77f6a1c6effcd0e8de8bbb9130a5d0947069aca8f9b0621558824d63df371cc",
+      "checkpoints": 8,
+      "screenshots": 7,
+      "build": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+      "approval_independently_verified": false,
+      "full_expected_review": true
+    },
+    "responsive": {
+      "file": "evidence/AFG_POS/LDK07C3_LAYOUT_TOUCH_RESPONSIVE_2026-12-09T14-32-43-494Z.json",
+      "sha256": "59b8dfdd05728cdfa82f8bc1d26d0e4fe054f3cab8fb04a93a66b6e334c7f7ff",
+      "checkpoints": 10,
+      "screenshots": 10,
+      "build": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+      "approval_independently_verified": false,
+      "full_expected_review": true
+    },
+    "rbacRead": {
+      "file": "evidence/AFG_POS/LDK07B1_RBAC_READONLY_2026-12-09T13-49-54-232Z.json",
+      "sha256": "03a6a0738325bbbb8d004cab429a8edcef90b5164a4180b000cf67d97d782686",
+      "checkpoints": 10,
+      "screenshots": 0,
+      "build": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+      "approval_independently_verified": false
+    },
+    "rbacWrite": {
+      "file": "evidence/AFG_POS/LDK07B2_RBAC_UI_WRITE_DENIAL_2026-12-09T14-01-37-395Z.json",
+      "sha256": "3dac451123c14183f4659fb2c10ac77d9ae4a8bd7b22209ae9507253c855dacb",
+      "checkpoints": 10,
+      "screenshots": 16,
+      "build": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+      "approval_independently_verified": false
+    }
+  },
+  "ui_isolation": {},
+  "screenshots": [],
+  "errors": [
+    {
+      "testcase": "QA-LAY-014",
+      "reason": "QA_FIXTURE_MISSING"
+    }
+  ],
+  "limitations": [
+    "Historical approval references require independent verification.",
+    "QA-LAY-016 covers browser network recovery, not PWA outbox.",
+    "QA-LAY-017 uses CDP touch emulation, not physical devices."
+  ],
+  "login_attempts": 2,
+  "read_requests": 16,
+  "unexpected_browser_writes": 0,
+  "successful_business_writes": 0,
+  "snapshots_unchanged": true,
+  "browser_cleanup": true,
+  "accepted": false,
+  "full_case_kpi_increment": 0,
+  "screenshot_manifest_verified": false,
+  "technical_passed": 2,
+  "formal_approval": "REVIEW_REQUIRED"
+}
