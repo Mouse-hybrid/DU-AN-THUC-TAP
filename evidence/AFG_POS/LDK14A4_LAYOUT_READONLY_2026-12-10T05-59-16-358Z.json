@@ -1,0 +1,64 @@
+{
+  "suite": "LDK-14A.4 Remaining Layout - read only",
+  "qa_sha": "5f60615a98ce2620a09b99edeef3ad752f282f2e",
+  "expected_build": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "checks": {
+    "baseline": "PASS",
+    "build_before": "PASS",
+    "scope": "PASS",
+    "inventory": "PASS",
+    "capacity": "PASS",
+    "ui_mapping": "PASS",
+    "snapshot": "PASS",
+    "build_after": "PASS",
+    "write_guard": "PASS"
+  },
+  "outlets": {
+    "qa2": {
+      "table_count": 1,
+      "area_count": 0,
+      "unplaced_count": 1,
+      "capacity_checked": 1,
+      "duplicate_ids": 0,
+      "duplicate_codes": 0,
+      "missing_ids": 0,
+      "ui_tables_verified": 1
+    },
+    "qa3": {
+      "table_count": 3,
+      "area_count": 2,
+      "unplaced_count": 0,
+      "capacity_checked": 3,
+      "duplicate_ids": 0,
+      "duplicate_codes": 0,
+      "missing_ids": 0,
+      "ui_tables_verified": 3
+    }
+  },
+  "screenshots": [
+    "LDK14A4_LAYOUT_READONLY_2026-12-10T05-59-16-358Z_qa2_EMPTY_AREAS.png",
+    "LDK14A4_LAYOUT_READONLY_2026-12-10T05-59-16-358Z_qa2_FINAL.png",
+    "LDK14A4_LAYOUT_READONLY_2026-12-10T05-59-16-358Z_qa3_AREA_1.png",
+    "LDK14A4_LAYOUT_READONLY_2026-12-10T05-59-16-358Z_qa3_AREA_2.png",
+    "LDK14A4_LAYOUT_READONLY_2026-12-10T05-59-16-358Z_qa3_FINAL.png"
+  ],
+  "read_requests": 20,
+  "login_attempts": 2,
+  "business_write_attempts": 0,
+  "blocked_browser_writes": 0,
+  "successful_business_writes": 0,
+  "errors": [],
+  "accepted": true,
+  "full_case_kpi_increment": 0,
+  "limitations": [
+    "Read-only checks do not prove mutation validation.",
+    "Historical QA-LAY-009 and QA-LAY-015 findings not reproduced.",
+    "Formal acceptance and RFI remain subject to review.",
+    "Physical device and visual screenshot sign-off not covered."
+  ],
+  "snapshots_unchanged": true,
+  "browser_cleanup": true
+}
