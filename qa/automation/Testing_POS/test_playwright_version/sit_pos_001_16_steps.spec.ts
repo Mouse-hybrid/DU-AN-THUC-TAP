@@ -69,7 +69,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
       }
     });
   }
-  async function login(username: string) {
+  async function login(username: string, expectedPath: '/tables' | '/kitchen' | '/cashier') {
     const context = await browser.newContext({ baseURL: base, viewport: { width: 1366, height: 768 },
       recordVideo: undefined });
     const page = await context.newPage();
@@ -79,8 +79,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
     await page.getByLabel('Tên đăng nhập', { exact: true }).fill(username);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(pin!);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-    await expect(page).toHaveURL(username.endsWith('_kitchen') ? /\/kitchen$/ : /\/tables$/,
-      { timeout: 15_000 });
+    await expect(page).toHaveURL(new URL(expectedPath, base).href, { timeout: 15_000 });
     return { page, context };
   }
   async function serve(id: string, orderId = own.orders.main) {
@@ -200,7 +199,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
     checked(Array.isArray(own.menu) && own.menu.length >= 3, 'Mapped QA3 menu required');
 
     await step(1, 'Table map', async () => {
-      const loginResult = await login('qa3_waiter');
+      const loginResult = await login('qa3_waiter', '/tables');
       staffPage = loginResult.page; staffContext = loginResult.context;
       await expect(staffPage.getByRole('button', { name: /^Bàn Q3-1,/ })).toBeVisible();
       await expect(staffPage.getByRole('button', { name: /^Bàn Q3-2,/ })).toBeVisible();
@@ -238,7 +237,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
       checked(own.itemIds.every((id: string) => queue.some((t: any) => t.order_item_id === id && t.station_id)),
         'One mapped ticket per item');
       await staffContext.close();
-      const kitchen = await login('qa3_kitchen'); staffPage = kitchen.page; staffContext = kitchen.context;
+      const kitchen = await login('qa3_kitchen', '/kitchen'); staffPage = kitchen.page; staffContext = kitchen.context;
       await staffPage.goto('/kitchen', { waitUntil: 'domcontentloaded' });
       await expect(staffPage.locator('.nova-kds-ticket').first()).toBeVisible();
     });
@@ -322,7 +321,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
     });
     await step(11, 'Billing table UI', async () => {
       await staffContext.close();
-      const cashier = await login('qa3_cashier'); staffContext = cashier.context; staffPage = cashier.page;
+      const cashier = await login('qa3_cashier', '/cashier'); staffContext = cashier.context; staffPage = cashier.page;
       await staffPage.goto(`/tables/${own.tables.target.id}/summary`, { waitUntil: 'domcontentloaded' });
       await expect(staffPage.getByText(/Chờ thanh toán/i).first()).toBeVisible();
       checked((await table('target')).status === 'BILLING', 'Table in BILLING');
