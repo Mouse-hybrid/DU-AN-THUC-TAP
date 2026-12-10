@@ -1,0 +1,822 @@
+{
+  "suite": "LDK-14B.1A Dashboard SIT Integrated",
+  "run_id": "447285ba-5878-4c9c-bfb5-3758f5f065a0",
+  "environment": "QA3_STAGING",
+  "qa_sha": "c73ccbb5a6450c34cce8442de21f7185786367e9",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "preflight_evidence": "LDK06A_QA3_FINAL_PREFLIGHT_2026-12-09T11-50-12-767Z.json",
+  "ui_evidence": "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z.json",
+  "status": "API_LIFECYCLE_COMPLETED",
+  "checkpoints": {
+    "SIT-01": "PASS",
+    "SIT-02": "PASS",
+    "SIT-03": "PASS",
+    "SIT-04": "PASS",
+    "SIT-05": "PASS",
+    "SIT-06": "PASS",
+    "SIT-07": "PASS",
+    "SIT-08": "PASS",
+    "SIT-09": "PASS",
+    "SIT-10": "PASS",
+    "SIT-11": "PASS",
+    "SIT-12": "PASS",
+    "SIT-13": "PASS",
+    "SIT-14": "PASS",
+    "SIT-15": "PASS",
+    "SIT-16": "PASS"
+  },
+  "observations": {
+    "baseline": {
+      "table": {
+        "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+        "code": "Q3-1",
+        "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+        "seats": 4,
+        "shape": "RECT",
+        "rotated": false,
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "menu": [
+        {
+          "id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+          "name": "Burger bò phô mai",
+          "price": "295000.00",
+          "prep_minutes": 15,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684"
+        },
+        {
+          "id": "3496b352-fd87-4916-807b-97e540199ef5",
+          "name": "Risotto nấm truffle",
+          "price": "345000.00",
+          "prep_minutes": 20,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684"
+        }
+      ],
+      "subtotal_cents": 64000000,
+      "dashboard": {
+        "waiter": {
+          "ready_items": 0,
+          "billing_tables": 0
+        },
+        "kitchen": {
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "done_today": {
+            "tickets": 0,
+            "quantity": 0
+          }
+        },
+        "cashier": {
+          "day": "2026-12-09T17:00:00Z",
+          "collected_today": "0",
+          "cash_expected": "0"
+        }
+      }
+    },
+    "SIT-01": {
+      "roles_verified": 4,
+      "preflight_verified": true,
+      "staging_ui_verified": true,
+      "clean_tables": 3
+    },
+    "SIT-02": {
+      "table": "Q3-1"
+    },
+    "SIT-03": {
+      "order_id": "db506e35-52a9-42c1-9e8f-65756e7727d9"
+    },
+    "SIT-04": {
+      "pos_item_id": "e8770108-85ec-4b6f-959a-2e0456b4c924"
+    },
+    "SIT-05": {
+      "send_mode": "DIRECT"
+    },
+    "SIT-06": {
+      "qr_item_id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+      "send_mode": "DIRECT",
+      "item_status": "SENT"
+    },
+    "SIT-07": {
+      "item_count": 2,
+      "subtotal": "640000.00",
+      "total": "640000.00",
+      "new_tickets": 1
+    },
+    "SIT-08": {
+      "ticket_ids": [
+        "73143a57-e3d8-436b-b3cd-9fe06051dae9",
+        "b885149b-a406-4399-84a8-248da283a869"
+      ]
+    },
+    "SIT-09": {
+      "queued_eta_lower_bound_verified": true,
+      "exact_priority_policy_verified": false,
+      "tickets": [
+        {
+          "ticket_id": "b885149b-a406-4399-84a8-248da283a869",
+          "item_id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+          "suggested_start_at": "2026-12-10T02:11:39.887511Z",
+          "eta_at": "2026-12-10T02:31:40.598200Z",
+          "prep_minutes": 20
+        },
+        {
+          "ticket_id": "73143a57-e3d8-436b-b3cd-9fe06051dae9",
+          "item_id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+          "suggested_start_at": "2026-12-10T02:16:39.887511Z",
+          "eta_at": "2026-12-10T02:31:39.887511Z",
+          "prep_minutes": 15
+        }
+      ]
+    },
+    "SIT-10": {
+      "cooking_items": 2
+    },
+    "SIT-11": {
+      "ready_items": 2
+    },
+    "SIT-12": {
+      "served_items": 2
+    },
+    "SIT-13": {
+      "subtotal": "640000.00",
+      "tax_total": "0",
+      "service_charge": "0",
+      "total": "640000.00"
+    },
+    "SIT-14": {
+      "payment_id": "19a72efd-f189-4083-9769-90cd85e29143",
+      "method": "CASH",
+      "paid": "640000.00",
+      "remaining": "0"
+    },
+    "SIT-15": {
+      "order_status": "CLOSED"
+    },
+    "SIT-16": {
+      "final_table_status": "AVAILABLE",
+      "final_order_status": "CLOSED",
+      "active_owned_tickets": 0,
+      "layout_identity_preserved": true,
+      "financial_history_retained": true
+    }
+  },
+  "mutations": [
+    {
+      "checkpoint": "SIT-02",
+      "operation": "OPEN_SESSION",
+      "method": "POST",
+      "idempotency_key": "73fd0934-275a-43be-977c-e98aa3de4114",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-03",
+      "operation": "CREATE_POS_ORDER",
+      "method": "POST",
+      "idempotency_key": "d814dd9d-f276-4273-87d5-bffe44c05526",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-04",
+      "operation": "ADD_POS_ITEM",
+      "method": "POST",
+      "idempotency_key": "09e13193-bda2-4b11-a492-a25f0b51c4cf",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-05",
+      "operation": "ISSUE_QR",
+      "method": "POST",
+      "idempotency_key": "1177773d-c40e-441b-b0d3-e5dd36661842",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-06",
+      "operation": "SUBMIT_QR_ITEM",
+      "method": "POST",
+      "idempotency_key": "0fe281a8-e5ff-4faf-88d2-ab79219308d0",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-07",
+      "operation": "SEND_TO_KITCHEN",
+      "method": "POST",
+      "idempotency_key": "a872c157-1e66-40bc-b550-045e251df77c",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-10",
+      "operation": "START_COOKING",
+      "method": "POST",
+      "idempotency_key": "46a8e229-170b-4e9a-b6e2-fb58295dfe0b",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-10",
+      "operation": "START_COOKING",
+      "method": "POST",
+      "idempotency_key": "f839190c-77b1-4608-b54a-ca14e2e5813e",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-11",
+      "operation": "MARK_READY",
+      "method": "POST",
+      "idempotency_key": "4f2d9f90-897d-4bed-83a5-e08e1dc31857",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-11",
+      "operation": "MARK_READY",
+      "method": "POST",
+      "idempotency_key": "309bca95-1005-48a6-90e6-3acf3bfd3dd4",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-12",
+      "operation": "PICKUP_ITEM",
+      "method": "POST",
+      "idempotency_key": "be214ac6-7ce8-40e4-ad27-8690287b10df",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-12",
+      "operation": "SERVE_ITEM",
+      "method": "POST",
+      "idempotency_key": "26967a67-b2b3-460d-90dc-9bb149f83c91",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-12",
+      "operation": "PICKUP_ITEM",
+      "method": "POST",
+      "idempotency_key": "f9c9088b-b4e6-45ff-b4fc-5223737ef320",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-12",
+      "operation": "SERVE_ITEM",
+      "method": "POST",
+      "idempotency_key": "19d3d7e1-cdb6-409d-b84a-e6a7d5e718a0",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-13",
+      "operation": "REQUEST_BILLING",
+      "method": "POST",
+      "idempotency_key": "4cb373a8-4916-4b1c-9552-416e2fa82b05",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-14",
+      "operation": "QA_CASH_PAYMENT",
+      "method": "POST",
+      "idempotency_key": "e0ccb1ed-13b1-48e8-a443-a8405887cc40",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-15",
+      "operation": "CLOSE_PAID_ORDER",
+      "method": "POST",
+      "idempotency_key": "c530253e-37b3-442b-b818-f9b0fe8f9070",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-16",
+      "operation": "MARK_OWNED_TABLE_CLEAN",
+      "method": "POST",
+      "idempotency_key": "6d7f117f-b6c0-41b0-9957-9379f1186854",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    }
+  ],
+  "errors": [],
+  "login_attempts": 4,
+  "business_write_attempts": 18,
+  "approval_reference": "ticket",
+  "operator_attested_approval": true,
+  "approval_independently_verified": false,
+  "fixture": {
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "table_code": "Q3-1",
+    "session_id": "7d65e7d2-c927-41fa-87dc-7928293dfa95",
+    "order_id": "db506e35-52a9-42c1-9e8f-65756e7727d9",
+    "item_ids": [
+      "e8770108-85ec-4b6f-959a-2e0456b4c924",
+      "a4cc3ff6-b51e-4cce-a013-b96498582171"
+    ],
+    "payment_id": "19a72efd-f189-4083-9769-90cd85e29143"
+  },
+  "cleanup_verified": true,
+  "ui_lifecycle_verified": false,
+  "websocket_verified": true,
+  "full_case_passed": false,
+  "accepted": true,
+  "realtime": {
+    "checks": {
+      "RT-001": "PASS",
+      "RT-002": "PASS",
+      "RT-003": "PASS",
+      "RT-004": "PASS",
+      "RT-005": "PASS",
+      "RT-006": "PASS",
+      "RT-007": "PASS",
+      "RT-008": "PASS",
+      "RT-009": "PASS",
+      "RT-010": "PASS"
+    },
+    "observations": {
+      "RT-001": {
+        "connected_roles": 3,
+        "pong_verified": true,
+        "initial_layout_visible": true,
+        "mocked_websocket": false
+      },
+      "RT-002": {
+        "type": "TABLE_SESSION_OPENED",
+        "channel": "tables",
+        "reason": null,
+        "status": "OCCUPIED",
+        "received_at": "2026-12-10T02:11:37.119Z"
+      },
+      "RT-003": {
+        "pos": {
+          "type": "ORDER_UPDATED",
+          "channel": "tables",
+          "reason": "ITEMS_ADDED",
+          "status": "NEW",
+          "received_at": "2026-12-10T02:11:38.119Z"
+        },
+        "qr": {
+          "type": "ORDER_UPDATED",
+          "channel": "tables",
+          "reason": "QR_ITEMS_SENT_TO_KITCHEN",
+          "status": "SENT",
+          "received_at": "2026-12-10T02:11:38.867Z"
+        },
+        "same_order": true,
+        "pos_qr_ui_exercised": false
+      },
+      "RT-004": {
+        "type": "KITCHEN_QUEUE_UPDATED",
+        "channel": "kitchen",
+        "reason": null,
+        "status": null,
+        "received_at": "2026-12-10T02:11:39.280Z"
+      },
+      "RT-005": {
+        "type": "ORDER_ITEM_STATUS_CHANGED",
+        "channel": "kitchen",
+        "reason": null,
+        "status": "PREPARING",
+        "received_at": "2026-12-10T02:11:40.735Z",
+        "eta_api_verified": true,
+        "eta_ui_timer_verified": false
+      },
+      "RT-006": {
+        "type": "ORDER_UPDATED",
+        "channel": "tables",
+        "reason": "ITEM_READY",
+        "status": "SENT",
+        "received_at": "2026-12-10T02:11:42.242Z"
+      },
+      "RT-007": {
+        "type": "ORDER_UPDATED",
+        "channel": "tables",
+        "reason": "BILLING_REQUESTED",
+        "status": "BILLING",
+        "received_at": "2026-12-10T02:11:46.125Z"
+      },
+      "RT-008": {
+        "type": "ORDER_UPDATED",
+        "channel": "tables",
+        "reason": "ORDER_PAID",
+        "status": "PAID",
+        "received_at": "2026-12-10T02:11:46.864Z",
+        "paid_cents": 64000000,
+        "collected_verified": true,
+        "cash_expected_verified": true
+      },
+      "RT-009": {
+        "type": "TABLE_STATUS_CHANGED",
+        "channel": "tables",
+        "reason": null,
+        "status": "AVAILABLE",
+        "received_at": "2026-12-10T02:11:47.901Z",
+        "final_layout_available": true
+      },
+      "RT-010": {
+        "socket_reconnected": true,
+        "pong_verified": true,
+        "rest_resync_verified": true,
+        "missed_mutation_recovery_tested": false,
+        "manual_page_reload": false
+      }
+    },
+    "screenshots": [
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-001_waiter.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-001_kitchen.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-001_cashier.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-002_waiter.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-003_waiter.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-004_kitchen.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-005_kitchen.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-006_waiter.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-007_cashier.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-008_cashier.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-009_waiter.png",
+      "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_RT-010_waiter.png"
+    ],
+    "errors": [],
+    "browser_write_attempts": 0,
+    "external_requests_blocked": 3,
+    "cleanup": true,
+    "accepted": true,
+    "passed": 10,
+    "failed": 0,
+    "blocked": 0
+  },
+  "integration_scope": {
+    "target_cases": [
+      "QA-DASH-001",
+      "QA-DASH-002",
+      "QA-DASH-007",
+      "QA-SIT-001"
+    ],
+    "partial_cases": [
+      "QA-DASH-003"
+    ],
+    "api_driven_business_lifecycle": true,
+    "real_dashboard_browser": true,
+    "original_quantity_preserved": true,
+    "full_ui_business_lifecycle": false,
+    "uat_signoff": false
+  },
+  "dashboard_steps": [
+    {
+      "id": "DS-001",
+      "operation": "START_COOKING",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "preparing": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "ready": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "waiter_ready_lines": 0,
+        "table_ready_quantity": 0,
+        "item_ids": [
+          {
+            "id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+            "quantity": 1,
+            "status": "SENT"
+          },
+          {
+            "id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+            "quantity": 1,
+            "status": "PREPARING"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "kitchen"
+        ]
+      }
+    },
+    {
+      "id": "DS-002",
+      "operation": "START_COOKING",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 2,
+          "quantity": 2
+        },
+        "ready": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "waiter_ready_lines": 0,
+        "table_ready_quantity": 0,
+        "item_ids": [
+          {
+            "id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+            "quantity": 1,
+            "status": "PREPARING"
+          },
+          {
+            "id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+            "quantity": 1,
+            "status": "PREPARING"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "kitchen"
+        ]
+      }
+    },
+    {
+      "id": "DS-003",
+      "operation": "MARK_READY",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "ready": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "done": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "waiter_ready_lines": 1,
+        "table_ready_quantity": 1,
+        "item_ids": [
+          {
+            "id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+            "quantity": 1,
+            "status": "READY"
+          },
+          {
+            "id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+            "quantity": 1,
+            "status": "PREPARING"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "kitchen",
+          "waiter"
+        ]
+      }
+    },
+    {
+      "id": "DS-004",
+      "operation": "MARK_READY",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 2,
+          "quantity": 2
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 2
+        },
+        "waiter_ready_lines": 2,
+        "table_ready_quantity": 2,
+        "item_ids": [
+          {
+            "id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+            "quantity": 1,
+            "status": "READY"
+          },
+          {
+            "id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+            "quantity": 1,
+            "status": "READY"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "kitchen",
+          "waiter"
+        ]
+      }
+    },
+    {
+      "id": "DS-005",
+      "operation": "PICKUP_ITEM",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 2
+        },
+        "waiter_ready_lines": 1,
+        "table_ready_quantity": 1,
+        "item_ids": [
+          {
+            "id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+            "quantity": 1,
+            "status": "PICKED_UP"
+          },
+          {
+            "id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+            "quantity": 1,
+            "status": "READY"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "waiter"
+        ]
+      }
+    },
+    {
+      "id": "DS-006",
+      "operation": "SERVE_ITEM",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 2
+        },
+        "waiter_ready_lines": 1,
+        "table_ready_quantity": 1,
+        "item_ids": [
+          {
+            "id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+            "quantity": 1,
+            "status": "SERVED"
+          },
+          {
+            "id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+            "quantity": 1,
+            "status": "READY"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "waiter"
+        ]
+      }
+    },
+    {
+      "id": "DS-007",
+      "operation": "PICKUP_ITEM",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 2
+        },
+        "waiter_ready_lines": 0,
+        "table_ready_quantity": 0,
+        "item_ids": [
+          {
+            "id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+            "quantity": 1,
+            "status": "SERVED"
+          },
+          {
+            "id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+            "quantity": 1,
+            "status": "PICKED_UP"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "waiter"
+        ]
+      }
+    },
+    {
+      "id": "DS-008",
+      "operation": "SERVE_ITEM",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 2
+        },
+        "waiter_ready_lines": 0,
+        "table_ready_quantity": 0,
+        "item_ids": [
+          {
+            "id": "e8770108-85ec-4b6f-959a-2e0456b4c924",
+            "quantity": 1,
+            "status": "SERVED"
+          },
+          {
+            "id": "a4cc3ff6-b51e-4cce-a013-b96498582171",
+            "quantity": 1,
+            "status": "SERVED"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "waiter"
+        ]
+      }
+    }
+  ],
+  "dashboard_step_screenshots": [
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-001_kitchen.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-002_kitchen.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-003_kitchen.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-003_waiter.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-004_kitchen.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-004_waiter.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-005_waiter.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-006_waiter.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-007_waiter.png",
+    "LDK14B1A_DASH_SIT_2026-12-10T02-11-13-970Z_DS-008_waiter.png"
+  ],
+  "dashboard_step_errors": [],
+  "dashboard_step_accepted": true,
+  "full_case_kpi_increment": 0,
+  "passed": 16,
+  "failed": 0,
+  "blocked": 0,
+  "api_lifecycle_accepted": true,
+  "coverage": "STAGING_API_AND_DASHBOARD_REALTIME"
+}
