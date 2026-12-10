@@ -1,0 +1,210 @@
+{
+  "suite": "LDK-14D SIT Technical Review and UAT Readiness",
+  "qa_sha": "21c02120b110e35b23855ee84800e0b06543509b",
+  "expected_build": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "checks": {
+    "baseline": "PASS",
+    "historical_evidence": "PASS",
+    "integration_evidence": "PASS",
+    "uat_handoff": "PASS",
+    "staging_ready": "PASS",
+    "role_scope": "PASS",
+    "fixture_clean": "PASS",
+    "dashboard_scope": "PASS",
+    "snapshot": "PASS",
+    "build_after": "PASS",
+    "write_guard": "PASS"
+  },
+  "historical_evidence": [
+    {
+      "file": "LDK06_SIT001_LIFECYCLE_2026-12-09T12-19-05-066Z.json",
+      "sha256": "8d50389b1508fd917d7ac0ccac8a3f82ed2dc113832253223222acd8e28f5061",
+      "passed": 16,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK06D1_POST_LIFECYCLE_AUDIT_2026-12-09T12-29-42-082Z.json",
+      "sha256": "e8a1bd60bfc4985be24c787be556d43472a629c40b11d41f0265514b7303b387",
+      "passed": 7,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK06D2_REALTIME_LIFECYCLE_2026-12-09T12-43-38-787Z.json",
+      "sha256": "7b1d0a1bf93b2132cd92c1d181ac2fa3cc6088e57d4f345727fbb4e9273e94fa",
+      "passed": 16,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK06E_SIT002_TRANSFER_MERGE_2026-12-09T13-00-09-328Z.json",
+      "sha256": "18ddee3e13d3308ee63851a44e65950e1bf6dbf2bc0674f9aaf29683a8ad7ea6",
+      "passed": 12,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK06E_SIT003_NETWORK_RECOVERY_2026-12-09T13-14-00-209Z.json",
+      "sha256": "386bc1168a0a03de1b5419aa8da541022913c0524854aa5b04fefe8f5c40eed0",
+      "passed": 12,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK14B1A_DASH_SIT_LIFECYCLE_2026-12-10T02-11-13-970Z.json",
+      "sha256": "2b86c73cbd4f765ee0c44a169a6a3539869af5aefbdc69dda1a4bf6cde85467e",
+      "passed": 16,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z.json",
+      "sha256": "b08c6e677dd4f42bfe36cddce958fa98418a1a94db1fcbb046b851b5473b2098",
+      "passed": 12,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK14B1C_POS2_RECOVERY_DASH_SIT_LIFECYCLE_2026-12-10T04-00-43-232Z.json",
+      "sha256": "983fdb867957aa2f69c543bedfa226a2c7b658f5d6da63ec4978dc9e86a9882d",
+      "passed": 12,
+      "failed": 0,
+      "blocked": 4,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK14B1C_QR13_DASH_SIT_LIFECYCLE_2026-12-10T04-17-17-051Z.json",
+      "sha256": "1ecd0ad2a2b14ce2ca8e782cbadb2ca5188fcbd08d92497867136e7971798b19",
+      "passed": 16,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    },
+    {
+      "file": "LDK14B2_FINANCIAL_EXECUTE_2026-12-10T04-46-17-217Z.json",
+      "sha256": "42c3f09cba26841c0fa9a0bba00d7dc0d309131cfd215ec3443daa4bf4c5d8c2",
+      "passed": 12,
+      "failed": 0,
+      "blocked": 0,
+      "full_case_passed": false
+    }
+  ],
+  "historical_passed": 131,
+  "historical_failed": 0,
+  "historical_blocked": 4,
+  "prior_failed_attempt": {
+    "file": "LDK14B1C_POS2_DASH_SIT_LIFECYCLE_2026-12-10T03-08-03-959Z.json",
+    "sha256": "c17cb5b61dcb713ddf59abc405e75dd319305df98046dfc1f73d7dedb00b0bb8",
+    "passed": 5,
+    "failed": 1,
+    "blocked": 10,
+    "reason": "QR_MENU_ITEM_MISSING",
+    "original_cleanup_verified": false,
+    "subsequent_recovery_verified": true,
+    "included_in_accepted_history_total": false
+  },
+  "observations": {
+    "integration": {
+      "dashboard_lifecycle": true,
+      "transfer_merge": true,
+      "network_recovery": true,
+      "quantity_station_billing": true,
+      "qr_billing_replay": true,
+      "partial_payment": true,
+      "payment_replay": true,
+      "refund": true,
+      "pos_recovery_blocked": 4
+    },
+    "fixture": {
+      "table_count": 3,
+      "all_available": true,
+      "active_queue": 0,
+      "ready_queue": 0
+    },
+    "rbac": {
+      "allowed": 6,
+      "denied": 6,
+      "total": 12
+    },
+    "financial": {
+      "gross": "2640000.00",
+      "refunded": "50000.00",
+      "net": "2590000.00",
+      "cash": "2590000.00",
+      "outstanding": "0"
+    }
+  },
+  "sit_cases": {
+    "QA-SIT-001": {
+      "status": "TECHNICAL_PASS_CANDIDATE",
+      "api_checkpoints": 16,
+      "websocket": true,
+      "dashboard_ui": true,
+      "full_ui_lifecycle": false
+    },
+    "QA-SIT-002": {
+      "status": "TECHNICAL_PASS_CANDIDATE",
+      "api_checkpoints": 12,
+      "dashboard_checkpoints": 7,
+      "websocket": true,
+      "rfi_11_pending": true
+    },
+    "QA-SIT-003": {
+      "status": "TECHNICAL_PASS_CANDIDATE",
+      "checkpoints": 12,
+      "reconnected_roles": 3,
+      "rest_resync": true,
+      "rfi_12_pending": true
+    }
+  },
+  "uat_readiness": {
+    "handoff_file": "qa/automation/Testing_POS/docs/S4_UAT_HANDOFF_20261116.md",
+    "sha256": "d8cd921629d7cd0972fdf35a25ea5a283b476f09cee8fa276408e6b552b83759",
+    "scenarios_reviewed": 7,
+    "handoff_build_is_historical": true,
+    "new_uat_execution": false,
+    "actual_user_signoff": false,
+    "scenarios": {
+      "S4-UAT-01": "QA_EVIDENCE_AVAILABLE",
+      "S4-UAT-02": "QA_EVIDENCE_AVAILABLE",
+      "S4-UAT-03": "QA_EVIDENCE_AVAILABLE",
+      "S4-UAT-04": "DISCOUNT_SCOPE_REVIEW_REQUIRED",
+      "S4-UAT-05": "QA_CASH_EVIDENCE_AVAILABLE",
+      "S4-UAT-06": "QA_EVIDENCE_REVIEW_REQUIRED",
+      "S4-UAT-07": "QA_EVIDENCE_REVIEW_REQUIRED"
+    },
+    "status": "HANDOFF_REVIEWED_UAT_NOT_SIGNED"
+  },
+  "errors": [],
+  "read_requests": 32,
+  "login_attempts": 4,
+  "business_write_attempts": 0,
+  "successful_business_writes": 0,
+  "snapshots_unchanged": true,
+  "uat_signoff": false,
+  "full_case_kpi_increment": 0,
+  "accepted": true,
+  "limitations": [
+    "Historical checkpoints are not unique testcases.",
+    "No new business lifecycle executed.",
+    "No new browser or WebSocket regression executed.",
+    "Historical approval references are not independently verified.",
+    "POS2 recovery retains four blocked checkpoints.",
+    "Prior failed POS2 attempt remains recorded.",
+    "Full UI business lifecycle is not certified.",
+    "VNPay sandbox and live discount scope remain deferred.",
+    "UAT requires real users and authorized sign-off.",
+    "Official KPI requires workbook reconciliation."
+  ]
+}
