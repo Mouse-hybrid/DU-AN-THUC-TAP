@@ -1,0 +1,133 @@
+{
+  "suite": "LDK-14B.1B Dashboard SIT002",
+  "qa_sha": "7e0818e1e5fe260cf1da930a62dc21974dd17d79",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "status": "BLOCKED_BEFORE_WRITE",
+  "checks": {
+    "TM-001": "PASS",
+    "TM-002": "BLOCKED",
+    "TM-003": "BLOCKED",
+    "TM-004": "BLOCKED",
+    "TM-005": "BLOCKED",
+    "TM-006": "BLOCKED",
+    "TM-007": "BLOCKED",
+    "TM-008": "BLOCKED",
+    "TM-009": "BLOCKED",
+    "TM-010": "BLOCKED",
+    "TM-011": "BLOCKED",
+    "TM-012": "BLOCKED"
+  },
+  "observations": {
+    "preflight": {
+      "tables": [
+        {
+          "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "code": "Q3-1",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "seats": 4,
+          "shape": "RECT",
+          "rotated": false,
+          "pos_x": 0,
+          "pos_y": 0
+        },
+        {
+          "id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "code": "Q3-2",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "seats": 4,
+          "shape": "RECT",
+          "rotated": false,
+          "pos_x": 2,
+          "pos_y": 0
+        },
+        {
+          "id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+          "code": "Q3-3",
+          "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+          "seats": 2,
+          "shape": "RECT",
+          "rotated": false,
+          "pos_x": 0,
+          "pos_y": 0
+        }
+      ],
+      "menu": [
+        {
+          "id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+          "name": "Burger bò phô mai",
+          "price": "295000.00",
+          "prep_minutes": 15,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684"
+        },
+        {
+          "id": "3496b352-fd87-4916-807b-97e540199ef5",
+          "name": "Risotto nấm truffle",
+          "price": "345000.00",
+          "prep_minutes": 20,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684"
+        }
+      ],
+      "roles_verified": 4,
+      "active_queue": 0
+    },
+    "TM-001": {
+      "technical_readiness": true
+    }
+  },
+  "errors": [
+    {
+      "checkpoint": "TM-001",
+      "reason": "ACTUAL_APPROVAL_REFERENCE_REQUIRED"
+    }
+  ],
+  "mutations": [],
+  "fixtures": {},
+  "login_attempts": 4,
+  "read_requests": 12,
+  "business_write_attempts": 0,
+  "approval_reference": null,
+  "operator_attested_approval": false,
+  "rfi_11_independently_verified": false,
+  "cleanup_verified": false,
+  "websocket_verified": false,
+  "ui_verified": false,
+  "full_case_passed": false,
+  "accepted": false,
+  "dashboard_checks": {
+    "DM-001": "BLOCKED",
+    "DM-002": "BLOCKED",
+    "DM-003": "BLOCKED",
+    "DM-004": "BLOCKED",
+    "DM-005": "BLOCKED",
+    "DM-006": "BLOCKED",
+    "DM-007": "BLOCKED"
+  },
+  "dashboard_observations": {},
+  "dashboard_errors": [],
+  "dashboard_screenshots": [],
+  "browser_write_attempts": 0,
+  "browser_cleanup": true,
+  "dashboard_accepted": false,
+  "full_ui_business_lifecycle": false,
+  "full_case_kpi_increment": 0,
+  "uat_signoff": false,
+  "target_testcases": [
+    "QA-DASH-001",
+    "QA-DASH-004",
+    "QA-SIT-002"
+  ],
+  "deferred_testcases": [
+    "QA-DASH-003"
+  ],
+  "passed": 1,
+  "failed": 0,
+  "blocked": 11,
+  "api_ws_accepted": false,
+  "dashboard_passed": 0,
+  "dashboard_failed": 0,
+  "coverage": "NOT_ACCEPTED"
+}

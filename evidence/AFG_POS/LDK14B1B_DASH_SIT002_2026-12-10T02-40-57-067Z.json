@@ -1,0 +1,830 @@
+{
+  "suite": "LDK-14B.1B Dashboard SIT002",
+  "qa_sha": "7e0818e1e5fe260cf1da930a62dc21974dd17d79",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "status": "TRANSFER_MERGE_COMPLETED",
+  "checks": {
+    "TM-001": "PASS",
+    "TM-002": "PASS",
+    "TM-003": "PASS",
+    "TM-004": "PASS",
+    "TM-005": "PASS",
+    "TM-006": "PASS",
+    "TM-007": "PASS",
+    "TM-008": "PASS",
+    "TM-009": "PASS",
+    "TM-010": "PASS",
+    "TM-011": "PASS",
+    "TM-012": "PASS"
+  },
+  "observations": {
+    "preflight": {
+      "tables": [
+        {
+          "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "code": "Q3-1",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "seats": 4,
+          "shape": "RECT",
+          "rotated": false,
+          "pos_x": 0,
+          "pos_y": 0
+        },
+        {
+          "id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "code": "Q3-2",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "seats": 4,
+          "shape": "RECT",
+          "rotated": false,
+          "pos_x": 2,
+          "pos_y": 0
+        },
+        {
+          "id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+          "code": "Q3-3",
+          "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+          "seats": 2,
+          "shape": "RECT",
+          "rotated": false,
+          "pos_x": 0,
+          "pos_y": 0
+        }
+      ],
+      "menu": [
+        {
+          "id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+          "name": "Burger bò phô mai",
+          "price": "295000.00",
+          "prep_minutes": 15,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684"
+        },
+        {
+          "id": "3496b352-fd87-4916-807b-97e540199ef5",
+          "name": "Risotto nấm truffle",
+          "price": "345000.00",
+          "prep_minutes": 20,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684"
+        }
+      ],
+      "roles_verified": 4,
+      "active_queue": 0
+    },
+    "TM-001": {
+      "technical_readiness": true
+    },
+    "TM-002": {
+      "fixture": {
+        "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+        "table_code": "Q3-2",
+        "session_id": "f002d088-64aa-4945-9070-ddfee02cc953",
+        "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+        "item_id": "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+        "ticket_id": "1ed3b3de-d156-4577-953f-f46748c13c23"
+      }
+    },
+    "TM-003": {
+      "id": "1ed3b3de-d156-4577-953f-f46748c13c23",
+      "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+      "order_item_id": "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+      "table_code": "Q3-1",
+      "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+      "status": "IN_PROGRESS",
+      "item_status": "PREPARING",
+      "queued_at": "2026-12-10T02:41:22.377626Z",
+      "started_at": "2026-12-10T02:41:22.726048Z",
+      "eta_at": "2026-12-10T02:56:22.726048Z",
+      "suggested_start_at": null,
+      "prep_minutes": 15,
+      "elapsed_minutes": 0
+    },
+    "TM-004": {
+      "session_id": "f002d088-64aa-4945-9070-ddfee02cc953"
+    },
+    "TM-005": {
+      "same_session": true,
+      "same_order": true,
+      "same_item": true
+    },
+    "TM-006": {
+      "before": {
+        "id": "1ed3b3de-d156-4577-953f-f46748c13c23",
+        "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+        "order_item_id": "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+        "table_code": "Q3-1",
+        "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+        "status": "IN_PROGRESS",
+        "item_status": "PREPARING",
+        "queued_at": "2026-12-10T02:41:22.377626Z",
+        "started_at": "2026-12-10T02:41:22.726048Z",
+        "eta_at": "2026-12-10T02:56:22.726048Z",
+        "suggested_start_at": null,
+        "prep_minutes": 15,
+        "elapsed_minutes": 0
+      },
+      "after": {
+        "id": "1ed3b3de-d156-4577-953f-f46748c13c23",
+        "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+        "order_item_id": "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+        "table_code": "Q3-2",
+        "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+        "status": "IN_PROGRESS",
+        "item_status": "PREPARING",
+        "queued_at": "2026-12-10T02:41:22.377626Z",
+        "started_at": "2026-12-10T02:41:22.726048Z",
+        "eta_at": "2026-12-10T02:56:22.726048Z",
+        "suggested_start_at": null,
+        "prep_minutes": 15,
+        "elapsed_minutes": 0
+      },
+      "preparing_timer_preserved": true
+    },
+    "TM-007": {
+      "primary_order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+      "secondary_order_id": "89f0d32a-7d8b-4863-9bb0-5a6acae2df7d"
+    },
+    "TM-008": {
+      "item_count": 2,
+      "ticket_count": 2,
+      "subtotal": "640000.00",
+      "primary_before": {
+        "id": "1ed3b3de-d156-4577-953f-f46748c13c23",
+        "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+        "order_item_id": "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+        "table_code": "Q3-2",
+        "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+        "status": "IN_PROGRESS",
+        "item_status": "PREPARING",
+        "queued_at": "2026-12-10T02:41:22.377626Z",
+        "started_at": "2026-12-10T02:41:22.726048Z",
+        "eta_at": "2026-12-10T02:56:22.726048Z",
+        "suggested_start_at": null,
+        "prep_minutes": 15,
+        "elapsed_minutes": 0
+      },
+      "primary_after": {
+        "id": "1ed3b3de-d156-4577-953f-f46748c13c23",
+        "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+        "order_item_id": "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+        "table_code": "Q3-2",
+        "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+        "status": "IN_PROGRESS",
+        "item_status": "PREPARING",
+        "queued_at": "2026-12-10T02:41:22.377626Z",
+        "started_at": "2026-12-10T02:41:22.726048Z",
+        "eta_at": "2026-12-10T02:56:22.726048Z",
+        "suggested_start_at": null,
+        "prep_minutes": 15,
+        "elapsed_minutes": 0.1
+      },
+      "secondary_before": {
+        "id": "7eb22950-6c6d-43f0-8592-38977a267771",
+        "order_id": "89f0d32a-7d8b-4863-9bb0-5a6acae2df7d",
+        "order_item_id": "0e7e11fe-6a4a-4780-8ba4-3aa49201f6f2",
+        "table_code": "Q3-1",
+        "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+        "status": "QUEUED",
+        "item_status": "SENT",
+        "queued_at": "2026-12-10T02:41:25.207712Z",
+        "started_at": null,
+        "eta_at": "2026-12-10T03:01:25.721296Z",
+        "suggested_start_at": "2026-12-10T02:41:25.207712Z",
+        "prep_minutes": 20,
+        "elapsed_minutes": 0
+      },
+      "secondary_after": {
+        "id": "7eb22950-6c6d-43f0-8592-38977a267771",
+        "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+        "order_item_id": "0e7e11fe-6a4a-4780-8ba4-3aa49201f6f2",
+        "table_code": "Q3-2",
+        "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+        "status": "QUEUED",
+        "item_status": "SENT",
+        "queued_at": "2026-12-10T02:41:25.207712Z",
+        "started_at": null,
+        "eta_at": "2026-12-10T03:01:27.152399Z",
+        "suggested_start_at": "2026-12-10T02:41:25.207712Z",
+        "prep_minutes": 20,
+        "elapsed_minutes": 0
+      },
+      "preparing_timer_preserved": true,
+      "queued_eta_policy_verified": false
+    },
+    "TM-009": {
+      "transfer_event": {
+        "channel": "tables",
+        "type": "TABLE_TRANSFERRED",
+        "received": 1796870482459,
+        "session_id": "f002d088-64aa-4945-9070-ddfee02cc953",
+        "from_table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+        "to_table_id": "024f8dbd-b714-426d-bc65-f3794d744584"
+      },
+      "merge_event": {
+        "channel": "tables",
+        "type": "TABLE_MERGED",
+        "received": 1796870485578,
+        "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+        "session_id": "f002d088-64aa-4945-9070-ddfee02cc953",
+        "merged_table_ids": [
+          "57badca1-710d-4fd0-9abe-8dfe8a8e490b"
+        ]
+      },
+      "kitchen_event": {
+        "channel": "kitchen",
+        "type": "KITCHEN_QUEUE_UPDATED",
+        "received": 1796870485580,
+        "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+        "reason": "TABLES_MERGED"
+      },
+      "workload_preserved": true,
+      "ui_verified": false
+    },
+    "TM-010": {
+      "payment_id": "8e1dcaed-f8cb-4323-8986-2d20190aaaf1",
+      "subtotal": "640000.00",
+      "total": "640000.00",
+      "paid": "640000.00",
+      "remaining": 0,
+      "payment_count": 1
+    },
+    "TM-011": {
+      "tables_available": 3,
+      "layout_preserved": true,
+      "active_queue": 0,
+      "payment_history_retained": true
+    },
+    "TM-012": {
+      "completed_tickets": [
+        {
+          "id": "1ed3b3de-d156-4577-953f-f46748c13c23",
+          "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+          "order_item_id": "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+          "table_code": "Q3-2",
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "status": "DONE",
+          "item_status": "SERVED",
+          "queued_at": "2026-12-10T02:41:22.377626Z",
+          "started_at": "2026-12-10T02:41:22.726048Z",
+          "eta_at": null,
+          "suggested_start_at": null,
+          "prep_minutes": 15,
+          "elapsed_minutes": null
+        },
+        {
+          "id": "7eb22950-6c6d-43f0-8592-38977a267771",
+          "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+          "order_item_id": "0e7e11fe-6a4a-4780-8ba4-3aa49201f6f2",
+          "table_code": "Q3-2",
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "status": "DONE",
+          "item_status": "SERVED",
+          "queued_at": "2026-12-10T02:41:25.207712Z",
+          "started_at": "2026-12-10T02:41:25.207712Z",
+          "eta_at": null,
+          "suggested_start_at": null,
+          "prep_minutes": 20,
+          "elapsed_minutes": null
+        }
+      ],
+      "primary_order_closed": true,
+      "secondary_order_closed": true,
+      "payment_count": 1,
+      "audit_actions_verified": 5
+    }
+  },
+  "errors": [],
+  "mutations": [
+    {
+      "checkpoint": "TM-002",
+      "operation": "OPEN_primary",
+      "idempotency_key": "f41f7d36-65a1-46e6-b4be-54355d9df554",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "TM-002",
+      "operation": "ORDER_primary",
+      "idempotency_key": "85671a62-0418-4461-ad44-ab2f42997bd0",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "TM-002",
+      "operation": "ITEM_primary",
+      "idempotency_key": "a7c9ac12-b16e-4217-bcc5-2ed808bf1b87",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "TM-002",
+      "operation": "SEND_primary",
+      "idempotency_key": "643238ab-ec96-4f54-8c9b-c6c8a4546975",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-003",
+      "operation": "START_PRIMARY_COOKING",
+      "idempotency_key": "d086df27-9548-481a-b06a-c5a72fc30074",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-004",
+      "operation": "TRANSFER_PRIMARY",
+      "idempotency_key": "dbc67a4a-e4e9-47e4-99fe-945fcf02e297",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-007",
+      "operation": "OPEN_secondary",
+      "idempotency_key": "041c9043-e338-4e7f-9738-a86d78d47fb1",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "TM-007",
+      "operation": "ORDER_secondary",
+      "idempotency_key": "dac9a22b-6513-42fe-bb57-e46a0c638f78",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "TM-007",
+      "operation": "ITEM_secondary",
+      "idempotency_key": "352f37b9-48b0-41a9-8954-83b94937e1cf",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "TM-007",
+      "operation": "SEND_secondary",
+      "idempotency_key": "7eee9302-a460-408d-8380-4bb1a2a84026",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-007",
+      "operation": "MERGE_SECONDARY",
+      "idempotency_key": "25485600-b83b-46d9-a568-a1b13a81c8e2",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-010",
+      "operation": "MARK_READY",
+      "idempotency_key": "4e37e867-d38b-41c8-9fb6-51b1847d9411",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-010",
+      "operation": "PICKUP",
+      "idempotency_key": "33818dce-81c2-45ff-bb8c-3cd7c48f8287",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-010",
+      "operation": "SERVED",
+      "idempotency_key": "772d42a8-522f-4f08-831b-3834654e76dc",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-010",
+      "operation": "MARK_READY",
+      "idempotency_key": "4517ab9e-2471-45f1-9175-c88cb432e574",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-010",
+      "operation": "PICKUP",
+      "idempotency_key": "c1c23a2f-0733-45ee-af46-2e1ce0432752",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-010",
+      "operation": "SERVED",
+      "idempotency_key": "27f0ed21-4753-48b0-89f8-064ce64ee939",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-010",
+      "operation": "BILLING",
+      "idempotency_key": "7b94e6d8-b7da-41ec-8bfa-a2fcc8b220a1",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-010",
+      "operation": "MERGED_CASH_PAYMENT",
+      "idempotency_key": "7ce948d2-58d0-4a1d-9f11-0c299a579357",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "TM-011",
+      "operation": "CLOSE_PRIMARY_ORDER",
+      "idempotency_key": "c74da3ea-3aa5-4a3f-aae4-5a18bd972b06",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-011",
+      "operation": "CLEAN_OWNED_TABLE",
+      "idempotency_key": "0092b045-dc23-42e8-aa18-dece7374ad03",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "TM-011",
+      "operation": "CLEAN_OWNED_TABLE",
+      "idempotency_key": "6c8ec830-4561-4769-a080-cfab7d5f5668",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    }
+  ],
+  "fixtures": {
+    "primary": {
+      "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+      "table_code": "Q3-2",
+      "session_id": "f002d088-64aa-4945-9070-ddfee02cc953",
+      "order_id": "35f20805-2cd8-4300-a69c-c35d80ffe870",
+      "item_id": "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+      "ticket_id": "1ed3b3de-d156-4577-953f-f46748c13c23"
+    },
+    "secondary": {
+      "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+      "table_code": "Q3-1",
+      "session_id": "57df628d-ca25-48d1-9772-3ea3037bf047",
+      "order_id": "89f0d32a-7d8b-4863-9bb0-5a6acae2df7d",
+      "item_id": "0e7e11fe-6a4a-4780-8ba4-3aa49201f6f2",
+      "ticket_id": "7eb22950-6c6d-43f0-8592-38977a267771"
+    }
+  },
+  "login_attempts": 4,
+  "read_requests": 162,
+  "business_write_attempts": 22,
+  "approval_reference": "ticket",
+  "operator_attested_approval": true,
+  "rfi_11_independently_verified": false,
+  "cleanup_verified": true,
+  "websocket_verified": true,
+  "ui_verified": true,
+  "full_case_passed": false,
+  "accepted": true,
+  "dashboard_checks": {
+    "DM-001": "PASS",
+    "DM-002": "PASS",
+    "DM-003": "PASS",
+    "DM-004": "PASS",
+    "DM-005": "PASS",
+    "DM-006": "PASS",
+    "DM-007": "PASS"
+  },
+  "dashboard_observations": {
+    "DM-001": {
+      "stage": "baseline",
+      "serving": 0,
+      "queued": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "cooking": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "workload": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "map": [
+        {
+          "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "table_code": "Q3-1",
+          "status": "AVAILABLE",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-1, 4 chỗ, Trống"
+        },
+        {
+          "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "table_code": "Q3-2",
+          "status": "AVAILABLE",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-2, 4 chỗ, Trống"
+        }
+      ],
+      "active_item_ids": [],
+      "active_ticket_ids": [],
+      "dashboard_roles": [
+        "waiter",
+        "kitchen"
+      ],
+      "fresh_browser_rest_verified": true
+    },
+    "DM-002": {
+      "stage": "before_transfer",
+      "serving": 1,
+      "queued": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "cooking": {
+        "tickets": 1,
+        "quantity": 1
+      },
+      "workload": {
+        "tickets": 1,
+        "quantity": 1
+      },
+      "map": [
+        {
+          "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "table_code": "Q3-1",
+          "status": "OCCUPIED",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-1, 4 chỗ, Đang phục vụ"
+        },
+        {
+          "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "table_code": "Q3-2",
+          "status": "AVAILABLE",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-2, 4 chỗ, Trống"
+        }
+      ],
+      "active_item_ids": [
+        "f2b2bcdd-6325-435d-94e5-bbd0456b895f"
+      ],
+      "active_ticket_ids": [
+        "1ed3b3de-d156-4577-953f-f46748c13c23"
+      ],
+      "dashboard_roles": [
+        "waiter",
+        "kitchen"
+      ],
+      "fresh_browser_rest_verified": true
+    },
+    "DM-003": {
+      "stage": "after_transfer",
+      "serving": 1,
+      "queued": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "cooking": {
+        "tickets": 1,
+        "quantity": 1
+      },
+      "workload": {
+        "tickets": 1,
+        "quantity": 1
+      },
+      "map": [
+        {
+          "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "table_code": "Q3-1",
+          "status": "AVAILABLE",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-1, 4 chỗ, Trống"
+        },
+        {
+          "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "table_code": "Q3-2",
+          "status": "OCCUPIED",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-2, 4 chỗ, Đang phục vụ"
+        }
+      ],
+      "active_item_ids": [
+        "f2b2bcdd-6325-435d-94e5-bbd0456b895f"
+      ],
+      "active_ticket_ids": [
+        "1ed3b3de-d156-4577-953f-f46748c13c23"
+      ],
+      "dashboard_roles": [
+        "waiter",
+        "kitchen"
+      ],
+      "fresh_browser_rest_verified": true
+    },
+    "DM-004": {
+      "stage": "before_merge",
+      "serving": 2,
+      "queued": {
+        "tickets": 1,
+        "quantity": 1
+      },
+      "cooking": {
+        "tickets": 1,
+        "quantity": 1
+      },
+      "workload": {
+        "tickets": 2,
+        "quantity": 2
+      },
+      "map": [
+        {
+          "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "table_code": "Q3-1",
+          "status": "OCCUPIED",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-1, 4 chỗ, Đang phục vụ"
+        },
+        {
+          "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "table_code": "Q3-2",
+          "status": "OCCUPIED",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-2, 4 chỗ, Đang phục vụ"
+        }
+      ],
+      "active_item_ids": [
+        "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+        "0e7e11fe-6a4a-4780-8ba4-3aa49201f6f2"
+      ],
+      "active_ticket_ids": [
+        "1ed3b3de-d156-4577-953f-f46748c13c23",
+        "7eb22950-6c6d-43f0-8592-38977a267771"
+      ],
+      "dashboard_roles": [
+        "waiter",
+        "kitchen"
+      ],
+      "fresh_browser_rest_verified": true
+    },
+    "DM-005": {
+      "stage": "after_merge",
+      "serving": 1,
+      "queued": {
+        "tickets": 1,
+        "quantity": 1
+      },
+      "cooking": {
+        "tickets": 1,
+        "quantity": 1
+      },
+      "workload": {
+        "tickets": 2,
+        "quantity": 2
+      },
+      "map": [
+        {
+          "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "table_code": "Q3-1",
+          "status": "MERGED",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-1, 4 chỗ, Đã gộp"
+        },
+        {
+          "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "table_code": "Q3-2",
+          "status": "OCCUPIED",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-2, 4 chỗ, Đang phục vụ"
+        }
+      ],
+      "active_item_ids": [
+        "f2b2bcdd-6325-435d-94e5-bbd0456b895f",
+        "0e7e11fe-6a4a-4780-8ba4-3aa49201f6f2"
+      ],
+      "active_ticket_ids": [
+        "1ed3b3de-d156-4577-953f-f46748c13c23",
+        "7eb22950-6c6d-43f0-8592-38977a267771"
+      ],
+      "dashboard_roles": [
+        "waiter",
+        "kitchen"
+      ],
+      "fresh_browser_rest_verified": true
+    },
+    "DM-006": {
+      "stage": "billing",
+      "serving": 1,
+      "queued": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "cooking": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "workload": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "map": [
+        {
+          "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "table_code": "Q3-1",
+          "status": "MERGED",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-1, 4 chỗ, Đã gộp"
+        },
+        {
+          "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "table_code": "Q3-2",
+          "status": "BILLING",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-2, 4 chỗ, Chờ thanh toán, chờ thanh toán"
+        }
+      ],
+      "active_item_ids": [],
+      "active_ticket_ids": [],
+      "dashboard_roles": [
+        "waiter",
+        "kitchen",
+        "cashier"
+      ],
+      "fresh_browser_rest_verified": true
+    },
+    "DM-007": {
+      "stage": "cleanup",
+      "serving": 0,
+      "queued": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "cooking": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "workload": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "map": [
+        {
+          "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+          "table_code": "Q3-1",
+          "status": "AVAILABLE",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-1, 4 chỗ, Trống"
+        },
+        {
+          "table_id": "024f8dbd-b714-426d-bc65-f3794d744584",
+          "table_code": "Q3-2",
+          "status": "AVAILABLE",
+          "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+          "ui_label": "Bàn Q3-2, 4 chỗ, Trống"
+        }
+      ],
+      "active_item_ids": [],
+      "active_ticket_ids": [],
+      "dashboard_roles": [
+        "waiter",
+        "kitchen"
+      ],
+      "fresh_browser_rest_verified": true
+    }
+  },
+  "dashboard_errors": [],
+  "dashboard_screenshots": [
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-001_waiter.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-001_kitchen.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-002_waiter.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-002_kitchen.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-003_waiter.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-003_kitchen.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-004_waiter.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-004_kitchen.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-005_waiter.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-005_kitchen.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-006_waiter.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-006_kitchen.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-006_cashier.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-007_waiter.png",
+    "LDK14B1B_DASH_SIT002_2026-12-10T02-40-57-067Z_DM-007_kitchen.png"
+  ],
+  "browser_write_attempts": 0,
+  "browser_cleanup": true,
+  "dashboard_accepted": true,
+  "full_ui_business_lifecycle": false,
+  "full_case_kpi_increment": 0,
+  "uat_signoff": false,
+  "target_testcases": [
+    "QA-DASH-001",
+    "QA-DASH-004",
+    "QA-SIT-002"
+  ],
+  "deferred_testcases": [
+    "QA-DASH-003"
+  ],
+  "payment_id": "8e1dcaed-f8cb-4323-8986-2d20190aaaf1",
+  "passed": 12,
+  "failed": 0,
+  "blocked": 0,
+  "api_ws_accepted": true,
+  "dashboard_passed": 7,
+  "dashboard_failed": 0,
+  "coverage": "TRANSFER_MERGE_API_WS_DASHBOARD_UI"
+}
