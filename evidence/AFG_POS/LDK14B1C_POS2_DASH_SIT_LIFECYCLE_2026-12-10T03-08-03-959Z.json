@@ -1,0 +1,274 @@
+{
+  "suite": "LDK-14B.1C POS2 Dashboard SIT Integrated",
+  "run_id": "61922552-93c0-4a90-afad-a5104d724142",
+  "environment": "QA3_STAGING",
+  "qa_sha": "12ec74079dff9c04480a5ccd5482aec5deae025c",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "preflight_evidence": "LDK06A_QA3_FINAL_PREFLIGHT_2026-12-09T11-50-12-767Z.json",
+  "ui_evidence": "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z.json",
+  "status": "STOPPED_RECONCILIATION_REQUIRED",
+  "checkpoints": {
+    "SIT-01": "PASS",
+    "SIT-02": "PASS",
+    "SIT-03": "PASS",
+    "SIT-04": "PASS",
+    "SIT-05": "PASS",
+    "SIT-06": "FAIL",
+    "SIT-07": "BLOCKED",
+    "SIT-08": "BLOCKED",
+    "SIT-09": "BLOCKED",
+    "SIT-10": "BLOCKED",
+    "SIT-11": "BLOCKED",
+    "SIT-12": "BLOCKED",
+    "SIT-13": "BLOCKED",
+    "SIT-14": "BLOCKED",
+    "SIT-15": "BLOCKED",
+    "SIT-16": "BLOCKED"
+  },
+  "observations": {
+    "baseline": {
+      "table": {
+        "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+        "code": "Q3-1",
+        "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+        "seats": 4,
+        "shape": "RECT",
+        "rotated": false,
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "menu": [
+        {
+          "id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+          "name": "Burger bò phô mai",
+          "price": "295000.00",
+          "prep_minutes": 15,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "quantity": 2
+        },
+        {
+          "id": "bf725cac-a52a-4e15-97f1-a40c8514d291",
+          "name": "QA P2QR002 unavailable 28798fef",
+          "price": "31700.00",
+          "prep_minutes": 10,
+          "station_id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1",
+          "quantity": 1
+        }
+      ],
+      "subtotal_cents": 62170000,
+      "dashboard": {
+        "waiter": {
+          "ready_items": 0,
+          "billing_tables": 0
+        },
+        "kitchen": {
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "done_today": {
+            "tickets": 4,
+            "quantity": 4
+          }
+        },
+        "cashier": {
+          "day": "2026-12-09T17:00:00Z",
+          "collected_today": "1280000.00",
+          "cash_expected": "1280000.00"
+        }
+      }
+    },
+    "SIT-01": {
+      "roles_verified": 4,
+      "preflight_verified": true,
+      "staging_ui_verified": true,
+      "clean_tables": 3
+    },
+    "SIT-02": {
+      "table": "Q3-1"
+    },
+    "SIT-03": {
+      "order_id": "9bccfb6b-7bfe-46d5-99e1-3e41caaab9d3"
+    },
+    "SIT-04": {
+      "pos_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8"
+    },
+    "SIT-05": {
+      "send_mode": "DIRECT"
+    }
+  },
+  "mutations": [
+    {
+      "checkpoint": "SIT-02",
+      "operation": "OPEN_SESSION",
+      "method": "POST",
+      "idempotency_key": "7d0faeff-4b96-4d57-865e-8991b766e069",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-03",
+      "operation": "CREATE_POS_ORDER",
+      "method": "POST",
+      "idempotency_key": "eb9673e6-4914-478d-a14f-ba80d559942b",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-04",
+      "operation": "ADD_POS_ITEM",
+      "method": "POST",
+      "idempotency_key": "3c733435-b585-4146-aa78-cc52640b0963",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-05",
+      "operation": "ISSUE_QR",
+      "method": "POST",
+      "idempotency_key": "86d531d2-bf31-4b9d-aa93-a1940054e9c5",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    }
+  ],
+  "errors": [
+    {
+      "checkpoint": "SIT-06",
+      "reason": "QR_MENU_ITEM_MISSING"
+    }
+  ],
+  "login_attempts": 4,
+  "business_write_attempts": 4,
+  "approval_reference": "ticket",
+  "operator_attested_approval": true,
+  "approval_independently_verified": false,
+  "fixture": {
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "table_code": "Q3-1",
+    "session_id": "a1d0465c-9590-452b-a7ff-3c03e5918240",
+    "order_id": "9bccfb6b-7bfe-46d5-99e1-3e41caaab9d3",
+    "item_ids": [
+      "c6a76968-20cf-4441-bc9f-709cbf4b97a8"
+    ],
+    "payment_id": null
+  },
+  "cleanup_verified": false,
+  "ui_lifecycle_verified": false,
+  "websocket_verified": false,
+  "full_case_passed": false,
+  "accepted": false,
+  "realtime": {
+    "checks": {
+      "RT-001": "PASS",
+      "RT-002": "PASS",
+      "RT-003": "BLOCKED",
+      "RT-004": "BLOCKED",
+      "RT-005": "BLOCKED",
+      "RT-006": "BLOCKED",
+      "RT-007": "BLOCKED",
+      "RT-008": "BLOCKED",
+      "RT-009": "BLOCKED",
+      "RT-010": "BLOCKED"
+    },
+    "observations": {
+      "RT-001": {
+        "connected_roles": 3,
+        "pong_verified": true,
+        "initial_layout_visible": true,
+        "mocked_websocket": false
+      },
+      "RT-002": {
+        "type": "TABLE_SESSION_OPENED",
+        "channel": "tables",
+        "reason": null,
+        "status": "OCCUPIED",
+        "received_at": "2026-12-10T03:08:43.725Z"
+      }
+    },
+    "screenshots": [
+      "LDK14B1C_POS2_DASH_SIT_2026-12-10T03-08-03-959Z_RT-001_waiter.png",
+      "LDK14B1C_POS2_DASH_SIT_2026-12-10T03-08-03-959Z_RT-001_kitchen.png",
+      "LDK14B1C_POS2_DASH_SIT_2026-12-10T03-08-03-959Z_RT-001_cashier.png",
+      "LDK14B1C_POS2_DASH_SIT_2026-12-10T03-08-03-959Z_RT-002_waiter.png"
+    ],
+    "errors": [],
+    "browser_write_attempts": 0,
+    "external_requests_blocked": 0,
+    "cleanup": true,
+    "accepted": false,
+    "passed": 2,
+    "failed": 0,
+    "blocked": 8
+  },
+  "integration_scope": {
+    "target_cases": [
+      "QA-DASH-001",
+      "QA-DASH-002",
+      "QA-DASH-007",
+      "QA-SIT-001"
+    ],
+    "partial_cases": [
+      "QA-DASH-006"
+    ],
+    "api_driven_business_lifecycle": true,
+    "real_dashboard_browser": true,
+    "original_quantity_preserved": false,
+    "full_ui_business_lifecycle": false,
+    "uat_signoff": false
+  },
+  "station_checks": [],
+  "station_accepted": false,
+  "billing_checks": {
+    "source": "POS",
+    "initial_request_accepted": false,
+    "unique_billing_row": false,
+    "no_automatic_payment": false,
+    "qr_ordering_locked": false,
+    "repeat_request_verified": false,
+    "accepted": false
+  },
+  "dashboard_steps": [],
+  "dashboard_step_screenshots": [],
+  "dashboard_step_errors": [],
+  "dashboard_step_accepted": false,
+  "full_case_kpi_increment": 0,
+  "profile": "POS2",
+  "quantities": [
+    2,
+    1
+  ],
+  "billing_source": "POS",
+  "write_budget": 18,
+  "selected_stations": [
+    {
+      "id": "a42d26da-04e3-4523-ae46-40602efd1684",
+      "name": "Bếp Âu"
+    },
+    {
+      "id": "5e0a194e-f9aa-4c50-8f6a-3c7e83eb5ab1",
+      "name": "Bếp chính"
+    }
+  ],
+  "reconciliation": {
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "table_status": "OCCUPIED",
+    "current_session_id": "a1d0465c-9590-452b-a7ff-3c03e5918240",
+    "order_status": "NEW",
+    "amount_due": "590000.00",
+    "items": [
+      {
+        "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+        "status": "CREATED"
+      }
+    ]
+  },
+  "passed": 5,
+  "failed": 1,
+  "blocked": 10,
+  "api_lifecycle_accepted": false,
+  "coverage": "NOT_ACCEPTED"
+}

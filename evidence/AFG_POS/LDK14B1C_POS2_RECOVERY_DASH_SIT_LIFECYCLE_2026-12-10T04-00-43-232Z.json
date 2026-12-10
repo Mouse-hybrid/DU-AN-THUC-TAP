@@ -1,0 +1,1637 @@
+{
+  "suite": "LDK-14B.1C POS2 RECOVERY Dashboard SIT Integrated",
+  "run_id": "b18e7b27-684a-4910-9033-f0820230180c",
+  "environment": "QA3_STAGING",
+  "qa_sha": "12ec74079dff9c04480a5ccd5482aec5deae025c",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "preflight_evidence": "LDK06A_QA3_FINAL_PREFLIGHT_2026-12-09T11-50-12-767Z.json",
+  "ui_evidence": "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z.json",
+  "status": "RECOVERY_LIFECYCLE_COMPLETED",
+  "checkpoints": {
+    "SIT-01": "PASS",
+    "SIT-02": "BLOCKED",
+    "SIT-03": "BLOCKED",
+    "SIT-04": "BLOCKED",
+    "SIT-05": "BLOCKED",
+    "SIT-06": "PASS",
+    "SIT-07": "PASS",
+    "SIT-08": "PASS",
+    "SIT-09": "PASS",
+    "SIT-10": "PASS",
+    "SIT-11": "PASS",
+    "SIT-12": "PASS",
+    "SIT-13": "PASS",
+    "SIT-14": "PASS",
+    "SIT-15": "PASS",
+    "SIT-16": "PASS"
+  },
+  "observations": {
+    "baseline": {
+      "table": {
+        "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+        "code": "Q3-1",
+        "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+        "seats": 4,
+        "shape": "RECT",
+        "rotated": false,
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "menu": [
+        {
+          "id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+          "name": "Burger bò phô mai",
+          "price": "295000.00",
+          "prep_minutes": 15,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "category_id": "991bd044-1175-4463-9a31-71752376d63a",
+          "quantity": 2
+        },
+        {
+          "id": "579463ef-4cbc-49fc-ae92-20ea3ef80aed",
+          "name": "Nước ngọt có gas",
+          "price": "45000.00",
+          "prep_minutes": 1,
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "category_id": "52543288-fa06-4657-993b-77b73d62175d",
+          "quantity": 1
+        }
+      ],
+      "subtotal_cents": 63500000,
+      "recovered_from_existing_session": true
+    },
+    "SIT-01": {
+      "recovery_preflight_verified": true,
+      "original_checkpoints_not_replayed": [
+        "SIT-02",
+        "SIT-03",
+        "SIT-04",
+        "SIT-05"
+      ]
+    },
+    "SIT-06": {
+      "qr_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+      "send_mode": "DIRECT",
+      "item_status": "SENT"
+    },
+    "SIT-07": {
+      "item_count": 2,
+      "subtotal": "635000.00",
+      "total": "635000.00",
+      "new_tickets": 1
+    },
+    "SIT-08": {
+      "ticket_ids": [
+        "17b520cb-1110-4eeb-943c-fc0e828a2573",
+        "a043dc72-541d-4df1-adec-b9fca09f16c8"
+      ]
+    },
+    "SIT-09": {
+      "queued_eta_lower_bound_verified": true,
+      "exact_priority_policy_verified": false,
+      "tickets": [
+        {
+          "ticket_id": "a043dc72-541d-4df1-adec-b9fca09f16c8",
+          "item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "suggested_start_at": "2026-12-10T04:01:08.907388Z",
+          "eta_at": "2026-12-10T04:02:09.601018Z",
+          "prep_minutes": 1
+        },
+        {
+          "ticket_id": "17b520cb-1110-4eeb-943c-fc0e828a2573",
+          "item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "suggested_start_at": "2026-12-10T04:01:09.305774Z",
+          "eta_at": "2026-12-10T04:16:09.601018Z",
+          "prep_minutes": 15
+        }
+      ]
+    },
+    "SIT-10": {
+      "cooking_items": 2
+    },
+    "SIT-11": {
+      "ready_items": 2
+    },
+    "SIT-12": {
+      "served_items": 2
+    },
+    "SIT-13": {
+      "subtotal": "635000.00",
+      "tax_total": "0",
+      "service_charge": "0",
+      "total": "635000.00",
+      "billing_source": "POS",
+      "repeat_request_verified": false
+    },
+    "SIT-14": {
+      "payment_id": "818c02cf-a009-42f1-b49e-027a48793626",
+      "method": "CASH",
+      "paid": "635000.00",
+      "remaining": "0"
+    },
+    "SIT-15": {
+      "order_status": "CLOSED"
+    },
+    "SIT-16": {
+      "final_table_status": "AVAILABLE",
+      "final_order_status": "CLOSED",
+      "active_owned_tickets": 0,
+      "layout_identity_preserved": true,
+      "financial_history_retained": true
+    }
+  },
+  "mutations": [
+    {
+      "checkpoint": "SIT-06",
+      "operation": "SUBMIT_QR_ITEM",
+      "method": "POST",
+      "idempotency_key": "66df4100-a366-47d5-97ab-19f9adc4ddeb",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-07",
+      "operation": "SEND_TO_KITCHEN",
+      "method": "POST",
+      "idempotency_key": "6ab7d190-59e8-4c7d-bbaa-e80e42cd1938",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-10",
+      "operation": "START_COOKING",
+      "method": "POST",
+      "idempotency_key": "9725cf69-498d-490a-8036-6dc0a8414fb9",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-10",
+      "operation": "START_COOKING",
+      "method": "POST",
+      "idempotency_key": "4d30e1ed-9ea3-47be-9a00-f0211f1c98e1",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-11",
+      "operation": "MARK_READY",
+      "method": "POST",
+      "idempotency_key": "11aa65d1-31f5-431f-af65-bcc618b9d65a",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-11",
+      "operation": "MARK_READY",
+      "method": "POST",
+      "idempotency_key": "e1f6c9b1-3a47-4d41-b75b-0bb35711f2fe",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-12",
+      "operation": "PICKUP_ITEM",
+      "method": "POST",
+      "idempotency_key": "2565cd89-8150-4b91-b84b-2f113d119628",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-12",
+      "operation": "SERVE_ITEM",
+      "method": "POST",
+      "idempotency_key": "5a14f2ec-59d7-4b73-8daa-c31a292a21dd",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-12",
+      "operation": "PICKUP_ITEM",
+      "method": "POST",
+      "idempotency_key": "e31aab85-5377-4d5e-975c-5bdec512fef4",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-12",
+      "operation": "SERVE_ITEM",
+      "method": "POST",
+      "idempotency_key": "c99d0081-0485-4418-9912-0f90e4b4e174",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-13",
+      "operation": "REQUEST_BILLING",
+      "method": "POST",
+      "idempotency_key": "1891d920-09be-46dd-9b63-2aaa7b704dd9",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-14",
+      "operation": "QA_CASH_PAYMENT",
+      "method": "POST",
+      "idempotency_key": "1a0f3b7a-ddd5-459d-8c47-b35fe7f6205b",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "SIT-15",
+      "operation": "CLOSE_PAID_ORDER",
+      "method": "POST",
+      "idempotency_key": "a66083b6-7094-4f1b-80bf-5a8ba3c5e1ed",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "SIT-16",
+      "operation": "MARK_OWNED_TABLE_CLEAN",
+      "method": "POST",
+      "idempotency_key": "cdc63315-8479-4523-8959-03aaee9777a8",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    }
+  ],
+  "errors": [],
+  "login_attempts": 4,
+  "business_write_attempts": 14,
+  "approval_reference": "ticket",
+  "operator_attested_approval": true,
+  "approval_independently_verified": false,
+  "fixture": {
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "table_code": "Q3-1",
+    "session_id": "a1d0465c-9590-452b-a7ff-3c03e5918240",
+    "order_id": "9bccfb6b-7bfe-46d5-99e1-3e41caaab9d3",
+    "item_ids": [
+      "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+      "b82e527a-d1d8-4e60-ad14-3dfc478cb193"
+    ],
+    "payment_id": "818c02cf-a009-42f1-b49e-027a48793626"
+  },
+  "cleanup_verified": true,
+  "ui_lifecycle_verified": false,
+  "websocket_verified": false,
+  "full_case_passed": false,
+  "accepted": true,
+  "realtime": {
+    "checks": {
+      "RT-001": "PASS",
+      "RT-002": "BLOCKED",
+      "RT-003": "PASS",
+      "RT-004": "PASS",
+      "RT-005": "PASS",
+      "RT-006": "PASS",
+      "RT-007": "PASS",
+      "RT-008": "PASS",
+      "RT-009": "PASS",
+      "RT-010": "PASS"
+    },
+    "observations": {
+      "RT-001": {
+        "connected_roles": 3,
+        "pong_verified": true,
+        "initial_layout_visible": true,
+        "mocked_websocket": false
+      },
+      "RT-003": {
+        "qr": {
+          "type": "ORDER_UPDATED",
+          "channel": "tables",
+          "reason": "QR_ITEMS_SENT_TO_KITCHEN",
+          "status": "SENT",
+          "received_at": "2026-12-10T04:01:07.851Z"
+        },
+        "same_existing_order": true,
+        "original_pos_event_replayed": false,
+        "recovery_only": true,
+        "pos_qr_ui_exercised": false
+      },
+      "RT-004": {
+        "type": "KITCHEN_QUEUE_UPDATED",
+        "channel": "kitchen",
+        "reason": null,
+        "status": null,
+        "received_at": "2026-12-10T04:01:08.200Z"
+      },
+      "RT-005": {
+        "type": "ORDER_ITEM_STATUS_CHANGED",
+        "channel": "kitchen",
+        "reason": null,
+        "status": "PREPARING",
+        "received_at": "2026-12-10T04:01:10.074Z",
+        "eta_api_verified": true,
+        "eta_ui_timer_verified": false
+      },
+      "RT-006": {
+        "type": "ORDER_UPDATED",
+        "channel": "tables",
+        "reason": "ITEM_READY",
+        "status": "SENT",
+        "received_at": "2026-12-10T04:01:12.085Z"
+      },
+      "RT-007": {
+        "type": "ORDER_UPDATED",
+        "channel": "tables",
+        "reason": "BILLING_REQUESTED",
+        "status": "BILLING",
+        "received_at": "2026-12-10T04:01:16.964Z"
+      },
+      "RT-008": {
+        "type": "ORDER_UPDATED",
+        "channel": "tables",
+        "reason": "ORDER_PAID",
+        "status": "PAID",
+        "received_at": "2026-12-10T04:01:17.663Z",
+        "paid_cents": 63500000,
+        "collected_verified": true,
+        "cash_expected_verified": true
+      },
+      "RT-009": {
+        "type": "TABLE_STATUS_CHANGED",
+        "channel": "tables",
+        "reason": null,
+        "status": "AVAILABLE",
+        "received_at": "2026-12-10T04:01:18.690Z",
+        "final_layout_available": true
+      },
+      "RT-010": {
+        "socket_reconnected": true,
+        "pong_verified": true,
+        "rest_resync_verified": true,
+        "missed_mutation_recovery_tested": false,
+        "manual_page_reload": false
+      }
+    },
+    "screenshots": [
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-001_waiter.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-001_kitchen.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-001_cashier.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-003_waiter.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-004_kitchen.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-005_kitchen.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-006_waiter.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-007_cashier.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-008_cashier.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-009_waiter.png",
+      "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_RT-010_waiter.png"
+    ],
+    "errors": [],
+    "browser_write_attempts": 0,
+    "external_requests_blocked": 4,
+    "cleanup": true,
+    "accepted": true,
+    "passed": 9,
+    "failed": 0,
+    "blocked": 1
+  },
+  "integration_scope": {
+    "target_cases": [
+      "QA-DASH-001",
+      "QA-DASH-002",
+      "QA-DASH-007",
+      "QA-SIT-001"
+    ],
+    "partial_cases": [
+      "QA-DASH-006"
+    ],
+    "api_driven_business_lifecycle": true,
+    "real_dashboard_browser": true,
+    "original_quantity_preserved": false,
+    "full_ui_business_lifecycle": false,
+    "uat_signoff": false
+  },
+  "station_checks": [
+    {
+      "label": "INITIAL_QUEUED",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [
+            "17b520cb-1110-4eeb-943c-fc0e828a2573"
+          ],
+          "queued": {
+            "tickets": 1,
+            "quantity": 2
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 1,
+            "quantity": 2
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [
+            "a043dc72-541d-4df1-adec-b9fca09f16c8"
+          ],
+          "queued": {
+            "tickets": 1,
+            "quantity": 1
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 1,
+            "quantity": 1
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    },
+    {
+      "label": "DS-001",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [
+            "17b520cb-1110-4eeb-943c-fc0e828a2573"
+          ],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 1,
+            "quantity": 2
+          },
+          "workload": {
+            "tickets": 1,
+            "quantity": 2
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [
+            "a043dc72-541d-4df1-adec-b9fca09f16c8"
+          ],
+          "queued": {
+            "tickets": 1,
+            "quantity": 1
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 1,
+            "quantity": 1
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    },
+    {
+      "label": "DS-002",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [
+            "17b520cb-1110-4eeb-943c-fc0e828a2573"
+          ],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 1,
+            "quantity": 2
+          },
+          "workload": {
+            "tickets": 1,
+            "quantity": 2
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [
+            "a043dc72-541d-4df1-adec-b9fca09f16c8"
+          ],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 1,
+            "quantity": 1
+          },
+          "workload": {
+            "tickets": 1,
+            "quantity": 1
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    },
+    {
+      "label": "DS-003",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [
+            "a043dc72-541d-4df1-adec-b9fca09f16c8"
+          ],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 1,
+            "quantity": 1
+          },
+          "workload": {
+            "tickets": 1,
+            "quantity": 1
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    },
+    {
+      "label": "DS-004",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    },
+    {
+      "label": "DS-005",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    },
+    {
+      "label": "DS-006",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    },
+    {
+      "label": "DS-007",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    },
+    {
+      "label": "DS-008",
+      "status": "PASS",
+      "stations": [
+        {
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "station_name": "Bếp Âu",
+          "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        },
+        {
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "station_name": "Quầy đồ uống nhẹ",
+          "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+          "active_ticket_ids": [],
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "cooking": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "api_filter_verified": true,
+          "dashboard_ui_meter_verified": true
+        }
+      ]
+    }
+  ],
+  "station_accepted": true,
+  "billing_checks": {
+    "source": "POS",
+    "initial_request_accepted": true,
+    "unique_billing_row": true,
+    "no_automatic_payment": true,
+    "qr_ordering_locked": true,
+    "repeat_request_verified": false,
+    "accepted": true
+  },
+  "dashboard_steps": [
+    {
+      "id": "DS-001",
+      "operation": "START_COOKING",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "preparing": {
+          "tickets": 1,
+          "quantity": 2
+        },
+        "ready": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "waiter_ready_lines": 0,
+        "table_ready_quantity": 0,
+        "item_ids": [
+          {
+            "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "quantity": 2,
+            "status": "PREPARING"
+          },
+          {
+            "id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "quantity": 1,
+            "status": "SENT"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "kitchen"
+        ],
+        "stations": [
+          {
+            "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+            "station_name": "Bếp Âu",
+            "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "active_ticket_ids": [
+              "17b520cb-1110-4eeb-943c-fc0e828a2573"
+            ],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 1,
+              "quantity": 2
+            },
+            "workload": {
+              "tickets": 1,
+              "quantity": 2
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          },
+          {
+            "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+            "station_name": "Quầy đồ uống nhẹ",
+            "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "active_ticket_ids": [
+              "a043dc72-541d-4df1-adec-b9fca09f16c8"
+            ],
+            "queued": {
+              "tickets": 1,
+              "quantity": 1
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 1,
+              "quantity": 1
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "DS-002",
+      "operation": "START_COOKING",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 2,
+          "quantity": 3
+        },
+        "ready": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "waiter_ready_lines": 0,
+        "table_ready_quantity": 0,
+        "item_ids": [
+          {
+            "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "quantity": 2,
+            "status": "PREPARING"
+          },
+          {
+            "id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "quantity": 1,
+            "status": "PREPARING"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "kitchen"
+        ],
+        "stations": [
+          {
+            "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+            "station_name": "Bếp Âu",
+            "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "active_ticket_ids": [
+              "17b520cb-1110-4eeb-943c-fc0e828a2573"
+            ],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 1,
+              "quantity": 2
+            },
+            "workload": {
+              "tickets": 1,
+              "quantity": 2
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          },
+          {
+            "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+            "station_name": "Quầy đồ uống nhẹ",
+            "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "active_ticket_ids": [
+              "a043dc72-541d-4df1-adec-b9fca09f16c8"
+            ],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 1,
+              "quantity": 1
+            },
+            "workload": {
+              "tickets": 1,
+              "quantity": 1
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "DS-003",
+      "operation": "MARK_READY",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "ready": {
+          "tickets": 1,
+          "quantity": 2
+        },
+        "done": {
+          "tickets": 1,
+          "quantity": 2
+        },
+        "waiter_ready_lines": 1,
+        "table_ready_quantity": 2,
+        "item_ids": [
+          {
+            "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "quantity": 2,
+            "status": "READY"
+          },
+          {
+            "id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "quantity": 1,
+            "status": "PREPARING"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "kitchen",
+          "waiter"
+        ],
+        "stations": [
+          {
+            "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+            "station_name": "Bếp Âu",
+            "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          },
+          {
+            "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+            "station_name": "Quầy đồ uống nhẹ",
+            "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "active_ticket_ids": [
+              "a043dc72-541d-4df1-adec-b9fca09f16c8"
+            ],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 1,
+              "quantity": 1
+            },
+            "workload": {
+              "tickets": 1,
+              "quantity": 1
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "DS-004",
+      "operation": "MARK_READY",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 2,
+          "quantity": 3
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 3
+        },
+        "waiter_ready_lines": 2,
+        "table_ready_quantity": 3,
+        "item_ids": [
+          {
+            "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "quantity": 2,
+            "status": "READY"
+          },
+          {
+            "id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "quantity": 1,
+            "status": "READY"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "kitchen",
+          "waiter"
+        ],
+        "stations": [
+          {
+            "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+            "station_name": "Bếp Âu",
+            "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          },
+          {
+            "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+            "station_name": "Quầy đồ uống nhẹ",
+            "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "DS-005",
+      "operation": "PICKUP_ITEM",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 3
+        },
+        "waiter_ready_lines": 1,
+        "table_ready_quantity": 1,
+        "item_ids": [
+          {
+            "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "quantity": 2,
+            "status": "PICKED_UP"
+          },
+          {
+            "id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "quantity": 1,
+            "status": "READY"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "waiter"
+        ],
+        "stations": [
+          {
+            "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+            "station_name": "Bếp Âu",
+            "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          },
+          {
+            "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+            "station_name": "Quầy đồ uống nhẹ",
+            "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "DS-006",
+      "operation": "SERVE_ITEM",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 1,
+          "quantity": 1
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 3
+        },
+        "waiter_ready_lines": 1,
+        "table_ready_quantity": 1,
+        "item_ids": [
+          {
+            "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "quantity": 2,
+            "status": "SERVED"
+          },
+          {
+            "id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "quantity": 1,
+            "status": "READY"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "waiter"
+        ],
+        "stations": [
+          {
+            "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+            "station_name": "Bếp Âu",
+            "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          },
+          {
+            "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+            "station_name": "Quầy đồ uống nhẹ",
+            "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "DS-007",
+      "operation": "PICKUP_ITEM",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 3
+        },
+        "waiter_ready_lines": 0,
+        "table_ready_quantity": 0,
+        "item_ids": [
+          {
+            "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "quantity": 2,
+            "status": "SERVED"
+          },
+          {
+            "id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "quantity": 1,
+            "status": "PICKED_UP"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "waiter"
+        ],
+        "stations": [
+          {
+            "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+            "station_name": "Bếp Âu",
+            "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          },
+          {
+            "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+            "station_name": "Quầy đồ uống nhẹ",
+            "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "DS-008",
+      "operation": "SERVE_ITEM",
+      "status": "PASS",
+      "observed": {
+        "sent": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "preparing": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "ready": {
+          "tickets": 0,
+          "quantity": 0
+        },
+        "done": {
+          "tickets": 2,
+          "quantity": 3
+        },
+        "waiter_ready_lines": 0,
+        "table_ready_quantity": 0,
+        "item_ids": [
+          {
+            "id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "quantity": 2,
+            "status": "SERVED"
+          },
+          {
+            "id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "quantity": 1,
+            "status": "SERVED"
+          }
+        ],
+        "dashboard_roles_checked": [
+          "waiter"
+        ],
+        "stations": [
+          {
+            "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+            "station_name": "Bếp Âu",
+            "expected_item_id": "c6a76968-20cf-4441-bc9f-709cbf4b97a8",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          },
+          {
+            "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+            "station_name": "Quầy đồ uống nhẹ",
+            "expected_item_id": "b82e527a-d1d8-4e60-ad14-3dfc478cb193",
+            "active_ticket_ids": [],
+            "queued": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "cooking": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "workload": {
+              "tickets": 0,
+              "quantity": 0
+            },
+            "api_filter_verified": true,
+            "dashboard_ui_meter_verified": true
+          }
+        ]
+      }
+    }
+  ],
+  "dashboard_step_screenshots": [
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-001_kitchen.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-002_kitchen.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-003_kitchen.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-003_waiter.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-004_kitchen.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-004_waiter.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-005_waiter.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-006_waiter.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-007_waiter.png",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_2026-12-10T04-00-43-232Z_DS-008_waiter.png"
+  ],
+  "dashboard_step_errors": [],
+  "dashboard_step_accepted": true,
+  "full_case_kpi_increment": 0,
+  "recovery_scope": {
+    "resumed_existing_session": true,
+    "original_failed_run_preserved": true,
+    "previous_business_writes": 4,
+    "new_write_budget": 14,
+    "prior_api_checkpoints_not_replayed": [
+      "SIT-02",
+      "SIT-03",
+      "SIT-04",
+      "SIT-05"
+    ],
+    "prior_realtime_checkpoint_not_replayed": "RT-002",
+    "full_continuous_lifecycle_verified": false,
+    "full_ui_lifecycle_verified": false,
+    "uat_signoff": false
+  },
+  "previous_failed_evidence": "LDK14B1C_POS2_DASH_SIT_LIFECYCLE_2026-12-10T03-08-03-959Z.json",
+  "previous_run_id": "61922552-93c0-4a90-afad-a5104d724142",
+  "previous_business_writes": 4,
+  "previous_checkpoints": {
+    "SIT-01": "PASS",
+    "SIT-02": "PASS",
+    "SIT-03": "PASS",
+    "SIT-04": "PASS",
+    "SIT-05": "PASS",
+    "SIT-06": "FAIL",
+    "SIT-07": "BLOCKED",
+    "SIT-08": "BLOCKED",
+    "SIT-09": "BLOCKED",
+    "SIT-10": "BLOCKED",
+    "SIT-11": "BLOCKED",
+    "SIT-12": "BLOCKED",
+    "SIT-13": "BLOCKED",
+    "SIT-14": "BLOCKED",
+    "SIT-15": "BLOCKED",
+    "SIT-16": "BLOCKED"
+  },
+  "profile": "POS2",
+  "quantities": [
+    2,
+    1
+  ],
+  "billing_source": "POS",
+  "write_budget": 14,
+  "selected_stations": [
+    {
+      "id": "a42d26da-04e3-4523-ae46-40602efd1684",
+      "name": "Bếp Âu"
+    },
+    {
+      "id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+      "name": "Quầy đồ uống nhẹ"
+    }
+  ],
+  "recovery_live_baseline": {
+    "tables_serving": 1,
+    "ready_items": 0,
+    "billing_tables": 0,
+    "workload": {
+      "tickets": 0,
+      "quantity": 0
+    },
+    "done_today": {
+      "tickets": 4,
+      "quantity": 4
+    },
+    "collected_today": "1280000.00",
+    "cash_expected": "1280000.00",
+    "day": "2026-12-09T17:00:00Z"
+  },
+  "recovery_oracle": {
+    "normalized_preopen_serving": 0,
+    "actual_serving_at_resume": 1,
+    "original_open_event_replayed": false,
+    "original_pos_event_replayed": false
+  },
+  "recovery_preflight": {
+    "session_ownership": true,
+    "order_ownership": true,
+    "existing_pos_item_preserved": true,
+    "qr_session_reused": true,
+    "qr_reissued": false,
+    "qr_send_mode": "DIRECT",
+    "qr_expiry": "2026-12-10T07:08:46.399365Z",
+    "eligible_replacement_count": 60,
+    "original_failed_menu_id": "bf725cac-a52a-4e15-97f1-a40c8514d291",
+    "replacement_menu_id": "579463ef-4cbc-49fc-ae92-20ea3ef80aed",
+    "replacement_qr_verified": true,
+    "category_visibility_verified": true,
+    "existing_payment_count": 0,
+    "active_queue_count": 0,
+    "previous_business_writes": 4,
+    "remaining_write_budget": 14
+  },
+  "passed": 12,
+  "failed": 0,
+  "blocked": 4,
+  "api_lifecycle_accepted": true,
+  "recovery_websocket_verified": true,
+  "recovery_journal_verified": true,
+  "combined_business_writes": 18,
+  "coverage": "RECOVERY_API_DASHBOARD_QUANTITY_STATION_BILLING"
+}

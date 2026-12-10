@@ -1,0 +1,197 @@
+{
+  "suite": "LDK-14B.1C QR13 Dashboard SIT Integrated",
+  "run_id": "bae04791-0b59-49ca-b880-ba7512c0e5ba",
+  "environment": "QA3_STAGING",
+  "qa_sha": "12ec74079dff9c04480a5ccd5482aec5deae025c",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "preflight_evidence": "LDK06A_QA3_FINAL_PREFLIGHT_2026-12-09T11-50-12-767Z.json",
+  "ui_evidence": "LDK06B0_STAGING_UI_V2_2026-12-09T12-00-50-222Z.json",
+  "status": "PLAN_ONLY",
+  "checkpoints": {
+    "SIT-01": "PASS",
+    "SIT-02": "BLOCKED",
+    "SIT-03": "BLOCKED",
+    "SIT-04": "BLOCKED",
+    "SIT-05": "BLOCKED",
+    "SIT-06": "BLOCKED",
+    "SIT-07": "BLOCKED",
+    "SIT-08": "BLOCKED",
+    "SIT-09": "BLOCKED",
+    "SIT-10": "BLOCKED",
+    "SIT-11": "BLOCKED",
+    "SIT-12": "BLOCKED",
+    "SIT-13": "BLOCKED",
+    "SIT-14": "BLOCKED",
+    "SIT-15": "BLOCKED",
+    "SIT-16": "BLOCKED"
+  },
+  "observations": {
+    "baseline": {
+      "table": {
+        "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+        "code": "Q3-1",
+        "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+        "seats": 4,
+        "shape": "RECT",
+        "rotated": false,
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "menu": [
+        {
+          "id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+          "name": "Burger bò phô mai",
+          "price": "295000.00",
+          "prep_minutes": 15,
+          "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+          "quantity": 1
+        },
+        {
+          "id": "579463ef-4cbc-49fc-ae92-20ea3ef80aed",
+          "name": "Nước ngọt có gas",
+          "price": "45000.00",
+          "prep_minutes": 1,
+          "station_id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+          "quantity": 3
+        }
+      ],
+      "subtotal_cents": 43000000,
+      "dashboard": {
+        "waiter": {
+          "ready_items": 0,
+          "billing_tables": 0
+        },
+        "kitchen": {
+          "workload": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "done_today": {
+            "tickets": 6,
+            "quantity": 7
+          }
+        },
+        "cashier": {
+          "day": "2026-12-09T17:00:00Z",
+          "collected_today": "1915000.00",
+          "cash_expected": "1915000.00"
+        }
+      }
+    },
+    "SIT-01": {
+      "roles_verified": 4,
+      "preflight_verified": true,
+      "staging_ui_verified": true,
+      "clean_tables": 3
+    }
+  },
+  "mutations": [],
+  "errors": [],
+  "login_attempts": 4,
+  "business_write_attempts": 0,
+  "approval_reference": null,
+  "operator_attested_approval": false,
+  "approval_independently_verified": false,
+  "fixture": {
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "table_code": "Q3-1",
+    "session_id": null,
+    "order_id": null,
+    "item_ids": [],
+    "payment_id": null
+  },
+  "cleanup_verified": false,
+  "ui_lifecycle_verified": false,
+  "websocket_verified": false,
+  "full_case_passed": false,
+  "accepted": false,
+  "realtime": {
+    "checks": {
+      "RT-001": "BLOCKED",
+      "RT-002": "BLOCKED",
+      "RT-003": "BLOCKED",
+      "RT-004": "BLOCKED",
+      "RT-005": "BLOCKED",
+      "RT-006": "BLOCKED",
+      "RT-007": "BLOCKED",
+      "RT-008": "BLOCKED",
+      "RT-009": "BLOCKED",
+      "RT-010": "BLOCKED"
+    },
+    "observations": {},
+    "screenshots": [],
+    "errors": [],
+    "browser_write_attempts": 0,
+    "external_requests_blocked": 0,
+    "cleanup": true,
+    "accepted": false,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 10
+  },
+  "integration_scope": {
+    "target_cases": [
+      "QA-DASH-001",
+      "QA-DASH-002",
+      "QA-DASH-007",
+      "QA-SIT-001"
+    ],
+    "partial_cases": [
+      "QA-DASH-006"
+    ],
+    "api_driven_business_lifecycle": true,
+    "real_dashboard_browser": true,
+    "original_quantity_preserved": false,
+    "full_ui_business_lifecycle": false,
+    "uat_signoff": false
+  },
+  "station_checks": [],
+  "station_accepted": false,
+  "billing_checks": {
+    "source": "QR",
+    "initial_request_accepted": false,
+    "unique_billing_row": false,
+    "no_automatic_payment": false,
+    "qr_ordering_locked": false,
+    "repeat_request_verified": false,
+    "accepted": false
+  },
+  "dashboard_steps": [],
+  "dashboard_step_screenshots": [],
+  "dashboard_step_errors": [],
+  "dashboard_step_accepted": false,
+  "full_case_kpi_increment": 0,
+  "menu_category_preflight": {
+    "verified": true,
+    "active_category_count": 9,
+    "selected_qr_item_id": "579463ef-4cbc-49fc-ae92-20ea3ef80aed",
+    "selected_qr_category_id": "52543288-fa06-4657-993b-77b73d62175d",
+    "selected_qr_category_eligible": true
+  },
+  "profile": "QR13",
+  "quantities": [
+    1,
+    3
+  ],
+  "billing_source": "QR",
+  "write_budget": 19,
+  "selected_stations": [
+    {
+      "id": "a42d26da-04e3-4523-ae46-40602efd1684",
+      "name": "Bếp Âu"
+    },
+    {
+      "id": "b02fcb06-1d36-4395-afbd-0d64b25f796f",
+      "name": "Quầy đồ uống nhẹ"
+    }
+  ],
+  "passed": 1,
+  "failed": 0,
+  "blocked": 15,
+  "api_lifecycle_accepted": false,
+  "coverage": "READ_ONLY_PLAN"
+}
