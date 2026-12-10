@@ -1,0 +1,599 @@
+{
+  "suite": "LDK-14B.3 Remaining Dashboard",
+  "run_id": "0bb7fab8-bd15-42b4-a1f2-dc941e20106f",
+  "qa_sha": "2248e85a06da3c4be3f0d24e00569a5604b1937d",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "DASHBOARD_READONLY_COMPLETE_WITH_LIMITATIONS",
+  "checks": {
+    "B3-01": "PASS",
+    "B3-02": "PASS",
+    "B3-03": "PASS",
+    "B3-04": "PASS",
+    "B3-05": "PASS",
+    "B3-06": "PASS",
+    "B3-07": "PASS",
+    "B3-08": "PASS",
+    "B3-09": "PASS",
+    "B3-10": "PASS"
+  },
+  "observations": {
+    "B3-01": {
+      "reused_suites": 9,
+      "reused_technical_checks": 105,
+      "previous_recovery_verified": true,
+      "previous_cross_outlet_verified": true,
+      "historical_findings_preserved": true,
+      "historical_checks_rerun": false
+    },
+    "B3-02": {
+      "roles_verified": 4,
+      "available_tables": 3,
+      "active_queue": 0,
+      "baseline": {
+        "tables": [
+          {
+            "id": "024f8dbd-b714-426d-bc65-f3794d744584",
+            "code": "Q3-2",
+            "status": "AVAILABLE",
+            "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+            "x": 2,
+            "y": 0,
+            "seats": 4,
+            "shape": "RECT",
+            "rotated": false,
+            "current_session_id": null,
+            "ordered_items": 0,
+            "ready_items": 0
+          },
+          {
+            "id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+            "code": "Q3-3",
+            "status": "AVAILABLE",
+            "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+            "x": 0,
+            "y": 0,
+            "seats": 2,
+            "shape": "RECT",
+            "rotated": false,
+            "current_session_id": null,
+            "ordered_items": 0,
+            "ready_items": 0
+          },
+          {
+            "id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+            "code": "Q3-1",
+            "status": "AVAILABLE",
+            "area_id": "0cd6c3f3-f99c-448c-9444-649df6dd5db7",
+            "x": 0,
+            "y": 0,
+            "seats": 4,
+            "shape": "RECT",
+            "rotated": false,
+            "current_session_id": null,
+            "ordered_items": 0,
+            "ready_items": 0
+          }
+        ],
+        "active_queue": 0,
+        "day_start": "2026-12-09T17:00:00Z",
+        "waiter": {
+          "serving": 0,
+          "ready": 0,
+          "billing": 0
+        },
+        "kitchen": {
+          "queued": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "preparing": {
+            "tickets": 0,
+            "quantity": 0
+          },
+          "done": {
+            "tickets": 9,
+            "quantity": 12
+          },
+          "late": {
+            "tickets": 0,
+            "quantity": 0
+          }
+        },
+        "cashier": {
+          "gross": "2640000.00",
+          "refunded": "50000.00",
+          "net": "2590000.00",
+          "cash": "2590000.00",
+          "outstanding": "0"
+        }
+      }
+    },
+    "B3-03": {
+      "current_qa3_matrix": 12,
+      "allowed": 6,
+      "denied": 6,
+      "previous_cross_outlet_matrix_reused": 18,
+      "current_qa2_retest_performed": false
+    },
+    "B3-04": {
+      "timezone": "Asia/Ho_Chi_Minh",
+      "day_samples": [
+        {
+          "view": "waiter",
+          "day_start": "2026-12-09T17:00:00Z",
+          "generated_at": "2026-12-10T05:09:13.783530Z"
+        },
+        {
+          "view": "kitchen",
+          "day_start": "2026-12-09T17:00:00Z",
+          "generated_at": "2026-12-10T05:09:13.892618Z"
+        },
+        {
+          "view": "cashier",
+          "day_start": "2026-12-09T17:00:00Z",
+          "generated_at": "2026-12-10T05:09:13.969992Z"
+        }
+      ],
+      "done_today": {
+        "tickets": 9,
+        "quantity": 12
+      },
+      "late_done_today": {
+        "tickets": 0,
+        "quantity": 0
+      },
+      "late_after_minutes": 12,
+      "actual_midnight_transition_reused_from_local": true,
+      "shift_filter_verified": false
+    },
+    "B3-05": {
+      "role_results": [
+        {
+          "role": "waiter",
+          "verified_view": "waiter",
+          "unauthorized_tabs_visible": false
+        },
+        {
+          "role": "kitchen",
+          "verified_view": "kitchen",
+          "unauthorized_tabs_visible": false
+        },
+        {
+          "role": "cashier",
+          "verified_view": "cashier",
+          "unauthorized_tabs_visible": false
+        }
+      ],
+      "supervisor_views": [
+        "waiter",
+        "kitchen",
+        "cashier"
+      ],
+      "ui_view_checks": 6
+    },
+    "B3-06": {
+      "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+      "actual_detail_navigation": true,
+      "api_detail_id_matched": true,
+      "kpi_target": "/tables",
+      "back_navigation": true,
+      "dedicated_ready_filter_verified": false,
+      "filter_requirement_resolved": false
+    },
+    "B3-07": {
+      "viewport_checks": 9,
+      "results": [
+        {
+          "view": "waiter",
+          "width": 375,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        },
+        {
+          "view": "waiter",
+          "width": 768,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        },
+        {
+          "view": "waiter",
+          "width": 1366,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        },
+        {
+          "view": "kitchen",
+          "width": 375,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        },
+        {
+          "view": "kitchen",
+          "width": 768,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        },
+        {
+          "view": "kitchen",
+          "width": 1366,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        },
+        {
+          "view": "cashier",
+          "width": 375,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        },
+        {
+          "view": "cashier",
+          "width": 768,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        },
+        {
+          "view": "cashier",
+          "width": 1366,
+          "horizontal_overflow": false,
+          "api_ui_consistent": true
+        }
+      ],
+      "complete_accessibility_audit": false
+    },
+    "B3-08": {
+      "priority_refresh_evidence_reused": true,
+      "priority_backend_regression_reused": true,
+      "refire_backend_regression_reused": true,
+      "recovery_and_missed_event_evidence_reused": true,
+      "current_active_priority_mutation_performed": false,
+      "current_refire_mutation_performed": false,
+      "current_network_fault_injected": false,
+      "kitchen_kpi_target": "/kitchen",
+      "item_deep_link_verified": false,
+      "rfi_11_independently_verified": false
+    },
+    "B3-09": {
+      "fixture_unchanged": true,
+      "financial_baseline_unchanged": true,
+      "kitchen_baseline_unchanged": true,
+      "build_stable": true
+    },
+    "B3-10": {
+      "historical_checks_verified": 105,
+      "current_checks_verified": 10,
+      "screenshot_manifest": [
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_ROLE_waiter.png",
+          "width": 1366,
+          "height": 844,
+          "sha256": "A3AF68936E0252C0E8FB040204940B86B8808CF7903DBA7D905907BA8E1C336B"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_ROLE_kitchen.png",
+          "width": 1366,
+          "height": 844,
+          "sha256": "5C1B0FB03BB272B3CB7A6019B977E03CC718ACE529BFB6E1A1F7DA242428E867"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_ROLE_cashier.png",
+          "width": 1366,
+          "height": 844,
+          "sha256": "3DACBDFD8E75C1183538FD626079B4C4A971B713E4CB5EEC30B48768E9C68792"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_SUPERVISOR_waiter.png",
+          "width": 1366,
+          "height": 768,
+          "sha256": "10595CF5FC1C3DD5AAFD9B8AF3FA7F4FFBC832EF3434F9F459F73E8ECAADFE7C"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_SUPERVISOR_kitchen.png",
+          "width": 1366,
+          "height": 768,
+          "sha256": "2417F949AC29C391F0CD9050BD07FFAA2DC1184998B076E02EFDD59A2043D0C4"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_SUPERVISOR_cashier.png",
+          "width": 1366,
+          "height": 768,
+          "sha256": "666BAF0C2BBD705A2923EE37CB5B2C870B520E70B1DF21057601945EFAC6728F"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_NAV_TABLE_DETAIL.png",
+          "width": 1366,
+          "height": 844,
+          "sha256": "5781AEEECF7C648F0C79A7C960C2611A0C5F55438EF4370EB15C6E05E730EA79"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_NAV_WAITER_KPI.png",
+          "width": 1366,
+          "height": 844,
+          "sha256": "6FD7A0AED6C349E431BC738BC80C4E197B3EC3478E50E29AD8C63FCCA82BBD89"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_NAV_BACK.png",
+          "width": 1366,
+          "height": 844,
+          "sha256": "4BD5EB2AC59E4612BBB49E46518E53F3155E8345B9244C834469CC0325071984"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_waiter_375.png",
+          "width": 375,
+          "height": 1652,
+          "sha256": "87646C9E7F9FD74843C17A586E525BE2D80DA8842DED135ED7772E52EFEF1189"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_waiter_768.png",
+          "width": 768,
+          "height": 1643,
+          "sha256": "67F4A1BB630FCA0BEF4BE6E29F88F51078AAF7C15A3AE5682450B69AB6C3F3AC"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_waiter_1366.png",
+          "width": 1366,
+          "height": 920,
+          "sha256": "74FAB4A42E9CFF6ABDF0E85A596D6BF2EF1D9DEA9DD7208F31C2B3BC8B07D6CC"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_kitchen_375.png",
+          "width": 375,
+          "height": 1578,
+          "sha256": "62F9C2ADC2B1AAFAC076E1F5980F3C8DA290F4D7DB3C8AD619FC667BE1103F75"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_kitchen_768.png",
+          "width": 768,
+          "height": 1351,
+          "sha256": "E6DA7103D61F02F76365B570D2BFE7D7D25BE4FCFE835146497D61FF23612491"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_kitchen_1366.png",
+          "width": 1366,
+          "height": 920,
+          "sha256": "0911EE68FE9F54B737E73611999E989726A640E0C6236B31B1C40760CF964546"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_cashier_375.png",
+          "width": 375,
+          "height": 1466,
+          "sha256": "42110C3F916DAEF6B6DA0CDB5297BB8F174B31F1E89F96990221C898164874D2"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_cashier_768.png",
+          "width": 768,
+          "height": 1242,
+          "sha256": "1993A925B64EB8A950D1EC5A78FA10D2EDFD778A0CEA174F65EA9F73714FADED"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_cashier_1366.png",
+          "width": 1366,
+          "height": 920,
+          "sha256": "874C8519F75C5AC8DD7400CE20353FF0C9AD3897665653BA4104082C4DFD98FB"
+        },
+        {
+          "name": "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_KITCHEN_LINKS.png",
+          "width": 1366,
+          "height": 844,
+          "sha256": "5C1B0FB03BB272B3CB7A6019B977E03CC718ACE529BFB6E1A1F7DA242428E867"
+        }
+      ],
+      "screenshot_visual_inspection": false,
+      "official_kpi_increment": 0
+    }
+  },
+  "historical_evidence": {
+    "LDK07A_DASHBOARD_RECOVERY_2026-12-09T13-33-48-419Z.json": {
+      "sha256": "A9A264ADD17D157CC00B64C25369EE936677F9B9908E6EF7379ED56B5B8389D8",
+      "passed": 10,
+      "type": "PREVIOUS_ACCEPTED_REGRESSION"
+    },
+    "LDK07B1_RBAC_READONLY_2026-12-09T13-49-54-232Z.json": {
+      "sha256": "03A6A0738325BBBB8D004CAB429A8EDCEF90B5164A4180B000CF67D97D782686",
+      "passed": 10,
+      "type": "PREVIOUS_ACCEPTED_REGRESSION"
+    },
+    "LDK07B2_RBAC_UI_WRITE_DENIAL_2026-12-09T14-01-37-395Z.json": {
+      "sha256": "3DAC451123C14183F4659FB2C10AC77D9AE4A8BD7B22209AE9507253C855DACB",
+      "passed": 10,
+      "type": "PREVIOUS_ACCEPTED_REGRESSION"
+    },
+    "LDK_DASH_WAITER_REGRESSION_2026-12-09T15-47-59-183Z.json": {
+      "sha256": "017E9DF375B3297DE1E15BDB1DAFC1C31DF6D416B5154D9FC9433F4F837DCB16",
+      "passed": 5,
+      "type": "PREVIOUS_ACCEPTED_REGRESSION"
+    },
+    "LDK_DASH_KITCHEN_REGRESSION_2026-12-09T15-48-02-919Z.json": {
+      "sha256": "8D9F16F5D73E675F6F657B1A4767E76B6B667F8B96767BF7ABE5E2B594D9C71E",
+      "passed": 5,
+      "type": "PREVIOUS_ACCEPTED_REGRESSION"
+    },
+    "LDK09_DASHBOARD_LEDGER_READONLY_2026-12-09T15-58-16-501Z.json": {
+      "sha256": "83E080305F3F63D705F2020F215097C0578D9BF156EC4DE2364C00866DA17E5F",
+      "passed": 10,
+      "type": "PREVIOUS_ACCEPTED_REGRESSION"
+    },
+    "LDK10_BACKEND_DASHBOARD_2026-12-09T16-02-16-958Z.xml": {
+      "sha256": "5612431BDC2626A542A5D9C4B126393594A3B41D219B6A0A9213A29929A254B2",
+      "passed": 30,
+      "type": "LOCAL_BACKEND"
+    },
+    "LDK12B2_KDS_PRIORITY_2026-12-09T16-27-04-638Z.xml": {
+      "sha256": "236796D8C4D86B7EDE2A0F157A4D6772F5E76C3C437A371D06E8F659E7DF62DC",
+      "passed": 13,
+      "type": "LOCAL_BACKEND"
+    },
+    "LDK06E_SIT003_NETWORK_RECOVERY_2026-12-09T13-14-00-209Z.json": {
+      "sha256": "386BC1168A0A03DE1B5419AA8DA541022913C0524854AA5B04FEFE8F5C40EED0",
+      "passed": 12,
+      "type": "PREVIOUS_ACCEPTED_REGRESSION"
+    }
+  },
+  "historical_checks_reused": 105,
+  "errors": [],
+  "findings": [
+    {
+      "id": "LDK-DASH-WAITER-KPI-FILTER",
+      "testcase": "QA-DASH-005",
+      "status": "NEEDS_CONTRACT_REVIEW",
+      "actual_targets": {
+        "Món chờ mang ra": "/tables",
+        "Bàn chờ thanh toán": "/tables"
+      },
+      "dedicated_filter_present": false,
+      "detail_navigation_passed": true
+    },
+    {
+      "id": "LDK-DASH-KITCHEN-PRIORITY-LINK",
+      "testcase": "QA-DASH-009",
+      "status": "NEEDS_CONTRACT_REVIEW",
+      "priority_refresh_verified": true,
+      "target_item_present": true,
+      "actual_link": "/kitchen",
+      "dedicated_item_deep_link": false
+    },
+    {
+      "id": "LDK-DASH-KITCHEN-REFIRE-COUNT",
+      "testcase": "QA-DASH-010",
+      "status": "NEEDS_CONTRACT_REVIEW",
+      "unique_order_items": 1,
+      "completed_tickets": 2,
+      "active_tickets": 0,
+      "actual_backend_refire_tested": false,
+      "contract": "RFI-LDK-11"
+    }
+  ],
+  "screenshots": [
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_ROLE_waiter.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_ROLE_kitchen.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_ROLE_cashier.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_SUPERVISOR_waiter.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_SUPERVISOR_kitchen.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_SUPERVISOR_cashier.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_NAV_TABLE_DETAIL.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_NAV_WAITER_KPI.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_NAV_BACK.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_waiter_375.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_waiter_768.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_waiter_1366.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_kitchen_375.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_kitchen_768.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_kitchen_1366.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_cashier_375.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_cashier_768.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_RESP_cashier_1366.png",
+    "LDK14B3_DASHBOARD_2026-12-10T05-09-07-070Z_KITCHEN_LINKS.png"
+  ],
+  "dashboard_matrix": [
+    {
+      "role": "supervisor",
+      "view": "waiter",
+      "expected_http": 200,
+      "actual_http": 200,
+      "status": "PASS"
+    },
+    {
+      "role": "supervisor",
+      "view": "kitchen",
+      "expected_http": 200,
+      "actual_http": 200,
+      "status": "PASS"
+    },
+    {
+      "role": "supervisor",
+      "view": "cashier",
+      "expected_http": 200,
+      "actual_http": 200,
+      "status": "PASS"
+    },
+    {
+      "role": "waiter",
+      "view": "waiter",
+      "expected_http": 200,
+      "actual_http": 200,
+      "status": "PASS"
+    },
+    {
+      "role": "waiter",
+      "view": "kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "status": "PASS"
+    },
+    {
+      "role": "waiter",
+      "view": "cashier",
+      "expected_http": 403,
+      "actual_http": 403,
+      "status": "PASS"
+    },
+    {
+      "role": "kitchen",
+      "view": "waiter",
+      "expected_http": 403,
+      "actual_http": 403,
+      "status": "PASS"
+    },
+    {
+      "role": "kitchen",
+      "view": "kitchen",
+      "expected_http": 200,
+      "actual_http": 200,
+      "status": "PASS"
+    },
+    {
+      "role": "kitchen",
+      "view": "cashier",
+      "expected_http": 403,
+      "actual_http": 403,
+      "status": "PASS"
+    },
+    {
+      "role": "cashier",
+      "view": "waiter",
+      "expected_http": 403,
+      "actual_http": 403,
+      "status": "PASS"
+    },
+    {
+      "role": "cashier",
+      "view": "kitchen",
+      "expected_http": 403,
+      "actual_http": 403,
+      "status": "PASS"
+    },
+    {
+      "role": "cashier",
+      "view": "cashier",
+      "expected_http": 200,
+      "actual_http": 200,
+      "status": "PASS"
+    }
+  ],
+  "read_requests": 48,
+  "login_attempts": 4,
+  "business_write_attempts": 0,
+  "browser_write_attempts": 0,
+  "external_requests_blocked": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "fixture_unchanged": true,
+  "browser_cleanup": true,
+  "evidence_review_accepted": true,
+  "full_case_passed": false,
+  "full_case_kpi_increment": 0,
+  "accepted": true,
+  "coverage": {
+    "QA-DASH-005": "LIVE_NAVIGATION_PASS_FILTER_CONTRACT_OPEN",
+    "QA-DASH-008": "LOCAL_BOUNDARY_PASS_LIVE_DAY_START_PASS",
+    "QA-DASH-009": "LOCAL_PRIORITY_AND_UI_REUSE_DEEP_LINK_OPEN",
+    "QA-DASH-010": "LOCAL_RECALL_REFIRE_PASS_RFI11_OPEN",
+    "QA-DASH-016": "LIVE_QA3_RBAC_PASS_CROSS_OUTLET_REUSED",
+    "QA-DASH-017": "PREVIOUS_STAGING_RECOVERY_ACCEPTED_REUSED",
+    "QA-DASH-018": "LIVE_RESPONSIVE_UTC7_PASS_FILTER_RFI_OPEN"
+  },
+  "passed": 10,
+  "failed": 0,
+  "blocked": 0
+}
