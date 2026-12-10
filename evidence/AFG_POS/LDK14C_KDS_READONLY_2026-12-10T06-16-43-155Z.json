@@ -1,0 +1,143 @@
+{
+  "suite": "LDK-14C KDS Core",
+  "qa_sha": "b02e17b9ba2a6371b49514df5cc480bb9d8d77d9",
+  "expected_build": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "checks": {
+    "baseline": "PASS",
+    "historical_evidence": "PASS",
+    "build_before": "PASS",
+    "role_scope": "PASS",
+    "fixture_inventory": "PASS",
+    "queue_filters": "PASS",
+    "query_validation": "PASS",
+    "rbac_read_denial": "PASS",
+    "station_isolation": "PASS",
+    "ui_tabs_filters_refresh": "PASS",
+    "responsive_geometry": "PASS",
+    "snapshot": "PASS",
+    "build_after": "PASS",
+    "write_guard": "PASS"
+  },
+  "historical_evidence": [
+    {
+      "file": "LDK_KDS_STAGING_FUNCTIONAL_V2_2026-12-09T15-44-17-517Z.json",
+      "sha256": "c550d0f17e68abd253b14682b8ff2699b40d551b56b61b28e3e2551b72b925f2",
+      "checks": 23,
+      "scope": "staging"
+    },
+    {
+      "file": "LDK_KDS_GROUP_REGRESSION_2026-12-09T15-47-48-457Z.json",
+      "sha256": "86e3019af61f1a4a0a00708dfc1e8dac8b7a646050bb51bf08b53385e3c80a4e",
+      "checks": 8,
+      "scope": "mock"
+    },
+    {
+      "file": "LDK_KDS_TIMER_REGRESSION_2026-12-09T15-47-54-901Z.json",
+      "sha256": "573c4f8f98cda7e2439e6722323d4ecf6695d006db52c309134b7214f8cd9a42",
+      "checks": 13,
+      "scope": "mock"
+    },
+    {
+      "file": "LDK12B4V2_KDS_RESPONSIVE_ALLERGY_2026-12-09T16-37-28-392Z.json",
+      "sha256": "ad4d66ae4c4a9567073d854fc8010cf1c46841dfedd096a1eb6fb7a1048c4834",
+      "checks": 9,
+      "scope": "mock"
+    },
+    {
+      "file": "LDK12B2_KDS_PRIORITY_2026-12-09T16-27-04-638Z.xml",
+      "sha256": "236796d8c4d86b7ede2a0f157a4d6772f5e76c3c437a371d06e8f659e7df62dc",
+      "checks": 13,
+      "scope": "historical_backend_supplementary"
+    },
+    {
+      "file": "LDK11B_KDS_PLAN_2026-12-09T16-10-35-998Z.xml",
+      "sha256": "3a0ca8fecbade86a78f20ac0404c1f859d8e02a73bec90ea646d153aff943987",
+      "checks": 26,
+      "scope": "historical_backend_supplementary"
+    },
+    {
+      "file": "LDK_KDS_RECOVERY_RBAC_20261209-105342.xml",
+      "sha256": "edc7d7552971155b104b94c83407cfdce46d4624991e50cf944098ae44243fa5",
+      "checks": 6,
+      "scope": "historical_backend_supplementary"
+    },
+    {
+      "file": "LDK_KDS_SLA_BACKEND_20261209-104134.xml",
+      "sha256": "2f3c7d154dbc1e0245c25802cebafd5298334d6394fe97910b46dec629756f6b",
+      "checks": 35,
+      "scope": "historical_backend_supplementary"
+    },
+    {
+      "file": "LDK_KDS_ETA_BACKEND_20261209-100731.xml",
+      "sha256": "6bec9952b5ebb5de26025d267a1e952ee2b80fbae014dd3e39b8eca91af18546",
+      "checks": 38,
+      "scope": "historical_backend_supplementary"
+    },
+    {
+      "file": "LDK_KDS_PREP_SUPPLEMENT_20261209-101201.xml",
+      "sha256": "2bb48afc2686a99adc7b6889ea09c95b63e3a55756c48449621c5bc219f934e9",
+      "checks": 10,
+      "scope": "historical_backend_supplementary"
+    }
+  ],
+  "historical_checks_reused": 181,
+  "screenshots": [
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_desktop_TODO.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_desktop_LATE.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_desktop_READY.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_desktop_STATION.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_desktop_REFRESH.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_mobile_TODO.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_mobile_LATE.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_mobile_READY.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_mobile_STATION.png",
+    "LDK14C_KDS_READONLY_2026-12-10T06-16-43-155Z_mobile_REFRESH.png"
+  ],
+  "observations": {
+    "inventory": {
+      "qa3_tables": 3,
+      "qa3_active_stations": 10,
+      "qa2_stations": 1,
+      "active_queue": 0,
+      "ready_queue": 0
+    },
+    "desktop": {
+      "width": 1366,
+      "tabs_verified": 3,
+      "station_filter_verified": true,
+      "refresh_verified": true,
+      "horizontal_overflow": false
+    },
+    "mobile": {
+      "width": 375,
+      "tabs_verified": 3,
+      "station_filter_verified": true,
+      "refresh_verified": true,
+      "horizontal_overflow": false
+    }
+  },
+  "errors": [],
+  "login_attempts": 4,
+  "read_requests": 29,
+  "business_write_attempts": 0,
+  "successful_business_writes": 0,
+  "blocked_browser_writes": 0,
+  "snapshots_unchanged": true,
+  "browser_cleanup": true,
+  "full_case_kpi_increment": 0,
+  "accepted": true,
+  "limitations": [
+    "Historical checks include overlapping test coverage.",
+    "Older backend XML is supplementary evidence.",
+    "Local mock UI is not equivalent to live staging.",
+    "Empty live queue cannot prove nonempty lifecycle behavior.",
+    "Priority header contract review remains open.",
+    "Timer rounding and client clock review remain open.",
+    "QA-KDS-009 and QA-KDS-020 remain partial.",
+    "No physical device or visual screenshot sign-off.",
+    "Formal KPI requires workbook reconciliation."
+  ]
+}
