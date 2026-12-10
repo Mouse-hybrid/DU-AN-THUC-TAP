@@ -1,0 +1,150 @@
+{
+  "suite": "LDK-14B.2 Financial Dashboard PLAN",
+  "run_id": "84f2afcf-2c06-4739-80be-17a9795016d9",
+  "qa_sha": "aae0a27bb17b27e4c5cc7709bff4f01466eaa1a5",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "PLAN_ONLY",
+  "checks": {
+    "FIN-PF-01": "PASS",
+    "FIN-PF-02": "PASS",
+    "FIN-PF-03": "PASS",
+    "FIN-PF-04": "PASS",
+    "FIN-PF-05": "PASS",
+    "FIN-PF-06": "PASS",
+    "FIN-PF-07": "PASS",
+    "FIN-PF-08": "BLOCKED",
+    "FIN-PF-09": "PASS",
+    "FIN-PF-10": "PASS"
+  },
+  "observations": {
+    "FIN-PF-01": {
+      "local_pytest_passed": 7,
+      "historical_payment_profiles": 2,
+      "local_vnpay_provider_mocked": true
+    },
+    "FIN-PF-02": {},
+    "FIN-PF-03": {
+      "roles_verified": 4,
+      "refund_permission": true,
+      "reward_apply_permission": true,
+      "refund_approval_gate_verified": false
+    },
+    "FIN-PF-04": {
+      "available_tables": 3,
+      "active_queue_tickets": 0,
+      "selected_table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+      "selected_table_code": "Q3-1"
+    },
+    "FIN-PF-05": {
+      "day_start": "2026-12-09T17:00:00Z",
+      "collected_today": "2345000.00",
+      "refunded_today": "0",
+      "net_collected_today": "2345000.00",
+      "cash_expected": "2345000.00",
+      "outstanding_total": "0",
+      "pending_orders": 0,
+      "partially_paid_orders": 0
+    },
+    "FIN-PF-06": [
+      {
+        "profile": "POS2",
+        "order_id": "9bccfb6b-7bfe-46d5-99e1-3e41caaab9d3",
+        "payment_id": "818c02cf-a009-42f1-b49e-027a48793626",
+        "payment_count": 1,
+        "paid": "635000.00",
+        "remaining": "0",
+        "refunded": "0.00",
+        "order_status": "CLOSED"
+      },
+      {
+        "profile": "QR13",
+        "order_id": "0f03f232-5ea0-45af-acdb-86737dfdc83e",
+        "payment_id": "51d725f1-d1d9-4b4b-a866-88dbfe19bd51",
+        "payment_count": 1,
+        "paid": "430000.00",
+        "remaining": "0",
+        "refunded": "0.00",
+        "order_status": "CLOSED"
+      }
+    ],
+    "FIN-PF-07": {
+      "menu_item_id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+      "name": "Burger bò phô mai",
+      "price": "295000.00",
+      "quantity": 1,
+      "station_id": "a42d26da-04e3-4523-ae46-40602efd1684",
+      "station_name": "Bếp Âu",
+      "eligible_candidates": 11
+    },
+    "FIN-PF-09": {
+      "core_cash_budget": 14,
+      "proposed_full_budget": 17,
+      "vnpay_external_requests": 0,
+      "vnpay_sandbox_verified": false,
+      "actual_refund_performed": false,
+      "business_writes": 0
+    },
+    "FIN-PF-10": {
+      "layout_identity_preserved": true,
+      "financial_baseline_unchanged": true,
+      "active_queue_tickets": 0
+    }
+  },
+  "historical_evidence": {
+    "LDK12B3_DASHBOARD_PAYMENT_2026-12-09T16-30-53-558Z.xml": "7201662FBD831208E955A432F4A783770ABFE189BFD882683BB665C37F192284",
+    "LDK14B1C_POS2_RECOVERY_DASH_SIT_LIFECYCLE_2026-12-10T04-00-43-232Z.json": "983FDB867957AA2F69C543BEDFA226A2C7B658F5D6DA63EC4978DC9E86A9882D",
+    "LDK14B1C_QR13_DASH_SIT_LIFECYCLE_2026-12-10T04-17-17-051Z.json": "1ECD0AD2A2B14CE2CA8E782CBADB2CA5188FCBD08D92497867136E7971798B19"
+  },
+  "blockers": [
+    "NO_EXISTING_QA_REWARD_CANDIDATE"
+  ],
+  "read_requests": 20,
+  "login_attempts": 4,
+  "business_write_attempts": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "full_case_passed": false,
+  "full_case_kpi_increment": 0,
+  "accepted": false,
+  "execution_plan": {
+    "selected_table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "selected_menu_item_id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+    "quantity": 1,
+    "expected_subtotal": 295000,
+    "final_total_from_order_detail_required": true,
+    "partial_cash_amount": 90000,
+    "replay_same_idempotency_key": true,
+    "refund_amount": 50000,
+    "core_cash_write_budget": 14,
+    "optional_write_budget": {
+      "discount_apply_remove": 2,
+      "partial_refund": 1
+    },
+    "maximum_proposed_business_writes": 17,
+    "distinct_keys_expected_full_profile": 16,
+    "existing_payment_refunds_allowed": false,
+    "existing_order_mutations_allowed": false,
+    "external_vnpay_calls_allowed": false,
+    "vnpay_sandbox_verified": false,
+    "new_reward_creation_allowed": false,
+    "reward_candidate_requires_approval": true,
+    "refund_approval_gate_requires_verification": true,
+    "target_cases": [
+      "QA-DASH-011",
+      "QA-DASH-013",
+      "QA-DASH-014",
+      "QA-DASH-015"
+    ],
+    "local_only_case": "QA-DASH-012",
+    "rfi_07_independently_verified": false
+  },
+  "core_cash_preflight_ready": true,
+  "discount_candidate_ready": false,
+  "refund_permission_ready": true,
+  "execution_authorized": false,
+  "passed": 9,
+  "failed": 0,
+  "blocked": 1
+}

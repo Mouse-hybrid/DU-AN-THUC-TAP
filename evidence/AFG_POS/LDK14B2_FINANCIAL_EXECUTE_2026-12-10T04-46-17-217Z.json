@@ -1,0 +1,437 @@
+{
+  "suite": "LDK-14B.2 Financial Dashboard",
+  "run_id": "53c48bd5-18c9-4766-ac05-bfedd9b849e4",
+  "qa_sha": "aae0a27bb17b27e4c5cc7709bff4f01466eaa1a5",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "FINANCIAL_LIFECYCLE_COMPLETED",
+  "approval_reference": "APPLY_LDK14B2_CASH_16",
+  "operator_attested_approval": true,
+  "approval_independently_verified": false,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "plan_evidence": "LDK14B2_FINANCIAL_PLAN_2026-12-10T04-38-44-141Z.json",
+  "checks": {
+    "FIN-01": "PASS",
+    "FIN-02": "PASS",
+    "FIN-03": "PASS",
+    "FIN-04": "PASS",
+    "FIN-05": "PASS",
+    "FIN-06": "PASS",
+    "FIN-07": "PASS",
+    "FIN-08": "PASS",
+    "FIN-09": "PASS",
+    "FIN-10": "PASS",
+    "FIN-11": "PASS",
+    "FIN-12": "PASS"
+  },
+  "observations": {
+    "FIN-01": {
+      "plan_revalidated": true,
+      "table_code": "Q3-1",
+      "menu_item_id": "4e190566-e761-410d-9a3f-1a995ce2ddde",
+      "menu_name": "Burger bò phô mai",
+      "unit_price": "295000.00",
+      "day_start": "2026-12-09T17:00:00Z",
+      "baseline_gross": "2345000.00",
+      "baseline_refunded": "0",
+      "baseline_net": "2345000.00",
+      "baseline_cash": "2345000.00"
+    },
+    "FIN-02": {},
+    "FIN-03": {},
+    "FIN-04": {},
+    "BILLING": {
+      "gross_delta": "0.00",
+      "refund_delta": "0.00",
+      "net_delta": "0.00",
+      "cash_delta": "0.00",
+      "paid": "0",
+      "remaining": "295000.00",
+      "refunded": "0",
+      "payment_count": 0,
+      "payment_ids": [],
+      "order_status": "BILLING",
+      "billing_rows": 1,
+      "partially_paid_orders": 0,
+      "day_start": "2026-12-09T17:00:00Z"
+    },
+    "FIN-05": {
+      "subtotal": "295000.00",
+      "total": "295000.00",
+      "tax_total": "0",
+      "service_charge": "0"
+    },
+    "PARTIAL_PAYMENT": {
+      "gross_delta": "90000.00",
+      "refund_delta": "0.00",
+      "net_delta": "90000.00",
+      "cash_delta": "90000.00",
+      "paid": "90000.00",
+      "remaining": "205000.00",
+      "refunded": "0.00",
+      "payment_count": 1,
+      "payment_ids": [
+        "0f6950cc-7eec-45d5-9c1c-2568ff5fcdff"
+      ],
+      "order_status": "BILLING",
+      "billing_rows": 1,
+      "partially_paid_orders": 1,
+      "day_start": "2026-12-09T17:00:00Z"
+    },
+    "FIN-06": {},
+    "PARTIAL_REPLAY": {
+      "gross_delta": "90000.00",
+      "refund_delta": "0.00",
+      "net_delta": "90000.00",
+      "cash_delta": "90000.00",
+      "paid": "90000.00",
+      "remaining": "205000.00",
+      "refunded": "0.00",
+      "payment_count": 1,
+      "payment_ids": [
+        "0f6950cc-7eec-45d5-9c1c-2568ff5fcdff"
+      ],
+      "order_status": "BILLING",
+      "billing_rows": 1,
+      "partially_paid_orders": 1,
+      "day_start": "2026-12-09T17:00:00Z"
+    },
+    "FIN-07": {},
+    "FINAL_PAYMENT": {
+      "gross_delta": "295000.00",
+      "refund_delta": "0.00",
+      "net_delta": "295000.00",
+      "cash_delta": "295000.00",
+      "paid": "295000.00",
+      "remaining": "0",
+      "refunded": "0.00",
+      "payment_count": 2,
+      "payment_ids": [
+        "0f6950cc-7eec-45d5-9c1c-2568ff5fcdff",
+        "5ff3e6c5-3405-481e-b1f6-621757229687"
+      ],
+      "order_status": "PAID",
+      "billing_rows": 0,
+      "partially_paid_orders": 0,
+      "day_start": "2026-12-09T17:00:00Z"
+    },
+    "FIN-08": {},
+    "FINAL_REPLAY": {
+      "gross_delta": "295000.00",
+      "refund_delta": "0.00",
+      "net_delta": "295000.00",
+      "cash_delta": "295000.00",
+      "paid": "295000.00",
+      "remaining": "0",
+      "refunded": "0.00",
+      "payment_count": 2,
+      "payment_ids": [
+        "0f6950cc-7eec-45d5-9c1c-2568ff5fcdff",
+        "5ff3e6c5-3405-481e-b1f6-621757229687"
+      ],
+      "order_status": "PAID",
+      "billing_rows": 0,
+      "partially_paid_orders": 0,
+      "day_start": "2026-12-09T17:00:00Z"
+    },
+    "FIN-09": {},
+    "REFUND": {
+      "gross_delta": "295000.00",
+      "refund_delta": "50000.00",
+      "net_delta": "245000.00",
+      "cash_delta": "245000.00",
+      "paid": "295000.00",
+      "remaining": "0",
+      "refunded": "50000.00",
+      "payment_count": 2,
+      "payment_ids": [
+        "0f6950cc-7eec-45d5-9c1c-2568ff5fcdff",
+        "5ff3e6c5-3405-481e-b1f6-621757229687"
+      ],
+      "order_status": "PAID",
+      "billing_rows": 0,
+      "partially_paid_orders": 0,
+      "day_start": "2026-12-09T17:00:00Z"
+    },
+    "FIN-10": {
+      "refund_id": "57533d8b-aa79-45fd-9f1f-1c306eeeee90",
+      "refund_amount": "50000.00"
+    },
+    "CLEANUP": {
+      "gross_delta": "295000.00",
+      "refund_delta": "50000.00",
+      "net_delta": "245000.00",
+      "cash_delta": "245000.00",
+      "paid": "295000.00",
+      "remaining": "0",
+      "refunded": "50000.00",
+      "payment_count": 2,
+      "payment_ids": [
+        "0f6950cc-7eec-45d5-9c1c-2568ff5fcdff",
+        "5ff3e6c5-3405-481e-b1f6-621757229687"
+      ],
+      "order_status": "CLOSED",
+      "billing_rows": 0,
+      "partially_paid_orders": 0,
+      "day_start": "2026-12-09T17:00:00Z"
+    },
+    "FIN-11": {
+      "table_status": "AVAILABLE",
+      "order_status": "CLOSED",
+      "payment_count": 2,
+      "active_tickets": 0,
+      "layout_identity_preserved": true,
+      "financial_history_retained": true
+    },
+    "FIN-12": {
+      "business_write_attempts": 16,
+      "unique_idempotency_keys": 14,
+      "intentional_replays": 2,
+      "payment_records": 2,
+      "refund_records": 1,
+      "no_reward_mutations": true,
+      "no_vnpay_requests": true
+    }
+  },
+  "mutations": [
+    {
+      "checkpoint": "FIN-03",
+      "operation": "OPEN_SESSION",
+      "method": "POST",
+      "idempotency_key": "87897182-9732-4f49-9d2d-4b41dd9cf24f",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "FIN-03",
+      "operation": "CREATE_POS_ORDER",
+      "method": "POST",
+      "idempotency_key": "b3fb32f9-e4b4-477a-a653-d737b16212a5",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "FIN-03",
+      "operation": "ADD_POS_ITEM",
+      "method": "POST",
+      "idempotency_key": "9c0b0d99-8144-4635-8b3f-f25e42d77a5c",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "FIN-04",
+      "operation": "SEND_TO_KITCHEN",
+      "method": "POST",
+      "idempotency_key": "94f88437-3c45-416c-82a5-64926db7e64b",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "FIN-04",
+      "operation": "START_COOKING",
+      "method": "POST",
+      "idempotency_key": "4bd4b1a4-382a-4547-9a50-0665c66422e3",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "FIN-04",
+      "operation": "MARK_READY",
+      "method": "POST",
+      "idempotency_key": "0614ddf7-2669-472b-9f38-9e301bb0d6d2",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "FIN-04",
+      "operation": "PICKUP_ITEM",
+      "method": "POST",
+      "idempotency_key": "463f347d-e754-4965-8dc6-78ffd2ca4f0f",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "FIN-04",
+      "operation": "SERVE_ITEM",
+      "method": "POST",
+      "idempotency_key": "69667adf-b25a-4024-bce4-666305283160",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "FIN-05",
+      "operation": "REQUEST_BILLING",
+      "method": "POST",
+      "idempotency_key": "519590c8-0cc0-4f7c-8c35-4ab541c12524",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "FIN-06",
+      "operation": "PARTIAL_CASH_PAYMENT",
+      "method": "POST",
+      "idempotency_key": "6d5b67d1-7fee-4da4-ac83-82b967243c37",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "FIN-07",
+      "operation": "PARTIAL_PAYMENT_REPLAY",
+      "method": "POST",
+      "idempotency_key": "6d5b67d1-7fee-4da4-ac83-82b967243c37",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "FIN-08",
+      "operation": "FINAL_CASH_PAYMENT",
+      "method": "POST",
+      "idempotency_key": "2afdfa56-8cf6-4a6c-a814-cbdfc1c0d486",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "FIN-09",
+      "operation": "FINAL_PAYMENT_REPLAY",
+      "method": "POST",
+      "idempotency_key": "2afdfa56-8cf6-4a6c-a814-cbdfc1c0d486",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "FIN-10",
+      "operation": "PARTIAL_REFUND",
+      "method": "POST",
+      "idempotency_key": "dfb43229-bf2f-445c-8f9a-67aeb13ef78d",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 201
+    },
+    {
+      "checkpoint": "FIN-11",
+      "operation": "CLOSE_PAID_ORDER",
+      "method": "POST",
+      "idempotency_key": "d89d7273-c16c-4736-80bf-9e692a9c3cb7",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    },
+    {
+      "checkpoint": "FIN-11",
+      "operation": "MARK_OWNED_TABLE_CLEAN",
+      "method": "POST",
+      "idempotency_key": "3d9a0c6e-cb52-4d6b-ab60-38d0a94b8718",
+      "status": "HTTP_ACCEPTED",
+      "http_status": 200
+    }
+  ],
+  "screenshots": [
+    "LDK14B2_FINANCIAL_2026-12-10T04-46-17-217Z_UI-BASELINE.png",
+    "LDK14B2_FINANCIAL_2026-12-10T04-46-17-217Z_BILLING.png",
+    "LDK14B2_FINANCIAL_2026-12-10T04-46-17-217Z_PARTIAL_PAYMENT.png",
+    "LDK14B2_FINANCIAL_2026-12-10T04-46-17-217Z_PARTIAL_REPLAY.png",
+    "LDK14B2_FINANCIAL_2026-12-10T04-46-17-217Z_FINAL_PAYMENT.png",
+    "LDK14B2_FINANCIAL_2026-12-10T04-46-17-217Z_FINAL_REPLAY.png",
+    "LDK14B2_FINANCIAL_2026-12-10T04-46-17-217Z_REFUND.png",
+    "LDK14B2_FINANCIAL_2026-12-10T04-46-17-217Z_CLEANUP.png"
+  ],
+  "ui_checks": [
+    {
+      "label": "UI-BASELINE",
+      "status": "PASS",
+      "manual_reload": false,
+      "rest_and_ui_consistent": true,
+      "websocket_trigger_independently_verified": false
+    },
+    {
+      "label": "BILLING",
+      "status": "PASS",
+      "manual_reload": false,
+      "rest_and_ui_consistent": true,
+      "websocket_trigger_independently_verified": false
+    },
+    {
+      "label": "PARTIAL_PAYMENT",
+      "status": "PASS",
+      "manual_reload": false,
+      "rest_and_ui_consistent": true,
+      "websocket_trigger_independently_verified": false
+    },
+    {
+      "label": "PARTIAL_REPLAY",
+      "status": "PASS",
+      "manual_reload": false,
+      "rest_and_ui_consistent": true,
+      "websocket_trigger_independently_verified": false
+    },
+    {
+      "label": "FINAL_PAYMENT",
+      "status": "PASS",
+      "manual_reload": false,
+      "rest_and_ui_consistent": true,
+      "websocket_trigger_independently_verified": false
+    },
+    {
+      "label": "FINAL_REPLAY",
+      "status": "PASS",
+      "manual_reload": false,
+      "rest_and_ui_consistent": true,
+      "websocket_trigger_independently_verified": false
+    },
+    {
+      "label": "REFUND",
+      "status": "PASS",
+      "manual_reload": false,
+      "rest_and_ui_consistent": true,
+      "websocket_trigger_independently_verified": false
+    },
+    {
+      "label": "CLEANUP",
+      "status": "PASS",
+      "manual_reload": false,
+      "rest_and_ui_consistent": true,
+      "websocket_trigger_independently_verified": false
+    }
+  ],
+  "errors": [],
+  "fixture": {
+    "table_id": "57badca1-710d-4fd0-9abe-8dfe8a8e490b",
+    "session_id": "977b15dd-607a-4f66-acee-d572c6b427c5",
+    "order_id": "971dcf88-bd16-4685-8e01-1954c0bb787a",
+    "item_id": "26e10d1d-7820-4e23-a886-f72c8c34cc94",
+    "ticket_id": "29226ef1-0569-443d-8b29-17431bae8a64",
+    "payment_ids": [
+      "0f6950cc-7eec-45d5-9c1c-2568ff5fcdff",
+      "5ff3e6c5-3405-481e-b1f6-621757229687"
+    ],
+    "refund_id": "57533d8b-aa79-45fd-9f1f-1c306eeeee90",
+    "table_code": "Q3-1"
+  },
+  "write_budget": 16,
+  "business_write_attempts": 16,
+  "read_requests": 95,
+  "login_attempts": 4,
+  "browser_write_attempts": 0,
+  "browser_external_requests_blocked": 0,
+  "vnpay_requests": 0,
+  "reward_mutations": 0,
+  "cleanup_verified": true,
+  "core_cash_accepted": true,
+  "refund_accepted": true,
+  "full_case_passed": false,
+  "full_case_kpi_increment": 0,
+  "ui_lifecycle_verified": false,
+  "accepted": true,
+  "coverage": {
+    "QA-DASH-011": "STAGING_API_UI_PASS",
+    "QA-DASH-012": "LOCAL_EVIDENCE_ONLY",
+    "QA-DASH-013": "STAGING_API_UI_PASS",
+    "QA-DASH-014": "STAGING_REFUND_API_UI_PASS_PERIOD_PARTIAL",
+    "QA-DASH-015": "LOCAL_EVIDENCE_ONLY"
+  },
+  "plan_sha256": "9EB80EA75D2D5B1DD53D3617371ADB33D514C017449E4B322D63862433AB73DD",
+  "cashier_ui_accepted": true,
+  "passed": 12,
+  "failed": 0,
+  "blocked": 0
+}
