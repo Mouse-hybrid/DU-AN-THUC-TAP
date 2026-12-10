@@ -1,0 +1,239 @@
+{
+  "suite": "LDK-14A.1 Layout Full-case Acceptance",
+  "qa_sha": "09156de173d91782737a4336ecb9fdabd75015e7",
+  "expected_sha": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "outlet_id": "bf3373d1-afba-406a-8b5c-edbe5b076a67",
+  "status": "LAYOUT_UI_PERSISTENCE_COMPLETED",
+  "checks": {
+    "LC-001": "PASS",
+    "LC-002": "PASS",
+    "LC-003": "PASS",
+    "LC-004": "PASS",
+    "LC-005": "PASS",
+    "LC-006": "PASS",
+    "LC-007": "PASS",
+    "LC-008": "PASS"
+  },
+  "observations": {
+    "LC-001": {
+      "table_available": true,
+      "isolated_area": true,
+      "baseline_hash": "59a68aaa5707ed345ec1d35d5501d3faca416d6078a63a8720cb0c2e0890370c",
+      "audit_count": 26
+    },
+    "LC-002": {
+      "original": {
+        "x": 0,
+        "y": 0
+      },
+      "target": {
+        "x": 2,
+        "y": 1
+      },
+      "target_non_overlapping": true,
+      "actual_ui_loaded": true
+    },
+    "LC-003": {
+      "real_pointer_drag": true,
+      "autosave_http": 200,
+      "id_preserved": true,
+      "api_ui_consistent": true,
+      "writes": 1
+    },
+    "LC-004": {
+      "reload_verified": true,
+      "position_persisted": true
+    },
+    "LC-005": {
+      "independent_context": true,
+      "position_persisted": true,
+      "same_table_identity": true
+    },
+    "LC-006": {
+      "audit_delta": 1,
+      "actor": "qa3_admin",
+      "position_transition_verified": true
+    },
+    "LC-007": {
+      "restore_method": "REAL_UI_DRAG",
+      "original_restored": true,
+      "all_tables_preserved": true,
+      "total_writes": 2
+    },
+    "LC-008": {
+      "original_position_verified_after_reload": true,
+      "audit_delta": 2,
+      "snapshot_restored": true,
+      "screenshots": 6,
+      "browser_cleanup": true
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "LDK07C1_2026-12-10T01-09-32-981Z_LC-002_BASELINE.png",
+    "LDK07C1_2026-12-10T01-09-32-981Z_LC-003_MOVED.png",
+    "LDK07C1_2026-12-10T01-09-32-981Z_LC-004_RELOADED.png",
+    "LDK07C1_2026-12-10T01-09-32-981Z_LC-005_CONTEXT_2.png",
+    "LDK07C1_2026-12-10T01-09-32-981Z_LC-007_RESTORED.png",
+    "LDK07C1_2026-12-10T01-09-32-981Z_LC-008_FINAL_RELOAD.png"
+  ],
+  "writes": [
+    {
+      "checkpoint": "LC-003",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 2,
+        "pos_y": 1
+      },
+      "status": 200,
+      "outcome": "HTTP_200"
+    },
+    {
+      "checkpoint": "LC-007",
+      "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+      "payload": {
+        "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+        "pos_x": 0,
+        "pos_y": 0
+      },
+      "status": 200,
+      "outcome": "HTTP_200"
+    }
+  ],
+  "login_attempts": 1,
+  "read_requests": 45,
+  "browser_patch_attempts": 2,
+  "unexpected_browser_writes": 0,
+  "build_before": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_after": "9aedf44e5e74bae513e1ff87cd7f7715adfce75f",
+  "build_stable": true,
+  "layout_restored": true,
+  "snapshots_unchanged": true,
+  "audit_verified": true,
+  "browser_cleanup": true,
+  "operator_attested_approval": true,
+  "approval_reference": "reference",
+  "full_case_passed": false,
+  "accepted": true,
+  "target_testcases": [
+    "QA-LAY-004",
+    "QA-LAY-005"
+  ],
+  "business_reconciliation": {
+    "baseline": {
+      "day_start": "2026-12-09T17:00:00Z",
+      "ledgers": {
+        "5b644154-b32b-4ed0-b39f-25712f21c455": {
+          "hash": "50e0e44a005d3a5df33e5947fb4d90665bb181fd3e94b15a8f1ad43c2300df34",
+          "payment_count": 1,
+          "order_status": "CLOSED"
+        },
+        "b0132c9d-6ac8-410c-b16b-c368606cd03f": {
+          "hash": "f5cd4cdffa9b91cc13618ed9db141503de768975ecaa72964e548a4fad3e80b5",
+          "payment_count": 1,
+          "order_status": "CLOSED"
+        }
+      },
+      "money": {
+        "outstanding_total": "0",
+        "collected_today": "0",
+        "refunded_today": "0",
+        "net_collected_today": "0",
+        "cash_expected": "0"
+      },
+      "business_audit_count": 6958,
+      "latest_business_audit_id": "b5096a44-f20c-4ce1-9935-9db22edcf745"
+    },
+    "after_move": {
+      "day_start": "2026-12-09T17:00:00Z",
+      "ledgers": {
+        "5b644154-b32b-4ed0-b39f-25712f21c455": {
+          "hash": "50e0e44a005d3a5df33e5947fb4d90665bb181fd3e94b15a8f1ad43c2300df34",
+          "payment_count": 1,
+          "order_status": "CLOSED"
+        },
+        "b0132c9d-6ac8-410c-b16b-c368606cd03f": {
+          "hash": "f5cd4cdffa9b91cc13618ed9db141503de768975ecaa72964e548a4fad3e80b5",
+          "payment_count": 1,
+          "order_status": "CLOSED"
+        }
+      },
+      "money": {
+        "outstanding_total": "0",
+        "collected_today": "0",
+        "refunded_today": "0",
+        "net_collected_today": "0",
+        "cash_expected": "0"
+      },
+      "business_audit_count": 6958,
+      "latest_business_audit_id": "b5096a44-f20c-4ce1-9935-9db22edcf745"
+    },
+    "after_restore": {
+      "day_start": "2026-12-09T17:00:00Z",
+      "ledgers": {
+        "5b644154-b32b-4ed0-b39f-25712f21c455": {
+          "hash": "50e0e44a005d3a5df33e5947fb4d90665bb181fd3e94b15a8f1ad43c2300df34",
+          "payment_count": 1,
+          "order_status": "CLOSED"
+        },
+        "b0132c9d-6ac8-410c-b16b-c368606cd03f": {
+          "hash": "f5cd4cdffa9b91cc13618ed9db141503de768975ecaa72964e548a4fad3e80b5",
+          "payment_count": 1,
+          "order_status": "CLOSED"
+        }
+      },
+      "money": {
+        "outstanding_total": "0",
+        "collected_today": "0",
+        "refunded_today": "0",
+        "net_collected_today": "0",
+        "cash_expected": "0"
+      },
+      "business_audit_count": 6958,
+      "latest_business_audit_id": "b5096a44-f20c-4ce1-9935-9db22edcf745"
+    },
+    "unchanged_after_move": true,
+    "unchanged_after_restore": true,
+    "accepted": true,
+    "errors": []
+  },
+  "fixture": {
+    "table_id": "119754b9-eaeb-4407-a578-081fd1c50ff1",
+    "table_code": "Q3-3",
+    "area_id": "14acb482-b015-4306-a1b5-b064c636a7e4",
+    "area_name": "Sân vườn",
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "seats": 2,
+    "shape": "RECT",
+    "target": {
+      "x": 2,
+      "y": 1
+    }
+  },
+  "screenshot_manifest_verified": true,
+  "reconciliation": {
+    "original": {
+      "x": 0,
+      "y": 0
+    },
+    "current": {
+      "x": 0,
+      "y": 0
+    },
+    "table_status": "AVAILABLE",
+    "current_session_id": null,
+    "layout_restored": true
+  },
+  "passed": 8,
+  "failed": 0,
+  "blocked": 0,
+  "coverage": "STAGING_LAYOUT_DIRECT_UI_PERSISTENCE",
+  "full_case_candidates": [
+    "QA-LAY-004",
+    "QA-LAY-005"
+  ]
+}
