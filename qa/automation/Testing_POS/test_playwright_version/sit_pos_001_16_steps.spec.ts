@@ -1,3 +1,4 @@
+import { returnMatcher } from '../scripts/cd-vnpay-return.cjs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -419,6 +420,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
     });
     await step(14, 'Signed sandbox Return settles remainder', async () => {
       // VNPay publishes this NCB card/OTP strictly for sandbox use.
+      const matchesReturn = returnMatcher(own.paymentUrl);
       const payment = await browser.newContext({ acceptDownloads: false });
       const page = await payment.newPage();
       page.setDefaultTimeout(15_000);
@@ -476,8 +478,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
         await page.getByText('Đồng ý & Tiếp tục', { exact: true }).click();
         await page.getByPlaceholder('Nhập mã OTP', { exact: true }).fill('123456');
         await page.getByRole('button', { name: 'Thanh toán', exact: true }).click();
-        await page.waitForURL(url => url.origin === base &&
-          url.pathname === '/api/v1/payments/vnpay/return', { timeout: 120_000 });
+        await page.waitForURL(matchesReturn, { timeout: 120_000 });
         navigation.signed_return_seen = true;
         checked(/Thanh toán thành công/i.test(await page.locator('body').innerText()),
           'Signed VNPay Return succeeded');
