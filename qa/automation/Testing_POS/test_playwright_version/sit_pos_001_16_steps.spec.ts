@@ -174,7 +174,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
   let failure: unknown, cleanupError: unknown, before: string | undefined;
   let staffPage: Page | undefined, staffContext: any;
   try {
-    checked(base === 'http://160.191.47.17', 'Approved staging origin only');
+    checked(base === 'https://staging.novapos.io.vn', 'Approved staging origin only');
     checked(!!pin && /^[a-f0-9]{40}$/.test(expected || ''), 'PIN and full SHA required');
     before = await version(); report.staging_commit = before;
     checked(before === expected, 'Staging build must match pinned SHA');
@@ -186,6 +186,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
         { username, password: pin });
       checked(auth.staff?.role === expectedRole && auth.access_token, `${role} auth`);
       tokens[role] = auth.access_token;
+      checked(auth.staff.outlet_id === 'bf3373d1-afba-406a-8b5c-edbe5b076a67', 'QA3 outlet required');
       if (role === 'waiter') report.outlet_id = auth.staff.outlet_id;
       else checked(auth.staff.outlet_id === report.outlet_id, 'Same owned QA3 outlet');
     }
