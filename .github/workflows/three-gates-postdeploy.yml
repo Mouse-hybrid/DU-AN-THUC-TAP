@@ -6,6 +6,20 @@ on:
     branches: [main]
     types: [completed]
 
+  # Manual opt-in only. A normal dispatch runs the safe checks as well.
+  workflow_dispatch:
+    inputs:
+      sandbox_sit:
+        description: 'Run all 16 steps including CASH, VNPay Sandbox and cleanup payments on QA3'
+        type: boolean
+        required: false
+        default: false
+      confirm_app_sha:
+        description: 'For payment SIT only, type the full deployed main SHA to confirm this one run'
+        type: string
+        required: false
+        default: ''
+
 permissions:
   contents: read
 
@@ -13,16 +27,32 @@ jobs:
   verify-staging:
     outputs:
       qa_sha: ${{ steps.revisions.outputs.qa_sha }}
-    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    name: Verify staging gates without payments
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success') ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
       group: qa-cd-postdeploy-staging
       cancel-in-progress: false
     env:
-      BASE_URL: http://160.191.47.17
-      POS_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha }}
+      BASE_URL: https://staging.novapos.io.vn
+      POS_EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
+      - name: Validate explicit sandbox request before accessing staging
+        if: github.event_name == 'workflow_dispatch' && inputs.sandbox_sit == true
+        env:
+          CONFIRMED_SHA: ${{ inputs.confirm_app_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != refs/heads/main || "$GITHUB_RUN_ATTEMPT" != 1 ||
+                ! "$CONFIRMED_SHA" =~ ^[a-f0-9]{40}$ || "$CONFIRMED_SHA" != "$POS_EXPECTED_COMMIT" ]]; then
+            echo 'Sandbox SIT requires a fresh manual run on main and the exact deployed main SHA.' >&2
+            exit 1
+          fi
       - name: Check out QA gates
         uses: actions/checkout@v4
         with:
@@ -109,50 +139,74 @@ jobs:
           if (r.status !== 200 || (await r.json()).commit !== process.env.POS_EXPECTED_COMMIT)
             throw Error('Staging changed during post-deploy verification');
           NODE
-          echo 'Phase 2 and UX/UI thresholds refer to historical evidence. Fresh authenticated SIT is reported in the dependent SIT job.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Phase 2 and UX/UI thresholds refer to historical evidence. The gates alone do not certify SIT or payments.' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload Phase 1 current-build smoke evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: three-gates-postdeploy-${{ github.run_id }}
+          name: three-gates-postdeploy-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: qa-gates/qa/automation/Testing_POS/evidence/REGRESSION/P0P1_SAFE_*.json
           if-no-files-found: warn
           retention-days: 14
 
+  # Even a partial SIT can pay CASH during cleanup. Keep all business
+  # steps, payment-dependent assertions and the credential in this job.
   sit:
-    name: SIT 16 steps after three gates
+    name: Manual QA3 SIT including CASH and VNPay Sandbox
     needs: verify-staging
-    if: needs.verify-staging.result == 'success'
-    uses: Mouse-hybrid/DU-AN-THUC-TAP/.github/workflows/sit-pos-16.yml@e6114907f92d2f4b45cb81a6aeffc56c6abd57ce
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      inputs.sandbox_sit == true &&
+      inputs.confirm_app_sha == github.sha &&
+      needs.verify-staging.result == 'success'
+    uses: Mouse-hybrid/DU-AN-THUC-TAP/.github/workflows/sit-pos-16.yml@5caeaba8dd640d7355288a0df46a1764b7c4f39c
     with:
-      expected_commit: ${{ github.event.workflow_run.head_sha }}
+      expected_commit: ${{ github.sha }}
       qa_ref: ${{ needs.verify-staging.outputs.qa_sha }}
     secrets:
       S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
 
   qa-outcome:
-    name: Require gates and SIT success
+    name: Report automatic gates and separate SIT status
     needs: [verify-staging, sit]
-    if: always() && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    if: >-
+      always() && (
+        (github.event_name == 'workflow_run' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.conclusion == 'success') ||
+        github.event_name == 'workflow_dispatch'
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     env:
       GATES_RESULT: ${{ needs.verify-staging.result }}
       SIT_RESULT: ${{ needs.sit.result }}
-      APPLICATION_SHA: ${{ github.event.workflow_run.head_sha }}
+      SIT_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.sandbox_sit == true && 'true' || 'false' }}
+      APPLICATION_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       QA_SOURCE_SHA: ${{ needs.verify-staging.outputs.qa_sha }}
     steps:
-      - name: Report a failed or skipped required stage as failure
+      - name: Require all checks in the selected scope
         run: |
           set -euo pipefail
+          sit_label="$SIT_RESULT"
+          if [[ "$SIT_REQUESTED" == false && "$SIT_RESULT" == skipped ]]; then
+            sit_label='SKIPPED — all 16 steps not executed. Payments (13–14) and dependent checks (15–16) pending manual verification.'
+          fi
           {
             printf '### Post-deploy QA outcome\n\n'
             printf '| Stage | Result |\n| --- | --- |\n'
             printf '| Three evidence gates and current-build smoke | %s |\n' "$GATES_RESULT"
-            printf '| Fresh SIT 16 steps, cleanup and SHA | %s |\n' "$SIT_RESULT"
+            printf '| SIT 16 steps including cleanup and SHA | %s |\n' "$sit_label"
             printf '\nApplication SHA: `%s`\n\nQA source SHA: `%s`\n' "$APPLICATION_SHA" "$QA_SOURCE_SHA"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$GATES_RESULT" != success ] || [ "$SIT_RESULT" != success ]; then
-            echo 'Required QA stage failed or was skipped.' >&2
+          if [[ "$GATES_RESULT" != success ]]; then
+            echo 'Required staging gates did not succeed.' >&2
             exit 1
           fi
+          case "$SIT_REQUESTED:$SIT_RESULT" in
+            false:skipped) echo 'Safe gates only. No SIT or payment acceptance.' ;;
+            true:success) echo 'Explicitly requested full SIT succeeded.' ;;
+            *) echo 'Required SIT missing, failed, or unexpectedly executed.' >&2; exit 1 ;;
+          esac
