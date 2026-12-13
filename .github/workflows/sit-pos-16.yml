@@ -33,7 +33,7 @@ jobs:
       group: staging
       cancel-in-progress: false
     env:
-      BASE_URL: http://160.191.47.17
+      BASE_URL: https://staging.novapos.io.vn
       POS_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
       QA_SOURCE_SHA: ${{ inputs.qa_ref }}
       QA_CHECKOUT: qa-sit-${{ github.run_id }}-${{ github.run_attempt }}

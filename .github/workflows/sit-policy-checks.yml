@@ -6,12 +6,18 @@ on:
       - .github/workflows/sit-pos-16.yml
       - .github/workflows/sit-policy-checks.yml
       - qa/automation/Testing_POS/scripts/check_sit_gate*
+      - qa/automation/Testing_POS/scripts/cd-sit-target*
+      - qa/automation/Testing_POS/scripts/cd-vnpay-return*
+      - qa/automation/Testing_POS/test_playwright_version/sit_pos_001_16_steps.spec.ts
   pull_request:
     branches: [ONLY_TESTING]
     paths:
       - .github/workflows/sit-pos-16.yml
       - .github/workflows/sit-policy-checks.yml
       - qa/automation/Testing_POS/scripts/check_sit_gate*
+      - qa/automation/Testing_POS/scripts/cd-sit-target*
+      - qa/automation/Testing_POS/scripts/cd-vnpay-return*
+      - qa/automation/Testing_POS/test_playwright_version/sit_pos_001_16_steps.spec.ts
 permissions:
   contents: read
 jobs:
@@ -27,4 +33,5 @@ jobs:
           node-version: '22'
       - name: Verify positive and negative evidence outcomes without staging access
         working-directory: qa/automation/Testing_POS
-        run: node --test scripts/check_sit_gate.test.mjs
+        run: |
+          node --test scripts/check_sit_gate.test.mjs scripts/cd-sit-target.test.cjs scripts/cd-vnpay-return.test.cjs
