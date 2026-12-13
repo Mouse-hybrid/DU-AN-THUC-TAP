@@ -1,3 +1,4 @@
+import { stagingOrigin, verifyStagingBuild, verifyOutlet } from '../scripts/cd-sit-target.cjs';
 import { returnMatcher } from '../scripts/cd-vnpay-return.cjs';
 import { randomInt, randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -9,7 +10,7 @@ test.use({ video: 'off', trace: 'off', screenshot: 'off' });
 
 test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, request }) => {
   test.setTimeout(8 * 60_000);
-  const base = (process.env.BASE_URL || '').replace(/\/+$/, '');
+  const base = stagingOrigin(process.env.BASE_URL);
   const pin = process.env.S2_STAGING_PIN;
   const expected = process.env.POS_EXPECTED_COMMIT;
   const report: any = {
@@ -38,7 +39,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
   const checked = (ok: unknown, message: string) => expect(Boolean(ok), message).toBe(true);
   async function raw(method: string, path: string, role?: string, data?: unknown) {
     const response = await request.fetch(base + path, {
-      method, headers: {
+      method, maxRedirects: 0, headers: {
         ...(role ? { Authorization: `Bearer ${tokens[role]}` } : {}),
         ...(method === 'GET' ? {} : { 'Idempotency-Key': randomUUID() }),
       }, ...(data !== undefined ? { data } : {}), timeout: 30_000,
@@ -57,7 +58,11 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
   const ledger = () => api('GET', `/api/v1/orders/${own.orders.main}/payments`, 200, 'cashier');
   const audit = () => api('GET', `/api/v1/audit-logs?order_id=${own.orders.main}&limit=200`, 200, 'admin');
   const money = (value: unknown) => Math.round(Number(value) * 100);
-  const version = async () => (await api('GET', '/version', 200)).commit as string;
+  async function version(field: 'staging_commit' | 'build_after') {
+    const build = await api('GET', '/version', 200);
+    report[field] = /^[a-f0-9]{40}$/.test(build?.commit || '') ? build.commit : null;
+    return verifyStagingBuild(build, expected);
+  }
   async function step(number: number, label: string, action: () => Promise<void>) {
     const row = report.steps[number - 1];
     await test.step(`${row.id} ${label}`, async () => {
@@ -174,10 +179,9 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
   let failure: unknown, cleanupError: unknown, before: string | undefined;
   let staffPage: Page | undefined, staffContext: any;
   try {
-    checked(base === 'http://160.191.47.17', 'Approved staging origin only');
     checked(!!pin && /^[a-f0-9]{40}$/.test(expected || ''), 'PIN and full SHA required');
-    before = await version(); report.staging_commit = before;
-    checked(before === expected, 'Staging build must match pinned SHA');
+    report.staging_origin = base;
+    before = await version('staging_commit');
     for (const [role, username, expectedRole] of [
       ['waiter', 'qa3_waiter', 'WAITER'], ['cashier', 'qa3_cashier', 'CASHIER'],
       ['kitchen', 'qa3_kitchen', 'KITCHEN'], ['admin', 'qa3_admin', 'SUPERVISOR'],
@@ -185,6 +189,7 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
       const auth = await api('POST', '/api/v1/auth/login', 200, undefined,
         { username, password: pin });
       checked(auth.staff?.role === expectedRole && auth.access_token, `${role} auth`);
+      verifyOutlet(auth.staff);
       tokens[role] = auth.access_token;
       if (role === 'waiter') report.outlet_id = auth.staff.outlet_id;
       else checked(auth.staff.outlet_id === report.outlet_id, 'Same owned QA3 outlet');
@@ -533,8 +538,11 @@ test('SIT-POS-001 | one owned POS flow through all 16 steps', async ({ browser, 
   report.fixture = { order_id: own.orders.main, session_id: own.sessions.main, customer_id: own.customerId, reward_id: own.rewardId, marker: own.marker };
   try { if (tokens.waiter && own.menu) await cleanup(); }
   catch (error) { cleanupError = error; }
-  try { report.build_after = await version(); } catch { report.build_after = null; }
-  report.build_stable = !!before && before === report.build_after;
+  report.build_stable = false;
+  try {
+    const after = await version('build_after');
+    report.build_stable = !!before && before === after;
+  } catch { report.build_after ??= null; }
   report.result = !failure && !cleanupError && report.cleanup_pass && report.build_stable &&
     report.steps.every((s: any) => s.status === 'PASSED') ? 'PASSED' :
     cleanupError || report.steps.some((s: any) => s.status === 'BLOCKED') ? 'INCONCLUSIVE' : 'FAILED';
