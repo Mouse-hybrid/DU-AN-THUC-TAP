@@ -24,6 +24,7 @@ import {
   contentExtent,
   floorSizeOf as sizeOf,
   mergePlan,
+  turnDecor,
   tableOverlapping,
   tablesInZone,
   type DecorItem,
@@ -475,7 +476,7 @@ export function AdminLayoutPage() {
   function rotateDecor(index: number) {
     const decor = decorList[index];
     if (!decor || decor.kind === "ZONE") return;
-    const next = { ...decor, w: decor.h, h: decor.w };
+    const next = turnDecor(decor);
     void saveDecor(decorList.map((item, at) => (at === index ? { ...next, x: clamp(next.x, cols - next.w), y: clamp(next.y, rows - next.h) } : item)), `Xoay ${DECOR_LABEL[decor.kind].toLowerCase()}`);
   }
 
@@ -804,10 +805,12 @@ export function AdminLayoutPage() {
       }
       if (item.kind === "decor-kit") {
         setSelected({ type: "decor", index: decorList.length });
-        void saveDecor([...decorList, { kind: item.shape.kind, w: target.w, h: target.h, ...cell }], `Thêm ${DECOR_LABEL[item.shape.kind].toLowerCase()}`);
+        // Bấm R trong lúc kéo (drag.flip) thì xoay luôn, kể cả hướng mở của cửa.
+        const shape = drag.flip ? turnDecor(item.shape) : item.shape;
+        void saveDecor([...decorList, { ...shape, ...cell }], `Thêm ${DECOR_LABEL[item.shape.kind].toLowerCase()}`);
       } else if (item.kind === "decor") {
         setSelected({ type: "decor", index: item.index });
-        void saveDecor(decorList.map((decor, index) => (index === item.index ? { ...decor, w: target.w, h: target.h, ...cell } : decor)), `Dời ${DECOR_LABEL[item.decor.kind].toLowerCase()}`);
+        void saveDecor(decorList.map((decor, index) => (index === item.index ? { ...(drag.flip ? turnDecor(decor) : decor), ...cell } : decor)), `Dời ${DECOR_LABEL[item.decor.kind].toLowerCase()}`);
       } else if (item.kind === "kit") {
         void addTable(item.seats, item.shape, cell.x, cell.y, drag.flip);
       } else {

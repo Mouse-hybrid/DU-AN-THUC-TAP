@@ -75,7 +75,7 @@ function CategoryRow({ category, busy, disabled, onSave, onToggle }: CategoryRow
   return (
     <li className="nova-admin-row">
       <div className="nova-field">
-        <label htmlFor={`category-name-${category.id}`}>Tên nhóm</label>
+        <label className="nova-visually-hidden" htmlFor={`category-name-${category.id}`}>Tên nhóm</label>
         <input
           id={`category-name-${category.id}`}
           value={name}
@@ -87,7 +87,7 @@ function CategoryRow({ category, busy, disabled, onSave, onToggle }: CategoryRow
         {touched && nameError ? <p className="nova-field-error">{nameError}</p> : null}
       </div>
       <div className="nova-field">
-        <label htmlFor={`category-order-${category.id}`}>Thứ tự</label>
+        <label className="nova-visually-hidden" htmlFor={`category-order-${category.id}`}>Thứ tự</label>
         <input
           id={`category-order-${category.id}`}
           inputMode="numeric"
@@ -410,6 +410,7 @@ export function AdminMenuPage() {
             ) : (
             <>
             <h2 className="nova-admin-subheading">Quản lý nhóm món</h2>
+            <div className="nova-category-layout">
             <section className="nova-admin-section" aria-labelledby="nova-add-category-title">
               <h2 id="nova-add-category-title">Thêm nhóm món</h2>
               <form className="nova-admin-add-form" noValidate onSubmit={(event) => void handleCreate(event)}>
@@ -449,6 +450,10 @@ export function AdminMenuPage() {
               {categories.length === 0 ? (
                 <StateCard kind="empty" title="Chưa có nhóm món" message="Hãy thêm nhóm món đầu tiên ở phía trên." />
               ) : (
+                <>
+                <div className="nova-admin-row nova-admin-row--head" aria-hidden="true">
+                  <span>Tên nhóm</span><span>Thứ tự</span><span>Trạng thái</span><span />
+                </div>
                 <ul className="nova-admin-list">
                   {categories.map((category) => (
                     <CategoryRow
@@ -461,8 +466,10 @@ export function AdminMenuPage() {
                     />
                   ))}
                 </ul>
+                </>
               )}
             </section>
+            </div>
             </>
             )}
 

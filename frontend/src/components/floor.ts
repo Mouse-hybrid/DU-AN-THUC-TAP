@@ -88,6 +88,17 @@ export const DECOR_KIT: { key: string; label: string; shape: DecorShape }[] = [
   { key: "bar", label: "Quầy bar", shape: { kind: "BAR", w: 6, h: 1 } },
 ];
 
+/**
+ * Xoay vật trang trí 90° theo chiều kim đồng hồ: đổi w/h. Cửa thì đổi thêm hướng mở để đi đủ 4 hướng:
+ * lên (ngang) → phải (dọc, flip) → xuống (ngang, flip) → trái (dọc) → lên.
+ */
+export function turnDecor<T extends DecorShape>(decor: T): T {
+  const turned = { ...decor, w: decor.h, h: decor.w };
+  if (decor.kind !== "DOOR") return turned;
+  const vertical = decor.h > decor.w;
+  return { ...turned, flip: vertical ? Boolean(decor.flip) : !decor.flip };
+}
+
 export const DECOR_LABEL: Record<DecorItem["kind"], string> = {
   WALL: "Tường",
   DOOR: "Cửa",

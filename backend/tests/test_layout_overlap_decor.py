@@ -44,12 +44,14 @@ def test_area_decor_roundtrip_and_validation(client, seed):
         {"kind": "DOOR", "x": 8, "y": 11, "w": 2, "h": 1},
         {"kind": "PLANT", "x": 19, "y": 1, "w": 1, "h": 1},
         {"kind": "BAR", "x": 2, "y": 9, "w": 6, "h": 1},
+        {"kind": "DOOR", "x": 0, "y": 4, "w": 1, "h": 2, "flip": True},  # cửa dọc mở sang phải
     ]
+    expected = [{"label": None, "flip": None, **item} for item in decor]
     resp = client.patch(url, json={"decor": decor}, headers=sup)
     assert resp.status_code == 200, resp.text
-    assert resp.json()["decor"] == [{**item, "label": None} for item in decor]
+    assert resp.json()["decor"] == expected
     listed = {a["id"]: a for a in client.get("/api/v1/areas", headers=sup).json()}
-    assert listed[area["id"]]["decor"] == [{**item, "label": None} for item in decor]
+    assert listed[area["id"]]["decor"] == expected
 
     assert (
         client.patch(

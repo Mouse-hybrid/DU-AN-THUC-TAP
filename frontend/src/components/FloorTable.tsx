@@ -110,9 +110,10 @@ export function FloorDecor({ shape }: { shape: DecorShape }) {
   const vertical = shape.h > shape.w;
   let art: ReactNode = null;
   if (shape.kind === "DOOR") {
-    // Cửa hai cánh: bản lề ở hai đầu, cung mở vào trong phòng.
+    // Cửa hai cánh: bản lề ở hai đầu, cung mở vào trong phòng. flip: ngang mở xuống, dọc mở sang phải.
+    const mirror = shape.flip ? (vertical ? "scaleX(-1)" : "scaleY(-1)") : undefined;
     art = (
-      <svg viewBox={vertical ? "0 0 50 100" : "0 0 100 50"} preserveAspectRatio="none">
+      <svg viewBox={vertical ? "0 0 50 100" : "0 0 100 50"} preserveAspectRatio="none" style={mirror ? { transform: mirror } : undefined}>
         {vertical ? (
           <path d="M48 2 L4 2 A44 46 0 0 0 48 48 M48 98 L4 98 A44 46 0 0 1 48 52" />
         ) : (

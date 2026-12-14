@@ -845,7 +845,8 @@ export interface paths {
         put?: never;
         /**
          * Mark Ready Order Item
-         * @description PREPARING -> READY (bếp làm xong, chờ phục vụ tới lấy).
+         * @description PREPARING -> READY (bếp làm xong, chờ phục vụ tới lấy). Từ 07/12 màn KDS bỏ bước
+         *     "Bắt đầu nấu": SENT/REFIRED cũng chuyển thẳng READY, giờ bắt đầu lấy giờ vào bếp.
          */
         post: operations["mark_ready_order_item_api_v1_orders__order_id__items__item_id__mark_ready_post"];
         delete?: never;
@@ -1335,6 +1336,23 @@ export interface paths {
         };
         /** Dashboard */
         get: operations["dashboard_api_v1_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/erp/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Erp Sales */
+        get: operations["erp_sales_api_v1_erp_sales_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2437,6 +2455,8 @@ export interface components {
             h: number;
             /** Label */
             label?: string | null;
+            /** Flip */
+            flip?: boolean | null;
         };
         /** EInvoiceOut */
         EInvoiceOut: {
@@ -2500,6 +2520,61 @@ export interface components {
              * @default 0
              */
             max_points: number;
+        };
+        /** ErpLine */
+        ErpLine: {
+            /** Menu Item Id */
+            menu_item_id: string;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Amount */
+            amount: string;
+        };
+        /** ErpPayment */
+        ErpPayment: {
+            /** Method */
+            method: string;
+            /** Amount */
+            amount: string;
+        };
+        /** ErpSale */
+        ErpSale: {
+            /** Order Id */
+            order_id: string;
+            /** Table Code */
+            table_code: string;
+            /** Paid At */
+            paid_at: string | null;
+            /** Subtotal */
+            subtotal: string;
+            /** Discount */
+            discount: string;
+            /** Service Charge */
+            service_charge: string;
+            /** Tax Total */
+            tax_total: string;
+            /** Total */
+            total: string;
+            /** Payments */
+            payments: components["schemas"]["ErpPayment"][];
+            /** Lines */
+            lines: components["schemas"]["ErpLine"][];
+        };
+        /** ErpSalesOut */
+        ErpSalesOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Orders */
+            orders: number;
+            /** Total */
+            total: string;
+            /** Sales */
+            sales: components["schemas"]["ErpSale"][];
         };
         /** ExpeditorItemOut */
         ExpeditorItemOut: {
@@ -7396,6 +7471,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    erp_sales_api_v1_erp_sales_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErpSalesOut"];
                 };
             };
             /** @description Validation Error */

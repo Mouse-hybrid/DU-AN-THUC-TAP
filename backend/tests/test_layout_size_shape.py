@@ -80,6 +80,6 @@ def test_zone_decor_with_label(client, seed):
     zone = {"kind": "ZONE", "x": 0, "y": 0, "w": 10, "h": 6, "label": "Khu VIP"}
     resp = client.patch(url, json={"decor": [zone]}, headers=sup)
     assert resp.status_code == 200, resp.text
-    assert resp.json()["decor"] == [zone]
+    assert resp.json()["decor"] == [{**zone, "flip": None}]
     too_long = {**zone, "label": "x" * 41}
     assert client.patch(url, json={"decor": [too_long]}, headers=sup).status_code == 422

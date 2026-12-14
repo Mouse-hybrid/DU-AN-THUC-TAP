@@ -21,6 +21,9 @@ class DecorItem(BaseModel):
     w: int = Field(ge=1, le=40)
     h: int = Field(ge=1, le=40)
     label: str | None = Field(default=None, max_length=40)  # tên khu (ZONE), vd "Khu VIP"
+    # Lật hướng mở (DOOR): ngang thì mở xuống thay vì lên, dọc thì mở sang phải thay vì trái.
+    # Cùng với đổi w/h, cửa xoay đủ 4 hướng.
+    flip: bool | None = None
 
 
 class AreaOut(BaseModel):
