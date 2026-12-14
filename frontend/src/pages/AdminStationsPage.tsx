@@ -4,6 +4,7 @@ import { createStation, listStations, updateStation, type KitchenStation } from 
 import type { FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
+import { StatusBadge } from "../components/StatusBadge";
 import { StateCard } from "../components/StateCard";
 import { Toast } from "../components/Toast";
 import { createIdempotencyKey } from "../utils/idempotency";
@@ -91,7 +92,7 @@ export function AdminStationsPage() {
             <section className="nova-settings-card" aria-labelledby="nova-station-list-title">
               <h2 id="nova-station-list-title">Danh sách trạm ({stations.length})</h2>
               {stations.length === 0 ? <p className="nova-readonly-note">Chưa có trạm nào. Thêm trạm đầu tiên ở trên.</p> : null}
-              <ul className="nova-admin-list nova-cfg-cards">
+              <ul className="nova-admin-list nova-cfg-cards nova-station-list">
                 {stations.map((station) => (
                   <li key={station.id} className="nova-cfg-row">
                     {editing?.id === station.id ? (
@@ -110,7 +111,7 @@ export function AdminStationsPage() {
                     ) : (
                       <span className="nova-cfg-title">
                         <strong>{station.name}</strong>
-                        <span className={`nova-status ${station.is_active ? "nova-status--ready" : "nova-status--critical"}`}>{station.is_active ? "Đang dùng" : "Đã tắt"}</span>
+                        <StatusBadge status={station.is_active ? "READY" : "UNAVAILABLE"} label={station.is_active ? "Đang dùng" : "Đã tắt"} />
                       </span>
                     )}
                     <span className="nova-cfg-actions">

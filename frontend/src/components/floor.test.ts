@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { mergePlan } from "./floor";
+import { mergePlan, turnDecor, type DecorShape } from "./floor";
 
 const A = "area-1";
 const table = (id: string, x: number, y: number, seats = 2, shape = "RECT", rotated = false) =>
@@ -26,4 +26,14 @@ it("không ghép: cách xa, chéo góc, bàn tròn, quá 12 chỗ, hoặc bàn g
   expect(mergePlan(crowded, A, { x: 0, y: 2, w: 2, h: 2 }, 2, bounds, undefined)).toMatchObject({ rotated: true });
   // Thả đè nửa bàn B1 (4 chỗ): bàn 6 chỗ rộng 4 ô từ x=4 lấn sang B2 ở x=7.
   expect(mergePlan([table("B1", 4, 0, 4), table("B2", 7, 0)], A, { x: 5, y: 0, w: 2, h: 2 }, 2, bounds)).toBeNull();
+});
+
+it("turnDecor: cửa xoay đủ 4 hướng rồi về chỗ cũ, vật khác chỉ đổi w/h", () => {
+  const up: DecorShape = { kind: "DOOR", w: 2, h: 1 };
+  const right = turnDecor(up);
+  const down = turnDecor(right);
+  const left = turnDecor(down);
+  expect([right, down, left].map((d) => [d.w, d.h, Boolean(d.flip)])).toEqual([[1, 2, true], [2, 1, true], [1, 2, false]]);
+  expect(turnDecor(left)).toMatchObject({ w: 2, h: 1, flip: false });
+  expect(turnDecor({ kind: "BAR" as const, w: 6, h: 1 })).toEqual({ kind: "BAR", w: 1, h: 6 });
 });

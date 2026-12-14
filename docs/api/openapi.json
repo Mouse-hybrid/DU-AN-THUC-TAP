@@ -8789,6 +8789,17 @@
               }
             ],
             "title": "Label"
+          },
+          "flip": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flip"
           }
         },
         "type": "object",

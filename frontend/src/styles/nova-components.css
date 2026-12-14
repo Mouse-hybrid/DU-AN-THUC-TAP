@@ -4462,3 +4462,27 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
   .nova-content--fit .nova-map-tray { height: 140px; margin-top: var(--nova-space-4); overflow: hidden; }
   .nova-content--fit .nova-map-tray .nova-layout-tray { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--nova-space-2); }
 }
+
+/* ---- Nhóm món (14/12): bảng gọn, cột thẳng hàng; form thêm bên trái như màn Trạm bếp ---- */
+.nova-category-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: var(--nova-space-4); align-items: start; }
+.nova-category-layout > .nova-admin-section { margin-bottom: 0; }
+.nova-category-layout .nova-admin-add-form { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+/* Cột cố định (kể cả cột nút) để mọi hàng thẳng nhau dù nút "Bật nhóm"/"Tắt nhóm" dài ngắn khác nhau */
+@media (min-width: 761px) {
+  .nova-admin-row { grid-template-columns: minmax(0, 1fr) 88px 96px 200px; align-items: center; gap: var(--nova-space-3); }
+  .nova-admin-row .nova-row-actions { justify-content: flex-end; }
+}
+.nova-admin-row > .nova-field input { min-height: 40px; height: 40px; }
+.nova-admin-row > .nova-field { margin-top: 0; } /* nhãn đã ẩn, hàng tiêu đề cột thay thế */
+.nova-admin-row--head { padding: 0 0 var(--nova-space-1); color: var(--nova-color-muted); font-size: var(--nova-font-size-sm); font-weight: 700; }
+.nova-admin-list:has(> li.nova-admin-row) { gap: 0; }
+.nova-admin-list > li.nova-admin-row { padding: var(--nova-space-2) 0; }
+@media (max-width: 1100px) { .nova-category-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .nova-admin-row--head { display: none; } }
+
+/* ---- Trạm bếp (14/12): mỗi trạm một dòng (tên + trạng thái bên trái, nút bên phải), huy hiệu dạng viên như Nhóm món ---- */
+.nova-station-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--nova-space-2); }
+.nova-station-list > li { padding: var(--nova-space-2) var(--nova-space-3); }
+.nova-station-list .nova-cfg-row { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--nova-space-2); }
+.nova-station-list .nova-cfg-row > input { flex: 1 1 160px; }
+.nova-station-list .nova-cfg-title { align-items: center; }
