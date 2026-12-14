@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 const {GITHUB_RUN_ID:ci,GITHUB_RUN_ATTEMPT:attempt,GITHUB_SHA:qa,S2_STAGING_PIN:pin}=process.env;
 const now=()=>new Date().toISOString(),dir='evidence/',hash=x=>createHash('sha256').update(x).digest('hex');
-const report={run:'P3_188_20261214_'+ci,ci,attempt,qa,started:now(),expected_build:app,pr:188,scope:'A2 only. STN desktop line-break capacity and 1924 boundary. Continue D1 with default map, single tab. No business writes.',status:'BLOCKED',http:{},roles:[],business_writes:0,fixtures:0,blocked_writes:0,checks:{},images:[]};
+const report={run:'P3_188_20261214_'+ci,ci,attempt,qa,started:now(),expected_build:app,pr:188,scope:'A3 only. Complete rotation D1 with AreaOut status counts. No business writes.',status:'BLOCKED',http:{},roles:[],business_writes:0,fixtures:0,blocked_writes:0,checks:{},images:[]};
 mkdirSync(dir,{recursive:true});
 const save=()=>writeFileSync(dir+'CHECKS.json',JSON.stringify(report,null,2));
 const labels={waiter:'Phục vụ',kitchen:'Bếp',cashier:'Thu ngân'},perm={waiter:'SERVE_FOOD',kitchen:'VIEW_KDS',cashier:'PROCESS_PAYMENT'};
@@ -61,7 +61,7 @@ async function shot(p,name,loc,mask=[]){
 const synthetic=[{id:'d2b96cf2-9fd3-498c-bb04-ae6669034188',name:'Trạm thử nghiệm chuẩn bị các loại đồ uống nóng và lạnh theo yêu cầu',is_active:true},{id:'d2b96cf2-9fd3-498c-bb04-ae6669034189',name:'Bếp phụ',is_active:false}];
 async function session(mode,work){
  const ctx=await browser.newContext({viewport:{width:1600,height:1000},locale:'vi-VN',timezoneId:'Asia/Ho_Chi_Minh',serviceWorkers:'block'});
- const s={room:room(mode==='kit'),count:0,reads:0,armed:false},layout=['turn','old','kit'].includes(mode);
+ const s={room:{...room(mode==='kit'),status_counts:{AVAILABLE:1},table_count:1},count:0,reads:0,armed:false},layout=['turn','old','kit'].includes(mode);
  try{
  await ctx.addInitScript(({origin,auth})=>{if(location.origin===origin)localStorage.setItem('pos_auth',JSON.stringify(auth))},{origin:base,auth:{accessToken:admin.access_token,expiresAt:Date.now()+admin.expires_in_minutes*60000,staff:admin.staff}});
  await ctx.routeWebSocket('**/*',()=>{});
@@ -201,7 +201,7 @@ async function loadRoom(p,s,path){
  else await p.reload({waitUntil:'domcontentloaded',timeout:17000});
  if(path==='/tables'){
  const toggle=p.locator('.nova-view-toggle button').first();
- if(await toggle.isVisible()&&await toggle.getAttribute('aria-pressed')==='false')await toggle.click();
+ await toggle.waitFor();if(await toggle.isVisible()&&await toggle.getAttribute('aria-pressed')==='false')await toggle.click();
  }
  await canvas(p).waitFor();await quiet(p);check(s.reads>n,'MOCK_LIST_MISSING')
 }

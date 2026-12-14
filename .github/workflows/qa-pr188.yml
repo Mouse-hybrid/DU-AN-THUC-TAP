@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   observe:
-    if: github.run_attempt == 1 && github.event.head_commit.message == 'qa(pr188) observe UI on b7bb1e8 A2'
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'qa(pr188) observe UI on b7bb1e8 A3'
     runs-on: [self-hosted, staging]
     timeout-minutes: 12
     concurrency:
@@ -28,7 +28,7 @@ jobs:
         run: |
           set -eu
           cd "$SRC/qa/pr188"
-          test "$(cat REQUEST)" = "PR188_20261214_A2"
+          test "$(cat REQUEST)" = "PR188_20261214_A3"
           test "$(git rev-parse HEAD^)" = "${{ github.event.before }}"
           test "$(git diff --name-only HEAD^ HEAD)" = "qa/pr188/REQUEST"
           mkdir evidence
@@ -46,7 +46,7 @@ jobs:
           set -eu
           test -n "$S2_STAGING_PIN"
           root="$GITHUB_WORKSPACE/$SRC/qa/pr188"
-          docker run --rm --shm-size=1g --user "$(id -u):$(id -g)" -e CASES=INT-STN-001,INT-LAY-013 -e S2_STAGING_PIN -e GITHUB_SHA -e GITHUB_RUN_ID -e GITHUB_RUN_ATTEMPT \
+          docker run --rm --shm-size=1g --user "$(id -u):$(id -g)" -e CASES=INT-LAY-013 -e S2_STAGING_PIN -e GITHUB_SHA -e GITHUB_RUN_ID -e GITHUB_RUN_ATTEMPT \
             -v "$root:/work:ro" -v "$root/evidence:/work/evidence" -w /work "$IMG" timeout 370 node check.mjs
       - uses: actions/upload-artifact@v4
         if: always()
