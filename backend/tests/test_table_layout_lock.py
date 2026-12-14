@@ -89,17 +89,19 @@ def test_noop_patch_writes_no_audit(client, seed, db_session_factory):
     session.close()
 
 
-def test_rename_to_existing_or_hidden_code_is_409(client, seed, db_session_factory):
+def test_rename_to_existing_code_is_409_but_deleted_code_is_free(client, seed, db_session_factory):
+    """14/12: bàn xóa mềm nhả mã (đổi sang "C2 (đã xóa ...)"), lịch sử vẫn phân biệt được bàn cũ,
+    nên đặt lại C2 cho bàn khác thì được (thay quyết định Q8 cũ là giữ mã của bàn đã ẩn)."""
     sup = login(client, "supervisor_test")
     area = _create_area(client, sup)
     t1 = _create_table(client, sup, area["id"], code="C1").json()
     t2 = _create_table(client, sup, area["id"], code="C2", pos_x=10).json()
     client.patch(f"/api/v1/tables/{t2['id']}", json={"is_active": False}, headers=sup)
     url = f"/api/v1/tables/{t1['id']}"
-    assert client.patch(url, json={"code": "C2"}, headers=sup).status_code == 409  # bàn đã ẩn
     assert client.patch(url, json={"code": "T1"}, headers=sup).status_code == 409  # bàn seed
     assert client.patch(url, json={"code": "C1"}, headers=sup).status_code == 200  # chính nó
-    assert _create_table(client, sup, area["id"], code="C2", pos_x=14).status_code == 409  # Q8
+    assert client.patch(url, json={"code": "C2"}, headers=sup).status_code == 200  # mã đã nhả
+    assert _create_table(client, sup, area["id"], code="C2", pos_x=14).status_code == 409
 
 
 @pytest.mark.parametrize("bad", [{"pos_x": 1001}, {"pos_y": -1}, {"is_active": True}, {"code": ""}])

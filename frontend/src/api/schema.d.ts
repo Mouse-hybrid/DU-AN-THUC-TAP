@@ -168,6 +168,28 @@ export interface paths {
         patch: operations["update_table_api_v1_tables__table_id__patch"];
         trace?: never;
     };
+    "/api/v1/tables/renumber": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renumber Tables
+         * @description Đánh lại mã bàn dạng B<số> thành B1..Bn liên tục, theo tầng (thứ tự tầng) rồi vị trí trên
+         *     mặt bằng (trên xuống, trái sang); bàn chưa xếp chỗ xếp sau. Bàn mã tự đặt (vd "VIP1") giữ
+         *     nguyên. Chỉ chạy khi không bàn nào đang có khách, để phục vụ không bị lẫn số bàn giữa ca.
+         */
+        post: operations["renumber_tables_api_v1_tables_renumber_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tables/{table_id}/transfer": {
         parameters: {
             query?: never;
@@ -4747,6 +4769,14 @@ export interface components {
              */
             shape: string;
         };
+        /**
+         * TableRenumberOut
+         * @description Số bàn đã đổi mã khi đánh số lại (bàn mã tự đặt kiểu "VIP1" giữ nguyên).
+         */
+        TableRenumberOut: {
+            /** Renumbered */
+            renumbered: number;
+        };
         /** TableSessionOut */
         TableSessionOut: {
             /**
@@ -5268,6 +5298,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renumber_tables_api_v1_tables_renumber_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableRenumberOut"];
                 };
             };
         };

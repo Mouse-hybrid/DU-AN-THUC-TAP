@@ -2,7 +2,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, getErrorMessage } from "../api/client";
 import { createArea, listAreas, updateArea, type Area } from "../api/areas";
-import { createTable, listTables, updateTable, type TableListResponse, type TableUpdate } from "../api/tables";
+import { createTable, listTables, renumberTables, updateTable, type TableListResponse, type TableUpdate } from "../api/tables";
 import type { TableDashboardItem } from "../api/types";
 import { consumeFlash, type FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
@@ -156,6 +156,7 @@ type Dialog =
   | { type: "delete-table"; table: TableDashboardItem }
   | { type: "delete-area"; area: Area }
   | { type: "clear-walls" }
+  | { type: "renumber" }
   /** Bàn tròn: chọn số ghế khi đặt; x/y null = tự tìm ô trống. */
   | { type: "round-seats"; x: number | null; y: number | null };
 
@@ -251,6 +252,23 @@ export function AdminLayoutPage() {
 
   function settle() {
     if (pending.current === 0 && !dragRef.current?.active && deferredRefresh.current) refreshWhenIdle();
+  }
+
+  async function renumber() {
+    setBusy(true);
+    try {
+      const { renumbered } = await renumberTables(createIdempotencyKey());
+      setDialog(null);
+      // Hoàn tác cũ ghi theo mã bàn cũ (vd thêm lại "B5" khi hoàn tác xóa), nên bỏ đi.
+      setHistory([]);
+      await load();
+      setToast({ message: renumbered ? `Đã đánh số lại ${renumbered} bàn.` : "Số bàn đã liên tục, không cần đổi.", type: "success" });
+    } catch (renumberError) {
+      const detail = renumberError instanceof ApiError && renumberError.status === 409 ? renumberError.serverDetail : undefined;
+      setToast({ message: detail ?? getErrorMessage(renumberError), type: "error" });
+    } finally {
+      setBusy(false);
+    }
   }
 
   function remember(entry: UndoEntry | null) {
@@ -1245,6 +1263,16 @@ export function AdminLayoutPage() {
                       <Icon name="history" />
                       {lastUndo ? `Hoàn tác: ${lastUndo.label}` : "Hoàn tác"}
                     </button>
+                    <button
+                      type="button"
+                      className="nova-layout-undo"
+                      disabled={busy}
+                      onClick={() => setDialog({ type: "renumber" })}
+                      title="Đánh lại mã B1, B2, B3… liên tục sau khi xóa hoặc gộp bàn"
+                    >
+                      <Icon name="refresh-cw" />
+                      Đánh số lại bàn
+                    </button>
                   </div>
                 ) : null}
                 {overlapIds.size > 0 ? (
@@ -1577,6 +1605,18 @@ export function AdminLayoutPage() {
         <ConfirmDialog title="Ẩn tầng?" confirmLabel="Ẩn tầng" variant="danger" busy={busy} onCancel={() => setDialog(null)} onConfirm={() => void confirmDeleteArea(dialog.area)}>
           <p>Tầng {dialog.area.name} sẽ bị ẩn. Chỉ ẩn được tầng không còn bàn.</p>
           {dialogError ? <div className="nova-alert" role="alert">{dialogError}</div> : null}
+        </ConfirmDialog>
+      ) : null}
+      {dialog?.type === "renumber" ? (
+        <ConfirmDialog
+          title="Đánh số lại bàn?"
+          confirmLabel="Đánh số lại"
+          busy={busy}
+          onCancel={() => setDialog(null)}
+          onConfirm={() => void renumber()}
+        >
+          <p>Các bàn mã dạng B1, B2… được đánh lại liên tục theo tầng rồi theo vị trí (trên xuống, trái sang). Bàn đặt tên riêng (vd VIP1) giữ nguyên.</p>
+          <p>Chỉ làm được khi mọi bàn đều trống. Nhớ báo nhân viên số bàn mới; không hoàn tác được bằng Ctrl+Z.</p>
         </ConfirmDialog>
       ) : null}
       {dialog?.type === "clear-walls" ? (

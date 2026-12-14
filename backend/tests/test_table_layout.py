@@ -61,13 +61,15 @@ def test_create_table_is_idempotent_and_listed(client, seed, db_session_factory)
     assert "TABLE_CREATED" in _actions(db_session_factory)
 
 
-def test_create_table_auto_code_skips_used_and_hidden(client, seed, db_session_factory):
+def test_create_table_auto_code_reuses_number_of_deleted_table(client, seed, db_session_factory):
+    """Xóa bàn thì nhả mã (đổi sang "B1 (đã xóa ...)"): bàn mới, hoặc hoàn tác, dùng lại B1."""
     sup = login(client, "supervisor_test")
     area = _create_area(client, sup)
     b1 = _create_table(client, sup, area["id"]).json()
     assert b1["code"] == "B1"
-    client.patch(f"/api/v1/tables/{b1['id']}", json={"is_active": False}, headers=sup)
-    assert _create_table(client, sup, area["id"]).json()["code"] == "B2"
+    hidden = client.patch(f"/api/v1/tables/{b1['id']}", json={"is_active": False}, headers=sup)
+    assert hidden.json()["code"].startswith("B1 (đã xóa ")
+    assert _create_table(client, sup, area["id"]).json()["code"] == "B1"
 
 
 def test_create_table_rejects_bad_input(client, seed, db_session_factory):
