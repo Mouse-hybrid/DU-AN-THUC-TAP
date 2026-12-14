@@ -267,7 +267,7 @@ export function OrderSummaryPage({ embeddedTableId, onChanged }: OrderSummaryPag
                           editable={false}
                           onUpdate={noopItemUpdate}
                           onRemove={noopItemRemove}
-                          actions={overrides.actionsFor(order.id, order.status, item)}
+                          actions={overrides.actionsFor(order.id, order.status, item, order.current_version)}
                         />
                       ))}
                     </div>

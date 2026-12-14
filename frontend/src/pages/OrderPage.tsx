@@ -175,7 +175,9 @@ export function OrderPage() {
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         await loadPage(true);
-        setToast({ message: conflictMessage ?? orderErrorMessage(error), type: "error" });
+        // Lệch phiên bản đơn (máy khác vừa sửa) thì báo đúng lý do, không dùng câu chung của thao tác.
+        const versionConflict = error.serverDetail?.includes("phiên bản");
+        setToast({ message: versionConflict ? orderErrorMessage(error) : conflictMessage ?? orderErrorMessage(error), type: "error" });
       } else {
         setToast({ message: orderErrorMessage(error), type: "error" });
       }
@@ -208,7 +210,7 @@ export function OrderPage() {
     const actionKey = `update:${item.id}`;
     void runItemMutation(actionKey, async () => {
       const key = createIdempotencyKey();
-      await updateItem(order.id, item.id, { quantity, note }, key);
+      await updateItem(order.id, item.id, { quantity, note }, key, order.current_version);
       await loadOrder(order.id);
       setToast({ message: `Đã cập nhật ${item.menu_item_name}.`, type: "success" });
     });
@@ -219,7 +221,7 @@ export function OrderPage() {
     const actionKey = `remove:${item.id}`;
     void runItemMutation(actionKey, async () => {
       const key = createIdempotencyKey();
-      await removeItem(order.id, item.id, key);
+      await removeItem(order.id, item.id, key, order.current_version);
       await loadOrder(order.id);
       setToast({ message: `Đã xóa ${item.menu_item_name} khỏi đơn.`, type: "success" });
     });
