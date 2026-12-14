@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { getErrorMessage } from "../api/client";
-import { createStation, listStations, updateStation, type KitchenStation } from "../api/kitchen";
+import { ApiError, getErrorMessage } from "../api/client";
+import { createStation, deleteStation, listStations, updateStation, type KitchenStation } from "../api/kitchen";
 import type { FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { StatusBadge } from "../components/StatusBadge";
 import { StateCard } from "../components/StateCard";
 import { Toast } from "../components/Toast";
 import { createIdempotencyKey } from "../utils/idempotency";
 
-/** Quản lý trạm bếp (quyền MENU_WRITE): tạo, đổi tên, bật/tắt. Không xóa để phiếu cũ giữ liên kết. */
+/** Quản lý trạm bếp (quyền MENU_WRITE): tạo, đổi tên, bật/tắt, xóa trạm tạo nhầm (chưa gắn món, chưa có phiếu). */
 export function AdminStationsPage() {
   const [stations, setStations] = useState<KitchenStation[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -19,6 +20,7 @@ export function AdminStationsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const [toast, setToast] = useState<FlashMessage | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<KitchenStation | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -44,7 +46,9 @@ export function AdminStationsPage() {
       setToast({ message, type: "success" });
       return true;
     } catch (actionError) {
-      setToast({ message: getErrorMessage(actionError), type: "error" });
+      // 409 có lý do cụ thể từ server (vd "Trạm 'X' đang gắn 3 món…") thì báo đúng lý do đó.
+      const detail = actionError instanceof ApiError && actionError.status === 409 ? actionError.serverDetail : undefined;
+      setToast({ message: detail ?? getErrorMessage(actionError), type: "error" });
       return false;
     } finally {
       setBusyId(null);
@@ -110,7 +114,7 @@ export function AdminStationsPage() {
                       />
                     ) : (
                       <span className="nova-cfg-title">
-                        <strong>{station.name}</strong>
+                        <strong title={station.name}>{station.name}</strong>
                         <StatusBadge status={station.is_active ? "READY" : "UNAVAILABLE"} label={station.is_active ? "Đang dùng" : "Đã tắt"} />
                       </span>
                     )}
@@ -137,6 +141,7 @@ export function AdminStationsPage() {
                           >
                             {station.is_active ? "Tắt" : "Bật"}
                           </Button>
+                          <Button variant="danger-outline" type="button" accessibleLabel={`Xóa trạm ${station.name}`} disabled={busyId !== null} onClick={() => setDeleteTarget(station)}>Xóa</Button>
                         </>
                       )}
                     </span>
@@ -147,6 +152,18 @@ export function AdminStationsPage() {
           </div>
         ) : null}
       </main>
+      {deleteTarget ? (
+        <ConfirmDialog
+          title={`Xóa trạm ${deleteTarget.name}?`}
+          confirmLabel="Xóa trạm"
+          variant="danger"
+          busy={busyId === deleteTarget.id}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => void run(deleteTarget.id, () => deleteStation(deleteTarget.id, createIdempotencyKey()), `Đã xóa trạm ${deleteTarget.name}.`).finally(() => setDeleteTarget(null))}
+        >
+          <p>Chỉ xóa được trạm chưa gắn món và chưa có phiếu bếp nào. Trạm đã dùng thì bấm Tắt để giữ lịch sử.</p>
+        </ConfirmDialog>
+      ) : null}
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
     </AppShell>
   );

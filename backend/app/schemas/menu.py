@@ -81,6 +81,12 @@ class MenuCategoryUpdate(BaseModel):
     is_active: bool | None = None
 
 
+class MenuCategoryOrder(BaseModel):
+    """Thứ tự mới của toàn bộ nhóm món (kéo thả): id theo thứ tự hiển thị từ trên xuống."""
+
+    ids: list[uuid.UUID] = Field(min_length=1, max_length=500)
+
+
 class ModifierOptionOut(BaseModel):
     id: uuid.UUID
     name: str

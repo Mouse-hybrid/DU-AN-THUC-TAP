@@ -344,7 +344,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Menu Category
+         * @description Chỉ xóa nhóm chưa có món nào; còn món thì chuyển món sang nhóm khác hoặc tắt nhóm.
+         */
+        delete: operations["delete_menu_category_api_v1_menu_categories__category_id__delete"];
         options?: never;
         head?: never;
         /**
@@ -352,6 +356,26 @@ export interface paths {
          * @description Ẩn nhóm = `is_active: false` (không xóa, để món cũ vẫn giữ liên kết).
          */
         patch: operations["update_menu_category_api_v1_menu_categories__category_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/menu/categories/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Reorder Menu Categories
+         * @description Gửi đủ mọi nhóm của cửa hàng, mỗi id một lần; sort_order = vị trí (1, 2, 3...).
+         */
+        put: operations["reorder_menu_categories_api_v1_menu_categories_order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/menu": {
@@ -1196,7 +1220,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Kitchen Station
+         * @description Xóa trạm tạo nhầm. Trạm đã gắn món hoặc đã có phiếu bếp (lịch sử) thì 409: tắt trạm.
+         */
+        delete: operations["delete_kitchen_station_api_v1_kitchen_stations__station_id__delete"];
         options?: never;
         head?: never;
         /** Update Kitchen Station */
@@ -3037,6 +3065,14 @@ export interface components {
              * @default true
              */
             is_active: boolean;
+        };
+        /**
+         * MenuCategoryOrder
+         * @description Thứ tự mới của toàn bộ nhóm món (kéo thả): id theo thứ tự hiển thị từ trên xuống.
+         */
+        MenuCategoryOrder: {
+            /** Ids */
+            ids: string[];
         };
         /** MenuCategoryOut */
         MenuCategoryOut: {
@@ -5586,6 +5622,35 @@ export interface operations {
             };
         };
     };
+    delete_menu_category_api_v1_menu_categories__category_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_menu_category_api_v1_menu_categories__category_id__patch: {
         parameters: {
             query?: never;
@@ -5608,6 +5673,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MenuCategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_menu_categories_api_v1_menu_categories_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuCategoryOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuCategoryOut"][];
                 };
             };
             /** @description Validation Error */
@@ -7200,6 +7298,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["KitchenStationOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_kitchen_station_api_v1_kitchen_stations__station_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                station_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -9,6 +9,7 @@ GET /api/v1/kitchen/queue     — các món đang chờ/đang nấu, cũ nhất 
 GET /api/v1/kitchen/stations  — danh sách trạm bếp của outlet (để gán món vào trạm).
 POST /api/v1/kitchen/stations — tạo trạm (MENU_WRITE, Idempotency-Key). Backlog R10.
 PATCH /api/v1/kitchen/stations/{station_id} — đổi tên, bật/tắt trạm (MENU_WRITE).
+DELETE /api/v1/kitchen/stations/{station_id} — xóa trạm chưa gắn món, chưa có phiếu bếp nào.
 GET /api/v1/kitchen/expeditor — màn điều phối: món đang làm gom theo bàn (specs/006).
 
 Hàng đợi xếp theo ưu tiên món (RUSH > VIP > ALLERGY > NORMAL); cùng mức thì món xếp theo giờ nên
@@ -28,7 +29,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.audit import write_audit_log
@@ -375,6 +376,46 @@ def update_kitchen_station(
     result = KitchenStationOut.model_validate(station)
     session.commit()
     return result
+
+
+@router.delete(
+    "/stations/{station_id}", response_model=None, status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_kitchen_station(
+    station_id: uuid.UUID,
+    current: CurrentStaff = Depends(require_permission(Permission.MENU_WRITE)),
+    session: Session = Depends(get_session),
+) -> None:
+    """Xóa trạm tạo nhầm. Trạm đã gắn món hoặc đã có phiếu bếp (lịch sử) thì 409: tắt trạm."""
+    station = session.get(KitchenStation, station_id)
+    if station is None or station.outlet_id != current.outlet_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Không tìm thấy trạm bếp")
+    items = session.scalar(
+        select(func.count()).select_from(MenuItem).where(MenuItem.station_id == station.id)
+    )
+    if items:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail=f"Trạm '{station.name}' đang gắn {items} món. "
+            "Chuyển món sang trạm khác hoặc tắt trạm thay vì xóa",
+        )
+    used = select(KitchenQueue.id).where(KitchenQueue.station_id == station.id).limit(1)
+    if session.scalar(used):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail=f"Trạm '{station.name}' đã có phiếu bếp trong lịch sử. Hãy tắt trạm thay vì xóa",
+        )
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="KITCHEN_STATION_DELETED",
+        entity_type="kitchen_station",
+        entity_id=station.id,
+        payload={"name": station.name},
+    )
+    session.delete(station)
+    session.commit()
 
 
 _EXPEDITOR_ITEM_STATUSES = ("SENT", "ACCEPTED", "PREPARING", "READY", "REFIRED")

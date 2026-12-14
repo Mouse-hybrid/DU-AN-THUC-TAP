@@ -4469,7 +4469,7 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 .nova-category-layout .nova-admin-add-form { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
 /* Cột cố định (kể cả cột nút) để mọi hàng thẳng nhau dù nút "Bật nhóm"/"Tắt nhóm" dài ngắn khác nhau */
 @media (min-width: 761px) {
-  .nova-admin-row { grid-template-columns: minmax(0, 1fr) 88px 96px 200px; align-items: center; gap: var(--nova-space-3); }
+  .nova-admin-row { grid-template-columns: 32px minmax(0, 1fr) 96px 240px; align-items: center; gap: var(--nova-space-3); }
   .nova-admin-row .nova-row-actions { justify-content: flex-end; }
 }
 .nova-admin-row > .nova-field input { min-height: 40px; height: 40px; }
@@ -4481,8 +4481,22 @@ a.nova-dash-table { color: inherit; text-decoration: none; }
 @media (max-width: 760px) { .nova-admin-row--head { display: none; } }
 
 /* ---- Trạm bếp (14/12): mỗi trạm một dòng (tên + trạng thái bên trái, nút bên phải), huy hiệu dạng viên như Nhóm món ---- */
-.nova-station-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--nova-space-2); }
-.nova-station-list > li { padding: var(--nova-space-2) var(--nova-space-3); }
+.nova-station-list { grid-template-columns: minmax(0, 1fr); gap: var(--nova-space-2); }
+.nova-station-list > li { padding: var(--nova-space-1) var(--nova-space-3); }
 .nova-station-list .nova-cfg-row { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--nova-space-2); }
 .nova-station-list .nova-cfg-row > input { flex: 1 1 160px; }
 .nova-station-list .nova-cfg-title { align-items: center; }
+
+/* Nhóm món kéo thả (14/12): tay nắm ⋮⋮ kéo được, phím mũi tên lên/xuống cũng đổi chỗ */
+.nova-category-row { cursor: grab; transition: background-color 120ms ease, opacity 120ms ease; }
+.nova-category-row--dragging { opacity: 0.45; }
+.nova-category-row:hover { background: var(--nova-color-canvas); }
+.nova-category-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nova-drag-handle { display: grid; place-items: center; width: 32px; height: 40px; padding: 0; border: 0; border-radius: var(--nova-radius-small); background: transparent; color: var(--nova-color-muted); font-size: 16px; letter-spacing: -3px; cursor: grab; }
+.nova-drag-handle:hover, .nova-drag-handle:focus-visible { background: var(--nova-color-soft); color: var(--nova-color-ink); outline: none; box-shadow: 0 0 0 2px var(--nova-color-primary); }
+@media (prefers-reduced-motion: reduce) { .nova-category-row { transition: none; } }
+/* Trạm bếp: giữ một dòng, tên dài thì cắt "…" (đủ tên ở title) thay vì đẩy nút xuống dòng */
+.nova-station-list .nova-cfg-row { flex-wrap: nowrap; }
+.nova-station-list .nova-cfg-title { flex: 1 1 auto; flex-wrap: nowrap; overflow: hidden; }
+.nova-station-list .nova-cfg-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nova-station-list .nova-cfg-title .nova-status-badge, .nova-station-list .nova-cfg-actions { flex: 0 0 auto; flex-wrap: nowrap; }
