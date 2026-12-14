@@ -6,6 +6,7 @@ OUTLET_SETTINGS_UPDATED với giá trị trước/sau của các trường đã 
 
 - `qr_send_mode`: món khách gọi qua QR vào bếp ngay (DIRECT, mặc định) hay chờ phục vụ xác nhận
   (CONFIRM). Đổi chế độ chỉ áp cho lần gửi món sau; món đang chờ xác nhận vẫn chờ.
+- `name`, `address`: tên và địa chỉ nhà hàng (in trên hóa đơn). Tên không được để trống.
 - `vat_rate`, `prices_include_vat`, `service_charge_rate` (specs/003-vat-hoa-don): mặc định tắt.
   Đơn chốt tỉ lệ lúc yêu cầu thanh toán, nên đổi ở đây chỉ áp cho đơn yêu cầu thanh toán sau.
 """
@@ -14,7 +15,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.audit import write_audit_log
@@ -27,6 +28,8 @@ from app.schemas.outlet import OutletSettingsOut, OutletSettingsUpdate
 router = APIRouter(prefix="/outlet", tags=["outlet"])
 
 _FIELDS = (
+    "name",
+    "address",
     "qr_send_mode",
     "vat_rate",
     "prices_include_vat",
@@ -39,6 +42,8 @@ _FIELDS = (
 
 def _out(outlet: Outlet) -> OutletSettingsOut:
     return OutletSettingsOut(
+        name=outlet.name,
+        address=outlet.address,
         qr_send_mode=outlet.qr_send_mode,
         vat_rate=Decimal(outlet.vat_rate or 0),
         prices_include_vat=bool(outlet.prices_include_vat),
@@ -73,6 +78,12 @@ def update_outlet_settings(
         after = getattr(payload, name)
         if after is None:
             continue
+        if name in ("name", "address"):
+            after = after.strip() or None  # địa chỉ rỗng = xóa
+            if name == "name" and after is None:
+                raise HTTPException(
+                    status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Tên nhà hàng không được để trống"
+                )
         if isinstance(after, str) and name.startswith("bank_"):
             after = after.strip().upper() if name == "bank_account_name" else after.strip()
             after = after or None  # chuỗi rỗng = xóa

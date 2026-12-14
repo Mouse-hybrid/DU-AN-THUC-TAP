@@ -15,6 +15,8 @@ class OutletSettingsOut(BaseModel):
     nhận rồi mới gửi bếp. `vat_rate`, `service_charge_rate`: % (0 = tắt). `prices_include_vat`:
     giá thực đơn đã gồm VAT. Đổi thuế/phí chỉ áp cho đơn chưa yêu cầu thanh toán."""
 
+    name: str = ""
+    address: str | None = None
     qr_send_mode: QrSendMode
     vat_rate: Decimal = Decimal("0")
     prices_include_vat: bool = False
@@ -28,6 +30,9 @@ class OutletSettingsUpdate(BaseModel):
     """Gửi trường nào đổi trường đó. Trần 20% và 30% chỉ để chặn gõ nhầm, không phải con số
     nghiệp vụ (specs/003-vat-hoa-don data-model)."""
 
+    # Tên in trên hóa đơn, màn hình; không được để trống. Địa chỉ: gửi chuỗi rỗng để xóa.
+    name: str | None = Field(default=None, max_length=255)
+    address: str | None = Field(default=None, max_length=500)
     qr_send_mode: QrSendMode | None = None
     vat_rate: Decimal | None = Field(default=None, ge=0, le=20, decimal_places=2)
     prices_include_vat: bool | None = None

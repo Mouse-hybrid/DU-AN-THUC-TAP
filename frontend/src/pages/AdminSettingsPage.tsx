@@ -60,6 +60,10 @@ export function AdminSettingsPage() {
   const [bankName, setBankName] = useState("");
   const [bankSaving, setBankSaving] = useState(false);
   const [bankError, setBankError] = useState("");
+  const [outletName, setOutletName] = useState("");
+  const [outletAddress, setOutletAddress] = useState("");
+  const [infoSaving, setInfoSaving] = useState(false);
+  const [infoError, setInfoError] = useState("");
 
   const load = useCallback(async () => {
     setState("loading");
@@ -72,6 +76,8 @@ export function AdminSettingsPage() {
       setBankBin(loaded.bank_bin ?? "");
       setBankNo(loaded.bank_account_no ?? "");
       setBankName(loaded.bank_account_name ?? "");
+      setOutletName(loaded.name);
+      setOutletAddress(loaded.address ?? "");
       setState("ready");
     } catch (loadError) {
       setError(getErrorMessage(loadError));
@@ -104,6 +110,26 @@ export function AdminSettingsPage() {
       setTaxError(getErrorMessage(saveError));
     } finally {
       setTaxSaving(false);
+    }
+  }
+
+  async function saveInfo(event: FormEvent) {
+    event.preventDefault();
+    if (infoSaving) return;
+    const name = outletName.trim();
+    if (!name) return setInfoError("Nhập tên nhà hàng.");
+    setInfoError("");
+    setInfoSaving(true);
+    try {
+      const saved = await updateOutletSettings({ name, address: outletAddress.trim() }, createIdempotencyKey());
+      setSettings(saved);
+      setOutletName(saved.name);
+      setOutletAddress(saved.address ?? "");
+      setToast({ message: "Đã lưu thông tin nhà hàng.", type: "success" });
+    } catch (saveError) {
+      setInfoError(getErrorMessage(saveError));
+    } finally {
+      setInfoSaving(false);
     }
   }
 
@@ -154,6 +180,22 @@ export function AdminSettingsPage() {
         {state === "loading" ? <StateCard kind="loading" title="Đang tải cài đặt" message="Vui lòng chờ trong giây lát." /> : null}
         {state === "error" ? <StateCard kind="error" title="Không thể tải cài đặt" message={error} onRetry={() => void load()} /> : null}
         <div className="nova-cfg-grid">
+        {state === "ready" && settings ? (
+          <form className="nova-settings-card" aria-labelledby="nova-outlet-info-title" onSubmit={(event) => void saveInfo(event)} noValidate>
+            <h2 id="nova-outlet-info-title">Thông tin nhà hàng</h2>
+            <p className="nova-readonly-note">Tên và địa chỉ in trên hóa đơn.</p>
+            <div className="nova-field">
+              <label htmlFor="nova-outlet-name">Tên nhà hàng</label>
+              <input id="nova-outlet-name" value={outletName} maxLength={255} disabled={infoSaving} onChange={(event) => setOutletName(event.target.value)} />
+            </div>
+            <div className="nova-field">
+              <label htmlFor="nova-outlet-address">Địa chỉ</label>
+              <input id="nova-outlet-address" value={outletAddress} maxLength={500} disabled={infoSaving} onChange={(event) => setOutletAddress(event.target.value)} />
+            </div>
+            {infoError ? <div className="nova-alert" role="alert">{infoError}</div> : null}
+            <Button variant="primary" type="submit" accessibleLabel="Lưu thông tin nhà hàng" busy={infoSaving}>Lưu</Button>
+          </form>
+        ) : null}
         {state === "ready" && settings ? (
           <section className="nova-settings-card" aria-labelledby="nova-qr-mode-title">
             <h2 id="nova-qr-mode-title">Món khách gọi qua QR</h2>

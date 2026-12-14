@@ -3608,6 +3608,13 @@ export interface components {
          */
         OutletSettingsOut: {
             /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Address */
+            address?: string | null;
+            /**
              * Qr Send Mode
              * @enum {string}
              */
@@ -3640,6 +3647,10 @@ export interface components {
          *     nghiệp vụ (specs/003-vat-hoa-don data-model).
          */
         OutletSettingsUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Address */
+            address?: string | null;
             /** Qr Send Mode */
             qr_send_mode?: ("DIRECT" | "CONFIRM") | null;
             /** Vat Rate */
