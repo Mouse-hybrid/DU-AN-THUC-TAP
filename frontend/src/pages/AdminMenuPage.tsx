@@ -3,17 +3,19 @@ import { Link } from "react-router-dom";
 import { ApiError } from "../api/client";
 import {
   createCategory,
+  deleteCategory,
   listCategories,
   listMenu,
+  reorderCategories,
   updateCategory,
   updateMenuItem,
   type MenuCategory,
-  type MenuCategoryUpdate,
   type MenuItem,
 } from "../api/menu";
 import { consumeFlash, type FlashMessage } from "../auth/storage";
 import { AppShell } from "../components/AppShell";
 import { Button } from "../components/Button";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Icon } from "../components/Icon";
 import { MenuThumb } from "../components/MenuThumb";
 import { Pagination } from "../components/Pagination";
@@ -23,20 +25,13 @@ import { Toast } from "../components/Toast";
 import { adminErrorMessage } from "../utils/errorMessages";
 import { formatVnd } from "../utils/format";
 import { createIdempotencyKey } from "../utils/idempotency";
+import { moveItem } from "../utils/reorder";
 
 const MAX_NAME_LENGTH = 100;
-const MAX_SORT_ORDER = 10_000;
 const CATEGORY_ERRORS = {
   notFound: "Không tìm thấy nhóm món. Danh sách đã được tải lại.",
   conflict: "Tên nhóm món đã tồn tại hoặc dữ liệu đã thay đổi. Danh sách đã được tải lại.",
 };
-
-function parseSortOrder(value: string): number | null {
-  const trimmed = value.trim();
-  if (!/^\d{1,5}$/.test(trimmed)) return null;
-  const parsed = Number(trimmed);
-  return parsed <= MAX_SORT_ORDER ? parsed : null;
-}
 
 function validateName(value: string): string {
   const name = value.trim();
@@ -47,79 +42,107 @@ function validateName(value: string): string {
 
 interface CategoryRowProps {
   category: MenuCategory;
+  index: number;
+  total: number;
   busy: boolean;
   disabled: boolean;
-  onSave: (category: MenuCategory, patch: MenuCategoryUpdate) => void;
+  dragging: boolean;
+  onRename: (category: MenuCategory, name: string) => void;
   onToggle: (category: MenuCategory) => void;
+  onDelete: (category: MenuCategory) => void;
+  /** from: vị trí nguồn (phím mũi tên) hoặc id nhóm đang kéo (thả chuột). */
+  onMove: (from: number | string, to: number) => void;
+  onDragStart: (index: number) => void;
+  onDragEnd: () => void;
 }
 
-function CategoryRow({ category, busy, disabled, onSave, onToggle }: CategoryRowProps) {
+function CategoryRow({ category, index, total, busy, disabled, dragging, onRename, onToggle, onDelete, onMove, onDragStart, onDragEnd }: CategoryRowProps) {
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState(category.name);
-  const [sortOrder, setSortOrder] = useState(String(category.sort_order));
   const [touched, setTouched] = useState(false);
-
   const nameError = validateName(name);
-  const parsedOrder = parseSortOrder(sortOrder);
-  const orderError = parsedOrder === null ? `Thứ tự là số nguyên từ 0 đến ${MAX_SORT_ORDER.toLocaleString("vi-VN")}.` : "";
-  const changed = name.trim() !== category.name || parsedOrder !== category.sort_order;
+  const locked = disabled || busy;
 
   function save() {
     setTouched(true);
-    if (nameError || orderError || !changed || parsedOrder === null) return;
-    const patch: MenuCategoryUpdate = {};
-    if (name.trim() !== category.name) patch.name = name.trim();
-    if (parsedOrder !== category.sort_order) patch.sort_order = parsedOrder;
-    onSave(category, patch);
+    if (nameError) return;
+    if (name.trim() === category.name) return setEditing(false);
+    onRename(category, name.trim());
   }
 
   return (
-    <li className="nova-admin-row">
-      <div className="nova-field">
-        <label className="nova-visually-hidden" htmlFor={`category-name-${category.id}`}>Tên nhóm</label>
-        <input
-          id={`category-name-${category.id}`}
-          value={name}
-          maxLength={MAX_NAME_LENGTH + 20}
-          aria-invalid={touched && Boolean(nameError)}
-          disabled={disabled || busy}
-          onChange={(event) => setName(event.target.value)}
-        />
-        {touched && nameError ? <p className="nova-field-error">{nameError}</p> : null}
-      </div>
-      <div className="nova-field">
-        <label className="nova-visually-hidden" htmlFor={`category-order-${category.id}`}>Thứ tự</label>
-        <input
-          id={`category-order-${category.id}`}
-          inputMode="numeric"
-          value={sortOrder}
-          aria-invalid={touched && Boolean(orderError)}
-          disabled={disabled || busy}
-          onChange={(event) => setSortOrder(event.target.value)}
-        />
-        {touched && orderError ? <p className="nova-field-error">{orderError}</p> : null}
-      </div>
+    <li
+      className={`nova-admin-row nova-category-row${dragging ? " nova-category-row--dragging" : ""}`}
+      draggable={!locked && !editing}
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", category.id);
+        onDragStart(index);
+      }}
+      onDragOver={(event) => event.preventDefault()}
+      onDragEnd={onDragEnd}
+      onDrop={(event) => {
+        event.preventDefault();
+        onMove(event.dataTransfer.getData("text/plain"), index);
+      }}
+    >
+      <button
+        type="button"
+        className="nova-drag-handle"
+        data-drag-id={category.id}
+        aria-label={`Đổi thứ tự nhóm ${category.name}: kéo, hoặc bấm phím mũi tên lên/xuống. Đang ở vị trí ${index + 1}/${total}`}
+        title="Kéo để đổi thứ tự"
+        disabled={locked}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowUp" && index > 0) { event.preventDefault(); onMove(index, index - 1); }
+          if (event.key === "ArrowDown" && index < total - 1) { event.preventDefault(); onMove(index, index + 1); }
+        }}
+      >
+        <span aria-hidden="true">⋮⋮</span>
+      </button>
+      {editing ? (
+        <div className="nova-field">
+          <label className="nova-visually-hidden" htmlFor={`category-name-${category.id}`}>Tên nhóm</label>
+          <input
+            id={`category-name-${category.id}`}
+            value={name}
+            maxLength={MAX_NAME_LENGTH + 20}
+            aria-invalid={touched && Boolean(nameError)}
+            disabled={locked}
+            autoFocus
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") save();
+              if (event.key === "Escape") { setName(category.name); setEditing(false); }
+            }}
+          />
+          {touched && nameError ? <p className="nova-field-error">{nameError}</p> : null}
+        </div>
+      ) : (
+        <strong className="nova-category-name">{category.name}</strong>
+      )}
       <StatusBadge status={category.is_active ? "READY" : "UNAVAILABLE"} label={category.is_active ? "Đang bật" : "Đã tắt"} />
       <div className="nova-row-actions">
-        <Button
-          variant="secondary"
-          type="button"
-          accessibleLabel={`Lưu nhóm món ${category.name}`}
-          busy={busy}
-          busyLabel="Đang lưu…"
-          disabled={disabled || !changed}
-          onClick={save}
-        >
-          Lưu
-        </Button>
-        <Button
-          variant={category.is_active ? "danger-outline" : "secondary"}
-          type="button"
-          accessibleLabel={`${category.is_active ? "Tắt" : "Bật"} nhóm món ${category.name}`}
-          disabled={disabled || busy}
-          onClick={() => onToggle(category)}
-        >
-          {category.is_active ? "Tắt nhóm" : "Bật nhóm"}
-        </Button>
+        {editing ? (
+          <>
+            <Button variant="primary" type="button" accessibleLabel={`Lưu tên nhóm ${category.name}`} busy={busy} busyLabel="Đang lưu…" disabled={disabled} onClick={save}>Lưu</Button>
+            <Button variant="secondary" type="button" accessibleLabel="Bỏ sửa tên" disabled={locked} onClick={() => { setName(category.name); setTouched(false); setEditing(false); }}>Bỏ</Button>
+          </>
+        ) : (
+          <>
+            <Button variant="secondary" type="button" accessibleLabel={`Sửa tên nhóm ${category.name}`} disabled={locked} onClick={() => setEditing(true)}>Sửa</Button>
+            <Button
+              variant={category.is_active ? "danger-outline" : "secondary"}
+              type="button"
+              accessibleLabel={`${category.is_active ? "Tắt" : "Bật"} nhóm món ${category.name}`}
+              disabled={locked}
+              onClick={() => onToggle(category)}
+            >
+              {category.is_active ? "Tắt" : "Bật"}
+            </Button>
+            <Button variant="danger-outline" type="button" accessibleLabel={`Xóa nhóm món ${category.name}`} disabled={locked} onClick={() => onDelete(category)}>Xóa</Button>
+          </>
+        )}
       </div>
     </li>
   );
@@ -136,7 +159,9 @@ export function AdminMenuPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
   const [newName, setNewName] = useState("");
-  const [newOrder, setNewOrder] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<MenuCategory | null>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const dragRef = useRef<number | null>(null);
   const [createSubmitted, setCreateSubmitted] = useState(false);
   const [creating, setCreating] = useState(false);
   const [toast, setToast] = useState<FlashMessage | null>(() => consumeFlash());
@@ -200,14 +225,13 @@ export function AdminMenuPage() {
   const pageCount = Math.max(1, Math.ceil(visibleItems.length / MENU_PAGE_SIZE));
   const currentPage = paging.key === filterKey ? Math.min(paging.page, pageCount) : 1;
   const pageItems = visibleItems.slice((currentPage - 1) * MENU_PAGE_SIZE, currentPage * MENU_PAGE_SIZE);
+  // Nhóm mới thêm vào cuối danh sách; muốn đổi chỗ thì kéo thả.
   const nextSortOrder = useMemo(
-    () => Math.min(MAX_SORT_ORDER, categories.reduce((max, category) => Math.max(max, category.sort_order), -1) + 1),
+    () => categories.reduce((max, category) => Math.max(max, category.sort_order), 0) + 1,
     [categories],
   );
 
   const newNameError = validateName(newName);
-  const newOrderValue = newOrder.trim() === "" ? nextSortOrder : parseSortOrder(newOrder);
-  const newOrderError = newOrderValue === null ? `Thứ tự là số nguyên từ 0 đến ${MAX_SORT_ORDER.toLocaleString("vi-VN")}.` : "";
 
   async function runMutation(actionKey: string, action: () => Promise<string>) {
     if (mutationInFlight.current.has(actionKey)) return;
@@ -222,7 +246,9 @@ export function AdminMenuPage() {
       if (mutationError instanceof ApiError && (mutationError.status === 409 || mutationError.status === 404)) {
         await load(true);
       }
-      setToast({ message: adminErrorMessage(mutationError, CATEGORY_ERRORS), type: "error" });
+      // 409 có lý do cụ thể từ server (vd "Nhóm 'X' đang có 3 món…") thì báo đúng lý do đó.
+      const detail = mutationError instanceof ApiError && mutationError.status === 409 ? mutationError.serverDetail : undefined;
+      setToast({ message: detail ?? adminErrorMessage(mutationError, CATEGORY_ERRORS), type: "error" });
     } finally {
       mutationInFlight.current.delete(actionKey);
       setBusyIds((current) => {
@@ -236,13 +262,12 @@ export function AdminMenuPage() {
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setCreateSubmitted(true);
-    if (newNameError || newOrderError || newOrderValue === null || creating) return;
+    if (newNameError || creating) return;
     setCreating(true);
     try {
       await runMutation("create", async () => {
-        await createCategory({ name: newName.trim(), sort_order: newOrderValue, is_active: true }, createIdempotencyKey());
+        await createCategory({ name: newName.trim(), sort_order: nextSortOrder, is_active: true }, createIdempotencyKey());
         setNewName("");
-        setNewOrder("");
         setCreateSubmitted(false);
         return `Đã thêm nhóm ${newName.trim()}.`;
       });
@@ -251,11 +276,46 @@ export function AdminMenuPage() {
     }
   }
 
-  function saveCategory(category: MenuCategory, patch: MenuCategoryUpdate) {
+  function renameCategory(category: MenuCategory, name: string) {
     void runMutation(`save:${category.id}`, async () => {
-      await updateCategory(category.id, patch, createIdempotencyKey());
-      return `Đã lưu nhóm ${patch.name ?? category.name}.`;
+      await updateCategory(category.id, { name }, createIdempotencyKey());
+      return `Đã đổi tên nhóm thành ${name}.`;
     });
+  }
+
+  /** Kéo thả (from = id nhóm đang kéo) hoặc phím mũi tên (from = vị trí); đổi trên màn hình ngay rồi lưu cả danh sách. */
+  function moveCategory(from: number | string, to: number) {
+    const byId = typeof from === "string" ? categories.findIndex((category) => category.id === from) : from;
+    const source = byId >= 0 ? byId : dragRef.current;
+    dragRef.current = null;
+    setDragIndex(null);
+    if (source === null || source === to || busyIds.has("reorder")) return;
+    const next = moveItem(categories, source, to);
+    const movedId = next[to]?.id;
+    setCategories(next);
+    void runMutation("reorder", async () => {
+      try {
+        await reorderCategories(next.map((category) => category.id), createIdempotencyKey());
+      } catch (reorderError) {
+        await load(true); // lưu không được thì trả danh sách về đúng thứ tự trên server
+        throw reorderError;
+      }
+      return "Đã đổi thứ tự nhóm món.";
+    }).then(() => {
+      // Bấm phím mũi tên: nút bị khóa lúc lưu nên mất focus; trả focus về tay nắm của nhóm vừa dời.
+      if (typeof from === "number" && movedId) {
+        requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-drag-id="${movedId}"]`)?.focus());
+      }
+    });
+  }
+
+  function confirmDelete() {
+    const target = deleteTarget;
+    if (!target) return;
+    void runMutation(`delete:${target.id}`, async () => {
+      await deleteCategory(target.id, createIdempotencyKey());
+      return `Đã xóa nhóm ${target.name}.`;
+    }).finally(() => setDeleteTarget(null));
   }
 
   function toggleCategory(category: MenuCategory) {
@@ -426,19 +486,6 @@ export function AdminMenuPage() {
                   />
                   {createSubmitted && newNameError ? <p className="nova-field-error">{newNameError}</p> : null}
                 </div>
-                <div className="nova-field">
-                  <label htmlFor="nova-new-category-order">Thứ tự</label>
-                  <input
-                    id="nova-new-category-order"
-                    inputMode="numeric"
-                    value={newOrder}
-                    placeholder={String(nextSortOrder)}
-                    aria-invalid={createSubmitted && Boolean(newOrderError)}
-                    disabled={creating}
-                    onChange={(event) => setNewOrder(event.target.value)}
-                  />
-                  {createSubmitted && newOrderError ? <p className="nova-field-error">{newOrderError}</p> : null}
-                </div>
                 <Button variant="primary" type="submit" accessibleLabel="Thêm nhóm món" busy={creating} busyLabel="Đang thêm…" disabled={anyBusy && !creating}>
                   Thêm nhóm
                 </Button>
@@ -452,17 +499,24 @@ export function AdminMenuPage() {
               ) : (
                 <>
                 <div className="nova-admin-row nova-admin-row--head" aria-hidden="true">
-                  <span>Tên nhóm</span><span>Thứ tự</span><span>Trạng thái</span><span />
+                  <span /><span>Tên nhóm (kéo ⋮⋮ để đổi thứ tự)</span><span>Trạng thái</span><span />
                 </div>
                 <ul className="nova-admin-list">
-                  {categories.map((category) => (
+                  {categories.map((category, index) => (
                     <CategoryRow
-                      key={`${category.id}:${category.name}:${category.sort_order}:${String(category.is_active)}`}
+                      key={`${category.id}:${category.name}:${String(category.is_active)}`}
                       category={category}
-                      busy={busyIds.has(`save:${category.id}`)}
-                      disabled={creating}
-                      onSave={saveCategory}
+                      index={index}
+                      total={categories.length}
+                      busy={busyIds.has(`save:${category.id}`) || busyIds.has(`delete:${category.id}`)}
+                      disabled={creating || busyIds.has("reorder")}
+                      dragging={dragIndex === index}
+                      onRename={renameCategory}
                       onToggle={toggleCategory}
+                      onDelete={setDeleteTarget}
+                      onMove={moveCategory}
+                      onDragStart={(at) => { dragRef.current = at; setDragIndex(at); }}
+                      onDragEnd={() => { dragRef.current = null; setDragIndex(null); }}
                     />
                   ))}
                 </ul>
@@ -476,6 +530,18 @@ export function AdminMenuPage() {
           </>
         ) : null}
       </main>
+      {deleteTarget ? (
+        <ConfirmDialog
+          title={`Xóa nhóm ${deleteTarget.name}?`}
+          confirmLabel="Xóa nhóm"
+          variant="danger"
+          busy={busyIds.has(`delete:${deleteTarget.id}`)}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={confirmDelete}
+        >
+          <p>Chỉ xóa được nhóm chưa có món. Nhóm còn món thì chuyển món sang nhóm khác, hoặc bấm Tắt để ẩn nhóm.</p>
+        </ConfirmDialog>
+      ) : null}
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
     </AppShell>
   );

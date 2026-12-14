@@ -39,6 +39,16 @@ export function updateCategory(categoryId: string, body: MenuCategoryUpdate, ide
   });
 }
 
+/** Thứ tự mới của cả danh sách nhóm (kéo thả); server đặt sort_order = vị trí. */
+export function reorderCategories(ids: string[], idempotencyKey: string): Promise<MenuCategory[]> {
+  return apiRequest<MenuCategory[], { ids: string[] }>("/menu/categories/order", { method: "PUT", body: { ids }, idempotencyKey });
+}
+
+/** Xóa nhóm chưa có món; còn món thì server trả 409. */
+export function deleteCategory(categoryId: string, idempotencyKey: string): Promise<void> {
+  return apiRequest<void>(`/menu/categories/${encodeURIComponent(categoryId)}`, { method: "DELETE", idempotencyKey });
+}
+
 export function createMenuItem(body: MenuItemCreate, idempotencyKey: string): Promise<MenuItem> {
   return apiRequest<MenuItem, MenuItemCreate>("/menu", { method: "POST", body, idempotencyKey });
 }

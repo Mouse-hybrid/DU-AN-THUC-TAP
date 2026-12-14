@@ -1230,6 +1230,97 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Delete Menu Category",
+        "description": "Chỉ xóa nhóm chưa có món nào; còn món thì chuyển món sang nhóm khác hoặc tắt nhóm.",
+        "operationId": "delete_menu_category_api_v1_menu_categories__category_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Category Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/menu/categories/order": {
+      "put": {
+        "tags": [
+          "menu"
+        ],
+        "summary": "Reorder Menu Categories",
+        "description": "Gửi đủ mọi nhóm của cửa hàng, mỗi id một lần; sort_order = vị trí (1, 2, 3...).",
+        "operationId": "reorder_menu_categories_api_v1_menu_categories_order_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuCategoryOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MenuCategoryOut"
+                  },
+                  "type": "array",
+                  "title": "Response Reorder Menu Categories Api V1 Menu Categories Order Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/menu": {
@@ -4619,6 +4710,46 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "kitchen"
+        ],
+        "summary": "Delete Kitchen Station",
+        "description": "Xóa trạm tạo nhầm. Trạm đã gắn món hoặc đã có phiếu bếp (lịch sử) thì 409: tắt trạm.",
+        "operationId": "delete_kitchen_station_api_v1_kitchen_stations__station_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "station_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Station Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -10259,6 +10390,26 @@
           "name"
         ],
         "title": "MenuCategoryCreate"
+      },
+      "MenuCategoryOrder": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "MenuCategoryOrder",
+        "description": "Thứ tự mới của toàn bộ nhóm món (kéo thả): id theo thứ tự hiển thị từ trên xuống."
       },
       "MenuCategoryOut": {
         "properties": {

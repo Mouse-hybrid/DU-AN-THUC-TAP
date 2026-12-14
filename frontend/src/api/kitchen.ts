@@ -59,7 +59,12 @@ export function createStation(body: StationCreate, idempotencyKey: string): Prom
   return apiRequest<KitchenStation, StationCreate>("/kitchen/stations", { method: "POST", body, idempotencyKey });
 }
 
-/** Đổi tên hoặc bật/tắt trạm (không xóa để món và phiếu cũ giữ liên kết). */
+/** Đổi tên hoặc bật/tắt trạm. */
 export function updateStation(stationId: string, body: StationUpdate, idempotencyKey: string): Promise<KitchenStation> {
   return apiRequest<KitchenStation, StationUpdate>(`/kitchen/stations/${encodeURIComponent(stationId)}`, { method: "PATCH", body, idempotencyKey });
+}
+
+/** Xóa trạm tạo nhầm; trạm đã gắn món hoặc có phiếu bếp thì server trả 409 (hãy tắt trạm). */
+export function deleteStation(stationId: string, idempotencyKey: string): Promise<void> {
+  return apiRequest<void>(`/kitchen/stations/${encodeURIComponent(stationId)}`, { method: "DELETE", idempotencyKey });
 }

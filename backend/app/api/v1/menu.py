@@ -10,6 +10,8 @@ PATCH /api/v1/menu/{item_id}    — sửa tên/giá/trạm bếp/nhóm/còn hàn
 GET   /api/v1/menu/categories              — danh sách nhóm món (mọi role đã login).
 POST  /api/v1/menu/categories              — tạo nhóm món (Supervisor, Idempotency-Key).
 PATCH /api/v1/menu/categories/{category_id} — sửa tên/thứ tự/ẩn hiện nhóm (Supervisor).
+PUT   /api/v1/menu/categories/order         — sắp lại thứ tự cả danh sách (kéo thả).
+DELETE /api/v1/menu/categories/{category_id} — xóa nhóm chưa có món (còn món thì 409).
 
 Gán món vào trạm bếp ("station-mapping") = field `station_id` ở POST/PATCH; danh
 sách trạm lấy từ GET /api/v1/kitchen/stations. Gán nhóm = field `category_id`.
@@ -28,7 +30,7 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.audit import write_audit_log
@@ -45,6 +47,7 @@ from app.db.base import get_session
 from app.db.models import IdempotencyKey, KitchenStation, MenuCategory, MenuItem
 from app.schemas.menu import (
     MenuCategoryCreate,
+    MenuCategoryOrder,
     MenuCategoryOut,
     MenuCategoryUpdate,
     MenuItemCreate,
@@ -189,6 +192,73 @@ def update_menu_category(
     result = MenuCategoryOut.model_validate(category)
     session.commit()
     return result
+
+
+@router.put("/categories/order", response_model=list[MenuCategoryOut])
+def reorder_menu_categories(
+    payload: MenuCategoryOrder,
+    current: CurrentStaff = Depends(require_permission(Permission.MENU_WRITE)),
+    session: Session = Depends(get_session),
+) -> list[MenuCategoryOut]:
+    """Gửi đủ mọi nhóm của cửa hàng, mỗi id một lần; sort_order = vị trí (1, 2, 3...)."""
+    categories = {
+        c.id: c
+        for c in session.execute(
+            select(MenuCategory).where(MenuCategory.outlet_id == current.outlet_id)
+        ).scalars()
+    }
+    if len(set(payload.ids)) != len(payload.ids) or set(payload.ids) != set(categories):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="Danh sách nhóm đã thay đổi, hãy tải lại rồi sắp xếp lại",
+        )
+    before = [str(c.id) for c in sorted(categories.values(), key=lambda c: (c.sort_order, c.name))]
+    for index, category_id in enumerate(payload.ids, start=1):
+        categories[category_id].sort_order = index
+    session.flush()
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="MENU_CATEGORY_REORDERED",
+        entity_type="outlet",
+        entity_id=current.outlet_id,
+        payload={"before": before, "after": [str(i) for i in payload.ids]},
+    )
+    session.commit()
+    return [MenuCategoryOut.model_validate(categories[i]) for i in payload.ids]
+
+
+@router.delete(
+    "/categories/{category_id}", response_model=None, status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_menu_category(
+    category_id: uuid.UUID,
+    current: CurrentStaff = Depends(require_permission(Permission.MENU_WRITE)),
+    session: Session = Depends(get_session),
+) -> None:
+    """Chỉ xóa nhóm chưa có món nào; còn món thì chuyển món sang nhóm khác hoặc tắt nhóm."""
+    category = _ensure_category_in_outlet(session, category_id, current.outlet_id)
+    count = session.scalar(
+        select(func.count()).select_from(MenuItem).where(MenuItem.category_id == category.id)
+    )
+    if count:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail=f"Nhóm '{category.name}' đang có {count} món. "
+            "Chuyển món sang nhóm khác hoặc tắt nhóm thay vì xóa",
+        )
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="MENU_CATEGORY_DELETED",
+        entity_type="menu_category",
+        entity_id=category.id,
+        payload={"name": category.name},
+    )
+    session.delete(category)
+    session.commit()
 
 
 def _escape_like(value: str) -> str:
