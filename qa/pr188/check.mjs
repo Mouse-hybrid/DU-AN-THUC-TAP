@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 const {GITHUB_RUN_ID:ci,GITHUB_RUN_ATTEMPT:attempt,GITHUB_SHA:qa,S2_STAGING_PIN:pin}=process.env;
 const now=()=>new Date().toISOString(),dir='evidence/',hash=x=>createHash('sha256').update(x).digest('hex');
-const report={run:'P3_188_20261214_'+ci,ci,attempt,qa,started:now(),expected_build:app,pr:188,scope:'Staging read only. D1 layout intercepted locally. No business writes.',status:'BLOCKED',http:{},roles:[],business_writes:0,fixtures:0,blocked_writes:0,checks:{},images:[]};
+const report={run:'P3_188_20261214_'+ci,ci,attempt,qa,started:now(),expected_build:app,pr:188,scope:'A2 only. STN desktop line-break capacity and 1924 boundary. Continue D1 with default map, single tab. No business writes.',status:'BLOCKED',http:{},roles:[],business_writes:0,fixtures:0,blocked_writes:0,checks:{},images:[]};
 mkdirSync(dir,{recursive:true});
 const save=()=>writeFileSync(dir+'CHECKS.json',JSON.stringify(report,null,2));
 const labels={waiter:'Phục vụ',kitchen:'Bếp',cashier:'Thu ngân'},perm={waiter:'SERVE_FOOD',kitchen:'VIEW_KDS',cashier:'PROCESS_PAYMENT'};
@@ -77,12 +77,16 @@ async function session(mode,work){
  return r.abort('blockedbyclient')
  }
  if(layout&&url===base+paths.areas){s.reads++;return r.fulfill({json:[s.room]})}
- if(layout&&url===base+paths.tables)return r.fulfill({json:[{id:'f412cb9e-3ff1-4fe8-b66f-e771a1f06888',code:'QA188',seats:2,status:'AVAILABLE',shape:'RECT',area_id:s.room.id,area_name:s.room.name,pos_x:2,pos_y:9,rotated:false,ready_items:0,ordered_items:0,current_session_id:null,merged_into_table_id:null}]});
+ if(layout&&url===base+paths.tables)return r.fulfill({json:[{id:'f412cb9e-3ff1-4fe8-b66f-e771a1f06888',code:'QA188',seats:2,status:'AVAILABLE',shape:'RECT',area_id:s.room.id,area_name:s.room.name,pos_x:2,pos_y:9,rotated:false,opened_at:null,guest_count:null,ready_items:0,ordered_items:0,current_session_id:null,merged_into_table_id:null}]});
  if(mode==='long'&&url===base+paths.stations)return r.fulfill({json:synthetic});
  return r.continue()
  });
  const p=await ctx.newPage();p.setDefaultTimeout(7500);
- await work(p,s)
+ p.on('pageerror',e=>{(report.page_errors??=[]).push({name:['TypeError','ReferenceError','RangeError'].includes(e.name)?e.name:'other',stage})});
+ try{await work(p,s)}catch(e){
+ report.diagnostic={stage,reads:s.reads,patches:s.count,route:['/admin/layout','/tables','/dashboard','/admin/stations','/login'].includes(new URL(p.url()).pathname)?new URL(p.url()).pathname:'other',toggle:await p.locator('.nova-view-toggle').count(),canvas:await canvas(p).count(),h1:await p.locator('h1').count(),errors:await p.locator('[role="alert"]').count()};
+ throw e
+ }
  }finally{await ctx.close()}
 }
 async function open(p,path,k,expected){
@@ -127,6 +131,7 @@ async function menu(o){
  stage='menu.width.'+w;await p.setViewportSize({width:w,height:h});await quiet(p);
  const shown=await head.isVisible(),ms=await measure(rows,true);
  const hw=await head.locator(':scope > span').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().x));
+ const separated=ms.every(m=>m.controls[0][0]+m.controls[0][2]<=m.controls[1][0]);
  const aligned=ms.every(r=>r.cols.every((c,j)=>Math.abs(c[0]-ms[0].cols[j][0])<=1&&Math.abs(c[0]-hw[j])<=2));
  let tabs=0;
  await rows.first().locator('input').first().focus();
@@ -138,13 +143,13 @@ async function menu(o){
  }}
  const overflow=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  o.checks.push({w,h,shown,aligned,tabs,overflow,geometry:ms});
- assertUI(o,shown===(w>760)&&(!shown||aligned)&&tabs===3*data.length&&ms.every(m=>!m.bad)&&overflow<=1,'WIDTH_'+w);
+ assertUI(o,shown===(w>760)&&(!shown||(aligned&&separated))&&tabs===3*data.length&&ms.every(m=>!m.bad)&&overflow<=1,'WIDTH_'+w);
  await shot(p,'menu_'+w,list,[list.locator('input')])
  }
  })
 }
 async function stations(o){
- for(const mode of ['live','long'])await session(mode,async p=>{
+ for(const mode of ['live'])await session(mode,async p=>{
  const data=mode==='live'?before.stations:synthetic;
  check(data.length&&new Set(data.map(x=>x.id)).size===data.length&&new Set(data.map(x=>x.name)).size===data.length,'AMBIGUOUS_STATION');
  stage=mode+'.get';await open(p,'/admin/stations','stations',data);
@@ -155,7 +160,7 @@ async function stations(o){
  assertUI(o,await r.locator('strong').innerText()===x.name&&await r.getByText(x.is_active?'Đang dùng':'Đã tắt',{exact:true}).count()===1&&await r.getByRole('button',{name:'Đổi tên trạm '+x.name,exact:true}).isEnabled()&&await r.getByRole('button',{name:(x.is_active?'Tắt':'Bật')+' trạm '+x.name,exact:true}).isEnabled(),mode+'_ROW_'+i)
  }
  o[mode+'Count']=data.length;
- for(const [w,h] of widths.filter(([w])=>[1536,1920,900,899,375].includes(w))){
+ for(const [w,h] of [[1920,885],[1924,885]]){
  stage=mode+'.stationWidth.'+w;await p.setViewportSize({width:w,height:h});await quiet(p);
  const ms=await measure(rows,false),overflow=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  let focus=0;await rows.first().locator('button').first().focus();
@@ -163,8 +168,16 @@ async function stations(o){
  if(await b.evaluate(e=>document.activeElement===e))focus++;
  await p.keyboard.press('Tab')
  }
- o.checks.push({mode,w,h,focus,overflow,geometry:ms});
- assertUI(o,ms.every(m=>m.pill&&m.nameFits&&!m.bad&&(mode==='long'||w<1200||m.oneLine))&&overflow<=1&&focus===2*data.length,mode+'_WIDTH_'+w);
+ const gaps=await rows.evaluateAll(ls=>ls.map(r=>{
+ const px=v=>parseFloat(v),style=getComputedStyle(r);
+ const space=r.getBoundingClientRect().width-['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((sum,k)=>sum+px(style[k]),0);
+ const widths=Array.from(r.children,e=>e.getBoundingClientRect().width);
+ const required=widths[0]+widths[1]+px(style.columnGap);
+ return {space,required,wrap:style.flexWrap,gap:px(style.columnGap),fits:space>=required};
+ }));
+ o.checks.push({mode,w,h,focus,overflow,geometry:ms,gaps});
+ for(const [i,r]of ms.entries())assertUI(o,r.oneLine||!gaps[i].fits&&gaps[i].wrap==='wrap','FITS_BUT_WRAPPED_'+w+'_'+i);
+ assertUI(o,ms.every(m=>m.pill&&m.nameFits&&!m.bad)&&overflow<=1&&focus===2*data.length,mode+'_WIDTH_'+w);
  await shot(p,'station_'+mode+'_'+w,list,mode==='live'?[list.locator('strong')]:[])
  }
  })
@@ -186,7 +199,10 @@ async function loadRoom(p,s,path){
  const n=s.reads;
  if(path)await p.goto(base+path,{waitUntil:'domcontentloaded',timeout:17000});
  else await p.reload({waitUntil:'domcontentloaded',timeout:17000});
- if(path==='/tables')await p.locator('.nova-view-toggle').getByText('Sơ đồ',{exact:true}).click();
+ if(path==='/tables'){
+ const toggle=p.locator('.nova-view-toggle button').first();
+ if(await toggle.isVisible()&&await toggle.getAttribute('aria-pressed')==='false')await toggle.click();
+ }
  await canvas(p).waitFor();await quiet(p);check(s.reads>n,'MOCK_LIST_MISSING')
 }
 async function action(p,s,op){
@@ -200,7 +216,7 @@ async function turn(o){
  for(const key of ['button','key'])await session('turn',async(p,s)=>{
  stage='turn.'+key+'.initial';await loadRoom(p,s,'/admin/layout');
  check(!('flip' in s.room.decor[0])&&await orientation(p,door(p))==='up','LEGACY_INPUT');
- const maps={};for(const k of ['tables','dashboard']){maps[k]=await p.context().newPage();maps[k].setDefaultTimeout(8500)}
+ const maps={tables:p,dashboard:p};
  for(let i=1;i<=4;i++){
  const id=key+'_'+i;
  stage=id+'.select';await door(p).click();
@@ -213,6 +229,7 @@ async function turn(o){
  stage=id+'.'+name;await loadRoom(q,s,'/'+name);
  a[name]=await orientation(q,canvas(q));if(key==='button')await shot(q,'rotate_'+id+'_'+name,canvas(q))
  }
+ await loadRoom(p,s,'/admin/layout');
  assertUI(o,['patch','visible','reloaded','tables','dashboard'].every(k=>a[k]===cw[i])&&typeof d.flip==='boolean'&&same(s.room.decor[1],room().decor[1]),id)
  }
  stage='bar.'+key;
