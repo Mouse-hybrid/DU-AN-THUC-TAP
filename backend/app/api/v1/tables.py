@@ -4,6 +4,7 @@ GET  /api/v1/tables?area_id=                     — dashboard: mọi bàn của
 GET  /api/v1/tables/{table_id}                   — chi tiết bàn: phiên đang mở + các order kèm món.
 POST /api/v1/tables                              — thêm bàn vào mặt bằng (specs/008).
 PATCH /api/v1/tables/{table_id}                  — sửa bàn: tầng/khu, mã, số ghế, vị trí; xóa mềm.
+POST /api/v1/tables/renumber                     — đánh số lại bàn mã B<số> thành B1..Bn liên tục.
 POST /api/v1/tables/{table_id}/transfer          — chuyển khách sang bàn khác.
 POST /api/v1/tables/{table_id}/merge             — gộp bàn khác vào bàn này: một phiên, một đơn.
 POST /api/v1/tables/{table_id}/mark-clean        — CLEANING -> AVAILABLE (xác nhận đã dọn xong).
@@ -64,6 +65,7 @@ from app.schemas.tables import (
     TableMergeOut,
     TableMergeRequest,
     TableOut,
+    TableRenumberOut,
     TableSessionOut,
     TableTransferOut,
     TableTransferRequest,
@@ -303,7 +305,7 @@ def table_detail(
 def _ensure_code_free(
     session: Session, code: str, outlet_id: uuid.UUID, exclude_id: uuid.UUID | None = None
 ) -> None:
-    """Mã bàn của bàn đã xóa mềm vẫn bị giữ (ràng buộc unique), nên cũng báo trùng."""
+    """Bàn xóa mềm đã đổi sang mã "(đã xóa ...)" nên không còn chiếm mã cũ."""
     stmt = select(RestaurantTable.id).where(
         RestaurantTable.outlet_id == outlet_id, RestaurantTable.code == code
     )
@@ -380,6 +382,15 @@ def _ensure_spot_free(
             raise HTTPException(
                 status.HTTP_409_CONFLICT, detail=f"Vị trí này đè lên bàn {other.code}"
             )
+
+
+_AUTO_CODE = re.compile(r"^B(\d+)$")
+
+
+def _archived_code(table: RestaurantTable) -> str:
+    """Mã cho bàn đã xóa mềm: nhả mã cũ (B3) để bàn mới hoặc hoàn tác dùng lại; vẫn đọc được."""
+    suffix = f" (đã xóa {table.id.hex[:6]})"
+    return table.code[: 50 - len(suffix)] + suffix
 
 
 def _publish_layout_changed(outlet_id: uuid.UUID, table_id: uuid.UUID) -> None:
@@ -481,6 +492,77 @@ def create_table(
     return result
 
 
+@router.post("/renumber", response_model=TableRenumberOut)
+def renumber_tables(
+    current: CurrentStaff = Depends(require_permission(Permission.TABLE_LAYOUT_MANAGE)),
+    session: Session = Depends(get_session),
+) -> TableRenumberOut:
+    """Đánh lại mã bàn dạng B<số> thành B1..Bn liên tục, theo tầng (thứ tự tầng) rồi vị trí trên
+    mặt bằng (trên xuống, trái sang); bàn chưa xếp chỗ xếp sau. Bàn mã tự đặt (vd "VIP1") giữ
+    nguyên. Chỉ chạy khi không bàn nào đang có khách, để phục vụ không bị lẫn số bàn giữa ca."""
+    tables = list(
+        session.scalars(
+            select(RestaurantTable)
+            .where(RestaurantTable.outlet_id == current.outlet_id)
+            .with_for_update()
+        )
+    )
+    active = [t for t in tables if t.is_active]
+    if any(t.status != "AVAILABLE" or t.merged_into_table_id for t in active):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="Còn bàn đang có khách hoặc chưa dọn. Đánh số lại khi mọi bàn đều trống",
+        )
+    area_order = {
+        a.id: (a.sort_order, a.name)
+        for a in session.scalars(select(TableArea).where(TableArea.outlet_id == current.outlet_id))
+    }
+    custom = {t.code for t in active if not _AUTO_CODE.match(t.code)}
+    auto = [t for t in active if _AUTO_CODE.match(t.code)]
+
+    def place(t: RestaurantTable):
+        placed = t.area_id is not None and t.pos_x is not None and t.pos_y is not None
+        area = area_order.get(t.area_id, (10**6, "")) if t.area_id else (10**6, "")
+        number = int(_AUTO_CODE.match(t.code).group(1))
+        return (not placed, area, t.pos_y or 0, t.pos_x or 0, number)
+
+    auto.sort(key=place)
+    targets: dict[uuid.UUID, str] = {}
+    n = 0
+    for t in auto:
+        n += 1
+        while f"B{n}" in custom:  # mã tự đặt trùng dạng B<số> thì bỏ qua số đó
+            n += 1
+        targets[t.id] = f"B{n}"
+    changed = [t for t in auto if t.code != targets[t.id]]
+    # Bàn đã xóa mềm còn giữ mã kiểu cũ (trước khi có _archived_code) thì nhả mã ra.
+    taken = set(targets.values())
+    stale = [t for t in tables if not t.is_active and t.code in taken]
+    if not changed and not stale:
+        return TableRenumberOut(renumbered=0)
+    mapping = {t.code: targets[t.id] for t in changed}  # mã cũ -> mã mới, cho audit
+    # Đổi qua mã tạm trước để không vướng unique (outlet_id, code) khi hoán đổi B2 <-> B3.
+    for t in changed:
+        t.code = f"~{t.id.hex}"
+    for t in stale:
+        t.code = _archived_code(t)
+    session.flush()
+    for t in changed:
+        t.code = targets[t.id]
+    write_audit_log(
+        session,
+        outlet_id=current.outlet_id,
+        staff_id=current.id,
+        action="TABLES_RENUMBERED",
+        entity_type="outlet",
+        entity_id=current.outlet_id,
+        payload={"codes": mapping},
+    )
+    session.commit()
+    manager.publish(current.outlet_id, "tables", "TABLE_LAYOUT_CHANGED", {"table_id": None})
+    return TableRenumberOut(renumbered=len(changed))
+
+
 @router.patch("/{table_id}", response_model=TableOut)
 def update_table(
     table_id: uuid.UUID,
@@ -576,6 +658,7 @@ def update_table(
             payload={"code": table.code},
         )
         table.is_active = False
+        table.code = _archived_code(table)
     for field, value in diff.items():
         setattr(table, field, value)
     try:

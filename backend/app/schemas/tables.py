@@ -102,6 +102,12 @@ class TableMergeRequest(BaseModel):
     table_ids: list[uuid.UUID] = Field(min_length=1, max_length=10)
 
 
+class TableRenumberOut(BaseModel):
+    """Số bàn đã đổi mã khi đánh số lại (bàn mã tự đặt kiểu "VIP1" giữ nguyên)."""
+
+    renumbered: int
+
+
 class TableMergeOut(BaseModel):
     table_session_id: uuid.UUID
     table: TableOut

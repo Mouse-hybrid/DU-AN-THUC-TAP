@@ -518,6 +518,33 @@
         }
       }
     },
+    "/api/v1/tables/renumber": {
+      "post": {
+        "tags": [
+          "tables"
+        ],
+        "summary": "Renumber Tables",
+        "description": "Đánh lại mã bàn dạng B<số> thành B1..Bn liên tục, theo tầng (thứ tự tầng) rồi vị trí trên\nmặt bằng (trên xuống, trái sang); bàn chưa xếp chỗ xếp sau. Bàn mã tự đặt (vd \"VIP1\") giữ\nnguyên. Chỉ chạy khi không bàn nào đang có khách, để phục vụ không bị lẫn số bàn giữa ca.",
+        "operationId": "renumber_tables_api_v1_tables_renumber_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableRenumberOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/tables/{table_id}/transfer": {
       "post": {
         "tags": [
@@ -14712,6 +14739,20 @@
           "status"
         ],
         "title": "TableOut"
+      },
+      "TableRenumberOut": {
+        "properties": {
+          "renumbered": {
+            "type": "integer",
+            "title": "Renumbered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "renumbered"
+        ],
+        "title": "TableRenumberOut",
+        "description": "Số bàn đã đổi mã khi đánh số lại (bàn mã tự đặt kiểu \"VIP1\" giữ nguyên)."
       },
       "TableSessionOut": {
         "properties": {

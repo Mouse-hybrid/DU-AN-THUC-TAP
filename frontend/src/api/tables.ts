@@ -83,3 +83,8 @@ export function updateTable(tableId: string, body: TableUpdate, idempotencyKey: 
     noRetry: true, // màn sơ đồ đọc lại vị trí trước khi cho thử lại
   });
 }
+
+/** Đánh lại mã bàn dạng B<số> thành B1..Bn liên tục (theo tầng rồi vị trí). Còn bàn có khách thì 409. */
+export function renumberTables(idempotencyKey: string): Promise<{ renumbered: number }> {
+  return apiRequest<{ renumbered: number }>("/tables/renumber", { method: "POST", idempotencyKey });
+}
