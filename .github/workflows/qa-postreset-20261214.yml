@@ -1,0 +1,60 @@
+name: QA3 P0 P1 post-reset read only
+on:
+  push:
+    branches: [qa/post-reset-readonly-20261214]
+    paths: ['qa/postreset/REQUEST']
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'qa(readonly) request QA3 after reset 49190458688 A1'
+    runs-on: [self-hosted, staging]
+    timeout-minutes: 12
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      SRC: postreset-${{ github.run_id }}-${{ github.run_attempt }}
+      IMG: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          path: ${{ env.SRC }}
+          sparse-checkout: qa/postreset
+      - name: Verify reviewed source and prepare clean directory
+        run: |
+          set -eu
+          cd "$SRC/qa/postreset"
+          test "$(cat REQUEST)" = "QA3_49190458688_A1"
+          test "$(git rev-parse HEAD^)" = "${{ github.event.before }}"
+          test "$(git diff --name-only HEAD^ HEAD)" = "qa/postreset/REQUEST"
+          mkdir evidence
+          timeout 120 docker pull "$IMG"
+      - name: Credential-free policy checks and locked browser dependencies
+        run: |
+          set -eu
+          docker run --rm --user "$(id -u):$(id -g)" -e npm_config_cache=/tmp/npm -e CYPRESS_INSTALL_BINARY=0 \
+            -v "$GITHUB_WORKSPACE/$SRC/qa/postreset:/work" -w /work "$IMG" \
+            bash -ec 'node --check check.mjs && node --test policy.test.mjs && timeout 150 npm ci --ignore-scripts --no-audit --no-fund'
+      - name: Observe current staging only, no fixture
+        env:
+          S2_STAGING_PIN: ${{ secrets.S2_STAGING_PIN }}
+        run: |
+          set -eu
+          test -n "$S2_STAGING_PIN"
+          root="$GITHUB_WORKSPACE/$SRC/qa/postreset"
+          docker run --rm --shm-size=1g --user "$(id -u):$(id -g)" -e S2_STAGING_PIN -e GITHUB_SHA -e GITHUB_RUN_ID -e GITHUB_RUN_ATTEMPT \
+            -v "$root:/work:ro" -v "$root/evidence:/work/evidence" -w /work "$IMG" timeout 370 node check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: QA3-postreset-${{ github.run_id }}-a${{ github.run_attempt }}
+          path: |
+            ${{ env.SRC }}/qa/postreset/evidence/CHECKS.json
+            ${{ env.SRC }}/qa/postreset/evidence/GATE.json
+            ${{ env.SRC }}/qa/postreset/evidence/*.png
+          if-no-files-found: error
+          retention-days: 14
